@@ -45,7 +45,7 @@ import {
   Toast,
   useLocale,
 } from '@ilovecode33/ui';
-import type { DockNavigationHandle, ListItem, PhotoItem } from '@ilovecode33/ui-types';
+import type { DockNavigationHandle, FeedbackTone, ListItem, PhotoItem } from '@ilovecode33/ui-types';
 import { CircleDot, Clock, LayoutGrid, Plus, Search } from 'lucide-react';
 import type { TranslationKey } from './i18n';
 import { group } from './component-groups';
@@ -130,6 +130,7 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
   const [chip, setChip] = useState('favorites');
   const [draftName, setDraftName] = useState('');
   const [draftError, setDraftError] = useState('');
+  const [draftSubmitted, setDraftSubmitted] = useState<string | null>(null);
   const [searchText, setSearchText] = useState('');
   const [notes, setNotes] = useState('');
   const [startDate, setStartDate] = useState('2026-11-21');
@@ -142,8 +143,11 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
   const [actionOpen, setActionOpen] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [overlayOutcome, setOverlayOutcome] = useState<string | null>(null);
+  const [feedbackTone, setFeedbackTone] = useState<FeedbackTone>('info');
   const [toastVisible, setToastVisible] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(true);
+  const [feedbackStatus, setFeedbackStatus] = useState<string | null>(null);
   const [selection, dispatchSelection] = useReducer(selectionModeReducer, {
     active: false,
     selectedIds: [] as string[],
@@ -187,6 +191,20 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
   const action = (label: string) => {
     setButtonAction(`${t('demo.clicked')}: ${label}`);
   };
+  const trimmedSearch = searchText.trim().toLowerCase();
+  const matchingAlbums = trimmedSearch
+    ? albums.filter((item) => String(item.title).toLowerCase().includes(trimmedSearch))
+    : [];
+  const activeToneItem = TONES.find((item) => item.value === tone) ?? TONES[0];
+  const bannerMessage =
+    feedbackTone === 'success'
+      ? t('progress.bannerSuccess')
+      : feedbackTone === 'danger'
+        ? t('progress.bannerDanger')
+        : t('progress.banner');
+  const toastMessage =
+    feedbackTone === 'danger' ? t('progress.toastDanger') : t('progress.toast');
+  const selectedAlbum = albums.find((item) => item.id === listState.selectedId);
 
   return (
     <>
@@ -320,6 +338,16 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
                 </div>
                 <span id="component-stepper" className="component-anchor" aria-hidden="true" />
                 <Stepper label={t('create.copies')} value={copies} min={1} max={5} onChange={setCopies} />
+                <Field label={t('settings.expiry')}>
+                  <Select
+                    value="never"
+                    disabled
+                    options={[{ value: 'never', label: t('settings.never') }]}
+                  />
+                </Field>
+                <output data-ui="muted" data-testid="selection-summary">
+                  {`${t('settings.summary')}: ${filter} · ${backup ? t('settings.on') : t('settings.off')} · ${t(activeToneItem.key)} · ${quality}% · ${visibility} · ${chip} · ${copies}`}
+                </output>
               </div>
             </Card>
 
@@ -329,7 +357,14 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
                 data-ui="stack stack--md"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  setDraftError(draftName.trim() ? '' : t('create.error'));
+                  const name = draftName.trim();
+                  if (!name) {
+                    setDraftError(t('create.error'));
+                    setDraftSubmitted(null);
+                    return;
+                  }
+                  setDraftError('');
+                  setDraftSubmitted(`${t('create.created')}: ${name} · ${copies} · ${startDate} · ${budget}`);
                 }}
               >
                 <span id="component-formfield" className="component-anchor" aria-hidden="true" />
@@ -346,21 +381,36 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
                 </FormField>
                 <span id="component-searchbar" className="component-anchor" aria-hidden="true" />
                 <SearchBar value={searchText} onChange={setSearchText} label={t('create.search')} placeholder={t('create.searchPlaceholder')} />
+                {trimmedSearch &&
+                  (matchingAlbums.length > 0 ? (
+                    <p data-ui="muted" data-testid="search-results">
+                      {t('search.matches')}: {matchingAlbums.map((item) => item.title).join(', ')}
+                    </p>
+                  ) : (
+                    <EmptyState icon={<Search />} title={t('search.emptyTitle')} detail={t('search.emptyDetail')} />
+                  ))}
                 <span id="component-textarea" className="component-anchor" aria-hidden="true" />
                 <FormField label={t('create.notes')} hint={t('create.notesHint')}>
                   <TextArea value={notes} rows={3} onChange={(event) => setNotes(event.target.value)} />
                 </FormField>
                 <div data-ui="stat-grid">
-                  <FormField label={t('create.date')}>
+                  <div>
                     <span id="component-datepicker" className="component-anchor" aria-hidden="true" />
-                    <DatePicker value={startDate} onChange={(event) => setStartDate(event.target.value)} />
-                  </FormField>
-                  <FormField label={t('create.price')}>
+                    <FormField label={t('create.date')}>
+                      <DatePicker value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+                    </FormField>
+                  </div>
+                  <div>
                     <span id="component-numberfield" className="component-anchor" aria-hidden="true" />
-                    <NumberField value={budget} min={0} onChange={(event) => setBudget(event.target.value)} />
-                  </FormField>
+                    <FormField label={t('create.price')}>
+                      <NumberField value={budget} min={0} onChange={(event) => setBudget(event.target.value)} />
+                    </FormField>
+                  </div>
                 </div>
                 <Button variant="primary" type="submit" block>{t('create.submit')}</Button>
+                {draftSubmitted && (
+                  <output data-ui="muted" data-testid="form-submitted">{draftSubmitted}</output>
+                )}
               </form>
             </Card>
 
@@ -389,50 +439,102 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
                 />
                 <span id="component-list" className="component-anchor" aria-hidden="true" />
                 <span id="component-listrow" className="component-anchor" aria-hidden="true" />
-                <List
-                  label={t('library.listLabel')}
-                  items={albums}
-                  selectedId={listState.selectedId}
-                  expandedIds={listState.expandedIds}
-                  onSelect={(id) => dispatchList({ type: 'select', value: id })}
-                  onToggleExpanded={(id) => dispatchList({ type: 'toggleExpanded', value: id })}
-                />
+                {libraryTab === 'albums' && (
+                  <>
+                    <List
+                      label={t('library.listLabel')}
+                      items={albums}
+                      selectedId={listState.selectedId}
+                      expandedIds={listState.expandedIds}
+                      onSelect={(id) => dispatchList({ type: 'select', value: id })}
+                      onToggleExpanded={(id) => dispatchList({ type: 'toggleExpanded', value: id })}
+                    />
+                    {selectedAlbum && (
+                      <p data-ui="muted" data-testid="nav-selected">
+                        {t('library.selected')}: {selectedAlbum.title}
+                      </p>
+                    )}
+                  </>
+                )}
+                {libraryTab === 'shared' && (
+                  <p data-ui="muted" data-testid="nav-tab-panel">{t('library.sharedNote')}</p>
+                )}
+                {libraryTab === 'archive' && (
+                  <EmptyState
+                    icon={<Clock />}
+                    title={t('library.archiveEmptyTitle')}
+                    detail={t('library.archiveEmptyDetail')}
+                  />
+                )}
                 <span id="component-disclosure" className="component-anchor" aria-hidden="true" />
                 <Disclosure title={t('library.details')} defaultOpen>
                   {t('library.detailsBody')}
+                </Disclosure>
+                <Disclosure title={t('library.syncDetails')}>
+                  {t('library.syncDetailsBody')}
                 </Disclosure>
               </div>
             </Card>
 
             {/* Overlays */}
             <Card id="group-overlays" title={t(group('overlays').title)} subtitle={t(group('overlays').subtitle)}>
-              <div data-ui="row">
-                <span id="component-sheet" className="component-anchor" aria-hidden="true" />
-                <Button variant="secondary" onClick={onOpenIntro}>{t('demo.openSheet')}</Button>
-                <span id="component-actionsheet" className="component-anchor" aria-hidden="true" />
-                <Button variant="secondary" onClick={() => setActionOpen(true)}>{t('demo.openActionSheet')}</Button>
-                <span id="component-alertdialog" className="component-anchor" aria-hidden="true" />
-                <Button variant="destructive" onClick={() => setAlertOpen(true)}>{t('demo.openAlert')}</Button>
-                <div style={{ position: 'relative' }}>
-                  <span id="component-popover" className="component-anchor" aria-hidden="true" />
-                  <Button variant="plain" aria-expanded={popoverOpen} onClick={() => setPopoverOpen((open) => !open)}>
-                    {t('demo.openPopover')}
-                  </Button>
-                  {popoverOpen && (
-                    <Popover open label={t('progress.popover')} onClose={() => setPopoverOpen(false)}>
-                      <p data-ui="muted">{t('progress.popoverBody')}</p>
-                    </Popover>
-                  )}
+              <div data-ui="stack stack--md">
+                <div data-ui="row">
+                  <span id="component-sheet" className="component-anchor" aria-hidden="true" />
+                  <Button variant="secondary" onClick={onOpenIntro}>{t('demo.openSheet')}</Button>
+                  <span id="component-actionsheet" className="component-anchor" aria-hidden="true" />
+                  <Button variant="secondary" onClick={() => setActionOpen(true)}>{t('demo.openActionSheet')}</Button>
+                  <span id="component-alertdialog" className="component-anchor" aria-hidden="true" />
+                  <Button variant="destructive" onClick={() => setAlertOpen(true)}>{t('demo.openAlert')}</Button>
+                  <div style={{ position: 'relative' }}>
+                    <span id="component-popover" className="component-anchor" aria-hidden="true" />
+                    <Button variant="plain" aria-expanded={popoverOpen} onClick={() => setPopoverOpen((open) => !open)}>
+                      {t('demo.openPopover')}
+                    </Button>
+                    {popoverOpen && (
+                      <Popover open label={t('progress.popover')} onClose={() => setPopoverOpen(false)}>
+                        <p data-ui="muted">{t('progress.popoverBody')}</p>
+                      </Popover>
+                    )}
+                  </div>
                 </div>
+                {overlayOutcome && (
+                  <p data-ui="muted" data-testid="overlay-status">
+                    {t('overlay.lastOutcome')}: {overlayOutcome}
+                  </p>
+                )}
               </div>
             </Card>
 
             {/* Feedback */}
             <Card id="group-feedback" title={t(group('feedback').title)} subtitle={t(group('feedback').subtitle)}>
               <div data-ui="stack stack--md">
+                <Segmented
+                  label={t('progress.tone')}
+                  value={feedbackTone}
+                  onChange={setFeedbackTone}
+                  options={[
+                    { value: 'info', label: t('progress.toneInfo') },
+                    { value: 'success', label: t('progress.toneSuccess') },
+                    { value: 'danger', label: t('progress.toneDanger') },
+                  ]}
+                />
                 <span id="component-banner" className="component-anchor" aria-hidden="true" />
-                {bannerVisible && (
-                  <Banner tone="info" message={t('progress.banner')} onDismiss={() => setBannerVisible(false)} />
+                {bannerVisible ? (
+                  <Banner
+                    tone={feedbackTone}
+                    message={bannerMessage}
+                    actionLabel={t('progress.bannerAction')}
+                    onAction={() => {
+                      setFeedbackStatus(null);
+                      setToastVisible(true);
+                    }}
+                    onDismiss={() => setBannerVisible(false)}
+                  />
+                ) : (
+                  <Button variant="secondary" onClick={() => setBannerVisible(true)}>
+                    {t('progress.restoreBanner')}
+                  </Button>
                 )}
                 <div data-ui="row">
                   <span id="component-activityindicator" className="component-anchor" aria-hidden="true" />
@@ -447,7 +549,20 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
                   <Skeleton height="12px" />
                 </div>
                 <span id="component-toast" className="component-anchor" aria-hidden="true" />
-                <Button variant="secondary" onClick={() => setToastVisible(true)}>{t('demo.showToast')}</Button>
+                <div data-ui="row">
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setFeedbackStatus(null);
+                      setToastVisible(true);
+                    }}
+                  >
+                    {t('demo.showToast')}
+                  </Button>
+                  {feedbackStatus && (
+                    <span data-ui="muted" data-testid="feedback-status">{feedbackStatus}</span>
+                  )}
+                </div>
               </div>
             </Card>
 
@@ -509,7 +624,14 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
                   onOpen={setViewerIndex}
                 />
                 {selection.active && (
-                  <p data-ui="muted">{t('gallery.selectedCount')}: {selection.selectedIds.length}</p>
+                  <div data-ui="row">
+                    <p data-ui="muted" data-testid="selection-count">{t('gallery.selectedCount')}: {selection.selectedIds.length}</p>
+                    {selection.selectedIds.length > 0 && (
+                      <Button variant="plain" size="compact" onClick={() => dispatchSelection({ type: 'clear' })}>
+                        {t('gallery.clear')}
+                      </Button>
+                    )}
+                  </div>
                 )}
                 <span id="component-photoviewer" className="component-anchor" aria-hidden="true" />
                 <span id="component-carousel" className="component-anchor" aria-hidden="true" />
@@ -535,15 +657,21 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
         cancelLabel={t('confirm.cancel')}
         confirmLabel={t('confirm.confirm')}
         destructive
-        onConfirm={() => setAlertOpen(false)}
+        onConfirm={() => {
+          setOverlayOutcome(t('confirm.confirm'));
+          setAlertOpen(false);
+        }}
       />
 
       <Toast
-        tone="success"
-        message={t('progress.toast')}
+        tone={feedbackTone}
+        message={toastMessage}
         visible={toastVisible}
         actionLabel={t('progress.undo')}
-        onAction={() => setToastVisible(false)}
+        onAction={() => {
+          setToastVisible(false);
+          setFeedbackStatus(t('progress.undone'));
+        }}
         onDismiss={() => setToastVisible(false)}
       />
 
@@ -552,8 +680,8 @@ export function ComponentDetails({ onOpenIntro, onOpenReference, dockRef, dockCo
         onClose={() => setActionOpen(false)}
         title={t('progress.actionSheet')}
         actions={[
-          { label: t('progress.action1'), onSelect: () => undefined },
-          { label: t('progress.action2'), onSelect: () => undefined, destructive: true },
+          { label: t('progress.action1'), onSelect: () => setOverlayOutcome(t('progress.action1')) },
+          { label: t('progress.action2'), onSelect: () => setOverlayOutcome(t('progress.action2')), destructive: true },
         ]}
       />
 

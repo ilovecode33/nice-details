@@ -17,6 +17,9 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "test:e2e:behavior": "playwright test -c e2e/playwright.config.ts --grep-invert @visual",
+    "test:e2e:update": "playwright test -c e2e/playwright.config.ts --update-snapshots",
     "format:md": "prettier --write \"**/*.md\" \".changeset/*.md\"",
     "lint:md": "markdownlint-cli2",
     "check:md": "prettier --check \"**/*.md\" \".changeset/*.md\" && bun run lint:md",
@@ -28,6 +31,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
+    "@playwright/test": "^1.65.1",
     "markdownlint-cli2": "^0.24.2",
     "prettier": "^3.10.1",
     "turbo": "^2.11.13",

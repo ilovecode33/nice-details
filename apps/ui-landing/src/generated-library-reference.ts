@@ -154,7 +154,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ActionSheet open={actionOpen} onClose={() => setActionOpen(false)} title={t('progress.actionSheet')} actions={[\n        { label: t('progress.action1'), onSelect: () => undefined },\n        { label: t('progress.action2'), onSelect: () => undefined, destructive: true },\n    ]}/>"
+    "example": "<ActionSheet open={actionOpen} onClose={() => setActionOpen(false)} title={t('progress.actionSheet')} actions={[\n        { label: t('progress.action1'), onSelect: () => setOverlayOutcome(t('progress.action1')) },\n        { label: t('progress.action2'), onSelect: () => setOverlayOutcome(t('progress.action2')), destructive: true },\n    ]}/>"
   },
   {
     "name": "ActivityIndicator",
@@ -300,7 +300,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<AlertDialog open={alertOpen} onClose={() => setAlertOpen(false)} title={t('confirm.title')} message={t('confirm.body')} cancelLabel={t('confirm.cancel')} confirmLabel={t('confirm.confirm')} destructive onConfirm={() => setAlertOpen(false)}/>"
+    "example": "<AlertDialog open={alertOpen} onClose={() => setAlertOpen(false)} title={t('confirm.title')} message={t('confirm.body')} cancelLabel={t('confirm.cancel')} confirmLabel={t('confirm.confirm')} destructive onConfirm={() => {\n        setOverlayOutcome(t('confirm.confirm'));\n        setAlertOpen(false);\n    }}/>"
   },
   {
     "name": "AspectImage",
@@ -568,7 +568,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Banner tone=\"info\" message={t('progress.banner')} onDismiss={() => setBannerVisible(false)}/>"
+    "example": "<Banner tone={feedbackTone} message={bannerMessage} actionLabel={t('progress.bannerAction')} onAction={() => {\n        setFeedbackStatus(null);\n        setToastVisible(true);\n    }} onDismiss={() => setBannerVisible(false)}/>"
   },
   {
     "name": "Button",
@@ -3643,7 +3643,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Toast tone=\"success\" message={t('progress.toast')} visible={toastVisible} actionLabel={t('progress.undo')} onAction={() => setToastVisible(false)} onDismiss={() => setToastVisible(false)}/>"
+    "example": "<Toast tone={feedbackTone} message={toastMessage} visible={toastVisible} actionLabel={t('progress.undo')} onAction={() => {\n        setToastVisible(false);\n        setFeedbackStatus(t('progress.undone'));\n    }} onDismiss={() => setToastVisible(false)}/>"
   },
   {
     "name": "UIFoundation",

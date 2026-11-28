@@ -12,3 +12,7 @@ packages/ui-swift/.build/
 
 # Wrangler local dev state
 .wrangler/
+
+# Playwright E2E artifacts
+e2e/test-results/
+e2e/playwright-report/
