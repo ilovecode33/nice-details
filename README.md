@@ -16,6 +16,7 @@ apps/
   ui-landing/    # @ilovecode33/ui-landing — internal component gallery for @ilovecode33/ui (port 3200)
 packages/
   ai-rules/      # @ilovecode33/ai-rules — private, unpublished workspace indexing AI rules as topic-based Markdown
+  app-updates/   # @ilovecode33/app-updates — deployment version checks, one-click update, and a shared service worker
   editor-core/   # @ilovecode33/editor-core — framework-agnostic Lexical SDK with a small typed controller
   photo-wall/    # @ilovecode33/photo-wall — seedable, procedural framed-photo layout generator and renderer
   state-machine/ # @ilovecode33/state-machine — minimal typed state machine shared by gesture and UI logic
@@ -60,8 +61,7 @@ are managed with Changesets, as described in [`RELEASING.md`](RELEASING.md).
 
 ## Workspaces, versions and READMEs
 
-All fourteen npm workspaces have a README, as does the Swift package. Versions below are the current
-ones.
+All npm workspaces have a README, as does the Swift package. Versions below are the current ones.
 
 | Workspace                                                        | Version | README                                |
 | ---------------------------------------------------------------- | ------- | ------------------------------------- |
@@ -71,6 +71,7 @@ ones.
 | [`@ilovecode33/okr-web`](apps/okr-web/README.md)                 | 0.1.0   | App                                   |
 | [`@ilovecode33/okr-realtime`](apps/okr-realtime/README.md)       | 0.1.0   | Worker                                |
 | [`@ilovecode33/ai-rules`](packages/ai-rules/README.md)           | 0.1.1   | Rule index                            |
+| [`@ilovecode33/app-updates`](packages/app-updates/README.md)     | 0.0.0   | Library                               |
 | [`@ilovecode33/editor-core`](packages/editor-core/README.md)     | 0.1.1   | SDK                                   |
 | [`@ilovecode33/okr-shared`](packages/okr-shared/README.md)       | 0.1.0   | Library                               |
 | [`@ilovecode33/persistence`](packages/persistence/README.md)     | 0.1.0   | Library                               |

@@ -1,8 +1,12 @@
+import { createRequire } from 'node:module';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
 import { SURFACES } from '@ilovecode33/ui-tokens';
 import { resolveAppVersion } from '../../scripts/resolve-app-version';
 
+const require = createRequire(import.meta.url);
+// The shared worker ships with the app-updates package; serve it at the root.
+const serviceWorker = require.resolve('@ilovecode33/app-updates/sw.js');
 const syncUrl = process.env.PUBLIC_SYNC_URL;
 const buildTime = new Date().toISOString();
 const version = resolveAppVersion(new URL('./package.json', import.meta.url));
@@ -68,6 +72,9 @@ export default defineConfig({
         head: true,
       },
     ],
+  },
+  output: {
+    copy: [{ from: serviceWorker }],
   },
   resolve: {
     aliasStrategy: 'prefer-alias',

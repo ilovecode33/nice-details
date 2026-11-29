@@ -21,23 +21,3 @@ export function isIOSSafari(): boolean {
   if (/iPad|iPhone|iPod/.test(navigator.userAgent)) return true;
   return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 }
-
-/**
- * Registers the production service worker so the second open can come from
- * cache. Development and browsers without service worker support are no-ops.
- */
-export function registerServiceWorker(): void {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-
-  const register = () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Registration failure is non-fatal: the app still works online.
-    });
-  };
-
-  if (document.readyState === 'complete') {
-    register();
-  } else {
-    window.addEventListener('load', register, { once: true });
-  }
-}

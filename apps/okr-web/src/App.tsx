@@ -45,6 +45,10 @@ import {
   Settings,
   Target,
 } from 'lucide-react';
+import {
+  isNewerVersion,
+  useAppUpdate,
+} from '@ilovecode33/app-updates';
 import { SyncStatus } from './components/SyncStatus';
 import { HelpPage } from './components/HelpPage';
 import { OpenSourceThanks } from './components/OpenSourceThanks';
@@ -71,7 +75,6 @@ const SyncPanel = lazy(() =>
 );
 import { LOCALES, LOCALE_NAMES, useOkrI18n } from './i18n';
 import { formatBuildTime } from './buildInfo';
-import { isNewerVersion, useAppUpdate } from './useAppUpdate';
 import { useInstallPrompt } from './useInstallPrompt';
 import { useThemeChrome } from './useThemeChrome';
 import { getOkrStorage, type OkrStorage, type StoredSyncRoom } from './storage';
@@ -123,7 +126,10 @@ export function App({ storage }: AppProps = {}) {
   const appBuild = import.meta.env.PUBLIC_BUILD_TIME;
   const buildTime = formatBuildTime(appBuild, intlLocale);
   const install = useInstallPrompt();
-  const appUpdate = useAppUpdate(appVersion, appBuild);
+  const appUpdate = useAppUpdate(appVersion, appBuild, {
+    // rstest leaves `import.meta.env.PROD` unset, so tests stay offline.
+    enabled: Boolean(import.meta.env.PROD),
+  });
   const [period, setPeriod] = useState(ALL_PERIODS);
   const [sort, setSort] = useState<ObjectiveSort>('updated');
   // undefined = closed, null = create a new objective, otherwise the one to edit.

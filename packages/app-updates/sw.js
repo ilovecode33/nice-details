@@ -1,14 +1,36 @@
-/* Cache-first static assets and stale-while-revalidate HTML shell so cold
-   opens from an installed Home Screen bookmark render immediately from cache
-   and refresh in the background. */
-const CACHE = 'okr-web-v2';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+/* Service worker for the app-updates package.
+ *
+ * Serve this file from the app root as `/sw.js` (copy it during the build) and
+ * register it with `registerServiceWorker()` from the package entry.
+ *
+ * Contract with the page helpers:
+ * - `?__version_check=<ts>` requests bypass the cache entirely, so an offline
+ *   version check fails instead of reporting cached markup as deployed.
+ * - `?__refresh=<ts>` is the one-shot update navigation from `updateNavigationUrl()`.
+ *   It is answered with network markup, and the cached shell is only rewritten
+ *   before that response settles, so the next open cannot race the rewrite.
+ * - Markup navigations are served from cache and revalidated in the background.
+ * - Hashed assets, icons, and the manifest are cache-first with a network fill.
+ */
+const CACHE = 'app-updates-shell-v1';
+const CACHE_PREFIX = 'app-updates-';
+const SHELL = ['/', '/index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      .then((cache) =>
+        Promise.all(
+          SHELL.map((url) =>
+            // Bypass the HTTP cache so a fresh worker cache cannot be seeded
+            // with old markup.
+            fetch(url, { cache: 'reload' })
+              .then((response) => (response.ok ? cache.put(url, response) : undefined))
+              .catch(() => undefined),
+          ),
+        ),
+      )
       .catch(() => undefined)
       .then(() => self.skipWaiting()),
   );
@@ -21,7 +43,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('okr-web-') && key !== CACHE)
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -58,30 +80,39 @@ self.addEventListener('fetch', (event) => {
       .catch(() => undefined);
   };
 
-  // Explicit refresh triggered right before reloading for an app update.
+  // Update navigation: answer with network markup and refresh the cached shell
+  // before the response settles, so the next open is never stale.
   if (url.searchParams.has('__refresh')) {
     event.respondWith(
-      fetch('/', { cache: 'no-store' }).then((response) => {
-        if (response.ok) {
-          event.waitUntil(
-            caches
-              .open(CACHE)
-              .then((cache) =>
-                Promise.all([
-                  cache.put('/', response.clone()),
-                  cache.put('/index.html', response.clone()),
-                ]),
-              )
-              .catch(() => undefined),
+      (async () => {
+        try {
+          const response = await fetch('/', { cache: 'no-store' });
+          if (response.ok) {
+            try {
+              const cache = await caches.open(CACHE);
+              await Promise.all([
+                cache.put('/', response.clone()),
+                cache.put('/index.html', response.clone()),
+              ]);
+            } catch {
+              // Serving the fresh markup still beats failing the update.
+            }
+          }
+          return response;
+        } catch {
+          // Offline: keep the last good shell instead of an error page.
+          return (
+            (await caches.match('/')) ??
+            (await caches.match('/index.html')) ??
+            Response.error()
           );
         }
-        return response;
-      }),
+      })(),
     );
     return;
   }
 
-  // HTML navigation: serve cached shell immediately and revalidate in background.
+  // Markup navigation: serve the cached shell immediately, revalidate after.
   if (request.mode === 'navigate') {
     const revalidate = () =>
       fetch(request, { cache: 'no-cache' })
