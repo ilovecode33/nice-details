@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0
+
+### Minor Changes
+
+- b8fbf27: Let the Stepper value be clicked to type a number directly (Enter or blur commits, Escape
+  cancels), and update the generated component reference.
+
+### Patch Changes
+
+- Updated dependencies [b8fbf27]
+  - @ilovecode33/ui-core@0.7.0
+  - @ilovecode33/ui-tokens@0.7.0
+  - @ilovecode33/ui-types@0.7.0
+
 ## 0.6.1
 
 ### Patch Changes

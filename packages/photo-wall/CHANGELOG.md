@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+### Patch Changes
+
+- b8fbf27: Keep library builds in place (`--no-clean`) so a build running next to a dev watcher does
+  not remove `dist` and break app module resolution.
+
 ## 0.3.0
 
 ### Minor Changes
