@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.8
+
+### Patch Changes
+
+- 017533b: Serve standalone ComponentReference views on real `/reference/<ComponentName>` client
+  routes, expand live previews across interactive and draggable UI components, and add a Playwright
+  component E2E and visual baseline suite.
+- Updated dependencies [017533b]
+- Updated dependencies [017533b]
+- Updated dependencies [017533b]
+  - @ilovecode33/ui@0.5.4
+  - @ilovecode33/ui-types@0.5.4
+
 ## 0.1.7
 
 ### Patch Changes

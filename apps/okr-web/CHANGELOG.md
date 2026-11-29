@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.5
+
+### Patch Changes
+
+- 017533b: Prevent horizontal overflow inside `Sheet` bodies and form controls, keep `Stepper` sized
+  to its content, and refine the `ObjectiveEditor` modal layout with grouped schedule fields,
+  collapsible key result cards showing detailed summaries, and a sticky action bar.
+- Updated dependencies [017533b]
+- Updated dependencies [017533b]
+- Updated dependencies [017533b]
+  - @ilovecode33/ui@0.5.4
+  - @ilovecode33/ui-tokens@0.5.4
+  - @ilovecode33/ui-types@0.5.4
+
 ## 0.8.4
 
 ### Patch Changes
