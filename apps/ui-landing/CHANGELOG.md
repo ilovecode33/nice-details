@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.11
+
+### Patch Changes
+
+- c8018c4: Attach `ui-landing.ilovecode33.fyi` as the production custom domain for
+  `@ilovecode33/ui-landing` with a proxied CNAME to `ilovecode33-ui.pages.dev`, and document the
+  setup.
+
 ## 0.1.10
 
 ### Patch Changes
