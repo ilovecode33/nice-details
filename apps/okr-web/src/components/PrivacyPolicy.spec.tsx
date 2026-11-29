@@ -14,8 +14,8 @@ describe('PrivacyPolicy', () => {
 
     const document = screen.getByLabelText('Privacy Policy');
     expect(document.getAttribute('aria-readonly')).toBe('true');
-    await waitFor(() => expect(document.textContent).toContain('Your data stays local'));
-    expect(document.textContent).toContain('AES-256-GCM');
+    await waitFor(() => expect(document.textContent).toContain('Information we store'));
+    expect(document.textContent).toContain('256-bit AES-GCM');
     expect(document.textContent).toContain('github.com/ilovecode33/nice-details');
   });
 });

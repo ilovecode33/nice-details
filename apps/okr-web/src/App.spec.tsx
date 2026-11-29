@@ -334,7 +334,7 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Help' })).toBeTruthy();
     expect(screen.getAllByText('A quick guide to My OKRs.').length).toBeGreaterThan(0);
     await waitFor(() =>
-      expect(screen.getByLabelText('Help').textContent).toContain('Get started'),
+      expect(screen.getByLabelText('Help').textContent).toContain('What an OKR is'),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 

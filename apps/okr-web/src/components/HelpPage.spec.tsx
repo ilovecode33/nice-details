@@ -14,7 +14,7 @@ describe('HelpPage', () => {
 
     const document = screen.getByLabelText('Help');
     expect(document.getAttribute('aria-readonly')).toBe('true');
-    await waitFor(() => expect(document.textContent).toContain('Get started'));
+    await waitFor(() => expect(document.textContent).toContain('What an OKR is'));
     expect(document.textContent).toContain('end-to-end encrypted');
   });
 });
