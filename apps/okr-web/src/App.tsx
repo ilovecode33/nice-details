@@ -50,9 +50,7 @@ import {
   useAppUpdate,
 } from '@ilovecode33/app-updates';
 import { SyncStatus } from './components/SyncStatus';
-import { HelpPage } from './components/HelpPage';
-import { OpenSourceThanks } from './components/OpenSourceThanks';
-import { PrivacyPolicy } from './components/PrivacyPolicy';
+import { DocumentPage } from './components/DocumentPage';
 import { WelcomePage } from './components/WelcomePage';
 import { acceptPrivacy, needsWelcome, type OnboardingRead } from './onboarding';
 import { runWhenIdle } from './idle';
@@ -184,7 +182,7 @@ export function App({ storage }: AppProps = {}) {
     );
   }, []);
 
-  useEffect(() => runWhenIdle(prefetchLazyViews), []);
+  useEffect(() => runWhenIdle(() => prefetchLazyViews(locale)), [locale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -844,9 +842,18 @@ export function App({ storage }: AppProps = {}) {
                 </>
               ) : (
                 <div className={styles.settingsSubpage}>
-                  {settingsView === 'privacy' && <PrivacyPolicy />}
-                  {settingsView === 'help' && <HelpPage />}
-                  {settingsView === 'openSource' && <OpenSourceThanks />}
+                  {settingsView === 'privacy' && (
+                    <DocumentPage kind="privacy" label={t('privacy.title')} />
+                  )}
+                  {settingsView === 'help' && (
+                    <DocumentPage kind="help" label={t('help.title')} />
+                  )}
+                  {settingsView === 'openSource' && (
+                    <DocumentPage
+                      kind="openSource"
+                      label={t('openSource.title')}
+                    />
+                  )}
                 </div>
               )}
             </div>

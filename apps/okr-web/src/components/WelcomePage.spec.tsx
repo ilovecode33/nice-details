@@ -14,11 +14,14 @@ function renderWelcome(onAccept = rs.fn()) {
 }
 
 describe('WelcomePage', () => {
-  test('introduces the app and embeds the privacy policy', () => {
+  test('introduces the app and embeds the privacy policy', async () => {
     renderWelcome();
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome to My OKRs' })).toBeTruthy();
-    expect(screen.getByLabelText('Privacy Policy').getAttribute('aria-readonly')).toBe('true');
     expect(screen.getByText(/No account — your OKRs live in this browser\./)).toBeTruthy();
+    // The policy is a lazy chunk, so it arrives after the first paint.
+    await waitFor(() =>
+      expect(screen.getByLabelText('Privacy Policy').getAttribute('aria-readonly')).toBe('true'),
+    );
   });
 
   test('requires explicit consent before getting started', async () => {

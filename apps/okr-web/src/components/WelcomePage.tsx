@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@ilovecode33/ui';
 import { useOkrI18n } from '../i18n';
-import { PrivacyPolicy } from './PrivacyPolicy';
+import { DocumentPage } from './DocumentPage';
 import styles from './WelcomePage.module.css';
 
 export interface WelcomePageProps {
@@ -42,7 +42,7 @@ export function WelcomePage({ onAccept }: WelcomePageProps) {
       </ul>
 
       <section className={styles.policy} aria-label={t('welcome.policyAria')}>
-        <PrivacyPolicy />
+        <DocumentPage kind="privacy" label={t('privacy.title')} />
       </section>
 
       <form

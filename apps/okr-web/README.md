@@ -35,8 +35,10 @@ Every component keeps its implementation, CSS Module, and spec together with the
 - `src/components/WelcomePage.tsx`, `.module.css`, `.spec.tsx` — first-run welcome + privacy consent
 - `src/components/ReadonlyDocument.tsx`, `.module.css`, `.spec.tsx` — lazy
   `@ilovecode33/editor-core` readonly renderer
-- `src/components/HelpPage.tsx`, `.module.css`, `.spec.tsx` — in-app help (Settings)
-- `src/components/OpenSourceThanks.tsx`, `.module.css`, `.spec.tsx` — open-source thanks (Settings)
+- `src/components/DocumentPage.tsx`, `.module.css`, `.spec.tsx` — in-app privacy, help, and
+  open-source documents (Settings), loaded on demand
+- `src/documents/<locale>/<document>.ts` / `src/useDocument.ts` — localized long-form copy as lazy
+  chunks, one per document and language
 - `src/onboarding.ts` / `src/onboarding.spec.ts` — versioned first-run onboarding + consent record
 - `src/idle.ts` / `src/prefetch.ts` — idle-time warm-up of lazy views, including editor-core
 - Update detection, the one-click refresh, and `/sw.js` come from `@ilovecode33/app-updates`
