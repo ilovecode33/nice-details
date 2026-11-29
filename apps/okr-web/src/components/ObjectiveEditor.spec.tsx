@@ -8,13 +8,36 @@ import { ObjectiveEditor } from './ObjectiveEditor';
 function renderEditor(
   onSave: (objective: Objective) => void = () => {},
   onClose: () => void = () => {},
+  objective: Objective | null = null,
 ) {
   return render(
     <UIFoundation dictionaries={DICTIONARIES}>
-      <ObjectiveEditor objective={null} onSave={onSave} onClose={onClose} />
+      <ObjectiveEditor objective={objective} onSave={onSave} onClose={onClose} />
     </UIFoundation>,
   );
 }
+
+const SAMPLE_OBJECTIVE: Objective = {
+  id: 'obj-1',
+  title: 'Run half marathon',
+  note: '',
+  period: '2026 Q4',
+  startDate: '2026-10-01',
+  endDate: '2026-12-31',
+  createdAt: '2026-10-01T00:00:00.000Z',
+  updatedAt: '2026-10-01T00:00:00.000Z',
+  keyResults: [
+    {
+      id: 'kr-1',
+      title: 'Save for new running shoes',
+      start: 0,
+      target: 500,
+      current: 320,
+      unit: 'currency',
+      weight: 4,
+    },
+  ],
+};
 
 describe('ObjectiveEditor', () => {
   test('requires a title before saving', () => {
@@ -62,5 +85,46 @@ describe('ObjectiveEditor', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test('starts existing key results collapsed with a detail summary and toggles expansion', () => {
+    renderEditor(rs.fn(), rs.fn(), SAMPLE_OBJECTIVE);
+
+    const toggle = screen.getByRole('button', { name: 'Expand key result 1' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('Save for new running shoes')).toBeTruthy();
+    expect(screen.getByText('64%')).toBeTruthy();
+    expect(screen.getByText('$0')).toBeTruthy();
+    expect(screen.getByText('$320')).toBeTruthy();
+    expect(screen.getByText('$500')).toBeTruthy();
+    expect(screen.getByText('Currency')).toBeTruthy();
+    expect(screen.getByText('4/10')).toBeTruthy();
+    expect(screen.queryByLabelText('Key result 1')).toBeNull();
+
+    fireEvent.click(toggle);
+    const collapseToggle = screen.getByRole('button', { name: 'Collapse key result 1' });
+    expect(collapseToggle.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.change(screen.getByLabelText('Key result 1'), {
+      target: { value: 'Save for marathon gear' },
+    });
+    fireEvent.change(screen.getByLabelText('Current'), { target: { value: '400' } });
+
+    fireEvent.click(collapseToggle);
+    expect(screen.getByText('Save for marathon gear')).toBeTruthy();
+    expect(screen.getByText('80%')).toBeTruthy();
+    expect(screen.getByText('$400')).toBeTruthy();
+  });
+
+  test('expands newly added key results automatically', () => {
+    renderEditor(rs.fn(), rs.fn(), SAMPLE_OBJECTIVE);
+
+    expect(screen.queryByLabelText('Key result 2')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add key result' }));
+
+    expect(screen.getByLabelText('Key result 2')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Collapse key result 2' }).getAttribute('aria-expanded'),
+    ).toBe('true');
   });
 });

@@ -1,5 +1,7 @@
 /* ── Directional deformation ──────────────────────────────────────────────── */
 .ui-deform {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   touch-action: none;
 }

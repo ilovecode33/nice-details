@@ -27,6 +27,7 @@
 .ui-sheet__panel {
   position: relative;
   width: 100%;
+  min-width: 0;
   max-height: 88vh;
   display: flex;
   flex-direction: column;
@@ -83,6 +84,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  min-width: 0;
   min-height: var(--touch);
   margin-bottom: var(--space-3);
   touch-action: none;
@@ -92,11 +94,15 @@
 
 .ui-sheet__head:active { cursor: grabbing; }
 
-.ui-sheet__head h2 { margin: 0; font-size: var(--text-lg); }
+.ui-sheet__head h2 { margin: 0; min-width: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
 
 .ui-sheet__body {
+  overflow-x: hidden;
   overflow-y: auto;
+  min-width: 0;
   min-height: 0;
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
   overscroll-behavior-y: contain;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
