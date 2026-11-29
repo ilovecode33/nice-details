@@ -6,7 +6,7 @@ import { createSampleState } from './sample';
 describe('createSampleState', () => {
   test('builds three dated objectives across two periods', () => {
     const state = createSampleState();
-    expect(state.version).toBe(1);
+    expect(state.version).toBe(2);
     expect(state.objectives.map((item) => item.id)).toEqual([
       'sample-running',
       'sample-reading',
@@ -27,14 +27,12 @@ describe('createSampleState', () => {
     }
   });
 
-  test('uses supported units and positive weights', () => {
-    const units = createSampleState().objectives.flatMap((item) =>
-      item.keyResults.map((kr) => kr.unit),
-    );
-    expect(new Set(units)).toEqual(new Set(['percent', 'number', 'currency']));
+  test('uses numeric values and positive weights', () => {
     for (const kr of createSampleState().objectives.flatMap((item) => item.keyResults)) {
+      expect(Number.isFinite(kr.current)).toBe(true);
       expect(kr.weight).toBeGreaterThan(0);
       expect(kr.updatedAt).toBeUndefined();
+      expect('unit' in kr).toBe(false);
     }
   });
 

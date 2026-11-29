@@ -1,7 +1,6 @@
 import { describe, expect, test } from '@rstest/core';
 import {
   DeletedItemsSchema,
-  KRUnitSchema,
   KeyResultSchema,
   OKRStateSchema,
   ObjectiveSchema,
@@ -20,7 +19,6 @@ function keyResult(overrides: Partial<KeyResult> = {}): KeyResult {
     start: 0,
     target: 100,
     current: 50,
-    unit: 'percent',
     weight: 5,
     ...overrides,
   };
@@ -42,18 +40,15 @@ function objective(overrides: Partial<Objective> = {}): Objective {
 }
 
 describe('domain schemas', () => {
-  test('accepts only supported key result units', () => {
-    expect(KRUnitSchema.parse('percent')).toBe('percent');
-    expect(KRUnitSchema.parse('number')).toBe('number');
-    expect(KRUnitSchema.parse('currency')).toBe('currency');
-    expect(KRUnitSchema.safeParse('points').success).toBe(false);
+  test('keeps key result values numeric without a unit field', () => {
+    expect(KeyResultSchema.safeParse(keyResult()).success).toBe(true);
+    expect(
+      KeyResultSchema.safeParse({ ...keyResult(), current: 'eight' }).success,
+    ).toBe(false);
   });
 
   test('validates key results but preserves unknown fields', () => {
     expect(KeyResultSchema.safeParse(keyResult()).success).toBe(true);
-    expect(
-      KeyResultSchema.safeParse(keyResult({ unit: 'points' as KeyResult['unit'] })).success,
-    ).toBe(false);
     const { current: _current, ...missing } = keyResult();
     expect(KeyResultSchema.safeParse(missing).success).toBe(false);
     expect(KeyResultSchema.parse({ ...keyResult(), extra: 'kept' })).toMatchObject({
@@ -105,9 +100,9 @@ describe('domain schemas', () => {
 
   test('pins the storage version and legacy document shape', () => {
     expect(STORAGE_KEY).toBe('okr-web.state.v1');
-    const state = { version: 1, objectives: [objective()] };
+    const state = { version: 2, objectives: [objective()] };
     expect(OKRStateSchema.safeParse(state).success).toBe(true);
-    expect(OKRStateSchema.safeParse({ ...state, version: 2 }).success).toBe(false);
+    expect(OKRStateSchema.safeParse({ ...state, version: 1 }).success).toBe(false);
     expect(
       OKRStateSchema.safeParse({
         ...state,
@@ -117,7 +112,7 @@ describe('domain schemas', () => {
     ).toBe(true);
     expect(StoredOKRStateSchema.safeParse(state).success).toBe(true);
     const legacy = {
-      version: 1,
+      version: 2,
       objectives: [{ ...objective(), startDate: undefined, endDate: undefined }],
     };
     expect(OKRStateSchema.safeParse(legacy).success).toBe(false);

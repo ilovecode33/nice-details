@@ -47,7 +47,7 @@ async function openPage(name: 'Dashboard' | 'OKRs' | 'Settings') {
 function activeState(): OKRState {
   const today = todayIso();
   return {
-    version: 1,
+    version: 2,
     objectives: [
       {
         id: 'active',
@@ -63,7 +63,6 @@ function activeState(): OKRState {
             start: 0,
             target: 10,
             current: 5,
-            unit: 'number',
             weight: 5,
           },
         ],
@@ -273,7 +272,7 @@ describe('App', () => {
     };
     renderApp({
       ...createTestStorage(),
-      load: async () => ({ version: 1, objectives: [spanning] }),
+      load: async () => ({ version: 2, objectives: [spanning] }),
       loadView: async () => ({ period: '2027 Q1', sort: 'updated' }),
     });
 

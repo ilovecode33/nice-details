@@ -109,9 +109,8 @@ describe('period helpers', () => {
   });
 
   test('formats values with the requested locale', () => {
-    expect(formatValue('percent', 68)).toBe('68%');
-    expect(formatValue('number', 1200, 'de-DE')).toBe('1.200');
-    expect(formatValue('currency', 320)).toBe('$320');
+    expect(formatValue(1200, 'de-DE')).toBe('1.200');
+    expect(formatValue(68)).toBe('68');
   });
 
   test('counts down by days and elapsed percent', () => {
@@ -194,7 +193,7 @@ describe('periodProgress edge cases', () => {
 describe('normalizeState', () => {
   test('expands a quarter label into dates', () => {
     const state = normalizeState({
-      version: 1,
+      version: 2,
       objectives: [
         {
           id: 'legacy',
@@ -215,7 +214,7 @@ describe('normalizeState', () => {
 
   test('falls back to createdAt plus two months for unknown labels', () => {
     const state = normalizeState({
-      version: 1,
+      version: 2,
       objectives: [
         {
           id: 'legacy',

@@ -98,7 +98,6 @@ function sameKeyResult(left: KeyResult, right: KeyResult): boolean {
     left.start === right.start &&
     left.target === right.target &&
     left.current === right.current &&
-    left.unit === right.unit &&
     left.weight === right.weight
   );
 }

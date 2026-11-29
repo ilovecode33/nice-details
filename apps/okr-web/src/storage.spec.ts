@@ -97,7 +97,7 @@ describe('openOkrStorage', () => {
 
   test('refuses to load a document from a newer app version', async () => {
     const name = uniqueName();
-    const future = { version: 2, objectives: [] };
+    const future = { version: 3, objectives: [] };
     await seed(name, { current: future });
 
     const storage = await openOkrStorage(name);
