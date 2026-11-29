@@ -1441,7 +1441,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "parameters": [
       {
         "name": "options",
-        "type": "{ position?: \"top\" | \"bottom\" | \"leading\"; label?: string; className?: string; collapsible?: boolean; collapsed?: boolean; onCollapsedChange?: (collapsed: boolean) => void; collapseLabel?: string; expandLabel?: string; deform?: boolean; children: ReactNode; }",
+        "type": "{ position?: \"top\" | \"bottom\" | \"leading\"; label?: string; className?: string; collapsible?: boolean; collapsed?: boolean; onCollapsedChange?: (collapsed: boolean) => void; collapseLabel?: string; expandLabel?: string; deform?: boolean; surfaceStyle?: CSSProperties; glowPulse?: number; children: ReactNode; }",
         "optional": false,
         "description": "",
         "options": [
@@ -1498,6 +1498,18 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "type": "boolean | undefined",
             "optional": true,
             "description": ""
+          },
+          {
+            "name": "surfaceStyle",
+            "type": "CSSProperties | undefined",
+            "optional": true,
+            "description": "Overrides the generated deform style on the surface (external gesture owner)."
+          },
+          {
+            "name": "glowPulse",
+            "type": "number | undefined",
+            "optional": true,
+            "description": "Renders the press bloom from a gesture owned elsewhere."
           },
           {
             "name": "children",
@@ -1562,6 +1574,18 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "type": "boolean | undefined",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "surfaceStyle",
+        "type": "CSSProperties | undefined",
+        "optional": true,
+        "description": "Overrides the generated deform style on the surface (external gesture owner)."
+      },
+      {
+        "name": "glowPulse",
+        "type": "number | undefined",
+        "optional": true,
+        "description": "Renders the press bloom from a gesture owned elsewhere."
       },
       {
         "name": "children",
@@ -3881,7 +3905,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "name": "useSegmentPillDrag",
     "kind": "hook",
     "description": "Shared pointer-drag engine for a sliding \"pill\" over a row of equal-or-mixed\nwidth options. It measures each `[data-index]` item inside `trackRef`, tracks\nthe weighted drag offset on a dedicated inner shift layer, re-bases the\npost-release settle against the new seat (so releasing at a boundary never\njumps or rebounds), and composes with `useDeform` for stretch/glow feedback.\n\nRender the returned refs/styles on three nested elements:\n`trackRef` → outer scroll/layout row, `thumbRef` → absolutely positioned\nseat, `shiftRef` → the visible pill carrying the drag offset.",
-    "returnType": "{ trackRef: RefObject<HTMLDivElement | null>; thumbRef: RefObject<HTMLDivElement | null>; shiftRef: RefObject<HTMLDivElement | null>; slots: { left: number; width: number; top?: number | undefined; height?: number | undefined; }[] | null; geometry: { left: number; width: number; top?: number | undefined; height?: number | undefined; }; activeIndex: number; highlightedIndex: number; dragging: boolean; settling: boolean; hoveredIndex: number | null; setHoveredIndex: Dispatch<SetStateAction<number | null>>; glow: { x: number; y: number; held: boolean; }; handlers: { onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void; }; thumbStyle: CSSProperties; shiftStyle: CSSProperties; }",
+    "returnType": "{ trackRef: RefObject<HTMLDivElement | null>; thumbRef: RefObject<HTMLDivElement | null>; shiftRef: RefObject<HTMLDivElement | null>; slots: { left: number; width: number; top?: number | undefined; height?: number | undefined; }[] | null; geometry: { left: number; width: number; top?: number | undefined; height?: number | undefined; }; activeIndex: number; highlightedIndex: number; dragging: boolean; settling: boolean; hoveredIndex: number | null; setHoveredIndex: Dispatch<SetStateAction<number | null>>; glow: { x: number; y: number; held: boolean; }; handlers: { onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void; }; thumbStyle: CSSProperties; shiftStyle: CSSProperties; surfaceStyle: CSSProperties; pulse: number; }",
     "parameters": [
       {
         "name": "options",
@@ -3926,6 +3950,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "description": "Disables the elastic deform feedback (still allows selection)."
           },
           {
+            "name": "deformTarget",
+            "type": "\"pill\" | \"surface\" | undefined",
+            "optional": true,
+            "description": "Where the elastic deformation renders: the dragged pill (default) or the\nsurrounding bar surface. Bars use `surface` so the whole footer deforms\nwhile the pill only slides."
+          },
+          {
             "name": "feel",
             "type": "{ slotRadius?: number | undefined; deadZone?: number | undefined; breakaway?: number | undefined; magnetStrength?: number | undefined; } | undefined",
             "optional": true,
@@ -3935,7 +3965,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": "const pill = useSegmentPillDrag({\n    values: items.map((item) => item.id),\n    value: activeId ?? items[0]?.id ?? '',\n    onChange: (id) => onSelect?.(id),\n    deform,\n    layoutKey: collapsed,\n});"
+    "example": "const pill = useSegmentPillDrag({\n    values: items.map((item) => item.id),\n    value: activeId ?? items[0]?.id ?? '',\n    onChange: (id) => onSelect?.(id),\n    deform,\n    deformTarget: 'surface',\n    layoutKey: collapsed,\n});"
   },
   {
     "name": "useSelectionMode",

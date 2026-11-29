@@ -24,13 +24,14 @@ rules for developers and agents, not user-facing copy.
 
 ### 02 · UI & Component Standards
 
-| Rule                                                                         | Scope                                                                     |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [01 · Floating surfaces and gesture feedback](02-ui/01-floating-surfaces.md) | Glass material, halos/portals, drag deformation, gesture & sheet rules    |
-| [02 · Component entry criteria](02-ui/02-component-entry.md)                 | What must be true before any new component is merged                      |
-| [03 · Release exit criteria](02-ui/03-release-exit.md)                       | Pre-release / pre-merge accessibility, viewport, motion, and build checks |
-| [04 · Deprecation and removal](02-ui/04-deprecation.md)                      | When to deprecate or remove shared packages, components, or APIs          |
-| [05 · PR checklist](02-ui/05-pr-checklist.md)                                | Copyable checklist for UI PRs across apps and libraries                   |
+| Rule                                                                         | Scope                                                                       |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [01 · Floating surfaces and gesture feedback](02-ui/01-floating-surfaces.md) | Glass material, halos/portals, drag deformation, gesture & sheet rules      |
+| [02 · Component entry criteria](02-ui/02-component-entry.md)                 | What must be true before any new component is merged                        |
+| [03 · Release exit criteria](02-ui/03-release-exit.md)                       | Pre-release / pre-merge accessibility, viewport, motion, and build checks   |
+| [04 · Deprecation and removal](02-ui/04-deprecation.md)                      | When to deprecate or remove shared packages, components, or APIs            |
+| [05 · PR checklist](02-ui/05-pr-checklist.md)                                | Copyable checklist for UI PRs across apps and libraries                     |
+| [06 · Drag deformation](02-ui/06-drag-deformation.md)                        | Vocabulary and contract for elastic drag deformation, bloom, and pill slide |
 
 ### 03 · Architecture & Packages
 

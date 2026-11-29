@@ -110,7 +110,22 @@ test.describe('Reference navigation & feedback', () => {
       });
     expect(shiftTx).toBeGreaterThan(5);
 
+    // The bar deforms like a Deformable surface: a transform plus a press bloom.
+    // The pill keeps sliding through the same gesture.
+    const surfaceTransform = () =>
+      dockBar.evaluate((el) => getComputedStyle(el).transform);
+    await expect.poll(surfaceTransform).not.toBe('none');
+    await expect(dockBar.locator('[class*="ui-glow"]')).toHaveCount(1);
+    await expect
+      .poll(() =>
+        dockBar
+          .locator('[data-ui="dock__thumb"]')
+          .evaluate((el) => getComputedStyle(el).transform),
+      )
+      .toBe('none');
+
     await page.mouse.up();
+    await expect.poll(surfaceTransform).toBe('none');
     await expect(dockBar.getByRole('button', { name: targetName })).toHaveAttribute(
       'data-active',
       'true',
