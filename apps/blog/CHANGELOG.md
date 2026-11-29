@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+### Patch Changes
+
+- 23152e1: Resolve `/services` links per environment: keep `blog` pointing to `/`, link PR previews
+  to matching `pr-<N>.*.pages.dev` deployments via hostname or `PUBLIC_PR_NUMBER`, and hide apps
+  that have no production deployment when running in production.
+
 ## 0.2.0
 
 ### Minor Changes
