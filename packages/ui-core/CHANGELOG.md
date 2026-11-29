@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4
+
+### Patch Changes
+
+- @ilovecode33/ui-types@0.5.4
+
 ## 0.5.3
 
 ### Patch Changes

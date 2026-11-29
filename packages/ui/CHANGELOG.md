@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.4
+
+### Patch Changes
+
+- 017533b: Remove the decorative leading `✦` glyph from `AccentSwitcher` since each option already
+  displays its color swatch.
+- 017533b: Fix `DockNavigation` link dragging and post-release flicker:
+
+  - Disable native HTML5 link dragging (`draggable={false}` and `dragstart` prevention) on
+    `DockNavigation` anchor items so mouse-dragging switches routes instead of dragging the URL.
+  - Hold an optimistic target seat in `useSegmentPillDrag` while a controlled host commits the new
+    `value` (such as React Router's `startTransition`), preventing a 1-frame snap back to the start
+    slot on release.
+
+- 017533b: Prevent horizontal overflow inside `Sheet` bodies and form controls, keep `Stepper` sized
+  to its content, and refine the `ObjectiveEditor` modal layout with grouped schedule fields,
+  collapsible key result cards showing detailed summaries, and a sticky action bar.
+- @ilovecode33/ui-core@0.5.4
+  - @ilovecode33/ui-tokens@0.5.4
+  - @ilovecode33/ui-types@0.5.4
+
 ## 0.5.3
 
 ### Patch Changes

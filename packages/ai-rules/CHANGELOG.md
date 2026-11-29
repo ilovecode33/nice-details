@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6
+
+### Patch Changes
+
+- 017533b: Add `packages/ai-rules/changesets.md` requiring a matching `.changeset/*.md` file before
+  every commit that modifies a workspace, and link it from `AGENTS.md`, `README.md`,
+  `git-workflow.md`, and the rule index.
+
 ## 0.1.5
 
 ### Patch Changes
