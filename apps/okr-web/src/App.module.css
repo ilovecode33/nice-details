@@ -248,6 +248,12 @@ section.settingsCard {
   overflow: visible;
 }
 
+/* An open Select must paint above the floating dock and the following cards. */
+.settingsCard:has([aria-expanded='true']) {
+  position: relative;
+  z-index: 500;
+}
+
 .settings {
   display: flex;
   flex-direction: column;

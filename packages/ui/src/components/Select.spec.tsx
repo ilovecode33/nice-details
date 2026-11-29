@@ -174,6 +174,31 @@ describe('Select', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
+  test('a click near the bottom of the viewport opens upward', () => {
+    renderSelect();
+    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const original = trigger.getBoundingClientRect;
+    trigger.getBoundingClientRect = () =>
+      ({
+        top: 700,
+        bottom: 748,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 48,
+        x: 0,
+        y: 700,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    fireEvent.click(trigger);
+    expect(screen.getByRole('listbox')).toHaveAttribute(
+      'data-ui',
+      'select__menu select__menu--up',
+    );
+    trigger.getBoundingClientRect = original;
+  });
+
   test('ArrowUp opens upward and ArrowDown opens downward', () => {
     renderSelect();
     const trigger = screen.getByRole('combobox', { name: 'Fruit' });
