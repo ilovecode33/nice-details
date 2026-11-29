@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2
+
+### Patch Changes
+
+- d753869: Resolve `PUBLIC_APP_VERSION` at build time via a non-mutating Changesets dry-run
+  (`changeset status --output`), and deploy production pushes to `main` directly without waiting for
+  `release.yml` to merge the version-bump PR.
+
 ## 0.2.1
 
 ### Patch Changes
