@@ -43,6 +43,8 @@ bunx turbo run dev --filter=@ilovecode33/ui-landing...  # component gallery — 
 bunx turbo run dev --filter=@ilovecode33/okr-web...     # personal OKRs — port 3201
 bunx turbo run typecheck build                          # typecheck + topological build, cached in .turbo
 bunx turbo run test                                     # all packages that define a test task
+bun run test:coverage                                   # tests with coverage + baseline gate
+bun run coverage:update                                 # regenerate floors after intentional gains
 bun run format:md                                       # format all Markdown documents
 bun run check:md                                        # check Prettier formatting and Markdown lint
 bun run changeset                                      # author a changeset interactively
@@ -51,8 +53,10 @@ bun run version:packages                               # consume changesets, bum
 ```
 
 `bun run typecheck`, `bun run build`, `bun run test` and `bun run clean` are top-level Turbo
-aliases; see [`turbo.json`](turbo.json) for task wiring. Versioning and changelogs are managed with
-Changesets, as described in [`RELEASING.md`](RELEASING.md).
+aliases; see [`turbo.json`](turbo.json) for task wiring. `bun run test:coverage` adds V8 coverage
+collection and checks every workspace and the system total against the floors in
+[`coverage-baseline.json`](coverage-baseline.json); CI runs the same gate. Versioning and changelogs
+are managed with Changesets, as described in [`RELEASING.md`](RELEASING.md).
 
 ## Workspaces, versions and READMEs
 

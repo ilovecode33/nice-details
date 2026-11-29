@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@rstest/core';
+import { afterEach, describe, expect, rs, test } from '@rstest/core';
 import {
   addMonths,
   collectPeriods,
@@ -11,7 +11,13 @@ import {
   quarterOrder,
   quarterRange,
   quarterSpan,
+  toDateOnly,
+  todayIso,
 } from './index';
+
+afterEach(() => {
+  rs.useRealTimers();
+});
 
 describe('period helpers', () => {
   test('adds calendar months and clamps month-end dates', () => {
@@ -25,6 +31,8 @@ describe('period helpers', () => {
     expect(quarterLabel('2026-11-28T09:00:00.000Z')).toBe('2026 Q4');
     expect(quarterLabel('2027-01-31')).toBe('2027 Q1');
     expect(quarterLabel('not a date')).toBe('');
+    expect(quarterLabel('2026-13-01')).toBe('');
+    expect(quarterLabel('2026-11-00')).toBe('');
   });
 
   test('orders quarters for sorting', () => {
@@ -131,6 +139,55 @@ describe('period helpers', () => {
       endDate: '2026-03-31',
     });
     expect(quarterRange('Autumn')).toBeNull();
+  });
+});
+
+describe('date primitives', () => {
+  test('extracts date-only strings from timestamps, Date objects, and invalid values', () => {
+    expect(toDateOnly('2026-11-28T09:00:00.000Z')).toBe('2026-11-28');
+    expect(toDateOnly(new Date(2026, 10, 28))).toBe('2026-11-28');
+    expect(toDateOnly('not a date')).toBe('');
+  });
+
+  test('reports today in local calendar dates', () => {
+    rs.useFakeTimers();
+    rs.setSystemTime(new Date(2026, 10, 29, 12));
+    expect(todayIso()).toBe('2026-11-29');
+  });
+
+  test('leaves invalid dates alone and supports negative month offsets', () => {
+    expect(addMonths('not a date', 2)).toBe('not a date');
+    expect(addMonths('2026-01-31', -1)).toBe('2025-12-31');
+  });
+
+  test('accepts lowercase quarter labels and whitespace', () => {
+    expect(quarterOrder(' 2026 q4 ')).toBe(2026 * 4 + 3);
+    expect(quarterLabel('2026-11-01')).toBe('2026 Q4');
+  });
+});
+
+describe('periodProgress edge cases', () => {
+  const ended = { status: 'ended', daysLeft: 0, percent: 100 };
+
+  test('treats missing or invalid windows as ended', () => {
+    expect(periodProgress(undefined, '2026-12-31', '2026-11-27')).toEqual(ended);
+    expect(periodProgress('2026-11-01', undefined, '2026-11-27')).toEqual(ended);
+    expect(periodProgress('bad', '2026-12-31', '2026-11-27')).toEqual(ended);
+    expect(periodProgress('2026-11-01', 'bad', '2026-11-27')).toEqual(ended);
+    expect(periodProgress('2026-12-31', '2026-01-01', '2026-11-27')).toEqual(ended);
+    expect(periodProgress('2026-11-01', '2026-12-01', 'bad')).toEqual(ended);
+  });
+
+  test('is complete on the single day of a zero-length window', () => {
+    expect(
+      periodProgress('2026-11-27', '2026-11-27', new Date(2026, 10, 27)),
+    ).toEqual({ status: 'active', daysLeft: 0, percent: 100 });
+  });
+
+  test('accepts a Date as the current time', () => {
+    expect(
+      periodProgress('2026-11-01', '2026-12-01', new Date(2026, 10, 16)),
+    ).toEqual({ status: 'active', daysLeft: 15, percent: 50 });
   });
 });
 

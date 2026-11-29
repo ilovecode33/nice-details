@@ -212,6 +212,110 @@ describe('mergeStates', () => {
   });
 });
 
+describe('merge tie-breaking and tombstones', () => {
+  test('breaks objective metadata ties deterministically by content', () => {
+    const alpha = objective('a', '2026-11-21T00:00:00.000Z', { title: 'Alpha' });
+    const zebra = objective('a', '2026-11-21T00:00:00.000Z', { title: 'Zebra' });
+
+    expect(mergeStates(state([alpha]), state([zebra])).objectives[0]?.title).toBe('Zebra');
+    expect(mergeStates(state([zebra]), state([alpha])).objectives[0]?.title).toBe('Zebra');
+  });
+
+  test('breaks profile ties deterministically by content', () => {
+    const alpha = {
+      ...state([]),
+      profile: { name: 'Alpha', updatedAt: '2026-11-28T00:00:00.000Z' },
+    };
+    const zebra = {
+      ...state([]),
+      profile: { name: 'Zebra', updatedAt: '2026-11-28T00:00:00.000Z' },
+    };
+
+    expect(mergeStates(alpha, zebra).profile).toEqual(zebra.profile);
+    expect(mergeStates(zebra, alpha).profile).toEqual(zebra.profile);
+  });
+
+  test('sorts key results found only on the older side by id', () => {
+    const local = state([
+      objective('a', '2026-11-22T00:00:00.000Z'),
+    ]);
+    const remote = state([
+      objective('a', '2026-11-20T00:00:00.000Z', {
+        keyResults: [
+          keyResult('z', 10, '2026-11-20T00:00:00.000Z'),
+          keyResult('b', 20, '2026-11-20T00:00:00.000Z'),
+        ],
+      }),
+    ]);
+    expect(
+      mergeStates(local, remote).objectives[0]?.keyResults.map((item) => item.id),
+    ).toEqual(['b', 'z']);
+  });
+
+  test('a tombstone on a one-sided objective removes it and its key results', () => {
+    const deleted: OKRState = {
+      ...state([
+        objective('a', '2026-11-20T00:00:00.000Z', {
+          keyResults: [{ ...keyResult('kr', 10, '2026-11-20T00:00:00.000Z'), updatedAt: undefined }],
+        }),
+        objective('b', '2026-11-20T00:00:00.000Z'),
+      ]),
+      deleted: {
+        objectives: { b: '2026-11-22T00:00:00.000Z' },
+        keyResults: { 'a/kr': '2026-11-22T00:00:00.000Z' },
+      },
+    };
+
+    const merged = mergeStates(deleted, state([]));
+    expect(merged.objectives.map((item) => item.id)).toEqual(['a']);
+    expect(merged.objectives[0]?.keyResults).toEqual([]);
+    expect(merged.deleted).toEqual(deleted.deleted);
+  });
+
+  test('keeps one copy of duplicate key result ids', () => {
+    const duplicated = objective('a', '2026-11-21T00:00:00.000Z', {
+      keyResults: [
+        keyResult('same', 10, '2026-11-20T00:00:00.000Z'),
+        keyResult('same', 90, '2026-11-20T00:00:00.000Z'),
+      ],
+    });
+    const counterpart = state([objective('a', '2026-11-20T00:00:00.000Z')]);
+    expect(
+      mergeStates(state([duplicated]), counterpart).objectives[0]?.keyResults,
+    ).toHaveLength(1);
+  });
+
+  test('a newer tombstone removes an objective present on both sides', () => {
+    const withTombstone = {
+      ...state([objective('a', '2026-11-20T00:00:00.000Z')]),
+      deleted: { objectives: { a: '2026-11-22T00:00:00.000Z' } },
+    };
+    const other = state([objective('a', '2026-11-21T00:00:00.000Z')]);
+    expect(mergeStates(withTombstone, other).objectives).toEqual([]);
+    expect(mergeStates(other, withTombstone).objectives).toEqual([]);
+  });
+
+  test('orders merged objectives by creation date, then id', () => {
+    const older = objective('z', '2026-11-20T00:00:00.000Z', {
+      createdAt: '2026-10-01T00:00:00.000Z',
+    });
+    const newer = objective('b', '2026-11-20T00:00:00.000Z', {
+      createdAt: '2026-10-05T00:00:00.000Z',
+    });
+    expect(
+      mergeStates(state([newer, older]), state([])).objectives.map((item) => item.id),
+    ).toEqual(['z', 'b']);
+  });
+});
+
+describe('canonicalJson', () => {
+  test('sorts nested object keys and keeps array order', () => {
+    expect(
+      canonicalJson({ b: [{ z: 1, a: 2 }], a: { d: 4, c: 3 } }),
+    ).toBe('{"a":{"c":3,"d":4},"b":[{"a":2,"z":1}]}');
+  });
+});
+
 describe('delete helpers', () => {
   test('deleteObjective removes the objective and records a tombstone', () => {
     const next = deleteObjective(
