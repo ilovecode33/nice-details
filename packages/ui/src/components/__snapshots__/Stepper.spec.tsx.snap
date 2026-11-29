@@ -15,12 +15,13 @@ exports[`Stepper > matches its structural snapshot 1`] = `
       >
         −
       </button>
-      <output
-        aria-live="polite"
+      <button
+        aria-label="Quantity: 3"
         class="src-components-Stepper-module__ui-stepper__value-Uz_ob2"
+        type="button"
       >
         3
-      </output>
+      </button>
       <button
         aria-label="Increase Quantity"
         class="src-components-Stepper-module__ui-stepper__button-YbG_Fs"

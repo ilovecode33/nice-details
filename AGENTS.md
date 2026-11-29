@@ -89,7 +89,9 @@ Reference:
   dependencies first (`dependsOn: ["^build"]`) and then runs their `build --watch` tasks alongside
   the app, so use the dependency-aware filter:
   `bunx turbo run dev --filter=@ilovecode33/okr-web...`. Library edits are picked up after the watch
-  rebuild writes `dist`.
+  rebuild writes `dist`. Library `build` scripts pass `--no-clean`: a clean build removes `dist`
+  while a dev watcher is reading it, which makes apps fail module resolution until the dev server is
+  restarted. Rebuilding in place keeps dev servers and CI builds safe to run at the same time.
 - TypeScript 7 removes `baseUrl`; write `paths` relative to the tsconfig file and declare `*.css` /
   `*.module.css` in an `env.d.ts` or `css-modules.d.ts` for every side-effect CSS import.
 - `@ilovecode33/ui` builds in bundleless mode: component CSS Modules stay attached to their

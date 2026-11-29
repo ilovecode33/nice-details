@@ -41,20 +41,3 @@
   flex: 0 0 auto;
 }
 
-/* Element + class keeps this ahead of the library input rule. */
-input.input,
-textarea.input {
-  min-height: var(--touch);
-  font-size: var(--text-lg);
-}
-
-.input {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.input::placeholder {
-  color: var(--text-faint);
-}

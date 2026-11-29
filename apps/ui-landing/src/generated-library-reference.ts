@@ -3119,7 +3119,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "Stepper",
     "kind": "component",
-    "description": "Numeric stepper with decrement/increment buttons and a polite live output.\nControlled via `value`/`onChange`; steps are clamped to `min`/`max` (0-99 by\ndefault) and buttons disable at the bounds. `label`, `decreaseLabel` and\n`increaseLabel` are supplied by props and default to English.",
+    "description": "Numeric stepper with decrement/increment buttons and a tappable value that\nturns into a number input for direct entry. Controlled via `value`/`onChange`;\nsteps are clamped to `min`/`max` (0-99 by default) and buttons disable at the\nbounds. Enter or blur commits, Escape cancels. `label`, `decreaseLabel` and\n`increaseLabel` are supplied by props and default to English.",
     "returnType": "JSX.Element",
     "parameters": [
       {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, NumberField, Stepper } from '@ilovecode33/ui';
+import { Button, Stepper } from '@ilovecode33/ui';
 import {
   clamp,
   formatValue,
@@ -69,13 +69,6 @@ export function KeyResultRow({
           label={t('kr.valueLabel', { title: kr.title })}
           decreaseLabel={t('common.decrease')}
           increaseLabel={t('common.increase')}
-        />
-        <NumberField
-          className={styles.input}
-          value={draft}
-          step={step}
-          onChange={(event) => setDraft(event.target.value)}
-          aria-label={t('kr.currentValueLabel', { title: kr.title })}
         />
         <Button size="compact" onClick={save} disabled={!valid}>
           {t('common.save')}

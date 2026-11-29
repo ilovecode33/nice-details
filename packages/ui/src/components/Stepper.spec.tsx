@@ -15,6 +15,42 @@ describe('Stepper', () => {
     expect(screen.getByRole('button', { name: 'Increase Quantity' })).toBeDisabled();
   });
 
+  test('commits a directly typed value and clamps it to the bounds', () => {
+    let changed: number | undefined;
+    render(
+      <Stepper
+        label="Quantity"
+        value={3}
+        min={1}
+        max={5}
+        onChange={(value) => (changed = value)}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quantity: 3' }));
+    const input = screen.getByRole('spinbutton', { name: 'Quantity' });
+    fireEvent.change(input, { target: { value: '9' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(changed).toBe(5);
+    expect(screen.getByRole('button', { name: 'Quantity: 3' })).toBeTruthy();
+  });
+
+  test('Escape cancels a direct edit', () => {
+    let changed: number | undefined;
+    render(
+      <Stepper label="Quantity" value={3} onChange={(value) => (changed = value)} />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quantity: 3' }));
+    const input = screen.getByRole('spinbutton', { name: 'Quantity' });
+    fireEvent.change(input, { target: { value: '4' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+
+    expect(changed).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Quantity: 3' })).toBeTruthy();
+  });
+
   test('matches its structural snapshot', () => {
     expectComponentSnapshot(<Stepper label="Quantity" value={3} onChange={snapNoop} />);
   });

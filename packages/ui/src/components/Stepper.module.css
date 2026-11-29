@@ -8,7 +8,23 @@
 
 .ui-stepper__button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.ui-stepper__value {
-  min-width: 44px; text-align: center;
-  font-variant-numeric: tabular-nums; font-weight: 650; color: var(--accent);
+.ui-stepper__value,
+.ui-stepper__input {
+  width: 60px; min-width: 60px; min-height: var(--touch);
+  border: 0; padding: 0 var(--space-2);
+  background: var(--bg-elevated-2); color: var(--accent);
+  font: inherit; font-variant-numeric: tabular-nums; font-weight: 650;
+  text-align: center;
 }
+
+.ui-stepper__value { cursor: text; }
+
+.ui-stepper__input {
+  outline: none;
+  appearance: textfield;
+}
+
+.ui-stepper__input::-webkit-inner-spin-button,
+.ui-stepper__input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+.ui-stepper__input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
