@@ -26,6 +26,7 @@ export function KeyResultRow({
   const parsed = Number(draft);
   const valid = draft.trim() !== '' && Number.isFinite(parsed);
   const percent = Math.round(keyResultProgress(kr) * 100);
+  const step = kr.step ?? 5;
 
   function save() {
     if (!valid) return;
@@ -60,7 +61,7 @@ export function KeyResultRow({
             onChange={(value) => setDraft(String(value))}
             min={0}
             max={100}
-            step={5}
+            step={step}
             label={t('kr.percentLabel', { title: kr.title })}
             decreaseLabel={t('common.decrease')}
             increaseLabel={t('common.increase')}
@@ -69,6 +70,7 @@ export function KeyResultRow({
           <NumberField
             className={styles.input}
             value={draft}
+            step={step}
             onChange={(event) => setDraft(event.target.value)}
             aria-label={t('kr.currentValueLabel', { title: kr.title })}
           />

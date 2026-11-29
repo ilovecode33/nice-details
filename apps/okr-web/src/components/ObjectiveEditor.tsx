@@ -28,6 +28,7 @@ import { useOkrI18n } from '../i18n';
 import styles from './ObjectiveEditor.module.css';
 
 const LENGTH_VALUES = [1, 2, 3, 6, 12] as const;
+const DEFAULT_STEP = 5;
 
 interface DraftKR {
   id: string;
@@ -37,6 +38,7 @@ interface DraftKR {
   current: string;
   unit: KRUnit;
   weight: number;
+  step: number;
 }
 
 interface Draft {
@@ -58,6 +60,7 @@ function blankKr(): DraftKR {
     current: '0',
     unit: 'percent',
     weight: 5,
+    step: DEFAULT_STEP,
   };
 }
 
@@ -90,6 +93,7 @@ function toDraft(objective: Objective | null): Draft {
           current: String(kr.current),
           unit: kr.unit,
           weight: kr.weight,
+          step: kr.step ?? DEFAULT_STEP,
         }))
       : [blankKr()],
   };
@@ -234,6 +238,7 @@ export function ObjectiveEditor({
         current: numeric(kr.current, 0),
         unit: kr.unit,
         weight: clamp(Math.round(numeric(String(kr.weight), 5)), 1, 10),
+        step: clamp(Math.round(numeric(String(kr.step), DEFAULT_STEP)), 1, 100),
       }));
     onSave({
       id: draft.id,
@@ -479,6 +484,19 @@ export function ObjectiveEditor({
                           max={10}
                           step={1}
                           label={t('editor.weightAria', { index: index + 1 })}
+                          decreaseLabel={t('common.decrease')}
+                          increaseLabel={t('common.increase')}
+                        />
+                      </div>
+                      <div className={styles.stepRow}>
+                        <span className={styles.fieldLabel}>{t('editor.step')}</span>
+                        <Stepper
+                          value={kr.step}
+                          onChange={(step) => patchKr(kr.id, { step })}
+                          min={1}
+                          max={100}
+                          step={1}
+                          label={t('editor.stepAria', { index: index + 1 })}
                           decreaseLabel={t('common.decrease')}
                           increaseLabel={t('common.increase')}
                         />

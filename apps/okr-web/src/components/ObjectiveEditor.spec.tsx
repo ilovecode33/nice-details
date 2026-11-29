@@ -116,6 +116,22 @@ describe('ObjectiveEditor', () => {
     expect(screen.getByText('$400')).toBeTruthy();
   });
 
+  test('saves an edited key result step', () => {
+    const onSave = rs.fn();
+    renderEditor(onSave, rs.fn(), SAMPLE_OBJECTIVE);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand key result 1' }));
+    const increase = screen.getByRole('button', {
+      name: 'Increase Step for key result 1',
+    });
+    fireEvent.click(increase);
+    fireEvent.click(increase);
+    fireEvent.click(screen.getByRole('button', { name: 'Save objective' }));
+
+    const saved = onSave.mock.calls[0][0] as Objective;
+    expect(saved.keyResults[0].step).toBe(7);
+  });
+
   test('expands newly added key results automatically', () => {
     renderEditor(rs.fn(), rs.fn(), SAMPLE_OBJECTIVE);
 

@@ -40,6 +40,24 @@ describe('KeyResultRow', () => {
     expect(onUpdate).toHaveBeenCalledWith(45);
   });
 
+  test('uses the key result step for the progress controls', () => {
+    const onUpdate = rs.fn();
+    render(
+      <UIFoundation dictionaries={DICTIONARIES}>
+        <KeyResultRow
+          kr={{ ...percentKr, step: 10 }}
+          onUpdate={onUpdate}
+          onDelete={() => {}}
+        />
+      </UIFoundation>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Train percent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onUpdate).toHaveBeenCalledWith(50);
+  });
+
   test('calls onDelete from the row action', () => {
     const onDelete = rs.fn();
     renderRow(() => {}, onDelete);

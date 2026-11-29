@@ -271,7 +271,8 @@
   min-width: 0;
 }
 
-.weightRow {
+.weightRow,
+.stepRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -341,7 +342,8 @@ input.dateInput {
   }
 
   .krTitleField,
-  .weightRow {
+  .weightRow,
+  .stepRow {
     grid-column: 1 / -1;
   }
 

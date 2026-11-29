@@ -49,6 +49,8 @@ forward. Silent fallbacks are treated as data loss.
 
 Notes for encrypted sync payloads and derived values:
 
+- `KeyResult.step` (progress-control increment) is an additive optional field on the OKR document;
+  records written before it was introduced read as `5` and no version bump is needed.
 - Opaque encrypted room payloads share the client document schema and migrate via `parseState` on
   the client.
 - Purely derived fields recomputed on read never require a version bump.
