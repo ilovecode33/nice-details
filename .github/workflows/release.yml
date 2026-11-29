@@ -53,12 +53,12 @@ jobs:
 
       - name: Validate the version bump
         if: steps.changesets.outputs.pullRequestNumber != ''
-        run: bunx turbo run typecheck build test
+        run: bunx turbo run typecheck build test && bun run check:md
 
       # The version PR is opened by GITHUB_TOKEN, which does not trigger the
-      # Cloudflare preview workflows. Report every required preview check from
-      # this workflow after the validation above so branch protection can merge
-      # it.
+      # Cloudflare preview workflows or CI checks. Report every required check
+      # from this workflow after the validation above so branch protection can
+      # merge it.
       - name: Report the required preview checks
         if: steps.changesets.outputs.pullRequestNumber != ''
         uses: actions/github-script@v8
@@ -72,7 +72,7 @@ jobs:
               repo,
               pull_number: Number(process.env.PR_NUMBER),
             });
-            for (const name of ['preview', 'preview-ui', 'preview-okr-web']) {
+            for (const name of ['preview', 'preview-ui', 'preview-okr-web', 'lint', 'test']) {
               await github.rest.checks.create({
                 owner,
                 repo,
@@ -83,7 +83,7 @@ jobs:
                 output: {
                   title: 'Version packages validated',
                   summary:
-                    'The version bump passed typecheck, build and tests on the version branch. A Cloudflare preview is not applicable to a version-only change.',
+                    'The version bump passed lint, typecheck, build and tests on the version branch.',
                 },
               });
             }

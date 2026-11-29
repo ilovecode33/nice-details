@@ -16,6 +16,7 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
+    "lint": "bun run typecheck && bun run check:md",
     "test": "turbo run test",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "test:e2e:behavior": "playwright test -c e2e/playwright.config.ts --grep-invert @visual",
