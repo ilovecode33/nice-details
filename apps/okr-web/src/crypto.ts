@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 /**
  * End-to-end encryption for realtime OKR state. The room key travels only in
  * the URL fragment, so the Cloudflare Worker stores and relays ciphertext.
@@ -6,10 +8,16 @@
 export const ROOM_KEY_BYTES = 32;
 export const ROOM_KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
-export interface EncryptedPayload {
-  iv: string;
-  data: string;
-}
+export const RoomKeySchema = z
+  .string()
+  .regex(ROOM_KEY_PATTERN)
+  .refine((value) => base64UrlToBytes(value).length === ROOM_KEY_BYTES);
+
+export const EncryptedPayloadSchema = z.object({
+  iv: z.string(),
+  data: z.string(),
+});
+export type EncryptedPayload = z.infer<typeof EncryptedPayloadSchema>;
 
 export function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -38,7 +46,7 @@ export function createRoomKey(): string {
 }
 
 export function isRoomKey(value: string): boolean {
-  return ROOM_KEY_PATTERN.test(value) && base64UrlToBytes(value).length === ROOM_KEY_BYTES;
+  return RoomKeySchema.safeParse(value).success;
 }
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -93,7 +101,5 @@ export async function decryptState(
 }
 
 export function isEncryptedPayload(value: unknown): value is EncryptedPayload {
-  if (typeof value !== 'object' || value === null) return false;
-  const payload = value as { iv?: unknown; data?: unknown };
-  return typeof payload.iv === 'string' && typeof payload.data === 'string';
+  return EncryptedPayloadSchema.safeParse(value).success;
 }

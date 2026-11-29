@@ -1,7 +1,10 @@
+import { z } from 'zod';
 import { createContext, useContext } from 'react';
 import type { Theme, ThemeValue } from '@ilovecode33/ui-types';
 
-export const DEFAULT_THEME: Theme = 'system';
+export const ThemeSchema = z.enum(['system', 'light', 'dark']) satisfies z.ZodType<Theme>;
+
+export const DEFAULT_THEME: z.infer<typeof ThemeSchema> = 'system';
 
 export const STORAGE_KEY = 'gallery.theme';
 
@@ -25,8 +28,8 @@ export function systemPrefersDark(): boolean {
  */
 export function readSaved(defaultTheme: Theme): Theme {
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
-    if (v === 'light' || v === 'dark' || v === 'system') return v;
+    const parsed = ThemeSchema.safeParse(localStorage.getItem(STORAGE_KEY));
+    if (parsed.success) return parsed.data;
   } catch {
     /* storage unavailable */
   }

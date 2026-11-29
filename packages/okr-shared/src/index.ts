@@ -1,3 +1,15 @@
+export {
+  DeletedItemsSchema,
+  KRUnitSchema,
+  KeyResultSchema,
+  OKRStateSchema,
+  ObjectiveSchema,
+  ObjectiveSortSchema,
+  STORAGE_KEY,
+  StoredOKRStateSchema,
+  StoredObjectiveSchema,
+  UserProfileSchema,
+} from './types';
 export type {
   DeletedItems,
   KRUnit,
@@ -9,7 +21,6 @@ export type {
   StoredOKRState,
   UserProfile,
 } from './types';
-export { STORAGE_KEY } from './types';
 
 export {
   clamp,
@@ -45,6 +56,7 @@ export {
 } from './merge';
 export {
   CURRENT_STATE_VERSION,
+  StateReadResultSchema,
   isStoredObjective,
   isStoredOKRState,
   parseState,

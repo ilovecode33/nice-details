@@ -1,74 +1,97 @@
+import { z } from 'zod';
+
 /** Unit used to display and format a key result's numbers. */
-export type KRUnit = 'percent' | 'number' | 'currency';
+export const KRUnitSchema = z.enum(['percent', 'number', 'currency']);
+export type KRUnit = z.infer<typeof KRUnitSchema>;
 
 /** A measurable result that contributes to an objective. */
-export interface KeyResult {
-  id: string;
-  title: string;
-  start: number;
-  target: number;
-  current: number;
-  unit: KRUnit;
-  /** Relative importance inside the objective, from 1 to 10. */
-  weight: number;
-  /** Last local edit, used to merge concurrent changes; older data falls back to the objective. */
-  updatedAt?: string;
-}
+export const KeyResultSchema = z
+  .object({
+    id: z.string(),
+    title: z.string(),
+    start: z.number(),
+    target: z.number(),
+    current: z.number(),
+    unit: KRUnitSchema,
+    /** Relative importance inside the objective, from 1 to 10. */
+    weight: z.number(),
+    /** Last local edit, used to merge concurrent changes; older data falls back to the objective. */
+    updatedAt: z.string().optional(),
+  })
+  .loose();
+export type KeyResult = z.infer<typeof KeyResultSchema>;
 
 /** A goal for a period, made up of zero or more key results. */
-export interface Objective {
-  id: string;
-  title: string;
-  note: string;
-  /** First quarter of the window, for example "2026 Q4". Derived from the dates. */
-  period: string;
-  /** First day of the objective, as YYYY-MM-DD. */
-  startDate: string;
-  /** Last day of the objective, as YYYY-MM-DD. */
-  endDate: string;
-  keyResults: KeyResult[];
-  createdAt: string;
-  updatedAt: string;
-}
+export const ObjectiveSchema = z
+  .object({
+    id: z.string(),
+    title: z.string(),
+    note: z.string(),
+    /** First quarter of the window, for example "2026 Q4". Derived from the dates. */
+    period: z.string(),
+    /** First day of the objective, as YYYY-MM-DD. */
+    startDate: z.string(),
+    /** Last day of the objective, as YYYY-MM-DD. */
+    endDate: z.string(),
+    keyResults: z.array(KeyResultSchema),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .loose();
+export type Objective = z.infer<typeof ObjectiveSchema>;
 
 /** Deleted ids and when they were deleted, so a stale device cannot revive them. */
-export interface DeletedItems {
+export const DeletedItemsSchema = z.object({
   /** Objective id to deletion time (ISO 8601). */
-  objectives?: Record<string, string>;
+  objectives: z.record(z.string(), z.string()).optional(),
   /** `${objectiveId}/${keyResultId}` to deletion time (ISO 8601). */
-  keyResults?: Record<string, string>;
-}
+  keyResults: z.record(z.string(), z.string()).optional(),
+});
+export type DeletedItems = z.infer<typeof DeletedItemsSchema>;
 
 /** Display name shared by every device in a room. */
-export interface UserProfile {
-  /** Trimmed display name; empty means the name was cleared. */
-  name: string;
-  /** Last edit, used to merge concurrent name changes. */
-  updatedAt: string;
-}
+export const UserProfileSchema = z
+  .object({
+    /** Trimmed display name; empty means the name was cleared. */
+    name: z.string(),
+    /** Last edit, used to merge concurrent name changes. */
+    updatedAt: z.string(),
+  })
+  .loose();
+export type UserProfile = z.infer<typeof UserProfileSchema>;
 
 /** State persisted by the app and exchanged over a sync room. */
-export interface OKRState {
-  version: 1;
-  objectives: Objective[];
-  deleted?: DeletedItems;
-  profile?: UserProfile;
-}
+export const OKRStateSchema = z
+  .object({
+    version: z.literal(1),
+    objectives: z.array(ObjectiveSchema),
+    deleted: DeletedItemsSchema.optional(),
+    profile: UserProfileSchema.optional(),
+  })
+  .loose();
+export type OKRState = z.infer<typeof OKRStateSchema>;
 
 /** Supported objective orderings. */
-export type ObjectiveSort = 'updated' | 'progress' | 'title';
+export const ObjectiveSortSchema = z.enum(['updated', 'progress', 'title']);
+export type ObjectiveSort = z.infer<typeof ObjectiveSortSchema>;
 
 /** Storage shape that may predate startDate/endDate. */
-export type StoredObjective = Omit<Objective, 'startDate' | 'endDate'> &
-  Partial<Pick<Objective, 'startDate' | 'endDate'>>;
+export const StoredObjectiveSchema = ObjectiveSchema.extend({
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+}).loose();
+export type StoredObjective = z.infer<typeof StoredObjectiveSchema>;
 
 /** Persisted state that may still need date normalization. */
-export interface StoredOKRState {
-  version: 1;
-  objectives: StoredObjective[];
-  deleted?: DeletedItems;
-  profile?: UserProfile;
-}
+export const StoredOKRStateSchema = z
+  .object({
+    version: z.literal(1),
+    objectives: z.array(StoredObjectiveSchema),
+    deleted: DeletedItemsSchema.optional(),
+    profile: UserProfileSchema.optional(),
+  })
+  .loose();
+export type StoredOKRState = z.infer<typeof StoredOKRStateSchema>;
 
 /** localStorage key used by the legacy adapter. */
 export const STORAGE_KEY = 'okr-web.state.v1';

@@ -26,5 +26,8 @@
     "@rslib/core": "^1.1.0",
     "@rstest/core": "^0.12.6",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

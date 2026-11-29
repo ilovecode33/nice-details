@@ -1,8 +1,13 @@
-export { useTheme, DEFAULT_THEME } from './useTheme';
-export { useAccent } from './useAccent';
-export { useLocale } from './useLocale';
+export { useTheme, DEFAULT_THEME, ThemeSchema } from './useTheme';
+export { useAccent, AccentSchema } from './useAccent';
+export { useLocale, StoredLocaleSchema } from './useLocale';
 export { useDeform } from './useDeform';
-export { useSegmentPillDrag, weightedOffset } from './useSegmentPillDrag';
+export {
+  useSegmentPillDrag,
+  weightedOffset,
+  SegmentPillFeelSchema,
+  SegmentPillSlotSchema,
+} from './useSegmentPillDrag';
 export type {
   SegmentPillFeel,
   SegmentPillSlot,

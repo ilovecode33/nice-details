@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   useEffect,
   useLayoutEffect,
@@ -29,28 +30,30 @@ const MAGNET_STRENGTH = 0.25;
 // The curve is always `--ease` (no overshoot), never the spring easing.
 const SETTLE_MS = 220;
 
-export interface SegmentPillSlot {
-  left: number;
-  width: number;
-  top?: number;
-  height?: number;
-}
+export const SegmentPillSlotSchema = z.object({
+  left: z.number(),
+  width: z.number(),
+  top: z.number().optional(),
+  height: z.number().optional(),
+});
+export type SegmentPillSlot = z.infer<typeof SegmentPillSlotSchema>;
 
 /**
  * Tunable drag-feel constants. Defaults match a ~100px segmented slot; pass
  * smaller values for compact pill groups (e.g. icon-only controls) so the
  * snap/magnet zone does not swallow the whole slot.
  */
-export interface SegmentPillFeel {
+export const SegmentPillFeelSchema = z.object({
   /** px band around a slot centre where the breakaway/magnet curve applies. */
-  slotRadius?: number;
+  slotRadius: z.number().optional(),
   /** px the pointer may move before the seated pill starts following. */
-  deadZone?: number;
+  deadZone: z.number().optional(),
   /** px band over which follow ramps from 0 to 1 after the dead zone. */
-  breakaway?: number;
+  breakaway: z.number().optional(),
   /** 0–1 extra weight near a slot centre (1 = none at the radius edge). */
-  magnetStrength?: number;
-}
+  magnetStrength: z.number().optional(),
+});
+export type SegmentPillFeel = z.infer<typeof SegmentPillFeelSchema>;
 
 /**
  * Maps a raw pointer delta to a weighted pill offset (pure; all geometry is

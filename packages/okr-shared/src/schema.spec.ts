@@ -68,4 +68,29 @@ describe('parseState', () => {
     const result = parseState({ version: 2, objectives: [] });
     expect(result).toEqual({ status: 'newer', version: 2 });
   });
+
+  test('rejects non-finite numbers and unsupported key result units', () => {
+    const sample = createSampleState();
+    const badNumber = {
+      ...sample,
+      objectives: [
+        {
+          ...sample.objectives[0],
+          keyResults: [{ ...sample.objectives[0].keyResults[0], current: Number.NaN }],
+        },
+      ],
+    };
+    const badUnit = {
+      ...sample,
+      objectives: [
+        {
+          ...sample.objectives[0],
+          keyResults: [{ ...sample.objectives[0].keyResults[0], unit: 'points' }],
+        },
+      ],
+    };
+
+    expect(parseState(badNumber).status).toBe('invalid');
+    expect(parseState(badUnit).status).toBe('invalid');
+  });
 });
