@@ -95,7 +95,7 @@ dependents receive at least a patch bump automatically.
 | Deprecation policy                                          | [`deprecation.md`](packages/ai-rules/deprecation.md)                                                                                                                         |
 | Component gallery and real usage scenarios                  | [`apps/ui-landing/README.md`](apps/ui-landing/README.md) — the **Component details** section, port 3200                                                                      |
 | Component roadmap and platform-neutral architecture         | [`packages/ui/ROADMAP.md`](packages/ui/ROADMAP.md)                                                                                                                           |
-| Release workflow and changeset commands                     | [`RELEASING.md`](RELEASING.md), [`.changeset/config.json`](.changeset/config.json)                                                                                           |
+| Release workflow and changeset rules                        | [`RELEASING.md`](RELEASING.md), [`changesets.md`](packages/ai-rules/changesets.md), [`.changeset/config.json`](.changeset/config.json)                                       |
 | Release history                                             | Each workspace's `CHANGELOG.md`, e.g. [`packages/ui/CHANGELOG.md`](packages/ui/CHANGELOG.md)                                                                                 |
 
 ## Blog deployment
