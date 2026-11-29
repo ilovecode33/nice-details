@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.2
+
+### Patch Changes
+
+- 8f98063: Add a configurable per-key-result step (1–100, default 5) for the progress controls, so
+  targets such as 180 are no longer tied to increments of 5. Older records without the optional
+  field keep using 5.
+- Updated dependencies [8f98063]
+  - @ilovecode33/okr-shared@0.4.1
+
 ## 0.9.1
 
 ### Patch Changes
