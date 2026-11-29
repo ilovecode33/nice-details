@@ -203,6 +203,128 @@ describe('DockNavigation', () => {
     }
   });
 
+  test('disables native link dragging so mouse drag switches href items', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 180, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      let selected = '';
+      render(
+        <DockNavigation
+          items={items}
+          activeId="posts"
+          onSelect={(id) => {
+            selected = id;
+          }}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      if (!dock) throw new Error('dock missing');
+      const posts = screen.getByRole('link', { name: 'Posts' });
+      const about = screen.getByRole('link', { name: 'About' });
+      expect(posts).toHaveAttribute('draggable', 'false');
+      expect(about).toHaveAttribute('draggable', 'false');
+
+      const dragEvent = new Event('dragstart', { bubbles: true, cancelable: true });
+      posts.dispatchEvent(dragEvent);
+      expect(dragEvent.defaultPrevented).toBe(true);
+
+      fireEvent.pointerDown(posts, {
+        pointerId: 8,
+        pointerType: 'mouse',
+        button: 0,
+        clientX: 30,
+        clientY: 20,
+      });
+      fireEvent.pointerMove(dock, {
+        pointerId: 8,
+        pointerType: 'mouse',
+        clientX: 90,
+        clientY: 20,
+      });
+      fireEvent.pointerUp(dock, {
+        pointerId: 8,
+        pointerType: 'mouse',
+        clientX: 90,
+        clientY: 20,
+      });
+
+      expect(selected).toBe('about');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
+  test('keeps the pill seated on the target slot while activeId updates asynchronously', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 180, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      let pendingRoute = '';
+      const view = render(
+        <DockNavigation
+          items={items}
+          activeId="posts"
+          onSelect={(id) => {
+            pendingRoute = id;
+          }}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      const thumb = document.querySelector<HTMLElement>('[data-ui="dock__thumb"]');
+      if (!dock || !thumb) throw new Error('dock or thumb missing');
+      const posts = screen.getByRole('link', { name: 'Posts' });
+
+      fireEvent.pointerDown(posts, {
+        pointerId: 9,
+        pointerType: 'mouse',
+        button: 0,
+        clientX: 30,
+        clientY: 20,
+      });
+      fireEvent.pointerMove(dock, {
+        pointerId: 9,
+        pointerType: 'mouse',
+        clientX: 90,
+        clientY: 20,
+      });
+      fireEvent.pointerUp(dock, {
+        pointerId: 9,
+        pointerType: 'mouse',
+        clientX: 90,
+        clientY: 20,
+      });
+
+      expect(pendingRoute).toBe('about');
+      // Even before activeId catches up (e.g. React Router startTransition),
+      // the thumb stays seated at the target slot (60px) without flashing back to 0px.
+      expect(thumb.style.left).toBe('60px');
+
+      view.rerender(<DockNavigation items={items} activeId="about" />);
+      expect(thumb.style.left).toBe('60px');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
   test('the imperative handle toggles the dock', () => {
     const ref = createRef<DockNavigationHandle>();
     render(<DockNavigation ref={ref} label="Dock" items={items} />);

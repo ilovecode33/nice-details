@@ -317,8 +317,10 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
                 <a
                   key={item.id}
                   href={item.href}
+                  draggable={false}
                   data-index={index}
                   className={itemClass}
+                  onDragStart={(event) => event.preventDefault()}
                   onPointerEnter={() => pill.setHoveredIndex(index)}
                   onPointerLeave={() => pill.setHoveredIndex(null)}
                   data-active={current}
