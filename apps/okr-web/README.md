@@ -24,7 +24,7 @@ bunx turbo run test --filter=@ilovecode33/okr-web
 ## Structure
 
 Every component keeps its implementation, CSS Module, and spec together with the same base name, per
-[`frontend-project.md`](../../packages/ai-rules/frontend-project.md):
+[`01-frontend-project.md`](../../packages/ai-rules/03-architecture/01-frontend-project.md):
 
 - `src/App.tsx`, `src/App.module.css`, `src/App.spec.tsx`
 - `src/components/ObjectiveCard.tsx`, `.module.css`, `.spec.tsx`
@@ -131,7 +131,7 @@ and the old key is removed only after a successful read. The language choice is 
 `okr-web.locale`. Clearing site data restores the sample set.
 
 Every stored-shape change must follow
-[`data-migrations.md`](../../packages/ai-rules/data-migrations.md).
+[`02-data-migrations.md`](../../packages/ai-rules/03-architecture/02-data-migrations.md).
 
 ## Deployment
 

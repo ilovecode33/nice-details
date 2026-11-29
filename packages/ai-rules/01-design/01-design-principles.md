@@ -5,10 +5,10 @@ Scope: Project-wide: every UI work.
 Design reference:
 [Apple Human Interface Guidelines — Design Principles](https://developer.apple.com/design/human-interface-guidelines/design-principles)
 
-> Core idea: **mobile-first, user-first, touch-first**. A component that only works with a mouse,
-> hover, and a wide viewport does not belong in this library.
+> Core idea: **mobile-first, user-first, touch-first**. A component or view that only works with a
+> mouse, hover, and a wide viewport does not belong in any project in this repository.
 
-| HIG principle      | Concrete requirement in this library                                                                                                             |
+| HIG principle      | Concrete requirement across all UI projects                                                                                                      |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Purpose**        | One component, one job. Props stay within that job. Reject components whose purpose cannot be stated in one sentence.                            |
 | **Agency**         | Users can undo or leave: a Sheet closes via backdrop or ✕; forms never auto-submit.                                                              |

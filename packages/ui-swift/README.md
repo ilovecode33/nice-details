@@ -56,4 +56,4 @@ cp generated/Tokens.swift ../ui-swift/Sources/UISwift/Tokens.swift
 
 - [Repository README](../../README.md) and [RELEASING.md](../../RELEASING.md)
 - [AI rule index](../ai-rules/README.md) and
-  [component entry criteria](../ai-rules/component-entry.md)
+  [component entry criteria](../ai-rules/02-ui/02-component-entry.md)

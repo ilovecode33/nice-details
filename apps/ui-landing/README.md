@@ -59,12 +59,12 @@ serves the built output locally.
 - [Repository README](../../README.md) and [`RELEASING.md`](../../RELEASING.md) — monorepo overview
   and Changesets workflow.
 - [AI rules index](../../packages/ai-rules/README.md),
-  [component entry criteria](../../packages/ai-rules/component-entry.md),
-  [release exit criteria](../../packages/ai-rules/release-exit.md),
-  [mobile-first](../../packages/ai-rules/mobile-first.md),
-  [user-first](../../packages/ai-rules/user-first.md),
-  [floating surfaces](../../packages/ai-rules/floating-surfaces.md),
-  [photo wall](../../packages/ai-rules/photo-wall.md).
+  [component entry criteria](../../packages/ai-rules/02-ui/02-component-entry.md),
+  [release exit criteria](../../packages/ai-rules/02-ui/03-release-exit.md),
+  [mobile-first](../../packages/ai-rules/01-design/02-mobile-first.md),
+  [user-first](../../packages/ai-rules/01-design/03-user-first.md),
+  [floating surfaces](../../packages/ai-rules/02-ui/01-floating-surfaces.md),
+  [library and package rules](../../packages/ai-rules/03-architecture/03-library-packages.md).
 - [`AGENTS.md`](../../AGENTS.md) — agent entry point for the repository.
 
 ## Deployment

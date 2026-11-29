@@ -2,7 +2,7 @@
 
 Scope: every Markdown document tracked in this repository.
 
-- Keep project documentation in English, as required by [`AGENTS.md`](../../AGENTS.md).
+- Keep project documentation in English, as required by [`AGENTS.md`](../../../AGENTS.md).
 - Format all Markdown documents with `bun run format:md`.
 - Check formatting and Markdown rules with `bun run check:md`; this runs Prettier in check mode and
   markdownlint-cli2.

@@ -47,7 +47,7 @@ Changesets and must not be hand-edited once changesets are in use.
    version number. `release.yml` merges the `package.json` and `CHANGELOG.md` bump asynchronously
    using `GITHUB_TOKEN`, which does not re-trigger deploys. Every deploy workflow uses its own
    non-overlapping concurrency group and keeps `workflow_dispatch` for manual deploys. See
-   [`deployment.md`](packages/ai-rules/deployment.md).
+   [`03-deployment.md`](packages/ai-rules/04-workflow/03-deployment.md).
 
 ## Manual fallback
 

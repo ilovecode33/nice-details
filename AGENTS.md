@@ -57,7 +57,7 @@ Reference:
 ## 4. `packages/ui` rules
 
 - Read the rules in `packages/ai-rules/` before adding a component, starting with
-  [`component-entry.md`](packages/ai-rules/component-entry.md).
+  [`02-component-entry.md`](packages/ai-rules/02-ui/02-component-entry.md).
 - Export every component and hook from `src/index.ts`. Shared types live in `@ilovecode33/ui-types`,
   grouped by domain; `ui` and `ui-core` do not re-export them.
 - All user-facing text is passed via props **with English defaults**; the library must not depend on
@@ -75,9 +75,13 @@ Reference:
 - Apps use Rsbuild (on top of Rspack); libraries use Rslib in bundleless mode (`bundle: false` with
   a glob `source.entry`) so per-module imports and CSS modules are preserved. There is no standalone
   Storybook — component showcase lives in `apps/ui-landing`.
-- Every frontend project follows [`frontend-project.md`](packages/ai-rules/frontend-project.md):
-  component styles are CSS Modules (no app-level global stylesheets), and each component keeps
-  `Name.tsx`, `Name.module.css`, and `Name.spec.tsx` together with the same base name.
+- Every frontend project follows
+  [`01-frontend-project.md`](packages/ai-rules/03-architecture/01-frontend-project.md): component
+  styles are CSS Modules (no app-level global stylesheets), and each component keeps `Name.tsx`,
+  `Name.module.css`, and `Name.spec.tsx` together with the same base name.
+- Every shared library and SDK under `packages/*` follows
+  [`03-library-packages.md`](packages/ai-rules/03-architecture/03-library-packages.md) (single
+  `src/index.ts` entry, app-independent boundaries, colocated specs, deterministic tests).
 - Do not map workspace `paths` in an app's `tsconfig.json` to library `src` (or set
   `resolve: { aliasStrategy: 'prefer-alias' }` in `rsbuild.config.ts`), because Rsbuild resolves
   `tsconfig.json` `paths` during bundling and fails on transitive workspace dependencies; resolve
@@ -98,25 +102,26 @@ Reference:
   - `bunx turbo run dev --filter=@ilovecode33/okr-web...` (3201)
 - `turbo.json` task `outputs` must be accurate, otherwise a cache hit restores nothing.
 - Versioning and changelogs are managed with Changesets; follow [`RELEASING.md`](RELEASING.md) and
-  [`changesets.md`](packages/ai-rules/changesets.md) to ensure every commit that modifies a
-  workspace includes a matching `.changeset/*.md` file before committing.
+  [`02-changesets.md`](packages/ai-rules/04-workflow/02-changesets.md) to ensure every commit that
+  modifies a workspace includes a matching `.changeset/*.md` file before committing.
 - Persisted data changes only through a versioned migration: bump the schema constant, keep old
   records readable, back up unreadable values, and refuse records from a newer release. See
-  [`data-migrations.md`](packages/ai-rules/data-migrations.md).
-- The `@ilovecode33/ai-rules` workspace holds the project rules as plain Markdown documents, one
-  topic per file, with an index in `packages/ai-rules/README.md`. Rule content lives only in
-  `AGENTS.md` and that workspace.
+  [`02-data-migrations.md`](packages/ai-rules/03-architecture/02-data-migrations.md).
+- The `@ilovecode33/ai-rules` workspace holds the project rules as plain Markdown documents grouped
+  under `packages/ai-rules/01-design/` through `04-workflow/`, with an index in
+  `packages/ai-rules/README.md`. Rule content lives only in `AGENTS.md` and that workspace.
 - Format and lint every Markdown document with `bun run format:md` and `bun run check:md`; see
-  [`markdown-documentation.md`](packages/ai-rules/markdown-documentation.md).
+  [`04-markdown-documentation.md`](packages/ai-rules/04-workflow/04-markdown-documentation.md).
 - **Never push directly to `main`** — work on a topic branch and merge through a PR with green
-  checks and a changeset. See [`git-workflow.md`](packages/ai-rules/git-workflow.md); install the
-  local guard with `bun run hooks:install`.
+  checks and a changeset. See
+  [`01-git-workflow.md`](packages/ai-rules/04-workflow/01-git-workflow.md); install the local guard
+  with `bun run hooks:install`.
 - Every production deploy workflow (`.github/workflows/deploy-*.yml`) deploys directly on pushes to
   `main` without waiting for the version-bump PR. Apps that embed `PUBLIC_APP_VERSION` resolve their
   upcoming release version via [`scripts/resolve-app-version.ts`](scripts/resolve-app-version.ts) (a
   non-mutating Changesets dry-run), while `release.yml` updates `package.json` and `CHANGELOG.md`
   asynchronously. Keep `workflow_dispatch` and a non-cancelling `concurrency` group. See
-  [`deployment.md`](packages/ai-rules/deployment.md).
+  [`03-deployment.md`](packages/ai-rules/04-workflow/03-deployment.md).
 
 ## 6. Definition of done
 
@@ -131,12 +136,13 @@ Before declaring work complete:
    mode).
 4. No design-principle copy in demos or the landing page (see section 0).
 5. Any commit modifying a workspace includes a corresponding `.changeset/*.md` file (or an empty
-   changeset when no release is needed) per [`changesets.md`](packages/ai-rules/changesets.md), and
+   changeset when no release is needed) per
+   [`02-changesets.md`](packages/ai-rules/04-workflow/02-changesets.md), and
    `bun run check:changesets` is green.
 6. Any changed behavior, convention, or setup is promptly updated in the relevant documentation
    (`README.md`, `AGENTS.md`, or `packages/ai-rules/`), and `bun run format:md` / `bun run check:md`
    pass.
 7. Any added or changed deploy workflow follows section 5 and
-   [`deployment.md`](packages/ai-rules/deployment.md) (build-time dry-run version for web apps,
-   `workflow_dispatch`, non-cancelling concurrency).
+   [`03-deployment.md`](packages/ai-rules/04-workflow/03-deployment.md) (build-time dry-run version
+   for web apps, `workflow_dispatch`, non-cancelling concurrency).
 8. Never commit `node_modules`, `dist`, or `.turbo`.

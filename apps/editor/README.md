@@ -51,5 +51,5 @@ The app is a private internal demo; no Cloudflare Pages workflow is configured f
 - [Repository README](../../README.md) and [`RELEASING.md`](../../RELEASING.md) — monorepo overview
   and Changesets workflow.
 - [AI rules index](../../packages/ai-rules/README.md) and
-  [editor core rules](../../packages/ai-rules/editor-core.md).
+  [library and package rules](../../packages/ai-rules/03-architecture/03-library-packages.md).
 - [`AGENTS.md`](../../AGENTS.md) — agent entry point for the repository.

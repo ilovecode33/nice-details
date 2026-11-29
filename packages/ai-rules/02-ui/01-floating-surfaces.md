@@ -1,6 +1,8 @@
 # Floating surfaces and gesture feedback
 
-Scope: Applies to the shared @ilovecode33/ui library.
+Scope: Project-wide: every frontend app and UI library that renders floating chrome, interactive
+surfaces, or gesture-driven controls (shared recipes and hooks live in `@ilovecode33/ui`,
+`@ilovecode33/ui-core`, and `@ilovecode33/ui-tokens`).
 
 Chrome (headers, navigation, footers, docks) floats above content instead of occupying layout space.
 The host reserves room with padding or `scroll-padding` so nothing is permanently covered.

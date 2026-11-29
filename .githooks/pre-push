@@ -4,7 +4,7 @@
 while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
     echo "Blocked: direct push to main is not allowed. Open a PR instead." >&2
-    echo "See packages/ai-rules/git-workflow.md" >&2
+    echo "See packages/ai-rules/04-workflow/01-git-workflow.md" >&2
     exit 1
   fi
 done

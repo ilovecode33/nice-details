@@ -54,6 +54,9 @@ workspace under `apps/` or `packages/`.
 
 ## Links
 
-- [`RELEASING.md`](../../RELEASING.md) — Changesets configuration, dependent bumps, and release PRs
-- [`git-workflow.md`](git-workflow.md) — topic branches, PR checks, and `main` branch protection
-- [`deployment.md`](deployment.md) — build-time dry-run versioning and production deploy workflows
+- [`RELEASING.md`](../../../RELEASING.md) — Changesets configuration, dependent bumps, and release
+  PRs
+- [`01-git-workflow.md`](01-git-workflow.md) — topic branches, PR checks, and `main` branch
+  protection
+- [`03-deployment.md`](03-deployment.md) — build-time dry-run versioning and production deploy
+  workflows
