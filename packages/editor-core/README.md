@@ -75,4 +75,5 @@ readonly.isReadonly(); // true
 
 - [CHANGELOG.md](CHANGELOG.md) — release history
 - [Repository README](../../README.md) and [RELEASING.md](../../RELEASING.md)
-- [Editor core rules](../ai-rules/editor-core.md) and [AI rule index](../ai-rules/README.md)
+- [Library and package rules](../ai-rules/03-architecture/03-library-packages.md) and
+  [AI rule index](../ai-rules/README.md)

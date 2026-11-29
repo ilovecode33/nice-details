@@ -30,10 +30,10 @@ Goals:
 1. Grow the library by **complete scenarios**, not isolated widgets — every phase adds a real-use
    case to **Component details**.
 2. Keep every addition behind the mobile-first and accessibility gates in the
-   [mobile-first](../../packages/ai-rules/mobile-first.md),
-   [user-first](../../packages/ai-rules/user-first.md),
-   [component entry](../../packages/ai-rules/component-entry.md) and
-   [release](../../packages/ai-rules/release-exit.md) rules, plus AGENTS.md §1–3.
+   [mobile-first](../../packages/ai-rules/01-design/02-mobile-first.md),
+   [user-first](../../packages/ai-rules/01-design/03-user-first.md),
+   [component entry](../../packages/ai-rules/02-ui/02-component-entry.md) and
+   [release](../../packages/ai-rules/02-ui/03-release-exit.md) rules, plus AGENTS.md §1–3.
 3. Separate **semantics from rendering** so the same contracts can drive a future SwiftUI
    implementation without rewriting the design logic.
 
@@ -74,7 +74,7 @@ Every component is defined in `ui-core` by four framework-neutral parts:
   become ARIA attributes on the web and accessibility traits in SwiftUI.
 - **Tokens and text** — token names resolved from `ui-tokens`, and text keys with English defaults
   supplied by the host app (the library stays i18n-free, per the
-  [component entry rules](../../packages/ai-rules/component-entry.md)).
+  [component entry rules](../../packages/ai-rules/02-ui/02-component-entry.md)).
 
 ### Renderer mapping
 
@@ -180,17 +180,18 @@ Phases 0 and 1 can overlap once the contract shape is agreed. Every phase adds i
 
 ## 4. Per-component definition of done
 
-In addition to the [component entry](../../packages/ai-rules/component-entry.md) and
-[release exit](../../packages/ai-rules/release-exit.md) rules, a component is complete only when:
+In addition to the [component entry](../../packages/ai-rules/02-ui/02-component-entry.md) and
+[release exit](../../packages/ai-rules/02-ui/03-release-exit.md) rules, a component is complete only
+when:
 
 - [ ] Its state transitions and semantics are implemented in `ui-core` and tested without React.
 - [ ] Its React renderer contains no business rules — only props → contract → markup.
 - [ ] It consumes token names from `@ilovecode33/ui-tokens`; no hardcoded design values.
 - [ ] Its intended SwiftUI counterpart is recorded on the contract type.
 - [ ] It appears in a real-use **Component details** scenario, with text in all three locales.
-- [ ] It passes the [mobile-first](../../packages/ai-rules/mobile-first.md) and
-      [user-first](../../packages/ai-rules/user-first.md) rules and the 375px / 1280px checks in
-      [release exit](../../packages/ai-rules/release-exit.md).
+- [ ] It passes the [mobile-first](../../packages/ai-rules/01-design/02-mobile-first.md) and
+      [user-first](../../packages/ai-rules/01-design/03-user-first.md) rules and the 375px / 1280px
+      checks in [release exit](../../packages/ai-rules/02-ui/03-release-exit.md).
 
 ---
 

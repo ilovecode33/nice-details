@@ -68,9 +68,10 @@ accepts the previous shape.
 ## Data migrations
 
 Persisted shapes (IndexedDB document, saved sync room, room record) follow
-[`data-migrations.md`](../../packages/ai-rules/data-migrations.md). Before releasing a change that
-alters a stored shape: bump the matching version constant, register the migration, keep old records
-readable, refuse newer records, and add tests for old, corrupt, and newer data.
+[`02-data-migrations.md`](../../packages/ai-rules/03-architecture/02-data-migrations.md). Before
+releasing a change that alters a stored shape: bump the matching version constant, register the
+migration, keep old records readable, refuse newer records, and add tests for old, corrupt, and
+newer data.
 
 ## Required GitHub secrets
 

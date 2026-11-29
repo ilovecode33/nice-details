@@ -29,8 +29,9 @@ global CSS.
 - Public cross-component hooks, when genuinely needed, use stable `data-*` attributes (for example
   the `data-ui` slots from `@ilovecode33/ui`), not module class names.
 - All values come from `@ilovecode33/ui-tokens` custom properties; see
-  [mobile-first.md](mobile-first.md) and [design-principles.md](design-principles.md). Phone base
-  first; desktop refinements only in `@media (min-width: 768px)`.
+  [`02-mobile-first.md`](../01-design/02-mobile-first.md) and
+  [`01-design-principles.md`](../01-design/01-design-principles.md). Phone base first; desktop
+  refinements only in `@media (min-width: 768px)`.
 
 ## 2. Same-name component, style, test
 

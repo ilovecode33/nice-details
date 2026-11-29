@@ -13,7 +13,7 @@ content and its final version number deploy together immediately on merge to `ma
 ## Rules
 
 - **Web app builds resolve their upcoming release version via dry-run.**
-  [`scripts/resolve-app-version.ts`](../../scripts/resolve-app-version.ts) reads
+  [`scripts/resolve-app-version.ts`](../../../scripts/resolve-app-version.ts) reads
   `PUBLIC_APP_VERSION` if set, otherwise computes `newVersion` from pending `.changeset/*.md` files
   via `changeset status --output` (falling back to `package.json` when no changeset applies).
   `turbo.json` includes `.changeset/*.md` in `globalDependencies` so cached builds never keep a
@@ -23,10 +23,10 @@ content and its final version number deploy together immediately on merge to `ma
   `GITHUB_TOKEN`, that version commit does not trigger a duplicate deploy.
 - Every deploy workflow declares its own `concurrency` group (`deploy-<name>`) with
   `cancel-in-progress: false`, so an older run can never finish after a newer one and overwrite it.
-- Pull request preview workflows use [`lighthouse`](../../.github/actions/lighthouse/action.yml) and
-  [`preview-comment`](../../.github/actions/preview-comment/action.yml) so each PR comment names
-  both the workspace package and Cloudflare Pages project alongside mobile Lighthouse scores, and
-  production static deploys run the same Lighthouse audit.
+- Pull request preview workflows use [`lighthouse`](../../../.github/actions/lighthouse/action.yml)
+  and [`preview-comment`](../../../.github/actions/preview-comment/action.yml) so each PR comment
+  names both the workspace package and Cloudflare Pages project alongside mobile Lighthouse scores,
+  and production static deploys run the same Lighthouse audit.
 - Every deploy workflow keeps `workflow_dispatch` so an operator can deploy by hand at any time.
 
 ## Checklist for a new deploy workflow

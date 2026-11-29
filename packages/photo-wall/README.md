@@ -72,4 +72,5 @@ From the repository root, `bunx turbo run typecheck build` checks all workspaces
 
 - [CHANGELOG.md](CHANGELOG.md) — release history
 - [Repository README](../../README.md) and [RELEASING.md](../../RELEASING.md)
-- [Photo wall rules](../ai-rules/photo-wall.md) and [AI rule index](../ai-rules/README.md)
+- [Library and package rules](../ai-rules/03-architecture/03-library-packages.md) and
+  [AI rule index](../ai-rules/README.md)

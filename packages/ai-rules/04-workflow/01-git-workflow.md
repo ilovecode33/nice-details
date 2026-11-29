@@ -12,8 +12,9 @@ Scope: every developer and AI agent in this repository, for every change.
   - keep the required checks green (`lint`, `test`, `preview` for the blog, `preview-ui` for
     ui-landing, and `preview-okr-web` for the OKR app);
   - include a changeset for any change that affects a workspace, or an empty changeset when the
-    change genuinely needs no release (see [`changesets.md`](changesets.md) and
-    [`RELEASING.md`](../../RELEASING.md)); commit the changeset together with the workspace change;
+    change genuinely needs no release (see [`02-changesets.md`](02-changesets.md) and
+    [`RELEASING.md`](../../../RELEASING.md)); commit the changeset together with the workspace
+    change;
   - be merged with squash so each PR becomes one clean commit on `main`.
 - Never force-push to `main`, rewrite its history, or delete it.
 - Release commits produced by `bun run version:packages` also land through a PR — do not push them
