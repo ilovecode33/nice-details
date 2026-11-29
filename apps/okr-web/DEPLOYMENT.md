@@ -65,20 +65,27 @@ Eager code is split into content-hashed chunks so an update only downloads what 
 assets are served `immutable` and cached by the worker, so an unchanged chunk costs nothing on the
 next visit.
 
-| Chunk            | gzip           | Changes when                                          |
-| ---------------- | -------------- | ----------------------------------------------------- |
-| `lib-react`      | ~69 kB         | React or React DOM is upgraded                        |
-| `lib-zod`        | ~25 kB         | `zod` is upgraded                                     |
-| `lib-ui` (+ CSS) | ~16 kB + ~6 kB | a component or style in `@ilovecode33/ui` changes     |
-| `lib-domain`     | ~7 kB          | `okr-shared`, `persistence`, or `app-updates` changes |
-| `lib-icons`      | ~3 kB          | the app starts using a different Lucide icon          |
-| `index` (+ CSS)  | ~33 kB + ~3 kB | app code or localized copy changes                    |
+| Chunk            | gzip           | Changes when                                             |
+| ---------------- | -------------- | -------------------------------------------------------- |
+| `lib-react`      | ~69 kB         | React or React DOM is upgraded                           |
+| `lib-zod`        | ~25 kB         | `zod` is upgraded                                        |
+| `lib-ui` (+ CSS) | ~16 kB + ~6 kB | a component or style in `@ilovecode33/ui` changes        |
+| `lib-domain`     | ~7 kB          | `okr-shared`, `persistence`, or `app-updates` changes    |
+| `lib-icons`      | ~3 kB          | the app starts using a different Lucide icon             |
+| `index` (+ CSS)  | ~23 kB + ~3 kB | app code or short localized copy changes                 |
+| `document-*`     | ~0.7–2.2 kB    | the opened document changes; one lazy chunk per language |
+
+The long-form documents (privacy policy, help, open-source thanks) are not part of the app copy:
+`src/documents/<locale>/<document>.ts` is imported on demand by `useDocument`, so opening a Settings
+page downloads one ~1–2 kB gz chunk, and idle-time prefetching warms the active language for offline
+use.
 
 Before splitting, everything except React and zod sat in `index` (~52 kB gz), so every release
 re-downloaded that plus occasionally `lib-react` (~69 kB) when Rspack's short deterministic module
-ids collided. After the split, a copy-only or app-only release downloads `index` plus the ~1.7 kB
-HTML; the vendor chunks stay in the cache across releases (verified by building three consecutive
-releases and comparing hashes).
+ids collided. Today a copy-only or app-only release downloads `index` (~23 kB) plus the ~1.7 kB HTML
+— about half of the old payload — and the vendor chunks stay in the cache across releases (verified
+by building consecutive releases and comparing hashes; an occasional id collision can still re-hash
+one vendor chunk).
 
 ## Realtime Worker
 
