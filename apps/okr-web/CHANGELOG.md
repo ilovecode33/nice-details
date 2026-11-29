@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.1
+
+### Patch Changes
+
+- 3d71a08: Show every objective that is running today in the dashboard's Current focus list, ordered
+  by the days left, instead of only the three with the least time remaining. The help page describes
+  the new behavior.
+
 ## 0.10.0
 
 ### Minor Changes
