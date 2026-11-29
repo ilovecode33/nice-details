@@ -6,6 +6,7 @@ exports[`Toast > matches its structural snapshot 1`] = `
     <div
       aria-live="polite"
       class="src-components-Toast-module__ui-toast-BDfC_G"
+      data-phase="shown"
       role="status"
     >
       <span

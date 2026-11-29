@@ -34,7 +34,8 @@ Component styles are preserved in the transformed output and load with the compo
   `Segmented`, `Switch`, `Select`, `Sheet`, `TabBar`, `PhotoGrid`, `PhotoViewer`, `Toast`,
   `UIFoundation`, `ThemeProvider`, `AccentProvider`, and the theme/accent switchers.
 - `src/hooks/index.ts` — `useTheme`, `DEFAULT_THEME`, `useAccent`, `useLocale`, `useDeform`,
-  `usePrefersReducedMotion`, and `useSelectionMode`.
+  `usePrefersReducedMotion`, `useSelectionMode`, and `useToast` (the single-slot toast host that
+  drives `Toast`; its lifecycle lives in `toastMachine` in `@ilovecode33/ui-core`).
 
 Shared prop, state and event types are **not** re-exported by this package; import them from
 `@ilovecode33/ui-types`. All user-facing strings are passed via props with English defaults — the
@@ -53,7 +54,10 @@ library does not depend on an i18n package.
 - All four packages share one version through the Changesets fixed group.
 
 Public styling hooks are stable `data-ui` attribute slots defined in `styles.css`, so consumers can
-target them without a class-name mapper.
+target them without a class-name mapper. Components that float above the page also expose a single
+custom property for placement: set `--toast-offset` on `Toast` or an ancestor to lift it clear of a
+bottom dock. Overlay state is exposed as `data-phase` (`shown` / `leaving`), so a consumer can style
+the enter and leave states without knowing implementation class names.
 
 ## Tests
 

@@ -13,6 +13,8 @@ import {
   Stat,
   TextInput,
   ThemeSwitcher,
+  Toast,
+  useToast,
 } from '@ilovecode33/ui';
 import {
   collectPeriods,
@@ -110,6 +112,7 @@ export interface AppProps {
 export function App({ storage }: AppProps = {}) {
   const { locale, setLocale, intlLocale, t } = useOkrI18n();
   useThemeChrome();
+  const toast = useToast();
   const [state, setState] = useState<OKRState | null>(null);
   const [page, setPage] = useState<AppPage>('dashboard');
   const [settingsView, setSettingsView] = useState<SettingsView>('home');
@@ -324,6 +327,18 @@ export function App({ storage }: AppProps = {}) {
     });
   }
 
+  function updateKeyResult(objectiveId: string, krId: string, current: number) {
+    patchObjective(objectiveId, (currentObjective) => ({
+      ...currentObjective,
+      keyResults: currentObjective.keyResults.map((kr) =>
+        kr.id === krId
+          ? { ...kr, current, updatedAt: new Date().toISOString() }
+          : kr,
+      ),
+    }));
+    toast.show(t('toast.progressSaved'), 'success');
+  }
+
   function saveObjective(next: Objective) {
     setState((prev) => {
       if (!prev) return prev;
@@ -356,6 +371,7 @@ export function App({ storage }: AppProps = {}) {
       };
     });
     setEditing(undefined);
+    toast.show(t('toast.objectiveSaved'), 'success');
   }
 
   function saveUserName() {
@@ -369,6 +385,7 @@ export function App({ storage }: AppProps = {}) {
         ? { ...prev, profile: { name, updatedAt: new Date().toISOString() } }
         : prev,
     );
+    toast.show(t('toast.nameSaved'), 'success');
   }
 
   function askToDeleteObjective(objective: Objective) {
@@ -643,18 +660,7 @@ export function App({ storage }: AppProps = {}) {
                         onEdit={() => setEditing(objective)}
                         onDelete={() => askToDeleteObjective(objective)}
                         onUpdateKr={(krId, current) =>
-                          patchObjective(objective.id, (currentObjective) => ({
-                            ...currentObjective,
-                            keyResults: currentObjective.keyResults.map((kr) =>
-                              kr.id === krId
-                                ? {
-                                    ...kr,
-                                    current,
-                                    updatedAt: new Date().toISOString(),
-                                  }
-                                : kr,
-                            ),
-                          }))
+                          updateKeyResult(objective.id, krId, current)
                         }
                         onDeleteKr={(krId) => askToDeleteKr(objective, krId)}
                       />
@@ -935,6 +941,25 @@ export function App({ storage }: AppProps = {}) {
             onClose={() => setEditing(undefined)}
           />
         </Suspense>
+      )}
+
+      {toast.toast && (
+        <Toast
+          key={toast.toast.id}
+          tone={toast.toast.tone}
+          message={
+            toast.toast.count > 1
+              ? t('toast.repeat', {
+                  message: toast.toast.message,
+                  count: toast.toast.count,
+                })
+              : toast.toast.message
+          }
+          visible={toast.visible}
+          onDismiss={toast.dismiss}
+          onExited={toast.handleExited}
+          dismissLabel={t('common.close')}
+        />
       )}
 
       {confirmation && (

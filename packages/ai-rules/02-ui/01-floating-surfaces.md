@@ -102,6 +102,11 @@ The host reserves room with padding or `scroll-padding` so nothing is permanentl
       keeping their own timers and listener pairs.
 - [ ] The state model and semantics live in `@ilovecode33/ui-core`; the React renderer only maps
       them to styles.
+- [ ] Transient feedback follows the same split: `toastMachine` in `@ilovecode33/ui-core` owns the
+      single-slot lifecycle (`hidden → shown ⇄ leaving`, merge-by-message counting, newest-request
+      wins while leaving), `useToast` in `@ilovecode33/ui` owns the countdown, and `Toast` maps
+      `data-phase` to the enter and leave animations. Apps render the toast and supply localized
+      text only — no app-level toast queue or timer.
 - [ ] Modal sheet lifecycle (`closed → opening → open ⇄ dragging → settling / closing → closed`)
       lives in `createSheetMachine` in `@ilovecode33/ui-core` (built on
       `@ilovecode33/state-machine`); `Sheet` maps `data-phase` to styles instead of keeping separate

@@ -39,6 +39,7 @@ Every component keeps its implementation, CSS Module, and spec together with the
 - `src/components/OpenSourceThanks.tsx`, `.module.css`, `.spec.tsx` — open-source thanks (Settings)
 - `src/onboarding.ts` / `src/onboarding.spec.ts` — versioned first-run onboarding + consent record
 - `src/idle.ts` / `src/prefetch.ts` — idle-time warm-up of lazy views, including editor-core
+- Save confirmation uses `useToast` from `@ilovecode33/ui` (see below); the app keeps no toast code
 - `src/realtime.ts` — the WebSocket room client
 - `src/storage.ts` / `src/storage.spec.ts` — the IndexedDB adapter
 
@@ -67,6 +68,12 @@ because `@ilovecode33/ui` builds in bundleless mode.
   inline updates.
 - Confirmed deletion of objectives and key results; the sample-data reset is available only in
   development.
+- Saving an objective, a key-result value, or the profile name shows a short success toast. There is
+  one toast slot (`toastMachine` in `@ilovecode33/ui-core`): an identical message keeps the toast on
+  screen, adds a repeat count (`Progress saved × 2`, so screen readers announce the repeat too) and
+  restarts its countdown; a different message replaces it once it has animated out; the newest
+  request wins while a toast is leaving. `useToast` owns the timer and `Toast` owns the enter/leave
+  animation.
 - Light, dark, and system appearance with selectable accent color.
 - The About settings automatically show the deployed latest version when one is available; **Update
   now** applies it only when chosen.

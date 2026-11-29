@@ -1,13 +1,18 @@
 /* ── Toast / Banner ───────────────────────────────────────────────────────── */
 .ui-toast {
   position: fixed; left: var(--space-4); right: var(--space-4);
-  bottom: calc(var(--space-4) + var(--safe-bottom));
+  bottom: calc(var(--space-4) + var(--safe-bottom) + var(--toast-offset, 0px));
   z-index: 600;
   display: flex; align-items: center; gap: var(--space-3);
   min-height: var(--touch); padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-strong); border-radius: var(--radius);
   background: var(--bg-elevated); box-shadow: var(--shadow-md);
   animation: ui-toast-in var(--dur) var(--ease);
+}
+
+.ui-toast[data-phase='leaving'] {
+  pointer-events: none;
+  animation: ui-toast-out var(--dur) var(--ease) forwards;
 }
 
 .ui-toast__dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--accent); }
@@ -30,3 +35,4 @@
 }
 
 @keyframes ui-toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes ui-toast-out { from { transform: translateY(0); opacity: 1; } to { transform: translateY(12px); opacity: 0; } }
