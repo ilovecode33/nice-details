@@ -39,6 +39,7 @@ Every component keeps its implementation, CSS Module, and spec together with the
 - `src/components/OpenSourceThanks.tsx`, `.module.css`, `.spec.tsx` — open-source thanks (Settings)
 - `src/onboarding.ts` / `src/onboarding.spec.ts` — versioned first-run onboarding + consent record
 - `src/idle.ts` / `src/prefetch.ts` — idle-time warm-up of lazy views, including editor-core
+- Update detection, the one-click refresh, and `/sw.js` come from `@ilovecode33/app-updates`
 - Save confirmation uses `useToast` from `@ilovecode33/ui` (see below); the app keeps no toast code
 - `src/realtime.ts` — the WebSocket room client
 - `src/storage.ts` / `src/storage.spec.ts` — the IndexedDB adapter

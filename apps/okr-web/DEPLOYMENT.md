@@ -42,7 +42,9 @@ new content ships with its upcoming version right away while `release.yml` commi
 supported, and runs never overlap (concurrency group `deploy-okr-web`).
 
 The app detects updates by comparing the deployed `app-version` and `app-build` meta tags with the
-values baked into the running bundle.
+values baked into the running bundle. Detection, the refresh navigation, and the service worker come
+from [`@ilovecode33/app-updates`](../../packages/app-updates/README.md); Rsbuild copies its `sw.js`
+to `dist/sw.js`, and `main.tsx` calls `clearUpdateMarker()` plus `registerServiceWorker()`.
 
 Choosing **Update now** navigates to `/?__refresh=<timestamp>` instead of reloading the page: the
 service worker answers that navigation with network markup and only rewrites its cached shell once

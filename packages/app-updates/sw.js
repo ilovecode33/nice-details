@@ -1,15 +1,20 @@
-/* Cache-first static assets and a revalidating HTML shell, so a cold open from
-   an installed Home Screen bookmark renders immediately from cache and refreshes
-   in the background.
-
-   Updates must land on the first try:
-   - the shell is precached with `cache: 'reload'`, so the HTTP cache can never
-     seed a new cache with old markup;
-   - the `__refresh` navigation the app opens for an update is answered with
-     network markup and only resolves after the cached shell has been rewritten,
-     so a following open cannot race the rewrite. */
-const CACHE = 'okr-web-v3';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+/* Service worker for the app-updates package.
+ *
+ * Serve this file from the app root as `/sw.js` (copy it during the build) and
+ * register it with `registerServiceWorker()` from the package entry.
+ *
+ * Contract with the page helpers:
+ * - `?__version_check=<ts>` requests bypass the cache entirely, so an offline
+ *   version check fails instead of reporting cached markup as deployed.
+ * - `?__refresh=<ts>` is the one-shot update navigation from `updateNavigationUrl()`.
+ *   It is answered with network markup, and the cached shell is only rewritten
+ *   before that response settles, so the next open cannot race the rewrite.
+ * - Markup navigations are served from cache and revalidated in the background.
+ * - Hashed assets, icons, and the manifest are cache-first with a network fill.
+ */
+const CACHE = 'app-updates-shell-v1';
+const CACHE_PREFIX = 'app-updates-';
+const SHELL = ['/', '/index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -18,6 +23,8 @@ self.addEventListener('install', (event) => {
       .then((cache) =>
         Promise.all(
           SHELL.map((url) =>
+            // Bypass the HTTP cache so a fresh worker cache cannot be seeded
+            // with old markup.
             fetch(url, { cache: 'reload' })
               .then((response) => (response.ok ? cache.put(url, response) : undefined))
               .catch(() => undefined),
@@ -36,7 +43,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('okr-web-') && key !== CACHE)
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -105,7 +112,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML navigation: serve cached shell immediately and revalidate in background.
+  // Markup navigation: serve the cached shell immediately, revalidate after.
   if (request.mode === 'navigate') {
     const revalidate = () =>
       fetch(request, { cache: 'no-cache' })
