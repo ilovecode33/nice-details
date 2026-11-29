@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+### Minor Changes
+
+- 1a1a04a: Adopt `zod` across `@ilovecode33/okr-shared`, `@ilovecode33/okr-web`, and
+  `@ilovecode33/ui` to validate persisted, synced, and preference payloads and infer TypeScript
+  types from schemas.
+
+### Patch Changes
+
+- @ilovecode33/ui-core@0.6.0
+  - @ilovecode33/ui-tokens@0.6.0
+  - @ilovecode33/ui-types@0.6.0
+
 ## 0.5.5
 
 ### Patch Changes
