@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- 1a1a04a: Adopt `zod` across `@ilovecode33/okr-shared`, `@ilovecode33/okr-web`, and
+  `@ilovecode33/ui` to validate persisted, synced, and preference payloads and infer TypeScript
+  types from schemas.
+
+### Patch Changes
+
+- a1bbd90: Add comprehensive colocated unit tests for every `@ilovecode33/okr-shared` module and
+  enforce a repo-wide coverage baseline in CI through `bun run test:coverage`.
+
 ## 0.3.0
 
 ### Minor Changes

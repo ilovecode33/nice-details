@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.10
+
+### Patch Changes
+
+- a1bbd90: Run the coverage baseline gate as an explicit step in the required CI `test` check so a
+  drop below the recorded floors blocks merging.
+- a1bbd90: Add comprehensive colocated unit tests for every `@ilovecode33/okr-shared` module and
+  enforce a repo-wide coverage baseline in CI through `bun run test:coverage`.
+
 ## 0.1.9
 
 ### Patch Changes
