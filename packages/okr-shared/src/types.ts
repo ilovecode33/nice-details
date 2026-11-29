@@ -15,6 +15,8 @@ export const KeyResultSchema = z
     unit: KRUnitSchema,
     /** Relative importance inside the objective, from 1 to 10. */
     weight: z.number(),
+    /** Increment for the progress controls; older records without it use 5. */
+    step: z.number().optional(),
     /** Last local edit, used to merge concurrent changes; older data falls back to the objective. */
     updatedAt: z.string().optional(),
   })

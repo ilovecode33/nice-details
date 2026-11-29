@@ -48,7 +48,9 @@ because `@ilovecode33/ui` builds in bundleless mode.
 
 ## Features
 
-- Objectives with weighted key results in percent, number, or currency units.
+- Objectives with weighted key results in percent, number, or currency units. Each key result has a
+  configurable step (1–100, default 5) that sets how much the progress controls change the current
+  value; older records without a step keep using 5.
 - Quarter buckets (`2026 Q4`) derived from the date window; an objective that crosses quarters
   appears under each one. Includes a quick 2-month preset and a day/percent countdown.
 - Creation and update dates on every objective.
