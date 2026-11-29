@@ -34,20 +34,6 @@ jobs:
       - name: Build UI landing
         run: bunx turbo run build --filter=@ilovecode33/ui-landing
 
-      - name: Ensure Pages project exists
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          # Idempotent: Cloudflare returns 409 when the project already exists,
-          # which is fine — only the first deploy needs to create it.
-          curl -sS -o /dev/null \
-            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -X POST \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects" \
-            -d '{"name":"ilovecode33-ui","production_branch":"main"}' || true
-
       - name: Deploy to Cloudflare Pages
         id: deploy
         uses: cloudflare/wrangler-action@v4
@@ -56,19 +42,6 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy apps/ui-landing/dist --project-name=ilovecode33-ui --branch=main
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Ensure custom domain
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          response=$(curl -sS \
-            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -X POST \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/ilovecode33-ui/custom_domains" \
-            -d '{"name":"ui-landing.ilovecode33.fyi"}')
-          echo "$response"
 
       - name: Run Lighthouse on production deploy
         if: (steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url) != ''

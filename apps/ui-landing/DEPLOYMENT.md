@@ -2,7 +2,8 @@
 
 The component gallery is a static site deployed to Cloudflare Pages. **Both PR previews and
 production deployment are enabled.** Production deploys to the `ilovecode33-ui` project on the
-`main` branch, reachable at `ui.ilovecode33.fyi`. See the [app README](README.md) for an overview.
+`main` branch, reachable at `ui-landing.ilovecode33.fyi`. See the [app README](README.md) for an
+overview.
 
 ## PR previews
 
@@ -17,17 +18,14 @@ access the Cloudflare secrets.
 
 ## Production (enabled)
 
-The intended production hostname is `ui.ilovecode33.fyi`, to be attached as a custom domain to the
-`ilovecode33-ui` Pages project in the Cloudflare dashboard.
+Production deploys `apps/ui-landing/dist` to the `ilovecode33-ui` Pages project on the `main` branch
+via [`.github/workflows/deploy-ui-landing.yml`](../../.github/workflows/deploy-ui-landing.yml). The
+workflow also supports `workflow_dispatch` for manual deploys. This mirrors the OKR web and blog
+production workflows.
 
-Production deployment is now enabled:
-
-- There is a push-to-main deploy workflow that deploys `apps/ui-landing/dist` to the Pages project.
-- There is a `workflow_dispatch` for manually triggering production deploys.
-- The `main` branch is activated for production deployment.
-
-The manual Cloudflare dashboard step is still required to attach `ui.ilovecode33.fyi` as a custom
-domain.
+The production hostname is `ui-landing.ilovecode33.fyi`. Like the other apps in this repo, the
+custom domain is attached **once manually** in the Cloudflare dashboard — the deploy workflow does
+not create or attach domains. See the manual step below.
 
 ## Required GitHub secrets
 
@@ -47,9 +45,13 @@ markup. Hashed assets remain cache-first and immutable, so only the HTML incurs 
 
 ## Manual Cloudflare dashboard step
 
-The preview workflow creates the `ilovecode33-ui` Pages project on its first run. After the first
-production deployment runs, attach `ui.ilovecode33.fyi` to that project as a custom domain in the
-Cloudflare Pages dashboard (Custom domains → Add custom domain).
+The preview workflow creates the `ilovecode33-ui` Pages project on its first run. Attach
+`ui-landing.ilovecode33.fyi` to that project once in the Cloudflare dashboard:
+
+1. Go to **Workers & Pages → ilovecode33-ui → Custom domains**
+2. Select **Add custom domain** and enter `ui-landing.ilovecode33.fyi`
+3. Follow Cloudflare's instructions to add the required CNAME record in your DNS provider if the
+   zone is not managed in the same Cloudflare account.
 
 ## Local commands
 
