@@ -59,6 +59,27 @@ The worker only ever reads its own cache (`app-updates-shell-v1`). Reading throu
 an older worker (the previous `okr-web-v2` / `okr-web-v3` names) would shadow the fresh copy and
 keep installed apps stuck on an old build even after the worker updated itself.
 
+## Bundle and cache
+
+Eager code is split into content-hashed chunks so an update only downloads what changed. Hashed
+assets are served `immutable` and cached by the worker, so an unchanged chunk costs nothing on the
+next visit.
+
+| Chunk            | gzip           | Changes when                                          |
+| ---------------- | -------------- | ----------------------------------------------------- |
+| `lib-react`      | ~69 kB         | React or React DOM is upgraded                        |
+| `lib-zod`        | ~25 kB         | `zod` is upgraded                                     |
+| `lib-ui` (+ CSS) | ~16 kB + ~6 kB | a component or style in `@ilovecode33/ui` changes     |
+| `lib-domain`     | ~7 kB          | `okr-shared`, `persistence`, or `app-updates` changes |
+| `lib-icons`      | ~3 kB          | the app starts using a different Lucide icon          |
+| `index` (+ CSS)  | ~33 kB + ~3 kB | app code or localized copy changes                    |
+
+Before splitting, everything except React and zod sat in `index` (~52 kB gz), so every release
+re-downloaded that plus occasionally `lib-react` (~69 kB) when Rspack's short deterministic module
+ids collided. After the split, a copy-only or app-only release downloads `index` plus the ~1.7 kB
+HTML; the vendor chunks stay in the cache across releases (verified by building three consecutive
+releases and comparing hashes).
+
 ## Realtime Worker
 
 - Worker: `ilovecode33-okr-realtime`
