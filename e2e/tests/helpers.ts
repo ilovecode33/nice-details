@@ -1,8 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** Opens the standalone ComponentReference page for `name` and waits for its live preview. */
+/** Opens the standalone ComponentReference route for `name` and waits for its live preview. */
 export async function loadReference(page: Page, name: string): Promise<Locator> {
-  await page.goto(`/?reference=${encodeURIComponent(name)}`);
+  await page.goto(`/reference/${encodeURIComponent(name)}`);
   await page.evaluate(() => document.fonts.ready);
   const preview = page.getByTestId('reference-preview');
   await expect(preview).toBeVisible();

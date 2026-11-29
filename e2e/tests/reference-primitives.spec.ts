@@ -108,4 +108,20 @@ test.describe('Reference primitives & forms', () => {
     await expect(preview.getByText('Please enter an album name first')).toHaveCount(0);
     await expect(input).not.toHaveAttribute('aria-invalid', 'true');
   });
+
+  test('Reference routes support direct navigation, legacy redirect, and back to gallery', async ({
+    page,
+  }) => {
+    await page.goto('/reference');
+    await expect(page).toHaveURL(/\/reference\/TextInput$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'TextInput' })).toBeVisible();
+
+    await page.goto('/?reference=Switch');
+    await expect(page).toHaveURL(/\/reference\/Switch$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Switch' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Back to gallery' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: '@ilovecode33/ui' })).toBeVisible();
+  });
 });
