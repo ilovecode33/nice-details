@@ -56,6 +56,8 @@ because `@ilovecode33/ui` builds in bundleless mode.
   per-result unit field; version 1 records are migrated on read.
 - Quarter buckets (`2026 Q4`) derived from the date window; an objective that crosses quarters
   appears under each one. Includes a quick 2-month preset and a day/percent countdown.
+- Current focus on the dashboard lists every objective that is running today, ordered by the days
+  left, so nothing active is hidden behind a limit.
 - Creation and update dates on every objective.
 - English, Traditional Chinese, and German UI with a persisted language selector.
 - First-launch welcome page with a privacy policy that requires explicit acceptance; the consent
