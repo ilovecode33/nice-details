@@ -102,15 +102,10 @@ The host reserves room with padding or `scroll-padding` so nothing is permanentl
       keeping their own timers and listener pairs.
 - [ ] The state model and semantics live in `@ilovecode33/ui-core`; the React renderer only maps
       them to styles.
-- [ ] The floating dock deforms like a `Deformable` surface, and that deformation lives on the
-      **outermost bar**, not on the pill. One gesture owner (`useSegmentPillDrag`) drives both: a
-      press anywhere on the bar starts `useDeform` (transform plus press bloom,
-      `touch-action:     pan-y` so the page still scrolls), while the pill only slides and its inner
-      shift subtracts the bar's translate so it stays under the finger. `deformTarget: 'surface'`
-      moves the deform style to the bar (`DockNavigation`); the default `'pill'` keeps
-      segmented-style pill deformation (`Segmented`). Never attach a second `Deformable` wrapper
-      around the dock — two pointer captures fight and one gesture is lost. The surface carries a
-      transform only while dragging, so the resting bar stays in the normal flow.
+- [ ] The floating dock carries the elastic drag deformation on its **outermost bar**, not on the
+      pill; a press anywhere on the bar starts it, the pill only slides. One gesture owner, never a
+      second `Deformable` wrapper. Naming and the full contract live in
+      [`06-drag-deformation.md`](06-drag-deformation.md).
 - [ ] Transient feedback follows the same split: `toastMachine` in `@ilovecode33/ui-core` owns the
       single-slot lifecycle (`hidden → shown ⇄ leaving`, merge-by-message counting, newest-request
       wins while leaving), `useToast` in `@ilovecode33/ui` owns the countdown, and `Toast` maps
