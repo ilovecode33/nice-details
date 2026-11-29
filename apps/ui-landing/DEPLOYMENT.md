@@ -23,9 +23,9 @@ via [`.github/workflows/deploy-ui-landing.yml`](../../.github/workflows/deploy-u
 workflow also supports `workflow_dispatch` for manual deploys. This mirrors the OKR web and blog
 production workflows.
 
-The production hostname is `ui-landing.ilovecode33.fyi`. Like the other apps in this repo, the
-custom domain is attached **once manually** in the Cloudflare dashboard — the deploy workflow does
-not create or attach domains. See the manual step below.
+The production hostname is `ui-landing.ilovecode33.fyi`. The custom domain is attached once to the
+`ilovecode33-ui` Pages project (like `okr.ilovecode33.fyi` and `blog.ilovecode33.fyi`); the deploy
+workflow does not create or attach domains. See the Cloudflare setup below.
 
 ## Required GitHub secrets
 
@@ -43,15 +43,17 @@ served from the cache immediately and the network copy replaces it in the backgr
 this, a deploy may show the previous HTML on the next open; the following open picks up the new
 markup. Hashed assets remain cache-first and immutable, so only the HTML incurs this one-open delay.
 
-## Manual Cloudflare dashboard step
+## Cloudflare setup
 
-The preview workflow creates the `ilovecode33-ui` Pages project on its first run. Attach
-`ui-landing.ilovecode33.fyi` to that project once in the Cloudflare dashboard:
+The preview workflow creates the `ilovecode33-ui` Pages project on its first run. The custom domain
+was attached once with this configuration:
 
-1. Go to **Workers & Pages → ilovecode33-ui → Custom domains**
-2. Select **Add custom domain** and enter `ui-landing.ilovecode33.fyi`
-3. Follow Cloudflare's instructions to add the required CNAME record in your DNS provider if the
-   zone is not managed in the same Cloudflare account.
+- **Pages custom domain**: `ui-landing.ilovecode33.fyi` on the `ilovecode33-ui` project (active).
+- **DNS**: a proxied CNAME `ui-landing.ilovecode33.fyi` → `ilovecode33-ui.pages.dev` in the
+  `ilovecode33.fyi` zone, matching `okr.ilovecode33.fyi` and `blog.ilovecode33.fyi`.
+
+If these ever need to be recreated, use the Cloudflare dashboard or API: add the custom domain under
+**Workers & Pages → ilovecode33-ui → Custom domains**, then add the proxied CNAME record.
 
 ## Local commands
 
