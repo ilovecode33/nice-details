@@ -4,9 +4,10 @@ name: Version packages
 # changesets version PR, validate the bumped workspace, report the required
 # `preview` check, and squash-merge it back to main.
 #
-# The version PR is created with GITHUB_TOKEN, so its own `pull_request`
-# workflows do not run. Validation therefore happens in this job: typecheck,
-# build and test must pass before the check run is reported and the PR merged.
+# The version PR is auto-merged and its branch deleted in seconds, so the
+# regular PR workflows skip `changeset-release/main`. Validation therefore
+# happens in this job: typecheck, build and test must pass before the check run
+# is reported and the PR merged.
 on:
   push:
     branches:
@@ -55,10 +56,9 @@ jobs:
         if: steps.changesets.outputs.pullRequestNumber != ''
         run: bunx turbo run typecheck build test && bun run check:md
 
-      # The version PR is opened by GITHUB_TOKEN, which does not trigger the
-      # Cloudflare preview workflows or CI checks. Report every required check
-      # from this workflow after the validation above so branch protection can
-      # merge it.
+      # CI, E2E, Markdown and the preview workflows skip the version branch, so
+      # report every required check from this workflow after validation above
+      # to let branch protection merge it.
       - name: Report the required preview checks
         if: steps.changesets.outputs.pullRequestNumber != ''
         uses: actions/github-script@v8

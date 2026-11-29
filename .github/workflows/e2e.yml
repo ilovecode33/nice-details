@@ -15,6 +15,8 @@ concurrency:
 
 jobs:
   e2e:
+    # The auto-merged version PR is validated by release.yml instead.
+    if: github.head_ref != 'changeset-release/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
