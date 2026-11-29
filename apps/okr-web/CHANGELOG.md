@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.7
+
+### Patch Changes
+
+- ea3365c: Sync `DockNavigation`, `Segmented`, and `ThemeSwitcher` pill highlights with live drag
+  position, remove sticky touch hover states and drag color lag, and center icon-only `okr-web` dock
+  items.
+- Updated dependencies [ea3365c]
+  - @ilovecode33/ui@0.5.5
+  - @ilovecode33/ui-tokens@0.5.5
+  - @ilovecode33/ui-types@0.5.5
+
 ## 0.8.6
 
 ### Patch Changes

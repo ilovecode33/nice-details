@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+
+### Patch Changes
+
+- eba5fe7: Document `lint` and `test` as required CI checks on `main`.
+
 ## 0.1.7
 
 ### Patch Changes
