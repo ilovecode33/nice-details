@@ -135,12 +135,8 @@ export function Select<T extends string = string>({
    * click auto-places. The row height comes from the `--touch` token.
    */
   const placeMenu = (preferred?: 'up' | 'down') => {
-    const trigger = triggerRef.current;
-    if (!trigger) {
-      setDropUp(preferred === 'up');
-      setMenuMaxHeight(undefined);
-      return;
-    }
+    // Every entry point (click, key, drag) is an interaction on the trigger.
+    const trigger = triggerRef.current!;
     const rect = trigger.getBoundingClientRect();
     const viewportH = document.documentElement.clientHeight || window.innerHeight;
     const touch =
