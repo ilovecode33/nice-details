@@ -250,6 +250,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
       value: activeId ?? items[0]?.id ?? '',
       onChange: (id) => onSelect?.(id),
       deform,
+      deformTarget: 'surface',
       layoutKey: collapsed,
     });
     const thumbTransition = pill.thumbStyle.transition;
@@ -279,6 +280,8 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
         collapseLabel={collapseLabel}
         expandLabel={expandLabel}
         deform={false}
+        surfaceStyle={pill.surfaceStyle}
+        glowPulse={pill.pulse}
         className={className}
       >
         <div

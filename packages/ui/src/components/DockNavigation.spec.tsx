@@ -203,6 +203,138 @@ describe('DockNavigation', () => {
     }
   });
 
+  test('deforms the floating surface during a pill drag and rests afterwards', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 180, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      render(
+        <DockNavigation
+          items={[
+            { id: 'one', label: 'One' },
+            { id: 'two', label: 'Two' },
+          ]}
+          activeId="one"
+          onSelect={() => {}}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      if (!dock) throw new Error('dock missing');
+      const bar = dock.closest<HTMLElement>('[data-ui="floating-bar"]');
+      const surface = bar?.querySelector<HTMLElement>(
+        '[class*="ui-floating__surface"]',
+      );
+      if (!surface) throw new Error('floating surface missing');
+      expect(surface.style.transform).toBe('');
+
+      const one = screen.getByRole('button', { name: 'One' });
+      fireEvent.pointerDown(one, {
+        pointerId: 9,
+        pointerType: 'touch',
+        clientX: 30,
+        clientY: 20,
+      });
+      fireEvent.pointerMove(dock, {
+        pointerId: 9,
+        pointerType: 'touch',
+        clientX: 110,
+        clientY: 20,
+      });
+
+      // The deformation lives on the outer bar, like a Deformable surface.
+      expect(surface.style.transform).toContain('translate3d');
+      expect(surface.style.transform).toContain('scale(');
+      expect(surface.querySelector('[class*="ui-glow"]')).toBeTruthy();
+      const thumb = document.querySelector<HTMLElement>('[data-ui="dock__thumb"]');
+      expect(thumb?.style.transform).toBe('');
+
+      fireEvent.pointerUp(dock, {
+        pointerId: 9,
+        pointerType: 'touch',
+        clientX: 110,
+        clientY: 20,
+      });
+      expect(surface.style.transform).toBe('');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
+  test('deforms from a press on the bar itself without starting a pill drag', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 180, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      let selected = '';
+      render(
+        <DockNavigation
+          items={[
+            { id: 'one', label: 'One' },
+            { id: 'two', label: 'Two' },
+          ]}
+          activeId="one"
+          onSelect={(id) => {
+            selected = id;
+          }}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      if (!dock) throw new Error('dock missing');
+      const surface = dock
+        .closest<HTMLElement>('[data-ui="floating-bar"]')
+        ?.querySelector<HTMLElement>('[class*="ui-floating__surface"]');
+      if (!surface) throw new Error('floating surface missing');
+
+      // Press the bar's own surface, not an item: it still deforms.
+      fireEvent.pointerDown(dock, {
+        pointerId: 5,
+        pointerType: 'touch',
+        clientX: 10,
+        clientY: 20,
+      });
+      fireEvent.pointerMove(dock, {
+        pointerId: 5,
+        pointerType: 'touch',
+        clientX: 60,
+        clientY: 20,
+      });
+      expect(surface.style.transform).toContain('translate3d');
+      expect(
+        document.querySelector<HTMLElement>('[data-ui="dock__thumb-shift"]')?.style
+          .transform,
+      ).toBe('translate3d(0px, 0, 0)');
+
+      fireEvent.pointerUp(dock, {
+        pointerId: 5,
+        pointerType: 'touch',
+        clientX: 60,
+        clientY: 20,
+      });
+      expect(selected).toBe('');
+      expect(surface.style.transform).toBe('');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
   test('disables native link dragging so mouse drag switches href items', () => {
     const original = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = function () {

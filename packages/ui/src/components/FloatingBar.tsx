@@ -2,7 +2,7 @@ import glassSurfaceClasses from './GlassSurface.module.css';
 import styles from './FloatingBar.module.css';
 import { floatingReducer, floatingSemantics } from '@ilovecode33/ui-core';
 import type { FloatingState } from '@ilovecode33/ui-types';
-import { useReducer, type ReactNode } from 'react';
+import { useReducer, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PressGlow } from './PressGlow';
 import { useDeform } from '../hooks/useDeform';
@@ -25,6 +25,8 @@ export function FloatingBar({
   collapseLabel = 'Collapse',
   expandLabel = 'Expand',
   deform = true,
+  surfaceStyle,
+  glowPulse,
   children,
 }: {
   position?: 'top' | 'bottom' | 'leading';
@@ -36,6 +38,10 @@ export function FloatingBar({
   collapseLabel?: string;
   expandLabel?: string;
   deform?: boolean;
+  /** Overrides the generated deform style on the surface (external gesture owner). */
+  surfaceStyle?: CSSProperties;
+  /** Renders the press bloom from a gesture owned elsewhere. */
+  glowPulse?: number;
   children: ReactNode;
 }) {
   const motion = useDeform({ enabled: deform });
@@ -64,10 +70,12 @@ export function FloatingBar({
         className={[glassSurfaceClasses['ui-glass'], styles['ui-floating__surface'], styles[current.collapsed ? 'is-collapsed' : ''] || ''].filter(Boolean).join(' ')}
         role={semantics.role}
         aria-label={semantics.label}
-        style={motion.style}
+        style={{ ...motion.style, ...surfaceStyle }}
         {...(deform ? motion.handlers : {})}
       >
-        {deform && <PressGlow pulse={motion.pulse} />}
+        {(deform || glowPulse !== undefined) && (
+          <PressGlow pulse={deform ? motion.pulse : (glowPulse ?? 0)} />
+        )}
         <div className={styles['ui-floating__content']}>{children}</div>
         {collapsible && (
           <button

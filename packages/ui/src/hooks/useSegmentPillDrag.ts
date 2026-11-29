@@ -29,7 +29,6 @@ const MAGNET_STRENGTH = 0.25;
 // Length of the post-release settle window; matches `--spring-dur` (0.22s).
 // The curve is always `--ease` (no overshoot), never the spring easing.
 const SETTLE_MS = 220;
-
 export const SegmentPillSlotSchema = z.object({
   left: z.number(),
   width: z.number(),
@@ -151,6 +150,12 @@ export interface UseSegmentPillDragOptions<T extends string> {
   isDisabled?: (index: number) => boolean;
   /** Disables the elastic deform feedback (still allows selection). */
   deform?: boolean;
+  /**
+   * Where the elastic deformation renders: the dragged pill (default) or the
+   * surrounding bar surface. Bars use `surface` so the whole footer deforms
+   * while the pill only slides.
+   */
+  deformTarget?: 'pill' | 'surface';
   /** Overrides the drag-feel constants (snap radius, dead zone, breakaway, magnet). */
   feel?: SegmentPillFeel;
 }
@@ -173,6 +178,7 @@ export function useSegmentPillDrag<T extends string>({
   onChange,
   isDisabled,
   deform = true,
+  deformTarget = 'pill',
   feel,
 }: UseSegmentPillDragOptions<T>) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -200,6 +206,7 @@ export function useSegmentPillDrag<T extends string>({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [glow, setGlow] = useState({ x: 50, y: 50, held: false });
   const reduced = usePrefersReducedMotion();
+  const deformSurface = deformTarget === 'surface';
   const motion = useDeform({ enabled: deform, axis: 'x', touchAction: 'pan-y' });
   const activeIndex = Math.max(0, values.indexOf(value));
   const pendingActive =
@@ -310,19 +317,26 @@ export function useSegmentPillDrag<T extends string>({
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     cancelSettle();
+    if (!deform) return;
     const index = pressedIndex(event);
-    // Only the selected pill is draggable. Pressing another slot must not
-    // light up the pill; its native click simply slides the pill there.
-    if (!deform || index !== effectiveIndex || isDisabled?.(index)) return;
+    // The whole surface deforms from any press on it, exactly like a
+    // `Deformable` element. Only the selected pill starts a drag; pressing
+    // another slot must not light up the pill — its native click slides it there.
     motion.handlers.onPointerDown(event);
+    if (index !== effectiveIndex || isDisabled?.(index)) return;
     spark(relativeTo(shiftRef.current, event.clientX, event.clientY), true);
     setDragIndex(effectiveIndex);
-    drag.current = { startX: event.clientX, baseLeft: geometry.left, atEdge: false };
+    drag.current = {
+      startX: event.clientX,
+      baseLeft: geometry.left,
+      atEdge: false,
+    };
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current || !slots?.length) return;
+    if (!deform) return;
     motion.handlers.onPointerMove(event);
+    if (!drag.current || !slots?.length) return;
     const minLeft = slots[0].left;
     const maxLeft = slots[slots.length - 1].left;
     const raw = event.clientX - drag.current.startX;
@@ -355,9 +369,10 @@ export function useSegmentPillDrag<T extends string>({
   };
 
   const onEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!deform) return;
+    motion.handlers.onPointerUp(event);
     if (!drag.current) return;
     const { atEdge, baseLeft } = drag.current;
-    motion.handlers.onPointerUp(event);
     // Snap to the slot under the released pointer, not the pill's centre —
     // that is where the user's finger actually is.
     const track = trackRef.current;
@@ -419,13 +434,19 @@ export function useSegmentPillDrag<T extends string>({
 
   const dragging = dragOffset !== null;
   const settling = settle !== null;
-  // During a drag the inner layer cancels useDeform's translate; during a settle
-  // it starts from the re-based `from` and animates to 0.
+  // The deform translate (bar or pill) is cancelled on the inner layer; during a
+  // settle it starts from the re-based `from` and animates to 0.
   const shift = dragging
     ? (dragOffset ?? 0) - (motion.state.dx || 0)
     : (settle?.from ?? 0);
+  // With `deformTarget: 'surface'` the bar carries `useDeform`'s style verbatim:
+  // it leans, stretches and blooms exactly like a `Deformable` surface, while the
+  // pill only slides (its inner shift subtracts the bar's translate below).
+  const surfaceStyle = deformSurface
+    ? motion.style
+    : ({ } as CSSProperties);
   const thumbStyle = {
-    ...motion.style,
+    ...(deformSurface ? {} : motion.style),
     left: geometry.left,
     width: geometry.width,
     // The outer seat only animates when idle. During a drag and during settle it
@@ -465,5 +486,7 @@ export function useSegmentPillDrag<T extends string>({
     },
     thumbStyle,
     shiftStyle,
+    surfaceStyle,
+    pulse: motion.pulse,
   };
 }

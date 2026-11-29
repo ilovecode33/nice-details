@@ -11,7 +11,7 @@ exports[`DockNavigation > matches its structural snapshot 1`] = `
         aria-label="Site navigation"
         class="src-components-GlassSurface-module__ui-glass-wYvLwL src-components-FloatingBar-module__ui-floating__surface-FtW5z_"
         role="toolbar"
-        style="transform-origin: 50% 50%; transition: transform var(--spring-dur) var(--spring-ease), box-shadow var(--glow-dur) var(--glow-ease); touch-action: none; --glow-x: 50%; --glow-y: 50%;"
+        style="transform-origin: 50% 50%; transition: transform var(--spring-dur) var(--spring-ease), box-shadow var(--glow-dur) var(--glow-ease); touch-action: pan-y; --glow-x: 50%; --glow-y: 50%;"
       >
         <div
           class="src-components-FloatingBar-module__ui-floating__content-KmfxlO"
@@ -23,7 +23,7 @@ exports[`DockNavigation > matches its structural snapshot 1`] = `
             <div
               class="src-components-DockNavigation-module__ui-dock__thumb-IRdcz2"
               data-ui="dock__thumb"
-              style="transform-origin: 50% 50%; transition: left var(--dur) var(--ease), width var(--dur) var(--ease), transform var(--dur) var(--ease), top var(--dur) var(--ease), height var(--dur) var(--ease); touch-action: pan-y; --glow-x: 50%; --glow-y: 50%; left: 0px; width: 0px; top: 0px; height: 0px; bottom: auto;"
+              style="left: 0px; width: 0px; transition: left var(--dur) var(--ease), width var(--dur) var(--ease), transform var(--dur) var(--ease), top var(--dur) var(--ease), height var(--dur) var(--ease); top: 0px; height: 0px; bottom: auto;"
             >
               <div
                 class="src-components-DockNavigation-module__ui-dock__thumb-shift-rsAVdK"
