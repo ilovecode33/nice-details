@@ -54,11 +54,17 @@ runs:
       env:
         TARGET_URL: ${{ inputs.url }}
         REPORT_BASE: ${{ runner.temp }}/lighthouse-${{ inputs.artifact-name }}
+        REPO_DIR: ${{ github.workspace }}
       run: |
         CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
-        if [ -n "$CHROME_BIN" ]; then
-          export CHROME_PATH="$CHROME_BIN"
+        if [ -z "$CHROME_BIN" ]; then
+          bunx playwright install --with-deps chromium
+          CHROME_BIN="$(node -e "console.log(require('${REPO_DIR}/node_modules/@playwright/test').chromium.executablePath())")"
         fi
+        export CHROME_PATH="$CHROME_BIN"
+        echo "Using Chrome: $CHROME_PATH"
+        # Run outside the repo root so npm 11 does not reject devEngines.packageManager = "bun".
+        cd "$RUNNER_TEMP"
         npx --yes lighthouse@12 "$TARGET_URL" \
           --output=json \
           --output=html \
