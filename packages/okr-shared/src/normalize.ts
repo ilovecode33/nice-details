@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   addMonths,
   quarterLabel,
@@ -5,14 +6,17 @@ import {
   toDateOnly,
   todayIso,
 } from './period';
-import type {
-  DeletedItems,
-  Objective,
-  OKRState,
-  StoredObjective,
-  StoredOKRState,
-  UserProfile,
+import {
+  UserProfileSchema,
+  type DeletedItems,
+  type Objective,
+  type OKRState,
+  type StoredObjective,
+  type StoredOKRState,
+  type UserProfile,
 } from './types';
+
+const RawRecordSchema = z.record(z.string(), z.unknown());
 
 /**
  * Fills in start/end dates for objectives saved before periods became date
@@ -44,20 +48,19 @@ export function normalizeObjective(objective: StoredObjective): Objective {
 function normalizeTombstones(
   value: unknown,
 ): Record<string, string> | undefined {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return undefined;
-  }
-  const entries = Object.entries(value as Record<string, unknown>).filter(
+  const parsed = RawRecordSchema.safeParse(value);
+  if (!parsed.success) return undefined;
+  const entries = Object.entries(parsed.data).filter(
     (entry): entry is [string, string] => typeof entry[1] === 'string',
   );
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
 function normalizeDeleted(value: unknown): DeletedItems | undefined {
-  if (typeof value !== 'object' || value === null) return undefined;
-  const record = value as DeletedItems;
-  const objectives = normalizeTombstones(record.objectives);
-  const keyResults = normalizeTombstones(record.keyResults);
+  const parsed = RawRecordSchema.safeParse(value);
+  if (!parsed.success) return undefined;
+  const objectives = normalizeTombstones(parsed.data.objectives);
+  const keyResults = normalizeTombstones(parsed.data.keyResults);
   if (!objectives && !keyResults) return undefined;
   return {
     ...(objectives ? { objectives } : {}),
@@ -67,16 +70,11 @@ function normalizeDeleted(value: unknown): DeletedItems | undefined {
 
 /** Keeps a valid shared profile; an empty name is meaningful (cleared). */
 function normalizeProfile(value: unknown): UserProfile | undefined {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return undefined;
-  }
-  const record = value as { name?: unknown; updatedAt?: unknown };
-  if (typeof record.name !== 'string' || typeof record.updatedAt !== 'string') {
-    return undefined;
-  }
+  const parsed = UserProfileSchema.safeParse(value);
+  if (!parsed.success) return undefined;
   return {
-    name: record.name.trim().slice(0, 40),
-    updatedAt: record.updatedAt,
+    name: parsed.data.name.trim().slice(0, 40),
+    updatedAt: parsed.data.updatedAt,
   };
 }
 

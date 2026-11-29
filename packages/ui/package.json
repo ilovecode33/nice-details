@@ -29,7 +29,8 @@
     "@ilovecode33/ui-core": "workspace:*",
     "@ilovecode33/ui-tokens": "workspace:*",
     "@ilovecode33/ui-types": "workspace:*",
-    "lucide-react": "^1.82.0"
+    "lucide-react": "^1.82.0",
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": "^19.0.0",

@@ -23,6 +23,16 @@ describe('AccentProvider', () => {
     expect(screen.getByText(seen)).toBeInTheDocument();
   });
 
+  test('falls back to defaultAccent when persisted storage is invalid', () => {
+    window.localStorage.setItem('gallery.accent', 'unknown-palette');
+    function Probe() {
+      const { accent } = useAccent();
+      return <span>{accent}</span>;
+    }
+    render(<ThemeProvider><AccentProvider defaultAccent="serenity"><Probe /></AccentProvider></ThemeProvider>);
+    expect(screen.getByText('serenity')).toBeInTheDocument();
+  });
+
   test('matches its structural snapshot', () => {
     expectComponentSnapshot(
       <ThemeProvider>

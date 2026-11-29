@@ -1,6 +1,9 @@
+import { z } from 'zod';
 import type { AccentValue } from '@ilovecode33/ui-types';
 import { createContext, useContext } from 'react';
 import { ACCENTS, type Accent } from '@ilovecode33/ui-tokens';
+
+export const AccentSchema = z.enum(ACCENTS);
 
 export const STORAGE_KEY = 'gallery.accent';
 
@@ -11,8 +14,8 @@ export const STORAGE_KEY = 'gallery.accent';
  */
 export function readSaved(defaultAccent: Accent): Accent {
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
-    if (ACCENTS.includes(v as Accent)) return v as Accent;
+    const parsed = AccentSchema.safeParse(localStorage.getItem(STORAGE_KEY));
+    if (parsed.success) return parsed.data;
   } catch {
     /* storage unavailable */
   }

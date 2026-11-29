@@ -22,6 +22,16 @@ describe('ThemeProvider', () => {
     expect(screen.getByText('dark')).toBeInTheDocument();
   });
 
+  test('falls back to defaultTheme when persisted storage is invalid', () => {
+    window.localStorage.setItem('gallery.theme', 'sepia');
+    function Probe() {
+      const { theme } = useTheme();
+      return <span>{theme}</span>;
+    }
+    render(<ThemeProvider defaultTheme="light"><Probe /></ThemeProvider>);
+    expect(screen.getByText('light')).toBeInTheDocument();
+  });
+
   test('matches its structural snapshot', () => {
     expectComponentSnapshot(
       <ThemeProvider defaultTheme="dark">

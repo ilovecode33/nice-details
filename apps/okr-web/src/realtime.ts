@@ -1,34 +1,41 @@
+import { z } from 'zod';
 import type { OKRState } from '@ilovecode33/okr-shared';
 import {
+  EncryptedPayloadSchema,
+  RoomKeySchema,
   decryptState,
   encryptState,
   importRoomKey,
-  isEncryptedPayload,
-  isRoomKey,
-  type EncryptedPayload,
 } from './crypto';
 
-export type RealtimeStatus =
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'closed'
-  | 'failed';
+export const RealtimeStatusSchema = z.enum([
+  'connecting',
+  'connected',
+  'reconnecting',
+  'closed',
+  'failed',
+]);
+export type RealtimeStatus = z.infer<typeof RealtimeStatusSchema>;
 
-export interface RealtimePeer {
-  id: string;
-  device: string;
-}
+export const RealtimePeerSchema = z.object({
+  id: z.string(),
+  device: z.string(),
+});
+export type RealtimePeer = z.infer<typeof RealtimePeerSchema>;
 
-export interface SyncTarget {
-  room: string;
-  key: string;
-}
+const ROOM_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 
-export interface RealtimeStateMeta {
-  revision: number;
-  updatedAt: string | null;
-}
+export const SyncTargetSchema = z.object({
+  room: z.string().regex(ROOM_PATTERN),
+  key: RoomKeySchema,
+});
+export type SyncTarget = z.infer<typeof SyncTargetSchema>;
+
+export const RealtimeStateMetaSchema = z.object({
+  revision: z.number(),
+  updatedAt: z.string().nullable(),
+});
+export type RealtimeStateMeta = z.infer<typeof RealtimeStateMetaSchema>;
 
 export interface RealtimeOptions {
   /** Base URL of the realtime Worker. */
@@ -54,26 +61,47 @@ export interface RealtimeSession {
   close(): void;
 }
 
-type ServerMessage =
-  | {
-      type: 'welcome';
-      room: string;
-      peers: RealtimePeer[];
-      revision: number;
-      updatedAt: string | null;
-    }
-  | { type: 'peers'; peers: RealtimePeer[] }
-  | {
-      type: 'state';
-      payload: EncryptedPayload;
-      revision: number;
-      updatedAt: string;
-    }
-  | { type: 'ack'; revision: number; updatedAt: string }
-  | { type: 'pong' }
-  | { type: 'error'; message: string };
+const TolerantPeersSchema = z
+  .array(z.unknown())
+  .catch([])
+  .transform((items) =>
+    items.flatMap((item) => {
+      const parsed = RealtimePeerSchema.safeParse(item);
+      return parsed.success ? [parsed.data] : [];
+    }),
+  );
 
-const ROOM_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
+const ServerMessageSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('welcome'),
+    room: z.string().catch(''),
+    peers: TolerantPeersSchema,
+    revision: z.number().catch(0),
+    updatedAt: z.string().nullable().catch(null),
+  }),
+  z.object({
+    type: z.literal('peers'),
+    peers: TolerantPeersSchema,
+  }),
+  z.object({
+    type: z.literal('state'),
+    payload: EncryptedPayloadSchema,
+    revision: z.number().catch(0),
+    updatedAt: z.string().catch(''),
+  }),
+  z.object({
+    type: z.literal('ack'),
+    revision: z.number().catch(0),
+    updatedAt: z.string().catch(''),
+  }),
+  z.object({ type: z.literal('pong') }),
+  z.object({
+    type: z.literal('error'),
+    message: z.string().catch('Realtime error'),
+  }),
+]);
+type ServerMessage = z.infer<typeof ServerMessageSchema>;
+
 const SOCKET_OPEN = 1;
 /** Mirrors MAX_MESSAGE_BYTES in the realtime Worker's protocol. */
 const MAX_SYNC_MESSAGE_BYTES = 64 * 1024;
@@ -116,17 +144,11 @@ export function parseSyncLink(value: string): SyncTarget | null {
   try {
     const url = new URL(text);
     const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
-    const room = hash.get('sync') ?? url.searchParams.get('sync');
-    const key = hash.get('key') ?? url.searchParams.get('key');
-    if (
-      !room ||
-      !ROOM_PATTERN.test(room) ||
-      !key ||
-      !isRoomKey(key)
-    ) {
-      return null;
-    }
-    return { room, key };
+    const parsed = SyncTargetSchema.safeParse({
+      room: hash.get('sync') ?? url.searchParams.get('sync'),
+      key: hash.get('key') ?? url.searchParams.get('key'),
+    });
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
@@ -140,12 +162,6 @@ export function syncSocketUrl(baseUrl: string, room: string): string {
   return url.toString();
 }
 
-function isPeer(value: unknown): value is RealtimePeer {
-  if (typeof value !== 'object' || value === null) return false;
-  const peer = value as { id?: unknown; device?: unknown };
-  return typeof peer.id === 'string' && typeof peer.device === 'string';
-}
-
 function parseServerMessage(raw: unknown): ServerMessage | null {
   if (typeof raw !== 'string') return null;
   let value: unknown;
@@ -154,62 +170,8 @@ function parseServerMessage(raw: unknown): ServerMessage | null {
   } catch {
     return null;
   }
-  if (typeof value !== 'object' || value === null) return null;
-  const message = value as {
-    type?: unknown;
-    room?: unknown;
-    peers?: unknown;
-    state?: unknown;
-    payload?: unknown;
-    message?: unknown;
-    revision?: unknown;
-    updatedAt?: unknown;
-  };
-  if (message.type === 'pong') return { type: 'pong' };
-  if (message.type === 'welcome' || message.type === 'peers') {
-    const peers = Array.isArray(message.peers)
-      ? message.peers.filter(isPeer)
-      : [];
-    return message.type === 'welcome'
-      ? {
-          type: 'welcome',
-          room: typeof message.room === 'string' ? message.room : '',
-          peers,
-          revision:
-            typeof message.revision === 'number' ? message.revision : 0,
-          updatedAt:
-            typeof message.updatedAt === 'string' ? message.updatedAt : null,
-        }
-      : { type: 'peers', peers };
-  }
-  if (message.type === 'state') {
-    if (!isEncryptedPayload(message.payload)) return null;
-    return {
-      type: 'state',
-      payload: message.payload,
-      revision: typeof message.revision === 'number' ? message.revision : 0,
-      updatedAt:
-        typeof message.updatedAt === 'string' ? message.updatedAt : '',
-    };
-  }
-  if (message.type === 'ack') {
-    return {
-      type: 'ack',
-      revision: typeof message.revision === 'number' ? message.revision : 0,
-      updatedAt:
-        typeof message.updatedAt === 'string' ? message.updatedAt : '',
-    };
-  }
-  if (message.type === 'error') {
-    return {
-      type: 'error',
-      message:
-        typeof message.message === 'string'
-          ? message.message
-          : 'Realtime error',
-    };
-  }
-  return null;
+  const parsed = ServerMessageSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 class RealtimeClient implements RealtimeSession {
