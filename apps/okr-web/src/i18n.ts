@@ -226,6 +226,105 @@ const en: Record<string, string> = {
   'sync.cameraPermission': 'Allow camera access to scan the code.',
   'sync.cameraError': 'Could not read the camera.',
   'sync.scanSuccess': 'Code scanned.',
+
+  // First-run welcome
+  'welcome.eyebrow': 'Welcome',
+  'welcome.title': 'Welcome to My OKRs',
+  'welcome.subtitle':
+    'A calm, local-first place to set goals and track what matters. Your data stays on your device.',
+  'welcome.featuresAria': 'Highlights',
+  'welcome.featureLocal': 'No account — your OKRs live in this browser.',
+  'welcome.featureSync': 'Optional end-to-end encrypted sync between devices.',
+  'welcome.featureOpenSource': 'Open source and works offline.',
+  'welcome.policyAria': 'Privacy policy',
+  'welcome.consent': 'I have read and agree to the Privacy Policy.',
+  'welcome.getStarted': 'Get started',
+  'welcome.noAccount': 'No sign-up. You can review the policy any time in Settings.',
+
+  // Settings additions
+  'settings.privacyTitle': 'Privacy policy',
+  'settings.privacyHint': 'How your data is stored and protected.',
+  'settings.viewPrivacy': 'Read privacy policy',
+  'settings.helpTitle': 'Help',
+  'settings.helpHint': 'Learn how My OKRs works and get support.',
+  'settings.viewHelp': 'Open help',
+  'settings.openSourceTitle': 'Open source',
+  'settings.openSourceHint': 'Thank-you note and third-party licenses.',
+  'settings.viewOpenSource': 'View open source thanks',
+  'settings.back': 'Back',
+
+  // Privacy policy
+  'privacy.title': 'Privacy Policy',
+  'privacy.intro':
+    'My OKRs is a local-first personal OKR app. No account is required and no personal data is collected to run it. This page explains what is stored, what leaves your device, and your control.',
+  'privacy.section.local.title': 'Data stays on your device',
+  'privacy.section.local.body':
+    'Your objectives, key results, notes, preferences, and display name are stored in your browser (IndexedDB) on this device. No copy is sent to our servers and nothing is tracked. Clearing your site data removes it.',
+  'privacy.section.sync.title': 'Optional sync is end-to-end encrypted',
+  'privacy.section.sync.body':
+    'Sync is off unless you start or join a room. If you do, your data is encrypted in your browser with AES-256-GCM before it leaves your device. The room key stays in the link fragment (after #) and is never sent to the server; the sync server only relays encrypted data and never sees readable content. Anyone you share the full link with can read the room. Stop syncing any time to disconnect.',
+  'privacy.section.noTracking.title': 'No accounts, no tracking',
+  'privacy.section.noTracking.body':
+    'No sign-in, no personal profile, no analytics, no ads, no third-party trackers, no marketing cookies. Your data is not sold or shared.',
+  'privacy.section.network.title': 'When the app uses the network',
+  'privacy.section.network.body':
+    'Sync uses the sync server only when you enable it. The app also checks for its own updates by fetching this app page and reading a version tag; no personal data is sent. Otherwise everything works offline.',
+  'privacy.section.thirdParty.title': 'Third-party software',
+  'privacy.section.thirdParty.body':
+    'My OKRs is built with open-source libraries (see Open source thanks). Those libraries run on your device and do not send your data to third parties. See the repository for licenses.',
+  'privacy.section.control.title': 'Your control',
+  'privacy.section.control.body':
+    'You own your data. You can clear site data, disconnect sync, and read this policy again in Settings. Nothing is shared unless you choose to share a sync link.',
+  'privacy.section.changes.title': 'Changes to this policy',
+  'privacy.section.changes.body':
+    'This policy may be updated as the app changes. The current version is always available in Settings. Material changes will ask for consent again.',
+  'privacy.section.contact.title': 'Contact',
+  'privacy.section.contact.body': 'Questions about privacy? Open an issue in the project repository.',
+
+  // Open source thanks
+  'openSource.title': 'Open source thanks',
+  'openSource.subtitle':
+    'My OKRs is built on open-source software. Thank you to the maintainers.',
+  'openSource.pkg.react.purpose': 'UI library for building the interface.',
+  'openSource.pkg.reactDom.purpose': 'DOM renderer for React.',
+  'openSource.pkg.zod.purpose': 'Schema validation for persisted and synced data.',
+  'openSource.pkg.lucideReact.purpose': 'Icon set used across the app.',
+  'openSource.pkg.qrcode.purpose': 'Generates QR codes for sharing sync rooms.',
+  'openSource.pkg.jsqr.purpose': 'Reads QR codes for camera scanning.',
+  'openSource.firstPartyTitle': 'First-party libraries',
+  'openSource.firstParty':
+    'This app also uses the @ilovecode33 shared packages built in this repository; they are not third-party dependencies.',
+  'openSource.buildTitle': 'Build tools',
+  'openSource.build':
+    'Not shipped in the app but used to build and test it: Rsbuild/Rspack, Rstest, TypeScript, Bun, Turborepo, and Changesets, plus other open-source development dependencies.',
+  'openSource.sourceCode': 'My OKRs itself is open source.',
+  'openSource.viewSource': 'View source on GitHub',
+
+  // Help
+  'help.title': 'Help',
+  'help.subtitle': 'Learn how My OKRs works and find answers.',
+  'help.section.what.title': 'What is an OKR?',
+  'help.section.what.body':
+    'An objective is a goal for a time period; key results are measurable signs that you are reaching it. Progress is computed from your key results.',
+  'help.section.start.title': 'Getting started',
+  'help.section.start.body':
+    'On OKRs, tap New objective. Add a title, choose dates, and add key results with a start, target, current value, unit, and weight. Save.',
+  'help.section.track.title': 'Tracking progress',
+  'help.section.track.body':
+    'Update a key result current value; progress updates automatically. Filter by period and sort by recently updated, progress, or title.',
+  'help.section.sync.title': 'Syncing two devices',
+  'help.section.sync.body':
+    'Open Sync to host a room and share the link or QR, or join with a link. Sync is end-to-end encrypted; anyone with the full link can join.',
+  'help.section.privacy.title': 'Privacy and your data',
+  'help.section.privacy.body':
+    'Everything is stored on your device. See the privacy policy in Settings.',
+  'help.section.troubleshoot.title': 'Troubleshooting',
+  'help.section.troubleshoot.body':
+    'If data will not load, reload. If saving fails, check free space. If sync will not connect, check the link and connection. See any error message shown.',
+  'help.section.contact.title': 'Get help',
+  'help.section.contact.body': 'Open an issue in the project repository.',
+  'help.source': 'My OKRs is open source.',
+  'help.viewSource': 'View source on GitHub',
 };
 
 const zhTW: Record<string, string> = {
@@ -427,6 +526,102 @@ const zhTW: Record<string, string> = {
   'sync.cameraPermission': '請允許相機權限以掃描代碼。',
   'sync.cameraError': '無法讀取相機。',
   'sync.scanSuccess': '已掃描代碼。',
+
+  // 首次啟動歡迎頁
+  'welcome.eyebrow': '歡迎',
+  'welcome.title': '歡迎使用 My OKRs',
+  'welcome.subtitle': '一個沉靜、以本機為主的目標設定與追蹤空間。你的資料留在你的裝置上。',
+  'welcome.featuresAria': '重點',
+  'welcome.featureLocal': '不需帳號 —— 你的 OKR 存在這個瀏覽器裡。',
+  'welcome.featureSync': '可選的端對端加密跨裝置同步。',
+  'welcome.featureOpenSource': '開源，且可離線使用。',
+  'welcome.policyAria': '隱私協議',
+  'welcome.consent': '我已閱讀並同意隱私協議。',
+  'welcome.getStarted': '開始使用',
+  'welcome.noAccount': '不需註冊。你隨時可以在「設定」中再看這份協議。',
+
+  // 設定頁新增
+  'settings.privacyTitle': '隱私協議',
+  'settings.privacyHint': '你的資料如何儲存與保護。',
+  'settings.viewPrivacy': '閱讀隱私協議',
+  'settings.helpTitle': '說明',
+  'settings.helpHint': '了解 My OKRs 的使用方式並取得支援。',
+  'settings.viewHelp': '開啟說明',
+  'settings.openSourceTitle': '開源',
+  'settings.openSourceHint': '感謝說明與第三方授權。',
+  'settings.viewOpenSource': '查看開源感謝',
+  'settings.back': '返回',
+
+  // 隱私協議
+  'privacy.title': '隱私協議',
+  'privacy.intro':
+    'My OKRs 是以本機為主的個人 OKR 應用。不需帳號，執行時不收集個人資料。本頁說明儲存了什麼、什麼會離開你的裝置，以及你的掌控權。',
+  'privacy.section.local.title': '資料留在你的裝置上',
+  'privacy.section.local.body':
+    '你的目標、關鍵結果、備註、偏好與顯示名稱儲存在這台裝置的瀏覽器（IndexedDB）中。不會複製到我們的伺服器，也不做追蹤。清除網站資料即可移除。',
+  'privacy.section.sync.title': '可選的同步為端對端加密',
+  'privacy.section.sync.body':
+    '除非你主動開始或加入房間，否則同步為關閉。若啟用，你的資料在離開裝置前會在瀏覽器中以 AES-256-GCM 加密。房間金鑰只保留在連結的 fragment（# 之後），不會傳給伺服器；同步伺服器只轉送加密資料，看不到可讀內容。任何拿到完整連結的人都能讀取房間。隨時可停止同步以中斷連線。',
+  'privacy.section.noTracking.title': '不需帳號，不追蹤',
+  'privacy.section.noTracking.body':
+    '不需登入、沒有對我們的個人檔案、沒有分析、沒有廣告、沒有第三方追蹤器、沒有行銷 Cookie。不會販售或分享你的資料。',
+  'privacy.section.network.title': '應用何時使用網路',
+  'privacy.section.network.body':
+    '同步只在你啟用時使用同步伺服器。應用也會抓取自己的頁面讀取版本標記以檢查自身更新；不會傳送個人資料。其餘皆可離線使用。',
+  'privacy.section.thirdParty.title': '第三方軟體',
+  'privacy.section.thirdParty.body':
+    'My OKRs 以開源函式庫建構（見「開源感謝」）。這些函式庫在你的裝置上執行，不會把你的資料傳給第三方。授權請見程式庫。',
+  'privacy.section.control.title': '你的掌控權',
+  'privacy.section.control.body':
+    '你擁有自己的資料。你可以清除網站資料、中斷同步，並在「設定」中再次閱讀本協議。除非你選擇分享同步連結，否則不會分享任何內容。',
+  'privacy.section.changes.title': '本協議的變更',
+  'privacy.section.changes.body':
+    '隨著應用更新，本協議可能更新。目前版本隨時可在「設定」中查看。重大變更會再次請求同意。',
+  'privacy.section.contact.title': '聯絡',
+  'privacy.section.contact.body': '對隱私有疑問？請在專案程式庫提出 issue。',
+
+  // 開源感謝
+  'openSource.title': '開源感謝',
+  'openSource.subtitle': 'My OKRs 建立在開源軟體之上。感謝所有維護者。',
+  'openSource.pkg.react.purpose': '用於建構介面的 UI 函式庫。',
+  'openSource.pkg.reactDom.purpose': 'React 的 DOM 渲染器。',
+  'openSource.pkg.zod.purpose': '為持久化與同步資料做結構驗證。',
+  'openSource.pkg.lucideReact.purpose': '整個應用使用的圖示集。',
+  'openSource.pkg.qrcode.purpose': '產生用於分享同步房間的 QR code。',
+  'openSource.pkg.jsqr.purpose': '用於相機掃描讀取 QR code。',
+  'openSource.firstPartyTitle': '第一方函式庫',
+  'openSource.firstParty':
+    '本應用也使用在這個程式庫中建構的 @ilovecode33 共用套件；它們不是第三方相依。',
+  'openSource.buildTitle': '建置工具',
+  'openSource.build':
+    '不隨應用出貨，但用於建置與測試：Rsbuild/Rspack、Rstest、TypeScript、Bun、Turborepo、Changesets，以及其他開源開發相依。',
+  'openSource.sourceCode': 'My OKRs 本身是開源的。',
+  'openSource.viewSource': '在 GitHub 查看原始碼',
+
+  // 說明
+  'help.title': '說明',
+  'help.subtitle': '了解 My OKRs 的運作並找到答案。',
+  'help.section.what.title': '什麼是 OKR？',
+  'help.section.what.body':
+    '目標（objective）是某段期間內的目標；關鍵結果（key result）是衡量你是否達成的可測量指標。進度由你的關鍵結果計算。',
+  'help.section.start.title': '開始使用',
+  'help.section.start.body':
+    '在 OKRs 點「新增目標」。填寫標題、選擇日期，並新增關鍵結果（起始、目標、目前值、單位、權重）。儲存。',
+  'help.section.track.title': '追蹤進度',
+  'help.section.track.body':
+    '更新關鍵結果的目前值；進度會自動更新。可依期間篩選，並按最近更新、進度或標題排序。',
+  'help.section.sync.title': '同步兩部裝置',
+  'help.section.sync.body':
+    '開啟「同步」建立房間並分享連結或 QR，或用連結加入。同步為端對端加密；任何拿到完整連結的人都能加入。',
+  'help.section.privacy.title': '隱私與你的資料',
+  'help.section.privacy.body': '所有內容都儲存在你的裝置上。隱私協議見「設定」。',
+  'help.section.troubleshoot.title': '疑難排解',
+  'help.section.troubleshoot.body':
+    '若資料無法載入，請重新整理。若儲存失敗，請檢查可用空間。若同步無法連線，請檢查連結與網路。請看顯示的錯誤訊息。',
+  'help.section.contact.title': '取得協助',
+  'help.section.contact.body': '請在專案程式庫提出 issue。',
+  'help.source': 'My OKRs 是開源的。',
+  'help.viewSource': '在 GitHub 查看原始碼',
 };
 
 const de: Record<string, string> = {
@@ -644,6 +839,104 @@ const de: Record<string, string> = {
     'Erlaube den Kamerazugriff zum Scannen des Codes.',
   'sync.cameraError': 'Die Kamera konnte nicht gelesen werden.',
   'sync.scanSuccess': 'Code gescannt.',
+
+  // Erster Start / Willkommen
+  'welcome.eyebrow': 'Willkommen',
+  'welcome.title': 'Willkommen bei My OKRs',
+  'welcome.subtitle':
+    'Ein ruhiger, local-first-Ort, um Ziele zu setzen und das Wichtige zu verfolgen. Deine Daten bleiben auf deinem Gerät.',
+  'welcome.featuresAria': 'Highlights',
+  'welcome.featureLocal': 'Kein Konto — deine OKRs liegen in diesem Browser.',
+  'welcome.featureSync': 'Optionaler Ende-zu-Ende-verschlüsselter Sync zwischen Geräten.',
+  'welcome.featureOpenSource': 'Open Source und offline nutzbar.',
+  'welcome.policyAria': 'Datenschutzrichtlinie',
+  'welcome.consent': 'Ich habe die Datenschutzrichtlinie gelesen und stimme zu.',
+  'welcome.getStarted': 'Loslegen',
+  'welcome.noAccount': 'Keine Registrierung. Du kannst die Richtlinie jederzeit in den Einstellungen erneut lesen.',
+
+  // Einstellungen, Ergänzungen
+  'settings.privacyTitle': 'Datenschutzrichtlinie',
+  'settings.privacyHint': 'Wie deine Daten gespeichert und geschützt werden.',
+  'settings.viewPrivacy': 'Datenschutzrichtlinie lesen',
+  'settings.helpTitle': 'Hilfe',
+  'settings.helpHint': 'Erfahre, wie My OKRs funktioniert, und erhalte Unterstützung.',
+  'settings.viewHelp': 'Hilfe öffnen',
+  'settings.openSourceTitle': 'Open Source',
+  'settings.openSourceHint': 'Dankesnote und Drittanbieter-Lizenzen.',
+  'settings.viewOpenSource': 'Open-Source-Danksagungen ansehen',
+  'settings.back': 'Zurück',
+
+  // Datenschutzrichtlinie
+  'privacy.title': 'Datenschutzrichtlinie',
+  'privacy.intro':
+    'My OKRs ist eine local-first persönliche OKR-App. Kein Konto erforderlich; zum Betrieb werden keine personenbezogenen Daten erhoben. Diese Seite erklärt, was gespeichert wird, was dein Gerät verlässt und welche Kontrolle du hast.',
+  'privacy.section.local.title': 'Daten bleiben auf deinem Gerät',
+  'privacy.section.local.body':
+    'Deine Ziele, Schlüsselergebnisse, Notizen, Einstellungen und dein Anzeigename werden in deinem Browser (IndexedDB) auf diesem Gerät gespeichert. Keine Kopie geht an unsere Server, es wird nichts verfolgt. Das Löschen deiner Websitedaten entfernt alles.',
+  'privacy.section.sync.title': 'Optionaler Sync ist Ende-zu-Ende-verschlüsselt',
+  'privacy.section.sync.body':
+    'Sync ist aus, solange du keinen Raum erstellst oder beitrittst. Wenn du es tust, werden deine Daten in deinem Browser mit AES-256-GCM verschlüsselt, bevor sie dein Gerät verlassen. Der Raumschlüssel bleibt im Link-Fragment (nach #) und wird nie an den Server gesendet; der Sync-Server leitet nur verschlüsselte Daten weiter und sieht keine lesbaren Inhalte. Wer den vollständigen Link hat, kann den Raum lesen. Jederzeit stoppen, um die Verbindung zu trennen.',
+  'privacy.section.noTracking.title': 'Kein Konto, kein Tracking',
+  'privacy.section.noTracking.body':
+    'Keine Anmeldung, kein persönliches Profil bei uns, keine Analyse, keine Werbung, keine Drittanbieter-Tracker, keine Marketing-Cookies. Deine Daten werden weder verkauft noch weitergegeben.',
+  'privacy.section.network.title': 'Wann die App das Netzwerk nutzt',
+  'privacy.section.network.body':
+    'Sync nutzt den Sync-Server nur, wenn du ihn aktivierst. Die App prüft außerdem ihre eigenen Updates, indem sie diese App-Seite abruft und ein Versions-Tag liest; es werden keine personenbezogenen Daten gesendet. Ansonsten funktioniert alles offline.',
+  'privacy.section.thirdParty.title': 'Drittanbieter-Software',
+  'privacy.section.thirdParty.body':
+    'My OKRs wird mit Open-Source-Bibliotheken gebaut (siehe Open-Source-Danksagungen). Diese Bibliotheken laufen auf deinem Gerät und senden deine Daten nicht an Dritte. Lizenzen siehe im Projekt.',
+  'privacy.section.control.title': 'Deine Kontrolle',
+  'privacy.section.control.body':
+    'Deine Daten gehören dir. Du kannst Websitedaten löschen, den Sync trennen und diese Richtlinie in den Einstellungen erneut lesen. Nichts wird geteilt, außer du teilst bewusst einen Sync-Link.',
+  'privacy.section.changes.title': 'Änderungen an dieser Richtlinie',
+  'privacy.section.changes.body':
+    'Diese Richtlinie kann sich mit der App ändern. Die aktuelle Version ist stets in den Einstellungen verfügbar. Wesentliche Änderungen fragen erneut um Zustimmung.',
+  'privacy.section.contact.title': 'Kontakt',
+  'privacy.section.contact.body': 'Fragen zum Datenschutz? Öffne ein Issue im Projekt-Repository.',
+
+  // Open-Source-Danksagungen
+  'openSource.title': 'Open-Source-Danksagungen',
+  'openSource.subtitle': 'My OKRs basiert auf Open-Source-Software. Danke an alle Maintainer.',
+  'openSource.pkg.react.purpose': 'UI-Bibliothek zum Aufbau der Oberfläche.',
+  'openSource.pkg.reactDom.purpose': 'DOM-Renderer für React.',
+  'openSource.pkg.zod.purpose': 'Schema-Validierung für gespeicherte und synchronisierte Daten.',
+  'openSource.pkg.lucideReact.purpose': 'Im gesamten App verwendetes Icon-Set.',
+  'openSource.pkg.qrcode.purpose': 'Erzeugt QR-Codes zum Teilen von Sync-Räumen.',
+  'openSource.pkg.jsqr.purpose': 'Liest QR-Codes für das Kamera-Scannen.',
+  'openSource.firstPartyTitle': 'First-Party-Bibliotheken',
+  'openSource.firstParty':
+    'Diese App nutzt außerdem die @ilovecode33-Shared-Pakete aus diesem Repository; sie sind keine Drittanbieter-Abhängigkeiten.',
+  'openSource.buildTitle': 'Build-Werkzeuge',
+  'openSource.build':
+    'Nicht in der App enthalten, aber zum Bauen und Testen genutzt: Rsbuild/Rspack, Rstest, TypeScript, Bun, Turborepo und Changesets, plus weitere Open-Source-Entwicklungsabhängigkeiten.',
+  'openSource.sourceCode': 'My OKRs selbst ist Open Source.',
+  'openSource.viewSource': 'Quellcode auf GitHub ansehen',
+
+  // Hilfe
+  'help.title': 'Hilfe',
+  'help.subtitle': 'Erfahre, wie My OKRs funktioniert, und finde Antworten.',
+  'help.section.what.title': 'Was ist ein OKR?',
+  'help.section.what.body':
+    'Ein Ziel (objective) ist ein Ziel für einen Zeitraum; Schlüsselergebnisse (key results) sind messbare Anzeichen dafür, dass du es erreichst. Der Fortschritt wird aus deinen Schlüsselergebnissen berechnet.',
+  'help.section.start.title': 'Erste Schritte',
+  'help.section.start.body':
+    'Tippe unter OKRs auf Neues Ziel. Füge einen Titel hinzu, wähle Daten und füge Schlüsselergebnisse mit Start, Ziel, aktuellem Wert, Einheit und Gewichtung hinzu. Speichern.',
+  'help.section.track.title': 'Fortschritt verfolgen',
+  'help.section.track.body':
+    'Aktualisiere den aktuellen Wert eines Schlüsselergebnisses; der Fortschritt passt sich an. Filtere nach Zeitraum und sortiere nach zuletzt aktualisiert, Fortschritt oder Titel.',
+  'help.section.sync.title': 'Zwei Geräte synchronisieren',
+  'help.section.sync.body':
+    'Öffne Synchronisieren, um einen Raum zu hosten und den Link oder QR zu teilen, oder tritt per Link bei. Der Sync ist Ende-zu-Ende-verschlüsselt; wer den vollständigen Link hat, kann beitreten.',
+  'help.section.privacy.title': 'Datenschutz und deine Daten',
+  'help.section.privacy.body':
+    'Alles wird auf deinem Gerät gespeichert. Siehe die Datenschutzrichtlinie in den Einstellungen.',
+  'help.section.troubleshoot.title': 'Fehlerbehebung',
+  'help.section.troubleshoot.body':
+    'Wenn Daten nicht laden, lade neu. Wenn das Speichern fehlschlägt, prüfe den freien Speicher. Wenn der Sync nicht verbindet, prüfe Link und Verbindung. Siehe jede angezeigte Fehlermeldung.',
+  'help.section.contact.title': 'Hilfe erhalten',
+  'help.section.contact.body': 'Öffne ein Issue im Projekt-Repository.',
+  'help.source': 'My OKRs ist Open Source.',
+  'help.viewSource': 'Quellcode auf GitHub ansehen',
 };
 
 export const DICTIONARIES: Record<Locale, Record<string, string>> = {

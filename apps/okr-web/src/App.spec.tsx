@@ -9,6 +9,7 @@ import {
 import { UIFoundation } from '@ilovecode33/ui';
 import { App } from './App';
 import { DICTIONARIES } from './i18n';
+import { acceptPrivacy } from './onboarding';
 import type { OkrStorage, StoredView } from './storage';
 
 function createTestStorage(): OkrStorage {
@@ -22,6 +23,9 @@ function createTestStorage(): OkrStorage {
     clearSyncRoom: async () => {},
     loadDeviceName: async () => null,
     saveDeviceName: async () => {},
+    // Tests exercise the app itself; onboarding is covered separately.
+    loadOnboarding: async () => ({ status: 'ok', value: acceptPrivacy() }),
+    saveOnboarding: async () => {},
     close: () => {},
     destroy: async () => {},
   };
@@ -282,6 +286,56 @@ describe('App', () => {
           .textContent,
       ).toContain('2027 Q1');
     });
+  });
+
+  test('shows the first-run welcome + privacy screen when no consent is stored', async () => {
+    const saveOnboarding = rs.fn(async () => {});
+    renderApp({
+      ...createTestStorage(),
+      loadOnboarding: async () => ({ status: 'none' }),
+      saveOnboarding,
+    });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Welcome to My OKRs' }),
+    ).toBeTruthy();
+    // The main app is not shown until consent is given.
+    expect(screen.queryByRole('button', { name: 'Dashboard' })).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'I have read and agree to the Privacy Policy.' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
+
+    await waitFor(() => {
+      expect(saveOnboarding).toHaveBeenCalledWith(
+        expect.objectContaining({ privacyVersion: 1 }),
+      );
+    });
+    // App shell appears once onboarding is accepted.
+    expect(await screen.findByRole('button', { name: 'Dashboard' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Welcome to My OKRs' })).toBeNull();
+  });
+
+  test('settings exposes privacy, help, and open source subpages', async () => {
+    renderApp();
+    await screen.findByText('Current focus');
+    await openPage('Settings');
+
+    // Privacy policy
+    fireEvent.click(await screen.findByRole('button', { name: 'Read privacy policy' }));
+    expect(await screen.findByRole('heading', { name: 'Privacy Policy' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    // Help
+    fireEvent.click(await screen.findByRole('button', { name: 'Open help' }));
+    expect(await screen.findByRole('heading', { name: 'What is an OKR?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    // Open source thanks
+    fireEvent.click(await screen.findByRole('button', { name: 'View open source thanks' }));
+    expect(await screen.findByRole('heading', { name: 'Open source thanks' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'First-party libraries' })).toBeTruthy();
   });
 
   test('falls back to all periods when the saved quarter is gone', async () => {

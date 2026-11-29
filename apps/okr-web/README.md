@@ -32,6 +32,11 @@ Every component keeps its implementation, CSS Module, and spec together with the
 - `src/components/KeyResultRow.tsx`, `.module.css`, `.spec.tsx`
 - `src/components/SyncPanel.tsx`, `.module.css`, `.spec.tsx`
 - `src/components/QrCode.tsx`, `.module.css`, `.spec.tsx`
+- `src/components/WelcomePage.tsx`, `.module.css`, `.spec.tsx` — first-run welcome + privacy consent
+- `src/components/PrivacyPolicy.tsx`, `.module.css`, `.spec.tsx` — localized privacy policy
+- `src/components/HelpPage.tsx`, `.module.css`, `.spec.tsx` — in-app help (Settings)
+- `src/components/OpenSourceThanks.tsx`, `.module.css`, `.spec.tsx` — open-source thanks (Settings)
+- `src/onboarding.ts` / `src/onboarding.spec.ts` — versioned first-run onboarding + consent record
 - `src/realtime.ts` — the WebSocket room client
 - `src/storage.ts` / `src/storage.spec.ts` — the IndexedDB adapter
 
@@ -46,6 +51,10 @@ because `@ilovecode33/ui` builds in bundleless mode.
   appears under each one. Includes a quick 2-month preset and a day/percent countdown.
 - Creation and update dates on every objective.
 - English, Traditional Chinese, and German UI with a persisted language selector.
+- First-launch welcome page with a privacy policy that requires explicit acceptance; the consent
+  version is stored separately and re-prompts only when the policy version changes.
+- Settings entries for the privacy policy, a help page, and an open-source thanks page listing
+  third-party packages and licenses.
 - Progress at key-result, objective, and overall level.
 - Quarter and sort filters that are remembered across visits, plus an editable objective sheet and
   inline updates.

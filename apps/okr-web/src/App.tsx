@@ -33,6 +33,7 @@ import {
 import { parseSyncLink, type RealtimeStatus } from './realtime';
 import {
   AlertTriangle,
+  ArrowLeft,
   Check,
   LayoutDashboard,
   ListChecks,
@@ -44,6 +45,11 @@ import {
   Target,
 } from 'lucide-react';
 import { SyncStatus } from './components/SyncStatus';
+import { HelpPage } from './components/HelpPage';
+import { OpenSourceThanks } from './components/OpenSourceThanks';
+import { PrivacyPolicy } from './components/PrivacyPolicy';
+import { WelcomePage } from './components/WelcomePage';
+import { acceptPrivacy, needsWelcome, type OnboardingRead } from './onboarding';
 
 const ObjectiveCard = lazy(() =>
   import('./components/ObjectiveCard').then((module) => ({
@@ -74,6 +80,9 @@ const EMPTY_OBJECTIVES: Objective[] = [];
 /** Bottom-navigation pages. */
 type AppPage = 'dashboard' | 'okrs' | 'settings';
 
+/** Sub-screens inside Settings. */
+type SettingsView = 'home' | 'privacy' | 'help' | 'openSource';
+
 interface Confirmation {
   title: string;
   message: string;
@@ -102,6 +111,9 @@ export function App({ storage }: AppProps = {}) {
   useThemeChrome();
   const [state, setState] = useState<OKRState | null>(null);
   const [page, setPage] = useState<AppPage>('dashboard');
+  const [settingsView, setSettingsView] = useState<SettingsView>('home');
+  const [onboarding, setOnboarding] = useState<OnboardingRead>({ status: 'none' });
+  const [onboardingLoaded, setOnboardingLoaded] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const appVersion = import.meta.env.PUBLIC_APP_VERSION ?? '0.0.0';
   const appBuild = import.meta.env.PUBLIC_BUILD_TIME;
@@ -170,17 +182,22 @@ export function App({ storage }: AppProps = {}) {
     setState(null);
     setLoadError(null);
     setSaveError(null);
+    setOnboarding({ status: 'none' });
+    setOnboardingLoaded(false);
 
     const pending = storage ? Promise.resolve(storage) : getOkrStorage();
     pending
       .then(async (current) => {
-        const [loaded, view] = await Promise.all([
+        const [loaded, view, onboardingState] = await Promise.all([
           current.load(),
           current.loadView(),
+          current.loadOnboarding(),
         ]);
         if (cancelled) return;
         storageRef.current = current;
         setState(loaded);
+        setOnboarding(onboardingState);
+        setOnboardingLoaded(true);
         if (view) {
           setSort(view.sort);
           setPeriod(
@@ -379,13 +396,50 @@ export function App({ storage }: AppProps = {}) {
     });
   }
 
+  const showWelcome =
+    state !== null && onboardingLoaded && needsWelcome(onboarding);
+
   function retryLoad() {
     setAttempt((value) => value + 1);
   }
 
+  async function acceptWelcome() {
+    const record = acceptPrivacy();
+    await storageRef.current?.saveOnboarding({
+      privacyAcceptedAt: record.privacyAcceptedAt,
+      privacyVersion: record.privacyVersion,
+    });
+    setOnboarding({ status: 'ok', value: record });
+  }
+
+  function goToPage(next: AppPage) {
+    setPage(next);
+    setSettingsView('home');
+  }
+
+  if (showWelcome) return <WelcomePage onAccept={acceptWelcome} />;
+
   return (
     <main className={styles.shell}>
-      <header className={styles.header}>
+      <header
+        className={
+          page === 'settings' && settingsView !== 'home'
+            ? `${styles.header} ${styles.headerWithBack}`
+            : styles.header
+        }
+      >
+        {page === 'settings' && settingsView !== 'home' && (
+          <Button
+            className={styles.headerBack}
+            variant="plain"
+            size="compact"
+            icon={<ArrowLeft />}
+            aria-label={t('settings.back')}
+            onClick={() => setSettingsView('home')}
+          >
+            {t('settings.back')}
+          </Button>
+        )}
         <div className={styles.headerIntro}>
           <h1>{pageTitle}</h1>
           <p>{pageSubtitle}</p>
@@ -447,7 +501,7 @@ export function App({ storage }: AppProps = {}) {
               <section className={styles.focus} aria-label={t('dashboard.focus')}>
                 <div className={styles.sectionHeader}>
                   <h2 className={styles.sectionTitle}>{t('dashboard.focus')}</h2>
-                  <Button variant="plain" onClick={() => setPage('okrs')}>
+                  <Button variant="plain" onClick={() => goToPage('okrs')}>
                     {t('dashboard.viewAll')}
                   </Button>
                 </div>
@@ -597,6 +651,8 @@ export function App({ storage }: AppProps = {}) {
 
           {page === 'settings' && (
             <div className={styles.settings}>
+              {settingsView === 'home' ? (
+                <>
               <Card className={styles.settingsCard} title={t('settings.profile')}>
                 <div className={styles.settingsFields}>
                   <div className={styles.settingsRow}>
@@ -747,6 +803,41 @@ export function App({ storage }: AppProps = {}) {
                   </div>
                 </div>
               </Card>
+
+              <Card className={styles.settingsCard} title={t('settings.privacyTitle')}>
+                <div className={styles.settingsFields}>
+                  <span className={styles.installHint}>{t('settings.privacyHint')}</span>
+                  <Button variant="secondary" onClick={() => setSettingsView('privacy')}>
+                    {t('settings.viewPrivacy')}
+                  </Button>
+                </div>
+              </Card>
+
+              <Card className={styles.settingsCard} title={t('settings.helpTitle')}>
+                <div className={styles.settingsFields}>
+                  <span className={styles.installHint}>{t('settings.helpHint')}</span>
+                  <Button variant="secondary" onClick={() => setSettingsView('help')}>
+                    {t('settings.viewHelp')}
+                  </Button>
+                </div>
+              </Card>
+
+              <Card className={styles.settingsCard} title={t('settings.openSourceTitle')}>
+                <div className={styles.settingsFields}>
+                  <span className={styles.installHint}>{t('settings.openSourceHint')}</span>
+                  <Button variant="secondary" onClick={() => setSettingsView('openSource')}>
+                    {t('settings.viewOpenSource')}
+                  </Button>
+                </div>
+              </Card>
+                </>
+              ) : (
+                <div className={styles.settingsSubpage}>
+                  {settingsView === 'privacy' && <PrivacyPolicy />}
+                  {settingsView === 'help' && <HelpPage />}
+                  {settingsView === 'openSource' && <OpenSourceThanks />}
+                </div>
+              )}
             </div>
           )}
         </>
@@ -761,7 +852,7 @@ export function App({ storage }: AppProps = {}) {
           label={t('nav.label')}
           activeId={page}
           collapsible={false}
-          onSelect={(id) => setPage(id as AppPage)}
+          onSelect={(id) => goToPage(id as AppPage)}
           items={[
             {
               id: 'dashboard',
