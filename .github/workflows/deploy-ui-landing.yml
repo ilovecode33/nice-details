@@ -1,67 +1,14 @@
-name: Deploy UI landing to Cloudflare Pages
-
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  deployments: write
-
-# Deploys never overlap, so an older run cannot finish after a newer one and
-# leave stale content live. A queued run is replaced by the newest one.
-concurrency:
-  group: deploy-ui-landing
-  cancel-in-progress: false
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: '1.4.4'
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Build UI landing
-        run: bunx turbo run build --filter=@ilovecode33/ui-landing
-
-      - name: Ensure Pages project exists
+- name: Ensure custom domain
+        if: (steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url) != ''
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          # Idempotent: Cloudflare returns 409 when the project already exists,
-          # which is fine — only the first deploy needs to create it.
+          # Idempotent: attaching an already-attached custom domain returns 409,
+          # which is fine — the domain only needs to be added once.
           curl -sS -o /dev/null \
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
             -H "Content-Type: application/json" \
             -X POST \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects" \
-            -d '{"name":"ilovecode33-ui","production_branch":"main"}' || true
-
-      - name: Deploy to Cloudflare Pages
-        id: deploy
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/ui-landing/dist --project-name=ilovecode33-ui --branch=main
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Run Lighthouse on production deploy
-        if: (steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url) != ''
-        continue-on-error: true
-        uses: ./.github/actions/lighthouse
-        with:
-          url: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
-          project: '@ilovecode33/ui-landing'
-          artifact-name: lighthouse-prod-ui-landing
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/ilovecode33-ui/custom_domains" \
+            -d '{"name":"ui-landing.ilovecode33.fyi"}' || true
