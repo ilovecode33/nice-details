@@ -25,7 +25,9 @@ test task with the Rstest V8 provider, writes JSON reports to each workspace's `
 runs [`scripts/check-coverage.ts`](../../../scripts/check-coverage.ts). The check compares
 statement, branch, function, and line percentages with the floored values in
 [`coverage-baseline.json`](../../../coverage-baseline.json), per workspace and for the system total.
-CI runs the same command, so a drop below any floor fails the pull request.
+CI runs the two halves of that command as separate steps in the required `test` job
+(`Build and run workspace tests with coverage` and `Enforce coverage baseline`), so a drop below any
+floor fails the required check and blocks the merge.
 
 - Adding tests that raise coverage is welcome and needs no baseline change.
 - To lower a floor after a deliberate change, regenerate the whole file with
