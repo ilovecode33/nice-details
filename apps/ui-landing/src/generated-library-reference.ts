@@ -3545,12 +3545,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "Toast",
     "kind": "component",
-    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. Renders nothing when `visible` is false; danger\nmessages are announced assertively. `message`, `actionLabel`, and\n`dismissLabel` (default 'Dismiss') come from props. Hosts that keep a floating\nbottom bar set `--toast-offset` on the toast or an ancestor to lift it clear.",
+    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. `visible` drives the transition: true animates the\ntoast in, false plays the leave animation and only then unmounts (instantly\nunder `prefers-reduced-motion`) and calls `onExited`, so a host can swap in\nthe next message without the two overlapping. Danger messages are announced\nassertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')\ncome from props. Hosts that keep a floating bottom bar set `--toast-offset`\non the toast or an ancestor to lift it clear.",
     "returnType": "JSX.Element | null",
     "parameters": [
       {
         "name": "options",
-        "type": "{ tone?: FeedbackTone; message: string; visible: boolean; actionLabel?: string; onAction?: () => void; onDismiss?: () => void; dismissLabel?: string; }",
+        "type": "{ tone?: FeedbackTone; message: string; visible: boolean; actionLabel?: string; onAction?: () => void; onDismiss?: () => void; onExited?: () => void; dismissLabel?: string; }",
         "optional": false,
         "description": "",
         "options": [
@@ -3589,6 +3589,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "type": "(() => void) | undefined",
             "optional": true,
             "description": ""
+          },
+          {
+            "name": "onExited",
+            "type": "(() => void) | undefined",
+            "optional": true,
+            "description": "Called once the leave animation finished and the toast unmounted."
           },
           {
             "name": "dismissLabel",
@@ -3635,6 +3641,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "type": "(() => void) | undefined",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "onExited",
+        "type": "(() => void) | undefined",
+        "optional": true,
+        "description": "Called once the leave animation finished and the toast unmounted."
       },
       {
         "name": "dismissLabel",

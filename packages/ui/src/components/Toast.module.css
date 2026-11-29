@@ -10,6 +10,11 @@
   animation: ui-toast-in var(--dur) var(--ease);
 }
 
+.ui-toast[data-phase='leaving'] {
+  pointer-events: none;
+  animation: ui-toast-out var(--dur) var(--ease) forwards;
+}
+
 .ui-toast__dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--accent); }
 
 .ui-toast.is-success .ui-toast__dot { background: var(--success); }
@@ -30,3 +35,4 @@
 }
 
 @keyframes ui-toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes ui-toast-out { from { transform: translateY(0); opacity: 1; } to { transform: translateY(12px); opacity: 0; } }

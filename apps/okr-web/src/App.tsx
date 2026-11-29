@@ -943,13 +943,17 @@ export function App({ storage }: AppProps = {}) {
         </Suspense>
       )}
 
-      <Toast
-        tone="success"
-        message={toast.message}
-        visible={toast.visible}
-        onDismiss={toast.dismiss}
-        dismissLabel={t('common.close')}
-      />
+      {toast.toast && (
+        <Toast
+          key={toast.toast.id}
+          tone="success"
+          message={toast.toast.message}
+          visible={toast.visible}
+          onDismiss={toast.dismiss}
+          onExited={toast.handleExited}
+          dismissLabel={t('common.close')}
+        />
+      )}
 
       {confirmation && (
         <AlertDialog

@@ -55,7 +55,8 @@ library does not depend on an i18n package.
 Public styling hooks are stable `data-ui` attribute slots defined in `styles.css`, so consumers can
 target them without a class-name mapper. Components that float above the page also expose a single
 custom property for placement: set `--toast-offset` on `Toast` or an ancestor to lift it clear of a
-bottom dock.
+bottom dock. Overlay state is exposed as `data-phase` (`shown` / `leaving`), so a consumer can style
+the enter and leave states without knowing implementation class names.
 
 ## Tests
 
