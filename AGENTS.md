@@ -111,10 +111,11 @@ Reference:
 - **Never push directly to `main`** — work on a topic branch and merge through a PR with green
   checks and a changeset. See [`git-workflow.md`](packages/ai-rules/git-workflow.md); install the
   local guard with `bun run hooks:install`.
-- Every production deploy workflow (`.github/workflows/deploy-*.yml`) must skip a push to `main`
-  that still carries a pending changeset, so new content never goes live under the previous version.
-  Call the shared `pending-release` action, keep `workflow_dispatch` and a non-cancelling
-  `concurrency` group, and add the workflow to the dispatch loop in `release.yml`. See
+- Every production deploy workflow (`.github/workflows/deploy-*.yml`) deploys directly on pushes to
+  `main` without waiting for the version-bump PR. Apps that embed `PUBLIC_APP_VERSION` resolve their
+  upcoming release version via [`scripts/resolve-app-version.ts`](scripts/resolve-app-version.ts) (a
+  non-mutating Changesets dry-run), while `release.yml` updates `package.json` and `CHANGELOG.md`
+  asynchronously. Keep `workflow_dispatch` and a non-cancelling `concurrency` group. See
   [`deployment.md`](packages/ai-rules/deployment.md).
 
 ## 6. Definition of done
@@ -136,5 +137,6 @@ Before declaring work complete:
    (`README.md`, `AGENTS.md`, or `packages/ai-rules/`), and `bun run format:md` / `bun run check:md`
    pass.
 7. Any added or changed deploy workflow follows section 5 and
-   [`deployment.md`](packages/ai-rules/deployment.md) (version gate, dispatch loop, concurrency).
+   [`deployment.md`](packages/ai-rules/deployment.md) (build-time dry-run version for web apps,
+   `workflow_dispatch`, non-cancelling concurrency).
 8. Never commit `node_modules`, `dist`, or `.turbo`.

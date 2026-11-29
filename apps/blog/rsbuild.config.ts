@@ -1,11 +1,9 @@
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
-import { readFileSync } from 'node:fs';
+import { resolveAppVersion } from '../../scripts/resolve-app-version';
 
 const prNumber = process.env.PUBLIC_PR_NUMBER;
-const { version } = JSON.parse(
-  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
-) as { version: string };
+const version = resolveAppVersion(new URL('./package.json', import.meta.url));
 
 export default defineConfig({
   plugins: [pluginReact()],

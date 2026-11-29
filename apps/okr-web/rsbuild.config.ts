@@ -1,13 +1,11 @@
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
-import { readFileSync } from 'node:fs';
 import { SURFACES } from '@ilovecode33/ui-tokens';
+import { resolveAppVersion } from '../../scripts/resolve-app-version';
 
 const syncUrl = process.env.PUBLIC_SYNC_URL;
 const buildTime = new Date().toISOString();
-const { version } = JSON.parse(
-  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
-) as { version: string };
+const version = resolveAppVersion(new URL('./package.json', import.meta.url));
 
 // Runs before first paint so a standalone window opens with the saved theme's
 // background instead of a white status bar. The colors come from the tokens.
