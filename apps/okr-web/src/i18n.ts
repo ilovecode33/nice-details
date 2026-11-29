@@ -110,6 +110,7 @@ const en: Record<string, string> = {
   'toast.objectiveSaved': 'Objective saved',
   'toast.progressSaved': 'Progress saved',
   'toast.nameSaved': 'Name saved',
+  'toast.repeat': '{message} × {count}',
 
   'objective.created': 'Created {date}',
   'objective.updated': 'Updated {date}',
@@ -351,6 +352,7 @@ const zhTW: Record<string, string> = {
   'toast.objectiveSaved': '目標已儲存',
   'toast.progressSaved': '進度已儲存',
   'toast.nameSaved': '名字已儲存',
+  'toast.repeat': '{message} × {count}',
 
   'objective.created': '建立於 {date}',
   'objective.updated': '更新於 {date}',
@@ -596,6 +598,7 @@ const de: Record<string, string> = {
   'toast.objectiveSaved': 'Ziel gespeichert',
   'toast.progressSaved': 'Fortschritt gespeichert',
   'toast.nameSaved': 'Name gespeichert',
+  'toast.repeat': '{message} × {count}',
 
   'objective.created': 'Erstellt am {date}',
   'objective.updated': 'Aktualisiert am {date}',

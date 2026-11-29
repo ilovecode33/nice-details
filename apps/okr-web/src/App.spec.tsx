@@ -148,6 +148,19 @@ describe('App', () => {
     );
   });
 
+  test('counts identical saves in the same toast', async () => {
+    renderApp({ ...createTestStorage(), load: async () => activeState() });
+    await screen.findByText('Current focus');
+    await openPage('OKRs');
+
+    const save = await screen.findByRole('button', { name: 'Save' });
+    fireEvent.click(save);
+    fireEvent.click(save);
+
+    const toast = await screen.findByRole('status');
+    expect(toast.textContent).toContain('Progress saved × 2');
+  });
+
   test('confirms saving an objective with a toast', async () => {
     renderApp();
     await screen.findByText('Current focus');

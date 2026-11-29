@@ -947,7 +947,14 @@ export function App({ storage }: AppProps = {}) {
         <Toast
           key={toast.toast.id}
           tone="success"
-          message={toast.toast.message}
+          message={
+            toast.toast.count > 1
+              ? t('toast.repeat', {
+                  message: toast.toast.message,
+                  count: toast.toast.count,
+                })
+              : toast.toast.message
+          }
           visible={toast.visible}
           onDismiss={toast.dismiss}
           onExited={toast.handleExited}

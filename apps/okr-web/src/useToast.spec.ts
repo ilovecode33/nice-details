@@ -39,8 +39,9 @@ describe('useToast', () => {
     act(() => rs.advanceTimersByTime(800));
     act(() => result.current.show('Objective saved'));
 
-    // Same toast: no second element, but the countdown restarted.
+    // Same toast: no second element, the repeat is counted, countdown restarted.
     expect(result.current.toast?.id).toBe(first);
+    expect(result.current.toast?.count).toBe(2);
     expect(result.current.visible).toBe(true);
 
     act(() => rs.advanceTimersByTime(800));
@@ -78,7 +79,21 @@ describe('useToast', () => {
 
     act(() => result.current.handleExited());
     expect(result.current.toast?.message).toBe('Name saved');
+    expect(result.current.toast?.count).toBe(1);
     expect(result.current.visible).toBe(true);
+  });
+
+  test('counts a repeat that is queued while the current toast leaves', () => {
+    rs.useFakeTimers();
+    const { result } = renderHook(() => useToast(1000));
+
+    act(() => result.current.show('Progress saved'));
+    act(() => result.current.show('Objective saved'));
+    act(() => result.current.show('Objective saved'));
+
+    act(() => result.current.handleExited());
+    expect(result.current.toast?.message).toBe('Objective saved');
+    expect(result.current.toast?.count).toBe(2);
   });
 
   test('clears the toast after a dismiss and exit', () => {
@@ -95,5 +110,6 @@ describe('useToast', () => {
     act(() => result.current.show('Name saved'));
     expect(result.current.visible).toBe(true);
     expect(result.current.toast?.message).toBe('Name saved');
+    expect(result.current.toast?.count).toBe(1);
   });
 });

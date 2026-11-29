@@ -6,6 +6,8 @@ export interface ToastItem {
   /** React identity: a new id means a new toast element and a fresh enter animation. */
   id: number;
   message: string;
+  /** How many identical requests this toast stands for; shown as `×N` above one. */
+  count: number;
 }
 
 export interface ToastController {
@@ -15,9 +17,9 @@ export interface ToastController {
   visible: boolean;
   /**
    * Ask for a message. An identical message that is already on screen is the
-   * same toast: it stays put and its countdown restarts. A different message
-   * replaces the current one after the leave animation; when several arrive
-   * while one is leaving, only the last one is kept.
+   * same toast: it stays put, its `count` grows, and its countdown restarts. A
+   * different message replaces the current one after the leave animation; when
+   * several arrive while one is leaving, only the last one is kept.
    */
   show: (message: string) => void;
   /** Hide the current toast now; a queued replacement still shows afterwards. */
@@ -59,20 +61,31 @@ export function useToast(duration = DEFAULT_DURATION): ToastController {
   const show = useCallback((message: string) => {
     const current = stateRef.current;
     if (current.visible && current.current?.message === message) {
-      // Same toast: keep it on screen and restart its countdown.
-      setState((prev) => ({ ...prev, revision: prev.revision + 1 }));
+      // Same toast: keep it on screen, count the repeat, restart its countdown.
+      setState((prev) => ({
+        ...prev,
+        current: prev.current
+          ? { ...prev.current, count: prev.current.count + 1 }
+          : prev.current,
+        revision: prev.revision + 1,
+      }));
       return;
     }
     nextIdRef.current += 1;
-    const item: ToastItem = { id: nextIdRef.current, message };
+    const item: ToastItem = { id: nextIdRef.current, message, count: 1 };
     if (current.visible) {
       pendingRef.current = item;
       setState((prev) => ({ ...prev, visible: false }));
       return;
     }
     if (current.current) {
-      // Already leaving: the newest request wins the next slot.
-      pendingRef.current = item;
+      // Already leaving: the newest request wins the next slot, but a repeat of
+      // the message that is already queued still counts as one toast.
+      const pending = pendingRef.current;
+      pendingRef.current =
+        pending && pending.message === message
+          ? { ...pending, count: pending.count + 1 }
+          : item;
       return;
     }
     setState((prev) => ({
