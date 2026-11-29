@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly PUBLIC_APP_VERSION?: string;
+  readonly PUBLIC_PR_NUMBER?: string;
 }
 
 declare module '*.css';

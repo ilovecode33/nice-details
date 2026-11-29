@@ -32,6 +32,8 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build blog
+        env:
+          PUBLIC_PR_NUMBER: ${{ github.event.pull_request.number }}
         run: bunx turbo run build --filter=@ilovecode33/blog
 
       - name: Deploy preview

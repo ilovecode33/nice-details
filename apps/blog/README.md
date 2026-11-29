@@ -10,8 +10,11 @@ The app is a three-route SPA (Posts at `/`, Services at `/services`, About at `/
 - **Posts** — a readonly article whose HTML is loaded through `createEditor({ readonly: true })`
   from `@ilovecode33/editor-core`, shown with a "Readonly mode" badge and cleaned up on unmount.
 - **Services** — a navigation hub that links out to every shipped service (Blog, UI component
-  gallery, Editor demo, My OKRs) so the blog doubles as the monorepo's entry page. Cards are
-  labelled through the app-level i18n module (`en`, `zh-TW`, `de`).
+  gallery, Editor demo, My OKRs) so the blog doubles as the monorepo's entry page. Links adapt to
+  the environment: `localhost` points to local dev servers, PR previews (`pr-<N>` or
+  `PUBLIC_PR_NUMBER`) link to matching Cloudflare Pages PR preview URLs, and production links to
+  deployed production hosts. Cards are labelled through the app-level i18n module (`en`, `zh-TW`,
+  `de`).
 - **About** — a short page describing the demo, plus grouped **Preferences** (language, theme, and
   accent controls, also i18n-driven) and **App info** showing the app version from `package.json`.
 - **Site navigation** — a compact, centered, non-collapsible `DockNavigation` from
