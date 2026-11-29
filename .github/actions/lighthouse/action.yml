@@ -1,0 +1,131 @@
+name: Run Lighthouse audit
+description: >
+  Waits for a deployed URL to respond, runs a mobile Lighthouse audit against it,
+  writes a summary table to the job summary, and uploads the HTML/JSON reports as
+  an artifact.
+
+inputs:
+  url:
+    description: Deployed URL to audit
+    required: true
+  project:
+    description: Human/package project label (for example `@ilovecode33/ui-landing`)
+    required: true
+  artifact-name:
+    description: Artifact name for the uploaded Lighthouse HTML and JSON reports
+    required: true
+
+outputs:
+  summary:
+    description: Markdown summary of Lighthouse scores and Core Web Vitals
+    value: ${{ steps.report.outputs.summary }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js for Lighthouse
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+
+    - name: Wait for deployed URL
+      id: wait
+      continue-on-error: true
+      shell: bash
+      env:
+        TARGET_URL: ${{ inputs.url }}
+      run: |
+        for i in $(seq 1 12); do
+          if curl -sfL -o /dev/null "$TARGET_URL"; then
+            echo "URL is ready: $TARGET_URL"
+            exit 0
+          fi
+          echo "Waiting for $TARGET_URL ($i/12)..."
+          sleep 5
+        done
+        echo "Timed out waiting for $TARGET_URL"
+        exit 1
+
+    - name: Run Lighthouse
+      id: run_lh
+      if: steps.wait.outcome == 'success'
+      continue-on-error: true
+      shell: bash
+      env:
+        TARGET_URL: ${{ inputs.url }}
+        REPORT_BASE: ${{ runner.temp }}/lighthouse-${{ inputs.artifact-name }}
+      run: |
+        CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+        if [ -n "$CHROME_BIN" ]; then
+          export CHROME_PATH="$CHROME_BIN"
+        fi
+        npx --yes lighthouse@12 "$TARGET_URL" \
+          --output=json \
+          --output=html \
+          --output-path="$REPORT_BASE" \
+          --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu" \
+          --only-categories=performance,accessibility,best-practices,seo \
+          --quiet
+
+    - name: Summarize Lighthouse results
+      id: report
+      shell: bash
+      env:
+        REPORT_JSON: ${{ runner.temp }}/lighthouse-${{ inputs.artifact-name }}.report.json
+        PROJECT_NAME: ${{ inputs.project }}
+        TARGET_URL: ${{ inputs.url }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        SUMMARY_MD="$(node -e '
+          const fs = require("node:fs");
+          const path = process.env.REPORT_JSON;
+          const project = process.env.PROJECT_NAME;
+          const runUrl = process.env.RUN_URL;
+          if (!fs.existsSync(path)) {
+            console.log(`#### Lighthouse (${project})\n\n_Audit failed to produce a report. See [workflow run](${runUrl})._`);
+            process.exit(0);
+          }
+          const data = JSON.parse(fs.readFileSync(path, "utf8"));
+          const cats = data.categories || {};
+          const audits = data.audits || {};
+          const score = (id) => {
+            const raw = cats[id]?.score;
+            if (typeof raw !== "number") return "n/a";
+            const val = Math.round(raw * 100);
+            const dot = val >= 90 ? "🟢" : val >= 50 ? "🟠" : "🔴";
+            return `${dot} ${val}`;
+          };
+          const metric = (id) => audits[id]?.displayValue || "n/a";
+          const lines = [
+            `#### Lighthouse (mobile)`,
+            ``,
+            `| Performance | Accessibility | Best Practices | SEO |`,
+            `| --- | --- | --- | --- |`,
+            `| ${score("performance")} | ${score("accessibility")} | ${score("best-practices")} | ${score("seo")} |`,
+            ``,
+            `FCP: \`${metric("first-contentful-paint")}\` · LCP: \`${metric("largest-contentful-paint")}\` · TBT: \`${metric("total-blocking-time")}\` · CLS: \`${metric("cumulative-layout-shift")}\` · [Full report](${runUrl})`,
+          ];
+          console.log(lines.join("\n"));
+        ')"
+        {
+          echo "summary<<__LH_SUMMARY_EOF__"
+          echo "$SUMMARY_MD"
+          echo "__LH_SUMMARY_EOF__"
+        } >> "$GITHUB_OUTPUT"
+        {
+          echo "### ${PROJECT_NAME} (${TARGET_URL})"
+          echo ""
+          echo "$SUMMARY_MD"
+          echo ""
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload Lighthouse report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: |
+          ${{ runner.temp }}/lighthouse-${{ inputs.artifact-name }}.report.html
+          ${{ runner.temp }}/lighthouse-${{ inputs.artifact-name }}.report.json
+        if-no-files-found: ignore
+        retention-days: 7

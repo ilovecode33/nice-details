@@ -43,17 +43,21 @@ jobs:
           command: pages deploy apps/blog/dist --project-name=ilovecode33-blog --branch=pr-${{ github.event.pull_request.number }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Comment preview URL
-        uses: actions/github-script@v8
-        env:
-          PREVIEW_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+      - name: Run Lighthouse on preview
+        id: lighthouse
+        if: (steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url) != ''
+        continue-on-error: true
+        uses: ./.github/actions/lighthouse
         with:
-          script: |
-            const url = process.env.PREVIEW_URL;
-            if (!url) return;
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: `Cloudflare Pages preview: ${url}`,
-            });
+          url: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+          project: '@ilovecode33/blog'
+          artifact-name: lighthouse-preview-blog-pr-${{ github.event.pull_request.number }}
+
+      - name: Comment preview URL
+        if: (steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url) != ''
+        uses: ./.github/actions/preview-comment
+        with:
+          project-label: '@ilovecode33/blog'
+          pages-project: ilovecode33-blog
+          preview-url: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+          lighthouse-summary: ${{ steps.lighthouse.outputs.summary }}

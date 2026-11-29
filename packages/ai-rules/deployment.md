@@ -24,7 +24,11 @@ version must go live together.
   deploy workflow, add it to the dispatch loop in the `Deploy the version commit` step.
 - Every deploy workflow declares its own `concurrency` group (`deploy-<name>`) with
   `cancel-in-progress: false`, so an older run can never finish after a newer one and overwrite it.
-- Pull request preview workflows are not production deploys and are not gated.
+- Pull request preview workflows are not production deploys and are not gated. Preview workflows use
+  [`lighthouse`](../../.github/actions/lighthouse/action.yml) and
+  [`preview-comment`](../../.github/actions/preview-comment/action.yml) so each PR comment names
+  both the workspace package and Cloudflare Pages project alongside mobile Lighthouse scores, and
+  production static deploys run the same Lighthouse audit when not skipped.
 - New deploy workflows keep `workflow_dispatch` so an operator can deploy by hand when the version
   PR cannot merge.
 

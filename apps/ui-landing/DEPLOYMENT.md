@@ -8,8 +8,9 @@ overview.
 
 [`.github/workflows/preview-ui-landing.yml`](../../.github/workflows/preview-ui-landing.yml) runs on
 pull requests targeting `main`. It creates the `ilovecode33-ui` Pages project if it is absent,
-builds `@ilovecode33/ui-landing`, and deploys `apps/ui-landing/dist` under the branch
-`pr-<PR number>`. The workflow comments the preview URL on the PR.
+builds `@ilovecode33/ui-landing`, deploys `apps/ui-landing/dist` under the branch `pr-<PR number>`,
+runs a mobile Lighthouse audit against the preview URL, and posts/updates a PR comment showing the
+project name (`@ilovecode33/ui-landing` / `ilovecode33-ui`), preview URL, and Lighthouse summary.
 
 The workflow has a fork guard: pull requests from forks do not get previews, because they cannot
 access the Cloudflare secrets.

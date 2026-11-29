@@ -41,6 +41,7 @@ jobs:
         run: bunx turbo run build --filter=@ilovecode33/blog
 
       - name: Deploy to Cloudflare Pages
+        id: deploy
         if: steps.gate.outputs.skip != 'true'
         uses: cloudflare/wrangler-action@v4
         with:
@@ -48,3 +49,12 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy apps/blog/dist --project-name=ilovecode33-blog --branch=main
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Lighthouse on production deploy
+        if: steps.gate.outputs.skip != 'true' && (steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url) != ''
+        continue-on-error: true
+        uses: ./.github/actions/lighthouse
+        with:
+          url: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+          project: '@ilovecode33/blog'
+          artifact-name: lighthouse-prod-blog
