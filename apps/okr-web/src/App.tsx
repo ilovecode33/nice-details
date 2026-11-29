@@ -50,6 +50,8 @@ import { OpenSourceThanks } from './components/OpenSourceThanks';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { WelcomePage } from './components/WelcomePage';
 import { acceptPrivacy, needsWelcome, type OnboardingRead } from './onboarding';
+import { runWhenIdle } from './idle';
+import { prefetchLazyViews } from './prefetch';
 
 const ObjectiveCard = lazy(() =>
   import('./components/ObjectiveCard').then((module) => ({
@@ -173,6 +175,8 @@ export function App({ storage }: AppProps = {}) {
       `${window.location.pathname}${window.location.search}`,
     );
   }, []);
+
+  useEffect(() => runWhenIdle(prefetchLazyViews), []);
 
   useEffect(() => {
     let cancelled = false;

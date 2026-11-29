@@ -1,25 +1,20 @@
 import { describe, expect, test } from '@rstest/core';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { UIFoundation } from '@ilovecode33/ui';
 import { DICTIONARIES } from '../i18n';
 import { HelpPage } from './HelpPage';
 
-function renderHelp() {
-  return render(
-    <UIFoundation dictionaries={DICTIONARIES}>
-      <HelpPage />
-    </UIFoundation>,
-  );
-}
-
 describe('HelpPage', () => {
-  test('renders all help sections', () => {
-    renderHelp();
+  test('renders the localized help text as a readonly document', async () => {
+    render(
+      <UIFoundation dictionaries={DICTIONARIES}>
+        <HelpPage />
+      </UIFoundation>,
+    );
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Help' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'What is an OKR?' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Get started' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Sync' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Need help?' })).toBeTruthy();
+    const document = screen.getByLabelText('Help');
+    expect(document.getAttribute('aria-readonly')).toBe('true');
+    await waitFor(() => expect(document.textContent).toContain('Get started'));
+    expect(document.textContent).toContain('end-to-end encrypted');
   });
 });

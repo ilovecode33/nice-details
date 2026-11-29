@@ -333,13 +333,17 @@ describe('App', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Open help' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Help' })).toBeTruthy();
     expect(screen.getAllByText('A quick guide to My OKRs.').length).toBeGreaterThan(0);
-    expect(screen.getByRole('heading', { name: 'What is an OKR?' })).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByLabelText('Help').textContent).toContain('Get started'),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     // Open source thanks
     fireEvent.click(await screen.findByRole('button', { name: 'View open source thanks' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Open source thanks' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'First-party libraries' })).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByLabelText('Open source thanks').textContent).toContain('MIT'),
+    );
   });
 
   test('falls back to all periods when the saved quarter is gone', async () => {

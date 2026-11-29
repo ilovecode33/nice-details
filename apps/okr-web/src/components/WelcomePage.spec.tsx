@@ -17,7 +17,7 @@ describe('WelcomePage', () => {
   test('introduces the app and embeds the privacy policy', () => {
     renderWelcome();
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome to My OKRs' })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: 'Privacy Policy' })).toBeTruthy();
+    expect(screen.getByLabelText('Privacy Policy').getAttribute('aria-readonly')).toBe('true');
     expect(screen.getByText(/No account — your OKRs live in this browser\./)).toBeTruthy();
   });
 

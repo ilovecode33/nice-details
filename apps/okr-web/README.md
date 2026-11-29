@@ -33,10 +33,12 @@ Every component keeps its implementation, CSS Module, and spec together with the
 - `src/components/SyncPanel.tsx`, `.module.css`, `.spec.tsx`
 - `src/components/QrCode.tsx`, `.module.css`, `.spec.tsx`
 - `src/components/WelcomePage.tsx`, `.module.css`, `.spec.tsx` — first-run welcome + privacy consent
-- `src/components/PrivacyPolicy.tsx`, `.module.css`, `.spec.tsx` — localized privacy policy
+- `src/components/ReadonlyDocument.tsx`, `.module.css`, `.spec.tsx` — lazy
+  `@ilovecode33/editor-core` readonly renderer
 - `src/components/HelpPage.tsx`, `.module.css`, `.spec.tsx` — in-app help (Settings)
 - `src/components/OpenSourceThanks.tsx`, `.module.css`, `.spec.tsx` — open-source thanks (Settings)
 - `src/onboarding.ts` / `src/onboarding.spec.ts` — versioned first-run onboarding + consent record
+- `src/idle.ts` / `src/prefetch.ts` — idle-time warm-up of lazy views, including editor-core
 - `src/realtime.ts` — the WebSocket room client
 - `src/storage.ts` / `src/storage.spec.ts` — the IndexedDB adapter
 
@@ -53,8 +55,9 @@ because `@ilovecode33/ui` builds in bundleless mode.
 - English, Traditional Chinese, and German UI with a persisted language selector.
 - First-launch welcome page with a privacy policy that requires explicit acceptance; the consent
   version is stored separately and re-prompts only when the policy version changes.
-- Settings entries for the privacy policy, a help page, and an open-source thanks page listing
-  third-party packages and licenses.
+- Settings entries for the privacy policy, a help page, and an open-source thanks page. Their
+  localized text is rendered by `@ilovecode33/editor-core` in readonly mode, loaded lazily and
+  warmed during idle time together with the other lazy views.
 - Progress at key-result, objective, and overall level.
 - Quarter and sort filters that are remembered across visits, plus an editable objective sheet and
   inline updates.

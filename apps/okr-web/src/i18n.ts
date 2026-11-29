@@ -253,55 +253,16 @@ const en: Record<string, string> = {
   'settings.viewOpenSource': 'View open source thanks',
   'settings.back': 'Back',
 
-  // Privacy policy
+  // Readonly documents rendered through @ilovecode33/editor-core
   'privacy.title': 'Privacy Policy',
   'privacy.subtitle': 'How your data is handled, in brief.',
-  'privacy.intro': 'My OKRs keeps your data on your device. No account, no tracking.',
-  'privacy.section.local.title': 'Your data stays local',
-  'privacy.section.local.body':
-    'Objectives, notes, and preferences live in this browser (IndexedDB). Nothing is uploaded.',
-  'privacy.section.sync.title': 'Encrypted sync is optional',
-  'privacy.section.sync.body':
-    'If you join a room, data is encrypted on your device (AES-256-GCM). The key stays in the link, not on the server.',
-  'privacy.section.noTracking.title': 'No tracking',
-  'privacy.section.noTracking.body':
-    'No sign-in, analytics, ads, or third-party trackers. Update checks only read the app version.',
-  'privacy.section.control.title': 'You are in control',
-  'privacy.section.control.body':
-    'Clear site data or disconnect sync any time. Built with open-source libraries; see Open source thanks. Material changes ask for consent again.',
-  'privacy.section.contact.title': 'Contact',
-  'privacy.section.contact.body': 'Questions? Open an issue in the project repository.',
-
-  // Open source thanks
+  'privacy.content': `<p>My OKRs keeps your data on your device. No account, no tracking.</p><h2>Your data stays local</h2><p>Objectives, notes, and preferences live in this browser (IndexedDB). Nothing is uploaded.</p><h2>Encrypted sync is optional</h2><p>If you join a room, data is encrypted on your device (AES-256-GCM). The key stays in the link, not on the server.</p><h2>No tracking</h2><p>No sign-in, analytics, ads, or third-party trackers. Update checks only read the app version.</p><h2>You are in control</h2><p>Clear site data or disconnect sync any time. Built with open-source libraries; see Open source thanks. Material changes ask for consent again.</p><h2>Contact</h2><p>Questions? Open an issue in the project repository (https://github.com/ilovecode33/nice-details).</p>`,
   'openSource.title': 'Open source thanks',
-  'openSource.subtitle':
-    'My OKRs is built on open-source software. Thank you to the maintainers.',
-  'openSource.pkg.react.purpose': 'UI library for building the interface.',
-  'openSource.pkg.reactDom.purpose': 'DOM renderer for React.',
-  'openSource.pkg.zod.purpose': 'Schema validation for persisted and synced data.',
-  'openSource.pkg.lucideReact.purpose': 'Icon set used across the app.',
-  'openSource.pkg.qrcode.purpose': 'Generates QR codes for sharing sync rooms.',
-  'openSource.pkg.jsqr.purpose': 'Reads QR codes for camera scanning.',
-  'openSource.firstPartyTitle': 'First-party libraries',
-  'openSource.firstParty':
-    'This app also uses the @ilovecode33 shared packages built in this repository; they are not third-party dependencies.',
-  'openSource.buildTitle': 'Build tools',
-  'openSource.build':
-    'Not shipped in the app but used to build and test it: Rsbuild/Rspack, Rstest, TypeScript, Bun, Turborepo, and Changesets, plus other open-source development dependencies.',
-  'openSource.sourceCode': 'My OKRs itself is open source.',
-  'openSource.viewSource': 'View source on GitHub',
-
-  // Help
+  'openSource.subtitle': 'My OKRs is built on open-source software. Thank you to the maintainers.',
+  'openSource.content': `<p>My OKRs is built on open-source software. Thank you to the maintainers.</p><h2>Libraries</h2><ul><li>React (https://github.com/facebook/react) — MIT — UI library for the interface.</li><li>React DOM (https://github.com/facebook/react) — MIT — DOM renderer for React.</li><li>Zod (https://github.com/colinhacks/zod) — MIT — Schema validation for persisted and synced data.</li><li>Lucide React (https://github.com/lucide-icons/lucide) — ISC — Icon set used across the app.</li><li>qrcode (https://github.com/soldair/node-qrcode) — MIT — Generates QR codes for sync rooms.</li><li>jsQR (https://github.com/cozmo/jsQR) — Apache-2.0 — Reads QR codes for camera scanning.</li></ul><h2>First-party libraries</h2><p>This app also uses the @ilovecode33 shared packages built in this repository.</p><h2>Build tools</h2><p>Not shipped in the app but used to build and test it: Rsbuild/Rspack, Rstest, TypeScript, Bun, Turborepo, and Changesets.</p><p>View source on GitHub (https://github.com/ilovecode33/nice-details)</p>`,
   'help.title': 'Help',
   'help.subtitle': 'A quick guide to My OKRs.',
-  'help.section.what.title': 'What is an OKR?',
-  'help.section.what.body': 'An objective is a goal; key results measure progress toward it.',
-  'help.section.start.title': 'Get started',
-  'help.section.start.body': 'Create an objective, add key results, and set a target. Save.',
-  'help.section.sync.title': 'Sync',
-  'help.section.sync.body': 'Host a room or join with a link. Sync is end-to-end encrypted.',
-  'help.section.contact.title': 'Need help?',
-  'help.section.contact.body': 'Open an issue in the project repository.',
+  'help.content': `<p>An objective is a goal; key results measure progress toward it.</p><h2>Get started</h2><p>Create an objective, add key results, and set a target. Save.</p><h2>Sync</h2><p>Host a room or join with a link. Sync is end-to-end encrypted.</p><h2>Need help?</h2><p>Open an issue in the project repository (https://github.com/ilovecode33/nice-details).</p>`,
 };
 
 const zhTW: Record<string, string> = {
@@ -529,50 +490,16 @@ const zhTW: Record<string, string> = {
   'settings.viewOpenSource': '查看開源感謝',
   'settings.back': '返回',
 
-  // 隱私協議
+  // 透過 editor-core 唯讀呈現的文件
   'privacy.title': '隱私協議',
   'privacy.subtitle': '簡要說明你的資料如何被處理。',
-  'privacy.intro': 'My OKRs 把你的資料留在裝置上，不需帳號、不做追蹤。',
-  'privacy.section.local.title': '資料留在本地',
-  'privacy.section.local.body': '目標、備註與偏好都存在這個瀏覽器（IndexedDB），不會上傳。',
-  'privacy.section.sync.title': '同步為可選且加密',
-  'privacy.section.sync.body': '加入房間時，資料會在你的裝置上加密（AES-256-GCM）；金鑰留在連結中，不在伺服器。',
-  'privacy.section.noTracking.title': '不追蹤',
-  'privacy.section.noTracking.body': '沒有登入、分析、廣告或第三方追蹤；更新檢查只讀取版本號。',
-  'privacy.section.control.title': '掌控權在你',
-  'privacy.section.control.body': '隨時清除網站資料或中斷同步。以開源函式庫建構，見「開源感謝」。重大變更會再次徵求同意。',
-  'privacy.section.contact.title': '聯絡',
-  'privacy.section.contact.body': '有疑問？請在專案程式庫提出 issue。',
-
-  // 開源感謝
+  'privacy.content': `<p>My OKRs 把你的資料留在裝置上，不需帳號、不做追蹤。</p><h2>資料留在本地</h2><p>目標、備註與偏好都存在這個瀏覽器（IndexedDB），不會上傳。</p><h2>同步為可選且加密</h2><p>加入房間時，資料會在你的裝置上加密（AES-256-GCM）；金鑰留在連結中，不在伺服器。</p><h2>不追蹤</h2><p>沒有登入、分析、廣告或第三方追蹤；更新檢查只讀取版本號。</p><h2>掌控權在你</h2><p>隨時清除網站資料或中斷同步。以開源函式庫建構，見「開源感謝」。重大變更會再次徵求同意。</p><h2>聯絡</h2><p>有疑問？請在專案程式庫 (https://github.com/ilovecode33/nice-details) 提出 issue。</p>`,
   'openSource.title': '開源感謝',
   'openSource.subtitle': 'My OKRs 建立在開源軟體之上。感謝所有維護者。',
-  'openSource.pkg.react.purpose': '用於建構介面的 UI 函式庫。',
-  'openSource.pkg.reactDom.purpose': 'React 的 DOM 渲染器。',
-  'openSource.pkg.zod.purpose': '為持久化與同步資料做結構驗證。',
-  'openSource.pkg.lucideReact.purpose': '整個應用使用的圖示集。',
-  'openSource.pkg.qrcode.purpose': '產生用於分享同步房間的 QR code。',
-  'openSource.pkg.jsqr.purpose': '用於相機掃描讀取 QR code。',
-  'openSource.firstPartyTitle': '第一方函式庫',
-  'openSource.firstParty':
-    '本應用也使用在這個程式庫中建構的 @ilovecode33 共用套件；它們不是第三方相依。',
-  'openSource.buildTitle': '建置工具',
-  'openSource.build':
-    '不隨應用出貨，但用於建置與測試：Rsbuild/Rspack、Rstest、TypeScript、Bun、Turborepo、Changesets，以及其他開源開發相依。',
-  'openSource.sourceCode': 'My OKRs 本身是開源的。',
-  'openSource.viewSource': '在 GitHub 查看原始碼',
-
-  // 說明
+  'openSource.content': `<p>My OKRs 建立在開源軟體之上。感謝所有維護者。</p><h2>函式庫</h2><ul><li>React (https://github.com/facebook/react) — MIT — 建構介面的 UI 函式庫。</li><li>React DOM (https://github.com/facebook/react) — MIT — React 的 DOM 渲染器。</li><li>Zod (https://github.com/colinhacks/zod) — MIT — 持久化與同步資料的結構驗證。</li><li>Lucide React (https://github.com/lucide-icons/lucide) — ISC — 全應用使用的圖示集。</li><li>qrcode (https://github.com/soldair/node-qrcode) — MIT — 產生同步房間的 QR code。</li><li>jsQR (https://github.com/cozmo/jsQR) — Apache-2.0 — 相機掃描讀取 QR code。</li></ul><h2>第一方函式庫</h2><p>本應用也使用在這個程式庫中建構的 @ilovecode33 共用套件。</p><h2>建置工具</h2><p>不隨應用出貨，但用於建置與測試：Rsbuild/Rspack、Rstest、TypeScript、Bun、Turborepo、Changesets。</p><p>在 GitHub 查看原始碼 (https://github.com/ilovecode33/nice-details)</p>`,
   'help.title': '說明',
   'help.subtitle': 'My OKRs 的快速指南。',
-  'help.section.what.title': '什麼是 OKR？',
-  'help.section.what.body': '目標是要達成的事，關鍵結果用來衡量進度。',
-  'help.section.start.title': '開始使用',
-  'help.section.start.body': '建立目標、新增關鍵結果並設定目標值，然後儲存。',
-  'help.section.sync.title': '同步',
-  'help.section.sync.body': '建立房間或用連結加入；同步為端對端加密。',
-  'help.section.contact.title': '需要協助？',
-  'help.section.contact.body': '請在專案程式庫提出 issue。',
+  'help.content': `<p>目標是要達成的事，關鍵結果用來衡量進度。</p><h2>開始使用</h2><p>建立目標、新增關鍵結果並設定目標值，然後儲存。</p><h2>同步</h2><p>建立房間或用連結加入；同步為端對端加密。</p><h2>需要協助？</h2><p>請在專案程式庫 (https://github.com/ilovecode33/nice-details) 提出 issue。</p>`,
 };
 
 const de: Record<string, string> = {
@@ -817,54 +744,16 @@ const de: Record<string, string> = {
   'settings.viewOpenSource': 'Open-Source-Danksagungen ansehen',
   'settings.back': 'Zurück',
 
-  // Datenschutzrichtlinie
+  // Readonly-Dokumente über @ilovecode33/editor-core
   'privacy.title': 'Datenschutzrichtlinie',
   'privacy.subtitle': 'Kurz erklärt, wie deine Daten behandelt werden.',
-  'privacy.intro': 'My OKRs speichert deine Daten auf deinem Gerät. Kein Konto, kein Tracking.',
-  'privacy.section.local.title': 'Daten bleiben lokal',
-  'privacy.section.local.body':
-    'Ziele, Notizen und Einstellungen liegen in diesem Browser (IndexedDB). Nichts wird hochgeladen.',
-  'privacy.section.sync.title': 'Verschlüsselter Sync ist optional',
-  'privacy.section.sync.body':
-    'In einem Raum werden Daten auf deinem Gerät verschlüsselt (AES-256-GCM). Der Schlüssel bleibt im Link, nicht auf dem Server.',
-  'privacy.section.noTracking.title': 'Kein Tracking',
-  'privacy.section.noTracking.body':
-    'Keine Anmeldung, Analyse, Werbung oder Drittanbieter-Tracker. Update-Prüfungen lesen nur die Version.',
-  'privacy.section.control.title': 'Du hast die Kontrolle',
-  'privacy.section.control.body':
-    'Websitedaten löschen oder Sync jederzeit trennen. Mit Open-Source-Bibliotheken gebaut, siehe Open-Source-Danksagungen. Wesentliche Änderungen fragen erneut um Zustimmung.',
-  'privacy.section.contact.title': 'Kontakt',
-  'privacy.section.contact.body': 'Fragen? Öffne ein Issue im Projekt-Repository.',
-
-  // Open-Source-Danksagungen
+  'privacy.content': `<p>My OKRs speichert deine Daten auf deinem Gerät. Kein Konto, kein Tracking.</p><h2>Daten bleiben lokal</h2><p>Ziele, Notizen und Einstellungen liegen in diesem Browser (IndexedDB). Nichts wird hochgeladen.</p><h2>Verschlüsselter Sync ist optional</h2><p>In einem Raum werden Daten auf deinem Gerät verschlüsselt (AES-256-GCM). Der Schlüssel bleibt im Link, nicht auf dem Server.</p><h2>Kein Tracking</h2><p>Keine Anmeldung, Analyse, Werbung oder Drittanbieter-Tracker. Update-Prüfungen lesen nur die Version.</p><h2>Du hast die Kontrolle</h2><p>Websitedaten löschen oder Sync jederzeit trennen. Mit Open-Source-Bibliotheken gebaut, siehe Open-Source-Danksagungen. Wesentliche Änderungen fragen erneut um Zustimmung.</p><h2>Kontakt</h2><p>Fragen? Öffne ein Issue im Projekt-Repository (https://github.com/ilovecode33/nice-details).</p>`,
   'openSource.title': 'Open-Source-Danksagungen',
   'openSource.subtitle': 'My OKRs basiert auf Open-Source-Software. Danke an alle Maintainer.',
-  'openSource.pkg.react.purpose': 'UI-Bibliothek zum Aufbau der Oberfläche.',
-  'openSource.pkg.reactDom.purpose': 'DOM-Renderer für React.',
-  'openSource.pkg.zod.purpose': 'Schema-Validierung für gespeicherte und synchronisierte Daten.',
-  'openSource.pkg.lucideReact.purpose': 'Im gesamten App verwendetes Icon-Set.',
-  'openSource.pkg.qrcode.purpose': 'Erzeugt QR-Codes zum Teilen von Sync-Räumen.',
-  'openSource.pkg.jsqr.purpose': 'Liest QR-Codes für das Kamera-Scannen.',
-  'openSource.firstPartyTitle': 'First-Party-Bibliotheken',
-  'openSource.firstParty':
-    'Diese App nutzt außerdem die @ilovecode33-Shared-Pakete aus diesem Repository; sie sind keine Drittanbieter-Abhängigkeiten.',
-  'openSource.buildTitle': 'Build-Werkzeuge',
-  'openSource.build':
-    'Nicht in der App enthalten, aber zum Bauen und Testen genutzt: Rsbuild/Rspack, Rstest, TypeScript, Bun, Turborepo und Changesets, plus weitere Open-Source-Entwicklungsabhängigkeiten.',
-  'openSource.sourceCode': 'My OKRs selbst ist Open Source.',
-  'openSource.viewSource': 'Quellcode auf GitHub ansehen',
-
-  // Hilfe
+  'openSource.content': `<p>My OKRs basiert auf Open-Source-Software. Danke an alle Maintainer.</p><h2>Bibliotheken</h2><ul><li>React (https://github.com/facebook/react) — MIT — UI-Bibliothek für die Oberfläche.</li><li>React DOM (https://github.com/facebook/react) — MIT — DOM-Renderer für React.</li><li>Zod (https://github.com/colinhacks/zod) — MIT — Schema-Validierung für gespeicherte Daten.</li><li>Lucide React (https://github.com/lucide-icons/lucide) — ISC — Icon-Set der App.</li><li>qrcode (https://github.com/soldair/node-qrcode) — MIT — Erzeugt QR-Codes für Sync-Räume.</li><li>jsQR (https://github.com/cozmo/jsQR) — Apache-2.0 — Liest QR-Codes per Kamera.</li></ul><h2>First-Party-Bibliotheken</h2><p>Die App nutzt außerdem die @ilovecode33-Pakete aus diesem Repository.</p><h2>Build-Werkzeuge</h2><p>Nicht in der App enthalten, aber zum Bauen und Testen genutzt: Rsbuild/Rspack, Rstest, TypeScript, Bun, Turborepo und Changesets.</p><p>Quellcode auf GitHub ansehen (https://github.com/ilovecode33/nice-details)</p>`,
   'help.title': 'Hilfe',
   'help.subtitle': 'Eine kurze Anleitung zu My OKRs.',
-  'help.section.what.title': 'Was ist ein OKR?',
-  'help.section.what.body': 'Ein Ziel ist dein Vorhaben; Schlüsselergebnisse messen den Fortschritt.',
-  'help.section.start.title': 'Loslegen',
-  'help.section.start.body': 'Ziel anlegen, Schlüsselergebnisse und Zielwerte ergänzen, speichern.',
-  'help.section.sync.title': 'Sync',
-  'help.section.sync.body': 'Raum hosten oder per Link beitreten. Der Sync ist Ende-zu-Ende-verschlüsselt.',
-  'help.section.contact.title': 'Brauchst du Hilfe?',
-  'help.section.contact.body': 'Öffne ein Issue im Projekt-Repository.',
+  'help.content': `<p>Ein Ziel ist dein Vorhaben; Schlüsselergebnisse messen den Fortschritt.</p><h2>Loslegen</h2><p>Ziel anlegen, Schlüsselergebnisse und Zielwerte ergänzen, speichern.</p><h2>Sync</h2><p>Raum hosten oder per Link beitreten. Der Sync ist Ende-zu-Ende-verschlüsselt.</p><h2>Brauchst du Hilfe?</h2><p>Öffne ein Issue im Projekt-Repository (https://github.com/ilovecode33/nice-details).</p>`,
 };
 
 export const DICTIONARIES: Record<Locale, Record<string, string>> = {

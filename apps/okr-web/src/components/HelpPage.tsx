@@ -1,28 +1,8 @@
 import { useOkrI18n } from '../i18n';
-import styles from './HelpPage.module.css';
+import { ReadonlyDocument } from './ReadonlyDocument';
 
-const SECTIONS = ['what', 'start', 'sync', 'contact'] as const;
-
-/** In-app help: how My OKRs works, plus troubleshooting and where to get support. */
+/** Shows the localized help text as a readonly document. */
 export function HelpPage() {
   const { t } = useOkrI18n();
-  return (
-    <section className={styles.root} aria-labelledby="help-title">
-      <header className={styles.header}>
-        <h2 id="help-title" className={styles.title}>
-          {t('help.title')}
-        </h2>
-        <p className={styles.subtitle}>{t('help.subtitle')}</p>
-      </header>
-
-      <ol className={styles.sections}>
-        {SECTIONS.map((section) => (
-          <li key={section} className={styles.section}>
-            <h3 className={styles.sectionTitle}>{t(`help.section.${section}.title`)}</h3>
-            <p className={styles.sectionBody}>{t(`help.section.${section}.body`)}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
+  return <ReadonlyDocument text={t('help.content')} label={t('help.title')} />;
 }

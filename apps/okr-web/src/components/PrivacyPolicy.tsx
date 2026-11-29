@@ -1,25 +1,8 @@
 import { useOkrI18n } from '../i18n';
-import styles from './PrivacyPolicy.module.css';
+import { ReadonlyDocument } from './ReadonlyDocument';
 
-const SECTIONS = ['local', 'sync', 'noTracking', 'control', 'contact'] as const;
-
-/** Renders the user privacy policy; localized via app-level i18n. */
+/** Shows the localized privacy policy as a readonly document. */
 export function PrivacyPolicy() {
   const { t } = useOkrI18n();
-  return (
-    <article className={styles.root} aria-labelledby="privacy-policy-title">
-      <h2 id="privacy-policy-title" className={styles.title}>
-        {t('privacy.title')}
-      </h2>
-      <p className={styles.intro}>{t('privacy.intro')}</p>
-      <ol className={styles.sections}>
-        {SECTIONS.map((section) => (
-          <li key={section} className={styles.section}>
-            <h3 className={styles.sectionTitle}>{t(`privacy.section.${section}.title`)}</h3>
-            <p className={styles.sectionBody}>{t(`privacy.section.${section}.body`)}</p>
-          </li>
-        ))}
-      </ol>
-    </article>
-  );
+  return <ReadonlyDocument text={t('privacy.content')} label={t('privacy.title')} />;
 }
