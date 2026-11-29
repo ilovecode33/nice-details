@@ -15,7 +15,9 @@ Worker with a Durable Object room. See the [app README](README.md) for an overvi
 
 [`.github/workflows/preview-okr-web.yml`](../../.github/workflows/preview-okr-web.yml) runs on pull
 requests targeting `main`. It builds `@ilovecode33/okr-web`, deploys `apps/okr-web/dist` under
-`pr-<PR number>`, and comments the Pages URL on the PR.
+`pr-<PR number>`, runs a mobile Lighthouse audit against the preview URL, and posts/updates a PR
+comment showing the project name (`@ilovecode33/okr-web` / `ilovecode33-okr-web`), preview URL, and
+Lighthouse summary.
 
 Preview deployments use the production realtime Worker through its workers.dev hostname
 (`https://ilovecode33-okr-realtime.2y6ddt55g7.workers.dev`) so custom-domain DNS changes cannot

@@ -26,7 +26,6 @@ export function AccentSwitcher({ labels }: { labels?: AccentSwitcherLabels }) {
 
   return (
     <div data-ui="inline-select" title={l.group}>
-      <span aria-hidden="true">✦</span>
       <Select
         aria-label={l.group}
         value={accent}

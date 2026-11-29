@@ -14,5 +14,7 @@ export default defineConfig({
   },
   server: {
     port: 3200,
+    // Serve index.html for /reference/* routes on dev and preview servers.
+    historyApiFallback: true,
   },
 });

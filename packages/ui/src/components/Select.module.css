@@ -1,5 +1,7 @@
 .ui-select, .ui-input {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: var(--touch);
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
@@ -17,7 +19,7 @@
 .ui-input:focus, .ui-select:focus { outline: none; border-color: var(--accent); }
 
 /* ── Custom Select dropdown ─────────────────────────────────────────────── */
-.ui-select__wrap { position: relative; display: inline-block; width: 100%; }
+.ui-select__wrap { position: relative; display: inline-block; width: 100%; min-width: 0; max-width: 100%; }
 
 .ui-select--trigger {
   display: flex;

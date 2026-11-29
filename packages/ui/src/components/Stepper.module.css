@@ -1,6 +1,7 @@
-.ui-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
+.ui-stepper { display: inline-flex; align-items: center; width: fit-content; max-width: 100%; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
 
 .ui-stepper__button {
+  flex-shrink: 0;
   min-width: var(--touch); min-height: var(--touch);
   border: 0; background: var(--bg-elevated-2); color: var(--text); font-size: 20px; cursor: pointer;
 }

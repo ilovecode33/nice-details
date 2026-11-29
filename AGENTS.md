@@ -97,8 +97,9 @@ Reference:
   - `bunx turbo run dev --filter=@ilovecode33/ui-landing...` (3200)
   - `bunx turbo run dev --filter=@ilovecode33/okr-web...` (3201)
 - `turbo.json` task `outputs` must be accurate, otherwise a cache hit restores nothing.
-- Versioning and changelogs are managed with Changesets; follow [`RELEASING.md`](RELEASING.md) for
-  authoring changesets, checking status before merge and releasing.
+- Versioning and changelogs are managed with Changesets; follow [`RELEASING.md`](RELEASING.md) and
+  [`changesets.md`](packages/ai-rules/changesets.md) to ensure every commit that modifies a
+  workspace includes a matching `.changeset/*.md` file before committing.
 - Persisted data changes only through a versioned migration: bump the schema constant, keep old
   records readable, back up unreadable values, and refuse records from a newer release. See
   [`data-migrations.md`](packages/ai-rules/data-migrations.md).
@@ -128,8 +129,9 @@ Before declaring work complete:
 3. If styles changed, self-check against sections 1–3 (44pt, ARIA, focus ring, reduced motion, dark
    mode).
 4. No design-principle copy in demos or the landing page (see section 0).
-5. Any workspace change includes a corresponding `.changeset/*.md` file (or an empty changeset when
-   no release is needed) and `bun run check:changesets` is green.
+5. Any commit modifying a workspace includes a corresponding `.changeset/*.md` file (or an empty
+   changeset when no release is needed) per [`changesets.md`](packages/ai-rules/changesets.md), and
+   `bun run check:changesets` is green.
 6. Any changed behavior, convention, or setup is promptly updated in the relevant documentation
    (`README.md`, `AGENTS.md`, or `packages/ai-rules/`), and `bun run format:md` / `bun run check:md`
    pass.

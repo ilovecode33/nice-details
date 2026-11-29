@@ -1,0 +1,71 @@
+name: Comment preview URL and Lighthouse summary
+description: >
+  Creates or updates a per-project PR comment containing the workspace and
+  Cloudflare Pages project names, preview URL, and optional Lighthouse summary.
+
+inputs:
+  project-label:
+    description: Workspace package label (for example `@ilovecode33/ui-landing`)
+    required: true
+  pages-project:
+    description: Cloudflare Pages project name (for example `ilovecode33-ui`)
+    required: true
+  preview-url:
+    description: Deployed preview URL
+    required: true
+  lighthouse-summary:
+    description: Markdown summary produced by the lighthouse action
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Post or update preview comment
+      uses: actions/github-script@v8
+      env:
+        PROJECT_LABEL: ${{ inputs.project-label }}
+        PAGES_PROJECT: ${{ inputs.pages-project }}
+        PREVIEW_URL: ${{ inputs.preview-url }}
+        LIGHTHOUSE_SUMMARY: ${{ inputs.lighthouse-summary }}
+      with:
+        script: |
+          const url = process.env.PREVIEW_URL;
+          if (!url) return;
+          const projectLabel = process.env.PROJECT_LABEL;
+          const pagesProject = process.env.PAGES_PROJECT;
+          const lhSummary = (process.env.LIGHTHOUSE_SUMMARY || '').trim();
+          const marker = `<!-- cloudflare-pages-preview:${pagesProject} -->`;
+          const parts = [
+            marker,
+            `### Cloudflare Pages preview — \`${projectLabel}\` (\`${pagesProject}\`)`,
+            '',
+            `- Preview URL: ${url}`,
+          ];
+          if (lhSummary) {
+            parts.push('', lhSummary);
+          }
+          const body = parts.join('\n');
+
+          const comments = await github.paginate(github.rest.issues.listComments, {
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+            per_page: 100,
+          });
+          const existing = comments.find((comment) => comment.body?.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: existing.id,
+              body,
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+          }

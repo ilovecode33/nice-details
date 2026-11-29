@@ -1,0 +1,127 @@
+import { expect, test } from '@playwright/test';
+import { expectPreviewScreenshot, loadReference, setReferenceTheme } from './helpers';
+
+test.describe('Reference primitives & forms', () => {
+  test('Button renders variants, updates action status, and respects disabled', async ({
+    page,
+  }) => {
+    const preview = await loadReference(page, 'Button');
+    const disabled = preview.getByRole('button', { name: 'Disabled' });
+    await expect(disabled).toBeDisabled();
+
+    await preview.getByRole('button', { name: 'Primary action' }).click();
+    await expect(preview.getByRole('status')).toHaveText('Last action: Primary action');
+
+    await preview.getByRole('button', { name: 'Compact' }).click();
+    await expect(preview.getByRole('status')).toHaveText('Last action: Compact');
+  });
+
+  test('Button visual baseline in light and dark themes @visual', async ({ page }) => {
+    const preview = await loadReference(page, 'Button');
+    await expectPreviewScreenshot(page, preview, 'reference-button-light.png');
+
+    await setReferenceTheme(page, 'dark');
+    const darkPreview = await loadReference(page, 'Button');
+    await expectPreviewScreenshot(page, darkPreview, 'reference-button-dark.png');
+  });
+
+  test('Button deforms while dragged and snaps back without firing click', async ({ page }) => {
+    const preview = await loadReference(page, 'Button');
+    const primary = preview.getByRole('button', { name: 'Primary action' });
+
+    await primary.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const box = await primary.boundingBox();
+    expect(box).not.toBeNull();
+
+    const startX = box!.x + box!.width / 2;
+    const startY = box!.y + box!.height / 2;
+
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX + 120, startY, { steps: 12 });
+
+    const dragTransform = await primary.evaluate((el) => {
+      const computed = getComputedStyle(el).transform;
+      return {
+        inline: el.style.transform,
+        tx: computed === 'none' ? 0 : new DOMMatrix(computed).e,
+      };
+    });
+    expect(dragTransform.inline).toContain('translate3d(');
+    expect(dragTransform.inline).toContain('scale(');
+    expect(dragTransform.tx).toBeGreaterThan(0.9);
+
+    await page.mouse.up();
+
+    await expect(preview.getByRole('status')).toHaveCount(0);
+    await expect
+      .poll(() =>
+        primary.evaluate((el) => {
+          const t = getComputedStyle(el).transform;
+          return t === 'none' ? 0 : Math.abs(new DOMMatrix(t).e);
+        }),
+      )
+      .toBeLessThan(0.5);
+  });
+
+  test('Button meets 44pt target size and avoids horizontal overflow on mobile', async ({
+    page,
+    hasTouch,
+  }) => {
+    test.skip(!hasTouch, 'Mobile layout check targets mobile project');
+    const preview = await loadReference(page, 'Button');
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    const primaryBox = await preview.getByRole('button', { name: 'Primary action' }).boundingBox();
+    expect(primaryBox).not.toBeNull();
+    expect(primaryBox!.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test('TextInput and TextArea reflect typed values', async ({ page }) => {
+    const inputPreview = await loadReference(page, 'TextInput');
+    const textbox = inputPreview.getByRole('textbox', { name: /Album name/ });
+    await textbox.fill('Autumn Kyoto');
+    await expect(inputPreview.getByRole('status')).toHaveText('Autumn Kyoto');
+
+    const areaPreview = await loadReference(page, 'TextArea');
+    const textarea = areaPreview.getByRole('textbox', { name: /Notes/ });
+    await textarea.fill('Bring tripod and extra batteries.');
+    await expect(areaPreview.getByRole('status')).toHaveText('Bring tripod and extra batteries.');
+  });
+
+  test('FormField validation error state and tight snapshot @visual', async ({ page }) => {
+    const preview = await loadReference(page, 'FormField');
+    const input = preview.getByRole('textbox', { name: /Album name/ });
+
+    await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+    await preview.getByRole('button', { name: 'Toggle validation error' }).click();
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(preview.getByText('Please enter an album name first')).toBeVisible();
+
+    await expectPreviewScreenshot(page, preview, 'reference-formfield-error.png');
+
+    await input.fill('Mountain hike');
+    await expect(preview.getByText('Please enter an album name first')).toHaveCount(0);
+    await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('Reference routes support direct navigation, legacy redirect, and back to gallery', async ({
+    page,
+  }) => {
+    await page.goto('/reference');
+    await expect(page).toHaveURL(/\/reference\/TextInput$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'TextInput' })).toBeVisible();
+
+    await page.goto('/?reference=Switch');
+    await expect(page).toHaveURL(/\/reference\/Switch$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Switch' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Back to gallery' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: '@ilovecode33/ui' })).toBeVisible();
+  });
+});

@@ -156,6 +156,9 @@ export function useSegmentPillDrag<T extends string>({
   // instead of transitioning in from zero on first paint.
   const [slots, setSlots] = useState<SegmentPillSlot[] | null>(null);
   const [dragOffset, setDragOffset] = useState<number | null>(null);
+  // Optimistic target held while a host (e.g. React Router's startTransition)
+  // commits the new `value`, preventing a 1-frame snap back to the old seat.
+  const [pending, setPending] = useState<{ fromValue: T; index: number } | null>(null);
   // Post-release settle. `from` is the inner offset re-based against the new
   // seat so the pill stays exactly where the pointer left it; `run` starts the
   // transition one layout pass later, after that start value has been flushed.
@@ -169,7 +172,10 @@ export function useSegmentPillDrag<T extends string>({
   const reduced = usePrefersReducedMotion();
   const motion = useDeform({ enabled: deform, axis: 'x', touchAction: 'pan-y' });
   const activeIndex = Math.max(0, values.indexOf(value));
-  const geometry = slots?.[activeIndex] ?? { left: 0, width: 0, top: 0, height: 0 };
+  const pendingActive =
+    pending !== null && pending.fromValue === value && pending.index < values.length;
+  const effectiveIndex = pendingActive ? pending.index : activeIndex;
+  const geometry = slots?.[effectiveIndex] ?? { left: 0, width: 0, top: 0, height: 0 };
 
   // Measure every slot, not just the active one: the pill needs the other
   // positions to snap on release, and options can have different widths.
@@ -247,6 +253,7 @@ export function useSegmentPillDrag<T extends string>({
       settleTimer.current = null;
     }
     setSettle(null);
+    setPending(null);
   };
 
   // The settle start value is committed with `transition: none`; force a style
@@ -257,6 +264,10 @@ export function useSegmentPillDrag<T extends string>({
     void shiftRef.current?.getBoundingClientRect();
     setSettle({ from: 0, run: true });
   }, [settle]);
+
+  useEffect(() => {
+    if (pending !== null && pending.fromValue !== value) setPending(null);
+  }, [pending, value]);
 
   useEffect(
     () => () => {
@@ -271,7 +282,7 @@ export function useSegmentPillDrag<T extends string>({
     const index = pressedIndex(event);
     // Only the selected pill is draggable. Pressing another slot must not
     // light up the pill; its native click simply slides the pill there.
-    if (!deform || index !== activeIndex || isDisabled?.(index)) return;
+    if (!deform || index !== effectiveIndex || isDisabled?.(index)) return;
     motion.handlers.onPointerDown(event);
     spark(relativeTo(shiftRef.current, event.clientX, event.clientY), true);
     drag.current = { startX: event.clientX, baseLeft: geometry.left, atEdge: false };
@@ -339,9 +350,18 @@ export function useSegmentPillDrag<T extends string>({
     setDragOffset(null);
     setGlow((current) => ({ ...current, held: false }));
     cancelSettle();
+    if (selectionChanged) setPending({ fromValue: value, index: nearest });
     // A tap never moved the pill, so it has nothing to settle. An end-clamped
     // drag that kept the same selection is already seated and skips too.
-    if (reduced || dragOffset === null || (atEdge && !selectionChanged)) return;
+    if (reduced || dragOffset === null || (atEdge && !selectionChanged)) {
+      if (selectionChanged) {
+        settleTimer.current = setTimeout(() => {
+          settleTimer.current = null;
+          setPending(null);
+        }, SETTLE_MS);
+      }
+      return;
+    }
     // Re-base the settle start against the new seat. The outer `left` snaps to
     // the target slot in the same paint, so without this the stale drag offset
     // would be added on top and the pill would jump away and slide back — the
@@ -357,6 +377,7 @@ export function useSegmentPillDrag<T extends string>({
     settleTimer.current = setTimeout(() => {
       settleTimer.current = null;
       setSettle(null);
+      setPending(null);
     }, SETTLE_MS);
   };
 
@@ -393,7 +414,7 @@ export function useSegmentPillDrag<T extends string>({
     shiftRef,
     slots,
     geometry,
-    activeIndex,
+    activeIndex: effectiveIndex,
     dragging,
     settling,
     hoveredIndex,

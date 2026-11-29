@@ -32,8 +32,18 @@ const ComponentReference = lazy(() =>
   import('./ComponentReference').then((module) => ({ default: module.ComponentReference })),
 );
 
+const DEFAULT_REFERENCE_NAME = 'TextInput';
+
+function referencePath(name: string): string {
+  return `/reference/${encodeURIComponent(name)}`;
+}
+
 function readReferenceFromUrl(): string | null {
   if (typeof window === 'undefined') return null;
+  const match = window.location.pathname.match(/^\/reference(?:\/([^/]+))?\/?$/);
+  if (match) {
+    return match[1] ? decodeURIComponent(match[1]) : DEFAULT_REFERENCE_NAME;
+  }
   return new URLSearchParams(window.location.search).get('reference');
 }
 
@@ -51,6 +61,7 @@ function App() {
   // Track which component group is currently in view so the collapsed dock
   // can keep it centered.
   useEffect(() => {
+    if (referenceName) return;
     const onScroll = () => {
       let current = COMPONENT_GROUPS[0].id;
       for (const item of COMPONENT_GROUPS) {
@@ -68,10 +79,13 @@ function App() {
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [referenceName]);
 
-  // Persist the live scroll position on scroll and pagehide for the next load.
-  useEffect(() => installScrollPersistence(), []);
+  // Persist the live scroll position on the landing view only.
+  useEffect(() => {
+    if (referenceName) return;
+    return installScrollPersistence();
+  }, [referenceName]);
 
   useEffect(() => {
     const onPopState = () => setReferenceName(readReferenceFromUrl());
@@ -79,31 +93,40 @@ function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Normalize bare /reference or legacy ?reference= links to /reference/<name>.
+  useEffect(() => {
+    if (!referenceName) return;
+    const expected = referencePath(referenceName);
+    if (window.location.pathname !== expected || new URLSearchParams(window.location.search).has('reference')) {
+      window.history.replaceState(null, '', expected);
+    }
+  }, [referenceName]);
+
   const goToGroup = (id: string) => {
     setActiveGroup(id);
     document.getElementById(`group-${id}`)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const openReference = (name: string) => {
-    window.history.pushState(null, '', `${window.location.pathname}?reference=${encodeURIComponent(name)}`);
+    window.history.pushState(null, '', referencePath(name));
     setReferenceName(name);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const selectReference = (name: string) => {
-    window.history.replaceState(null, '', `${window.location.pathname}?reference=${encodeURIComponent(name)}`);
+    window.history.replaceState(null, '', referencePath(name));
     setReferenceName(name);
   };
 
   const closeReference = () => {
-    window.history.pushState(null, '', window.location.pathname);
+    window.history.pushState(null, '', '/');
     setReferenceName(null);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const viewComponentExample = (name: string) => {
     const anchor = componentDemoAnchor(name);
-    window.history.pushState(null, '', `${window.location.pathname}#${anchor}`);
+    window.history.pushState(null, '', `/#${anchor}`);
     setReferenceName(null);
     let attempts = 0;
     const scrollWhenReady = () => {

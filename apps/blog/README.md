@@ -4,15 +4,20 @@ A small React Router single-page app that renders a blog using the shared UI and
 
 ## What it demonstrates
 
-The app is a two-route SPA (Posts at `/`, About at `/about`) wrapped in `UIFoundation`, so surfaces,
-controls and motion all come from the shared design tokens. It renders:
+The app is a three-route SPA (Posts at `/`, Services at `/services`, About at `/about`) wrapped in
+`UIFoundation`, so surfaces, controls and motion all come from the shared design tokens. It renders:
 
 - **Posts** — a readonly article whose HTML is loaded through `createEditor({ readonly: true })`
   from `@ilovecode33/editor-core`, shown with a "Readonly mode" badge and cleaned up on unmount.
-- **About** — a short static page describing the demo.
-- **Site navigation** — a reusable `DockNavigation` from `@ilovecode33/ui`, collapsed by default.
-  Links keep real `href`s for accessibility, while the router handles selection and navigation.
-  Navigation lives in a single floating dock; there is no separate header or sidebar.
+- **Services** — a navigation hub that links out to every shipped service (Blog, UI component
+  gallery, Editor demo, My OKRs) so the blog doubles as the monorepo's entry page. Cards are
+  labelled through the app-level i18n module (`en`, `zh-TW`, `de`).
+- **About** — a short page describing the demo, plus grouped **Preferences** (language, theme, and
+  accent controls, also i18n-driven) and **App info** showing the app version from `package.json`.
+- **Site navigation** — a compact, centered, non-collapsible `DockNavigation` from
+  `@ilovecode33/ui`. Links keep real `href`s for accessibility, while the router handles selection
+  and navigation. Navigation lives in a single floating dock; there is no separate header or
+  sidebar.
 
 The dev server enables `historyApiFallback` so direct visits to client-side routes such as `/about`
 serve `index.html`.
