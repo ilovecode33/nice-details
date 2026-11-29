@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Button, FormField, TextArea, TextInput } from '@ilovecode33/ui';
+import { Button, TextInput } from '@ilovecode33/ui';
 import hljs from 'highlight.js/lib/core';
 import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
 import { LIBRARY_REFERENCE } from './generated-library-reference';
 import type { TranslationKey } from './i18n';
 import { hasComponentDemo } from './component-groups';
+import { hasReferencePreview, ReferencePreview } from './reference-previews';
 import styles from './ComponentReference.module.css';
 
 type ReferenceEntry = (typeof LIBRARY_REFERENCE)[number];
@@ -50,65 +51,6 @@ function PropRows({ props, t }: { props: readonly ReferenceProp[]; t: Translate 
       ))}
     </dl>
   );
-}
-
-function LivePreview({ name, t }: { name: string; t: Translate }) {
-  const [inputValue, setInputValue] = useState('Travel album');
-  const [notes, setNotes] = useState('A few details for the trip.');
-  const [actionSent, setActionSent] = useState(false);
-
-  if (name === 'TextInput') {
-    return (
-      <FormField label={t('reference.inputLabel')} hint={t('reference.inputHint')}>
-        <TextInput
-          name="albumName"
-          placeholder={t('reference.inputPlaceholder')}
-          value={inputValue}
-          onChange={(event) => setInputValue(event.target.value)}
-        />
-      </FormField>
-    );
-  }
-
-  if (name === 'TextArea') {
-    return (
-      <FormField label={t('reference.textareaLabel')} hint={t('reference.textareaHint')}>
-        <TextArea
-          name="notes"
-          placeholder={t('reference.textareaPlaceholder')}
-          rows={3}
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-        />
-      </FormField>
-    );
-  }
-
-  if (name === 'FormField') {
-    return (
-      <FormField label={t('reference.inputLabel')} hint={t('reference.inputHint')}>
-        <TextInput
-          name="albumName"
-          placeholder={t('reference.inputPlaceholder')}
-          value={inputValue}
-          onChange={(event) => setInputValue(event.target.value)}
-        />
-      </FormField>
-    );
-  }
-
-  if (name === 'Button') {
-    return (
-      <div className={styles['reference__button-preview']}>
-        <Button variant="primary" onClick={() => setActionSent(true)}>
-          {t('reference.previewAction')}
-        </Button>
-        {actionSent && <p role="status">{t('reference.previewFeedback')}</p>}
-      </div>
-    );
-  }
-
-  return null;
 }
 
 function usageCode(entry: ReferenceEntry): string {
@@ -203,9 +145,9 @@ export function ComponentReference({ selectedName, t, onClose, onSelect, onViewE
           {selected.kind === 'component' && (
             <section className={styles['reference__section']} aria-labelledby="reference-preview-title">
               <h3 id="reference-preview-title">{t('reference.preview')}</h3>
-              {['TextInput', 'TextArea', 'FormField', 'Button'].includes(selected.name) ? (
-                <div className={styles['reference__preview']}>
-                  <LivePreview name={selected.name} t={t} />
+              {hasReferencePreview(selected.name) ? (
+                <div className={styles['reference__preview']} data-testid="reference-preview">
+                  <ReferencePreview name={selected.name} t={t} />
                 </div>
               ) : (
                 <div className={styles['reference__preview-note']}>

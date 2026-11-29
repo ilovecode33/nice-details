@@ -1,34 +1,29 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** Opens ui-landing, waits for fonts, and triggers the lazy Component details mount. */
-export async function loadDetails(page: Page): Promise<void> {
-  await page.goto('/');
+/** Opens the standalone ComponentReference page for `name` and waits for its live preview. */
+export async function loadReference(page: Page, name: string): Promise<Locator> {
+  await page.goto(`/?reference=${encodeURIComponent(name)}`);
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => {
-    document.getElementById('details')?.scrollIntoView({ behavior: 'instant' });
-  });
-  await expect(page.locator('#group-button')).toBeVisible();
+  const preview = page.getByTestId('reference-preview');
+  await expect(preview).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
+  return preview;
 }
 
-/** Switches the page appearance via ThemeSwitcher. */
-export async function setTheme(
-  page: Page,
-  mode: 'Light' | 'Dark' | 'Follow system',
-): Promise<void> {
-  const group = page.getByRole('group', { name: 'Appearance' });
-  const option = group.getByRole('button', { name: mode });
-  await option.click();
-  await expect(option).toHaveAttribute('aria-pressed', 'true');
+/** Forces light or dark appearance before navigation via the persisted theme storage key. */
+export async function setReferenceTheme(page: Page, mode: 'light' | 'dark'): Promise<void> {
+  await page.addInitScript((theme) => {
+    window.localStorage.setItem('gallery.theme', theme);
+  }, mode);
 }
 
-/** Scrolls `target` cleanly into view before capturing a component visual baseline. */
-export async function expectCardScreenshot(
+/** Scrolls `target` into view and captures a tight component-level screenshot. */
+export async function expectPreviewScreenshot(
   page: Page,
   target: Locator,
   name: string,
 ): Promise<void> {
-  await target.scrollIntoViewIfNeeded();
+  await target.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.evaluate(() => document.fonts.ready);
   await expect(target).toHaveScreenshot(name, { animations: 'disabled' });
 }

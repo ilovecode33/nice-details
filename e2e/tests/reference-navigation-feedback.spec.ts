@@ -1,0 +1,123 @@
+import { expect, test } from '@playwright/test';
+import { expectPreviewScreenshot, loadReference } from './helpers';
+
+test.describe('Reference navigation & feedback', () => {
+  test('TabBar switches tabs and supports keyboard arrow navigation', async ({ page }) => {
+    const preview = await loadReference(page, 'TabBar');
+    const shared = preview.getByRole('tab', { name: 'Shared' });
+    const archive = preview.getByRole('tab', { name: 'Archive' });
+
+    await shared.click();
+    await expect(shared).toHaveAttribute('aria-selected', 'true');
+    await expect(preview.getByRole('status')).toHaveText('Shared');
+
+    await shared.press('ArrowRight');
+    await expect(archive).toHaveAttribute('aria-selected', 'true');
+    await expect(preview.getByRole('status')).toHaveText('Archive');
+  });
+
+  test('List selects rows and Disclosure toggles expanded details', async ({ page }) => {
+    const listPreview = await loadReference(page, 'List');
+    const travelRow = listPreview.getByRole('button', { name: /Travel album/ });
+    const familyRow = listPreview.getByRole('button', { name: /Family album/ });
+
+    await expect(travelRow).toHaveAttribute('aria-expanded', 'false');
+    await travelRow.click();
+    await expect(travelRow).toHaveAttribute('aria-expanded', 'true');
+    await familyRow.click();
+    await expect(familyRow).toHaveAttribute('aria-current', 'true');
+    await expect(listPreview.getByRole('status')).toHaveText('Selected: family');
+
+    const disclosurePreview = await loadReference(page, 'Disclosure');
+    const trigger = disclosurePreview.getByRole('button', { name: /Library details/ });
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('Banner switches tones, dismisses/restores, and matches danger visual @visual', async ({
+    page,
+  }) => {
+    const preview = await loadReference(page, 'Banner');
+    await preview.getByRole('tab', { name: 'Danger' }).click();
+
+    const alertBanner = preview.getByRole('alert');
+    await expect(alertBanner).toContainText('Failed to sync 2 photos');
+    await expectPreviewScreenshot(page, alertBanner, 'reference-banner-danger.png');
+
+    await alertBanner.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(alertBanner).toHaveCount(0);
+    await preview.getByRole('button', { name: 'Restore banner' }).click();
+    await expect(preview.getByRole('alert')).toBeVisible();
+  });
+
+  test('Toast opens and reverses via Undo action', async ({ page }) => {
+    const preview = await loadReference(page, 'Toast');
+    await preview.getByRole('button', { name: 'Show success toast' }).click();
+
+    const toast = page.getByRole('status').filter({ hasText: 'Album uploaded' });
+    await expect(toast).toBeVisible();
+    await toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(toast).toHaveCount(0);
+    await expect(preview.getByRole('status')).toHaveText('Upload undone');
+  });
+
+  test('DockNavigation pill slides during drag, toggles collapse, and matches visual @visual', async ({
+    page,
+  }) => {
+    const preview = await loadReference(page, 'DockNavigation');
+    const dockBar = page.getByRole('toolbar', { name: 'Library sections' });
+    await expect(dockBar).toBeVisible();
+
+    await expectPreviewScreenshot(page, dockBar, 'reference-dock.png');
+
+    const activeBtn = dockBar.locator('[data-active="true"]');
+    const activeBox = await activeBtn.boundingBox();
+    expect(activeBox).not.toBeNull();
+
+    const buttons = dockBar.locator('[data-ui="dock"] button');
+    const count = await buttons.count();
+    let targetIndex = -1;
+    let targetBox: NonNullable<typeof activeBox> | null = null;
+    for (let i = 0; i < count; i += 1) {
+      const candidate = buttons.nth(i);
+      if ((await candidate.getAttribute('data-active')) === 'true') continue;
+      const box = await candidate.boundingBox();
+      if (box && Math.abs(box.y - activeBox!.y) < 4) {
+        targetIndex = i;
+        targetBox = box;
+        break;
+      }
+    }
+    expect(targetIndex).toBeGreaterThanOrEqual(0);
+    expect(targetBox).not.toBeNull();
+    const targetName = (await buttons.nth(targetIndex).textContent())?.trim() ?? '';
+
+    const startX = activeBox!.x + activeBox!.width / 2;
+    const startY = activeBox!.y + activeBox!.height / 2;
+    const endX = targetBox!.x + targetBox!.width / 2;
+    const endY = targetBox!.y + targetBox!.height / 2;
+
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(endX, endY, { steps: 14 });
+
+    const shiftTx = await dockBar
+      .locator('[data-ui="dock__thumb-shift"]')
+      .evaluate((el) => {
+        const t = getComputedStyle(el).transform;
+        return t === 'none' ? 0 : Math.abs(new DOMMatrix(t).e);
+      });
+    expect(shiftTx).toBeGreaterThan(5);
+
+    await page.mouse.up();
+    await expect(dockBar.getByRole('button', { name: targetName })).toHaveAttribute(
+      'data-active',
+      'true',
+    );
+    await expect(preview.getByRole('status')).toHaveText(`Selected: ${targetName}`);
+
+    await dockBar.getByRole('button', { name: 'Collapse dock' }).click();
+    await expect(dockBar.getByRole('button', { name: 'Expand dock' })).toBeVisible();
+  });
+});
