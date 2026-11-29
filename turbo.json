@@ -1,6 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalEnv": ["PUBLIC_SYNC_URL"],
+  "globalEnv": ["PUBLIC_SYNC_URL", "PUBLIC_PR_NUMBER"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

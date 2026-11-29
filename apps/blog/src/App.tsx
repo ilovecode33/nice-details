@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AccentSwitcher, Badge, Card, DockNavigation, Select, ThemeSwitcher, useLocale } from '@ilovecode33/ui';
 import { createEditor } from '@ilovecode33/editor-core';
 import { LOCALES, LOCALE_NAMES } from './i18n';
+import { resolveServices } from './services';
 import styles from './app.module.css';
 
 const APP_VERSION = import.meta.env.PUBLIC_APP_VERSION ?? '0.0.0';
@@ -24,33 +25,6 @@ const LINKS: Array<{ id: RouteId; labelKey: string }> = [
 
 const ARTICLE_HTML = '<h1>Hallo world!</h1>';
 const ARTICLE_DATE = new Date('2026-11-21T00:00:00');
-
-const SERVICES = [
-  {
-    id: 'blog',
-    titleKey: 'blog.title',
-    summaryKey: 'blog.summary',
-    url: 'http://localhost:3100',
-  },
-  {
-    id: 'ui-landing',
-    titleKey: 'ui-landing.title',
-    summaryKey: 'ui-landing.summary',
-    url: 'http://localhost:3200',
-  },
-  {
-    id: 'editor',
-    titleKey: 'editor.title',
-    summaryKey: 'editor.summary',
-    url: 'http://localhost:3000',
-  },
-  {
-    id: 'okr-web',
-    titleKey: 'okr-web.title',
-    summaryKey: 'okr-web.summary',
-    url: 'http://localhost:3201',
-  },
-];
 
 function routeIdFromPath(path: string): RouteId {
   return ROUTE_IDS.find((id) => ROUTES[id] === path) ?? 'posts';
@@ -195,6 +169,8 @@ function About() {
 
 function Services() {
   const { t } = useLocale();
+  const navigate = useNavigate();
+  const services = resolveServices();
 
   return (
     <article>
@@ -205,17 +181,31 @@ function Services() {
         <h1>{t('services.title')}</h1>
         <p>{t('services.subtitle')}</p>
         <ul className={styles.serviceList}>
-          {SERVICES.map((s) => (
-            <li key={s.id}>
-              <a className={styles.serviceCard} href={s.url} target="_blank" rel="noopener noreferrer">
-                <span className={styles.serviceCardTitle}>
-                  {t(s.titleKey)}
-                  <span aria-hidden="true">→</span>
-                </span>
-                <span className={styles.serviceCardSummary}>{t(s.summaryKey)}</span>
-              </a>
-            </li>
-          ))}
+          {services.map((s) => {
+            const internal = s.url.startsWith('/');
+            return (
+              <li key={s.id}>
+                <a
+                  className={styles.serviceCard}
+                  href={s.url}
+                  {...(internal
+                    ? {
+                        onClick: (event) => {
+                          event.preventDefault();
+                          navigate(s.url);
+                        },
+                      }
+                    : { target: '_blank', rel: 'noopener noreferrer' })}
+                >
+                  <span className={styles.serviceCardTitle}>
+                    {t(s.titleKey)}
+                    <span aria-hidden="true">→</span>
+                  </span>
+                  <span className={styles.serviceCardSummary}>{t(s.summaryKey)}</span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </article>
