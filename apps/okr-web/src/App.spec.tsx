@@ -239,6 +239,34 @@ describe('App', () => {
     ).toBe('50');
   });
 
+  test('shows every active objective in current focus, soonest first', async () => {
+    const base = activeState();
+    const today = todayIso();
+    const state: OKRState = {
+      ...base,
+      objectives: Array.from({ length: 5 }, (_, index) => ({
+        ...base.objectives[0],
+        id: `active-${index + 1}`,
+        title: `Active objective ${index + 1}`,
+        endDate: addMonths(today, index + 1),
+      })),
+    };
+    renderApp({ ...createTestStorage(), load: async () => state });
+
+    const focus = await screen.findByRole('region', { name: 'Current focus' });
+    for (let index = 1; index <= 5; index += 1) {
+      expect(within(focus).getByText(`Active objective ${index}`)).toBeTruthy();
+    }
+    // The objective with the fewest days left comes first.
+    const text = focus.textContent ?? '';
+    expect(text.indexOf('Active objective 1')).toBeLessThan(
+      text.indexOf('Active objective 2'),
+    );
+    expect(text.indexOf('Active objective 2')).toBeLessThan(
+      text.indexOf('Active objective 5'),
+    );
+  });
+
   test('opens the OKR list from the dashboard', async () => {
     renderApp();
     await screen.findByText('Current focus');

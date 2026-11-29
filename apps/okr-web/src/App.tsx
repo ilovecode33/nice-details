@@ -264,8 +264,7 @@ export function App({ storage }: AppProps = {}) {
           timing: periodProgress(objective.startDate, objective.endDate),
         }))
         .filter((item) => item.timing.status === 'active')
-        .sort((a, b) => a.timing.daysLeft - b.timing.daysLeft)
-        .slice(0, 3),
+        .sort((a, b) => a.timing.daysLeft - b.timing.daysLeft),
     [objectives],
   );
   const title = sharedName
