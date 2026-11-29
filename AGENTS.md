@@ -141,7 +141,9 @@ Before declaring work complete:
    `bun run check:changesets` is green.
 6. Any changed behavior, convention, or setup is promptly updated in the relevant documentation
    (`README.md`, `AGENTS.md`, or `packages/ai-rules/`), and `bun run format:md` / `bun run check:md`
-   pass.
+   pass. In `okr-web`, update the privacy, help, and open-source pages in the same change that
+   alters what they describe, per
+   [`05-user-facing-documents.md`](packages/ai-rules/04-workflow/05-user-facing-documents.md).
 7. Any added or changed deploy workflow follows section 5 and
    [`03-deployment.md`](packages/ai-rules/04-workflow/03-deployment.md) (build-time dry-run version
    for web apps, `workflow_dispatch`, non-cancelling concurrency).

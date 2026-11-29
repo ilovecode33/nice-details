@@ -223,4 +223,60 @@ describe('openOkrStorage', () => {
     const stored = (await readRaw(name, 'sync-room')) as { version?: number };
     expect(stored.version).toBeUndefined();
   });
+
+describe('onboarding persistence', () => {
+  test('a missing record is a safe fallback', async () => {
+    const storage = await openOkrStorage(uniqueName());
+    opened.push(storage);
+    expect(await storage.loadOnboarding()).toEqual({ status: 'none' });
+  });
+
+  test('saves a versioned acceptance record that reads back', async () => {
+    const name = uniqueName();
+    const storage = await openOkrStorage(name);
+    opened.push(storage);
+
+    await storage.saveOnboarding({
+      privacyAcceptedAt: '2026-11-29T00:00:00.000Z',
+      privacyVersion: 1,
+    });
+    const read = await storage.loadOnboarding();
+    expect(read).toEqual({
+      status: 'ok',
+      value: { version: 1, privacyAcceptedAt: '2026-11-29T00:00:00.000Z', privacyVersion: 1 },
+    });
+    expect(await readRaw(name, 'onboarding')).toEqual({
+      version: 1,
+      privacyAcceptedAt: '2026-11-29T00:00:00.000Z',
+      privacyVersion: 1,
+    });
+  });
+
+  test('a corrupt value is backed up, not reset silently', async () => {
+    const name = uniqueName();
+    const corrupt = { version: 1, privacyVersion: 'nope' };
+    await seed(name, { onboarding: corrupt });
+
+    const storage = await openOkrStorage(name);
+    opened.push(storage);
+
+    expect(await storage.loadOnboarding()).toEqual({ status: 'none' });
+    expect(await readRaw(name, 'onboarding')).toEqual(corrupt);
+    expect(await readRaw(name, 'onboarding.corrupt')).toEqual(corrupt);
+  });
+
+  test('a newer record is refused and never overwritten', async () => {
+    const name = uniqueName();
+    const future = { version: 99, privacyAcceptedAt: 'x', privacyVersion: 5 };
+    await seed(name, { onboarding: future });
+
+    const storage = await openOkrStorage(name);
+    opened.push(storage);
+
+    expect(await storage.loadOnboarding()).toEqual({ status: 'newer', version: 99 });
+    await storage.saveOnboarding({ privacyAcceptedAt: 'now', privacyVersion: 1 });
+    expect(await readRaw(name, 'onboarding')).toEqual(future);
+  });
+});
+
 });

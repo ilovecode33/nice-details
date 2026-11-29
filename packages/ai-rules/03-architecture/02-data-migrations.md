@@ -37,14 +37,15 @@ forward. Silent fallbacks are treated as data loss.
 
 ## Current versioned stores registry
 
-| Store                                             | Constant                | Location                             |
-| ------------------------------------------------- | ----------------------- | ------------------------------------ |
-| OKR document (`okr-web` → `state` → `current`)    | `CURRENT_STATE_VERSION` | `packages/okr-shared/src/schema.ts`  |
-| Legacy localStorage document (`okr-web.state.v1`) | `CURRENT_STATE_VERSION` | `packages/okr-shared/src/storage.ts` |
-| Saved sync room (`sync-room`)                     | `SYNC_ROOM_VERSION`     | `apps/okr-web/src/storage.ts`        |
-| Saved period/sort filters (`view`)                | `VIEW_VERSION`          | `apps/okr-web/src/storage.ts`        |
-| Durable Object room record (`room`)               | `ROOM_RECORD_VERSION`   | `apps/okr-realtime/src/room.ts`      |
-| IndexedDB database itself                         | `OKR_DATABASE_VERSION`  | `apps/okr-web/src/storage.ts`        |
+| Store                                                 | Constant                | Location                             |
+| ----------------------------------------------------- | ----------------------- | ------------------------------------ |
+| OKR document (`okr-web` → `state` → `current`)        | `CURRENT_STATE_VERSION` | `packages/okr-shared/src/schema.ts`  |
+| Legacy localStorage document (`okr-web.state.v1`)     | `CURRENT_STATE_VERSION` | `packages/okr-shared/src/storage.ts` |
+| Saved sync room (`sync-room`)                         | `SYNC_ROOM_VERSION`     | `apps/okr-web/src/storage.ts`        |
+| Saved period/sort filters (`view`)                    | `VIEW_VERSION`          | `apps/okr-web/src/storage.ts`        |
+| First-run onboarding + privacy consent (`onboarding`) | `ONBOARDING_VERSION`    | `apps/okr-web/src/onboarding.ts`     |
+| Durable Object room record (`room`)                   | `ROOM_RECORD_VERSION`   | `apps/okr-realtime/src/room.ts`      |
+| IndexedDB database itself                             | `OKR_DATABASE_VERSION`  | `apps/okr-web/src/storage.ts`        |
 
 Notes for encrypted sync payloads and derived values:
 

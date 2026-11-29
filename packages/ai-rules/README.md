@@ -48,6 +48,7 @@ rules for developers and agents, not user-facing copy.
 | [02 · Changesets before commit](04-workflow/02-changesets.md)           | Include a matching `.changeset/*.md` file in every commit that changes a workspace      |
 | [03 · Deployment workflows](04-workflow/03-deployment.md)               | Production deploys on `push` to `main`, build-time dry-run versions, and preview checks |
 | [04 · Markdown documentation](04-workflow/04-markdown-documentation.md) | Bun commands for formatting and linting every Markdown document                         |
+| [05 · User-facing documents](04-workflow/05-user-facing-documents.md)   | Keep privacy, help, and open-source pages in sync with behavior changes across locales  |
 
 ## Updating rules
 

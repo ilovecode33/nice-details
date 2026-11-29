@@ -1,8 +1,8 @@
 # Deployment — @ilovecode33/ui-landing
 
-The component gallery is a static site deployed to Cloudflare Pages. **PR previews are enabled;
-production deployment is deliberately not enabled yet.** See the [app README](README.md) for an
-overview.
+The component gallery is a static site deployed to Cloudflare Pages. **Both PR previews and
+production deployment are enabled.** Production deploys to the `ilovecode33-ui` project on the
+`main` branch, reachable at `ui.ilovecode33.fyi`. See the [app README](README.md) for an overview.
 
 ## PR previews
 
@@ -15,17 +15,19 @@ project name (`@ilovecode33/ui-landing` / `ilovecode33-ui`), preview URL, and Li
 The workflow has a fork guard: pull requests from forks do not get previews, because they cannot
 access the Cloudflare secrets.
 
-## Production (not enabled)
+## Production (enabled)
 
 The intended production hostname is `ui.ilovecode33.fyi`, to be attached as a custom domain to the
 `ilovecode33-ui` Pages project in the Cloudflare dashboard.
 
-Production deployment is intentionally disabled for now:
+Production deployment is now enabled:
 
-- There is no push-to-main deploy workflow.
-- There is no `workflow_dispatch` for triggering a production deploy manually.
+- There is a push-to-main deploy workflow that deploys `apps/ui-landing/dist` to the Pages project.
+- There is a `workflow_dispatch` for manually triggering production deploys.
+- The `main` branch is activated for production deployment.
 
-The `main` branch and the production domain will be activated later by a separate change.
+The manual Cloudflare dashboard step is still required to attach `ui.ilovecode33.fyi` as a custom
+domain.
 
 ## Required GitHub secrets
 
@@ -45,9 +47,9 @@ markup. Hashed assets remain cache-first and immutable, so only the HTML incurs 
 
 ## Manual Cloudflare dashboard step
 
-The preview workflow creates the `ilovecode33-ui` Pages project on its first run. The remaining
-manual step is to attach `ui.ilovecode33.fyi` to that project as a custom domain when production is
-activated; no production deployment has been performed.
+The preview workflow creates the `ilovecode33-ui` Pages project on its first run. After the first
+production deployment runs, attach `ui.ilovecode33.fyi` to that project as a custom domain in the
+Cloudflare Pages dashboard (Custom domains → Add custom domain).
 
 ## Local commands
 

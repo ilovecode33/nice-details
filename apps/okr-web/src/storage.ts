@@ -8,6 +8,7 @@ import {
   type OKRState,
 } from '@ilovecode33/okr-shared';
 import { RoomKeySchema } from './crypto';
+import { ONBOARDING_VERSION, parseOnboarding, type OnboardingRead, type StoredOnboarding } from './onboarding';
 
 export const OKR_DATABASE = 'okr-web';
 export const OKR_DATABASE_VERSION = 1;
@@ -20,6 +21,10 @@ const SYNC_ROOM_VERSION = 1;
 const VIEW_KEY = 'view';
 const VIEW_VERSION = 1;
 const DEVICE_NAME_KEY = 'device-name';
+/** First-run onboarding + privacy consent, stored separately from user data. */
+const ONBOARDING_KEY = 'onboarding';
+/** Corrupt onboarding values are copied here before falling back. */
+const ONBOARDING_BACKUP_KEY = 'onboarding.corrupt';
 /**
  * Display name from the release that stored it only on this device.
  * The next successful load copies it into the document profile, then
@@ -69,6 +74,10 @@ export interface OkrStorage {
   clearSyncRoom(): Promise<void>;
   loadDeviceName(): Promise<string | null>;
   saveDeviceName(name: string): Promise<void>;
+  /** Reads first-run onboarding + privacy consent; never throws, never rewrites. */
+  loadOnboarding(): Promise<OnboardingRead>;
+  /** Persists explicit privacy acceptance; refuses to overwrite a newer record. */
+  saveOnboarding(onboarding: Omit<StoredOnboarding, 'version'>): Promise<void>;
   close(): void;
   destroy(): Promise<void>;
 }
@@ -179,6 +188,20 @@ export async function openOkrStorage(
       return parsed.success ? parsed.data : null;
     },
     saveDeviceName: (name) => kv.set(DEVICE_NAME_KEY, name.trim().slice(0, 40)),
+    async loadOnboarding() {
+      const raw = await kv.get(ONBOARDING_KEY);
+      const result = parseOnboarding(raw);
+      if (result.status === 'none' && raw !== undefined && raw !== null) {
+        // Keep the unreadable value for recovery; never silently reset it.
+        await kv.set(ONBOARDING_BACKUP_KEY, raw);
+      }
+      return result;
+    },
+    async saveOnboarding(onboarding) {
+      const current = parseOnboarding(await kv.get(ONBOARDING_KEY));
+      if (current.status === 'newer') return; // never overwrite newer-format data
+      await kv.set(ONBOARDING_KEY, { version: ONBOARDING_VERSION, ...onboarding });
+    },
     close: () => db.close(),
     destroy: () => db.destroy(),
   };
