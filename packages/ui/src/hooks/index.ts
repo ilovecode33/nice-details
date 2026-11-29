@@ -15,3 +15,5 @@ export type {
 } from './useSegmentPillDrag';
 export { usePrefersReducedMotion } from './usePrefersReducedMotion';
 export { useSelectionMode } from './useSelectionMode';
+export { useToast, DEFAULT_TOAST_DURATION_MS } from './useToast';
+export type { ToastController } from './useToast';

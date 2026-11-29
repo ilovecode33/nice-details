@@ -14,6 +14,7 @@ import {
   TextInput,
   ThemeSwitcher,
   Toast,
+  useToast,
 } from '@ilovecode33/ui';
 import {
   collectPeriods,
@@ -70,7 +71,6 @@ const SyncPanel = lazy(() =>
   })),
 );
 import { LOCALES, LOCALE_NAMES, useOkrI18n } from './i18n';
-import { useToast } from './useToast';
 import { formatBuildTime } from './buildInfo';
 import { isNewerVersion, useAppUpdate } from './useAppUpdate';
 import { useInstallPrompt } from './useInstallPrompt';
@@ -336,7 +336,7 @@ export function App({ storage }: AppProps = {}) {
           : kr,
       ),
     }));
-    toast.show(t('toast.progressSaved'));
+    toast.show(t('toast.progressSaved'), 'success');
   }
 
   function saveObjective(next: Objective) {
@@ -371,7 +371,7 @@ export function App({ storage }: AppProps = {}) {
       };
     });
     setEditing(undefined);
-    toast.show(t('toast.objectiveSaved'));
+    toast.show(t('toast.objectiveSaved'), 'success');
   }
 
   function saveUserName() {
@@ -385,7 +385,7 @@ export function App({ storage }: AppProps = {}) {
         ? { ...prev, profile: { name, updatedAt: new Date().toISOString() } }
         : prev,
     );
-    toast.show(t('toast.nameSaved'));
+    toast.show(t('toast.nameSaved'), 'success');
   }
 
   function askToDeleteObjective(objective: Objective) {
@@ -946,7 +946,7 @@ export function App({ storage }: AppProps = {}) {
       {toast.toast && (
         <Toast
           key={toast.toast.id}
-          tone="success"
+          tone={toast.toast.tone}
           message={
             toast.toast.count > 1
               ? t('toast.repeat', {

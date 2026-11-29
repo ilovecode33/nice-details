@@ -14,9 +14,13 @@ describe('useToast', () => {
     expect(result.current.toast).toBeNull();
     expect(result.current.visible).toBe(false);
 
-    act(() => result.current.show('Progress saved'));
+    act(() => result.current.show('Progress saved', 'success'));
     expect(result.current.visible).toBe(true);
-    expect(result.current.toast?.message).toBe('Progress saved');
+    expect(result.current.toast).toMatchObject({
+      message: 'Progress saved',
+      tone: 'success',
+      count: 1,
+    });
 
     act(() => rs.advanceTimersByTime(999));
     expect(result.current.visible).toBe(true);
@@ -93,6 +97,19 @@ describe('useToast', () => {
 
     act(() => result.current.handleExited());
     expect(result.current.toast?.message).toBe('Objective saved');
+    expect(result.current.toast?.count).toBe(2);
+  });
+
+  test('brings a fading toast back when the same message repeats', () => {
+    rs.useFakeTimers();
+    const { result } = renderHook(() => useToast(1000));
+
+    act(() => result.current.show('Progress saved'));
+    act(() => rs.advanceTimersByTime(1000));
+    expect(result.current.visible).toBe(false);
+
+    act(() => result.current.show('Progress saved'));
+    expect(result.current.visible).toBe(true);
     expect(result.current.toast?.count).toBe(2);
   });
 

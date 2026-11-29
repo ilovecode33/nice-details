@@ -38,6 +38,11 @@ Press gestures use `createGestureMachine` from this package: `idle → pressing 
 with guards for long-press arming and scroll handoff. `@ilovecode33/ui` drives it from pointer
 events and reports phases through `onGesture`.
 
+Transient feedback uses `toastMachine`: a single-slot lifecycle `hidden → shown → leaving → hidden`
+(and `leaving → shown` when a replacement is waiting) with merge-by-message counting, a `revision`
+that restarts the countdown, and the newest request winning while leaving. `@ilovecode33/ui`'s
+`useToast` owns the timer and `Toast` maps `data-phase` to styles.
+
 Helpers include `resist`, `createSelectionState`, `enabledIndexes`, `checkboxSemantics`,
 `radioSemantics`, `comboboxSemantics`, `optionSemantics` and `tabSemantics`. `PORTABLE_COMPONENTS`
 collects every contract keyed by its React component name.
@@ -46,7 +51,8 @@ collects every contract keyed by its React component name.
 
 - `@ilovecode33/ui-types` is a direct dependency: all state, event and semantic types come from
   there, so no local type module is exported.
-- `@ilovecode33/state-machine` provides the generic transition engine behind `createGestureMachine`.
+- `@ilovecode33/state-machine` provides the generic transition engine behind `createGestureMachine`
+  and `toastMachine`.
 - `@ilovecode33/ui` consumes these contracts as the React renderer; the `swiftUI` field records the
   intended native counterpart for other renderers.
 - `@ilovecode33/ui-tokens` holds the corresponding design values; this package holds only behavior.
@@ -54,8 +60,9 @@ collects every contract keyed by its React component name.
 
 ## Tests
 
-Reducers and contracts have colocated specs (`deform.spec.ts`, `floating.spec.ts`,
-`toggle.spec.ts`). Rstest runs them in a Node-only environment; no DOM or React renderer is needed.
+Reducers and contracts have colocated specs (`deform.spec.ts`, `floating.spec.ts`, `toggle.spec.ts`,
+`feedback.spec.ts`). Rstest runs them in a Node-only environment; no DOM or React renderer is
+needed.
 
 ## Development
 

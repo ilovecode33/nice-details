@@ -34,7 +34,8 @@ Component styles are preserved in the transformed output and load with the compo
   `Segmented`, `Switch`, `Select`, `Sheet`, `TabBar`, `PhotoGrid`, `PhotoViewer`, `Toast`,
   `UIFoundation`, `ThemeProvider`, `AccentProvider`, and the theme/accent switchers.
 - `src/hooks/index.ts` — `useTheme`, `DEFAULT_THEME`, `useAccent`, `useLocale`, `useDeform`,
-  `usePrefersReducedMotion`, and `useSelectionMode`.
+  `usePrefersReducedMotion`, `useSelectionMode`, and `useToast` (the single-slot toast host that
+  drives `Toast`; its lifecycle lives in `toastMachine` in `@ilovecode33/ui-core`).
 
 Shared prop, state and event types are **not** re-exported by this package; import them from
 `@ilovecode33/ui-types`. All user-facing strings are passed via props with English defaults — the
