@@ -78,8 +78,23 @@ svg.lucide { width: var(--icon-md); height: var(--icon-md); flex-shrink: 0; }
 
 [data-ui~='error'] { margin: var(--space-3) 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: var(--text-sm); }
 
-[data-ui~='progress-track'] { height: 8px; border-radius: var(--radius-pill); background: var(--track); overflow: hidden; }
-[data-ui~='progress-track'] > div { height: 100%; background: var(--accent); border-radius: inherit; transition: width var(--dur) var(--ease); }
+/* Glass tube: hairline-highlighted track with a translucent accent fill. */
+[data-ui~='progress-track'] {
+  height: 8px; border-radius: var(--radius-pill);
+  background: var(--track);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 var(--border);
+  -webkit-backdrop-filter: var(--glass-backdrop); backdrop-filter: var(--glass-backdrop);
+  overflow: hidden;
+}
+[data-ui~='progress-track'] > div {
+  height: 100%; border-radius: inherit;
+  background: var(--seg-thumb-solid);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 var(--space-1) var(--seg-thumb-halo);
+  transition: width var(--dur) var(--ease);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-ui~='progress-track'] > div { background: var(--accent); box-shadow: none; }
+}
 
 [data-ui~='inline-select'] { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); }
 [data-ui~='inline-select'] > span { font-size: 15px; line-height: 1; flex-shrink: 0; }
