@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+### Patch Changes
+
+- @ilovecode33/ui-types@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
