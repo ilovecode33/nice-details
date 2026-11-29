@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.11
+
+### Patch Changes
+
+- 54a2ac0: Add production deployment workflow for `@ilovecode33/ui-landing` (Cloudflare Pages, push
+  to main, workflow_dispatch, Lighthouse check).
+- 54a2ac0: Add a first-launch welcome screen with a versioned privacy policy that requires explicit
+  consent, stored as a separate versioned `onboarding` record; add Help, Privacy, and Open Source
+  thanks pages in Settings, reachable via a header back button. Localized in English, Traditional
+  Chinese, and German.
+- 54a2ac0: Add an AI rule that keeps the privacy, help, and open-source pages in sync with behavior
+  changes across all locales, and correct mixed-script typos in the Traditional Chinese documents.
+
 ## 0.1.10
 
 ### Patch Changes
