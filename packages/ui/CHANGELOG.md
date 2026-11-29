@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.1
+
+### Patch Changes
+
+- a33230e: Auto-place custom Select menus upward when there is not enough room below, cap their
+  height to the available space, and keep an open settings card above the floating dock so the
+  language and theme dropdowns are fully visible on small screens.
+- @ilovecode33/ui-core@0.6.1
+  - @ilovecode33/ui-tokens@0.6.1
+  - @ilovecode33/ui-types@0.6.1
+
 ## 0.6.0
 
 ### Minor Changes
