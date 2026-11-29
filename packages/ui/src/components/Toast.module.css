@@ -1,7 +1,7 @@
 /* ── Toast / Banner ───────────────────────────────────────────────────────── */
 .ui-toast {
   position: fixed; left: var(--space-4); right: var(--space-4);
-  bottom: calc(var(--space-4) + var(--safe-bottom));
+  bottom: calc(var(--space-4) + var(--safe-bottom) + var(--toast-offset, 0px));
   z-index: 600;
   display: flex; align-items: center; gap: var(--space-3);
   min-height: var(--touch); padding: var(--space-3) var(--space-4);

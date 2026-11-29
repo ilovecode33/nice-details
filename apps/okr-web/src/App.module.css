@@ -2,6 +2,8 @@
    refinements live in media queries. Every value is a design token. */
 
 .shell {
+  /* Lift transient feedback above the floating dock so navigation stays reachable. */
+  --toast-offset: calc(var(--touch) + var(--space-3));
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

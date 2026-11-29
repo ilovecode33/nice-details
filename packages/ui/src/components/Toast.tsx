@@ -8,7 +8,8 @@ import { X } from 'lucide-react';
  * Conditionally rendered transient message with tone styling and optional
  * action/dismiss buttons. Renders nothing when `visible` is false; danger
  * messages are announced assertively. `message`, `actionLabel`, and
- * `dismissLabel` (default 'Dismiss') come from props.
+ * `dismissLabel` (default 'Dismiss') come from props. Hosts that keep a floating
+ * bottom bar set `--toast-offset` on the toast or an ancestor to lift it clear.
  */
 export function Toast({
   tone = 'info',

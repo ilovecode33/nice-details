@@ -1,5 +1,5 @@
 import { describe, expect, rs, test } from '@rstest/core';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   addMonths,
   createSampleState,
@@ -134,6 +134,50 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: "Grace's OKRs" }),
     ).toBeTruthy();
+  });
+
+  test('confirms saving a key result with a toast', async () => {
+    renderApp({ ...createTestStorage(), load: async () => activeState() });
+    await screen.findByText('Current focus');
+    await openPage('OKRs');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Progress saved',
+    );
+  });
+
+  test('confirms saving an objective with a toast', async () => {
+    renderApp();
+    await screen.findByText('Current focus');
+    await openPage('OKRs');
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'New objective' }),
+    );
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Title' }), {
+      target: { value: 'Read more books' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save objective' }));
+
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Objective saved',
+    );
+  });
+
+  test('lets the toast be dismissed before it times out', async () => {
+    renderApp({ ...createTestStorage(), load: async () => activeState() });
+    await screen.findByText('Current focus');
+    await openPage('OKRs');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    const toast = await screen.findByRole('status');
+    fireEvent.click(within(toast).getByRole('button', { name: 'Close' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('status')).toBeNull();
+    });
   });
 
   test('shows active objectives on the dashboard', async () => {

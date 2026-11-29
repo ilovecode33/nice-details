@@ -53,7 +53,9 @@ library does not depend on an i18n package.
 - All four packages share one version through the Changesets fixed group.
 
 Public styling hooks are stable `data-ui` attribute slots defined in `styles.css`, so consumers can
-target them without a class-name mapper.
+target them without a class-name mapper. Components that float above the page also expose a single
+custom property for placement: set `--toast-offset` on `Toast` or an ancestor to lift it clear of a
+bottom dock.
 
 ## Tests
 

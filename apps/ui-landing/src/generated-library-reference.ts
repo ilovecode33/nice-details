@@ -3545,7 +3545,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "Toast",
     "kind": "component",
-    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. Renders nothing when `visible` is false; danger\nmessages are announced assertively. `message`, `actionLabel`, and\n`dismissLabel` (default 'Dismiss') come from props.",
+    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. Renders nothing when `visible` is false; danger\nmessages are announced assertively. `message`, `actionLabel`, and\n`dismissLabel` (default 'Dismiss') come from props. Hosts that keep a floating\nbottom bar set `--toast-offset` on the toast or an ancestor to lift it clear.",
     "returnType": "JSX.Element | null",
     "parameters": [
       {
