@@ -69,7 +69,7 @@ jobs:
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
             -H "Content-Type: application/json" \
             -X POST \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/ilovecode33-ui/domains" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/ilovecode33-ui/custom_domains" \
             -d '{"name":"ui-landing.ilovecode33.fyi"}' || true
 
       - name: Run Lighthouse on production deploy
