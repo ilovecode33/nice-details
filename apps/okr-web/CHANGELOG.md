@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0
+
+### Minor Changes
+
+- 54a2ac0: Add a first-launch welcome screen with a versioned privacy policy that requires explicit
+  consent, stored as a separate versioned `onboarding` record; add Help, Privacy, and Open Source
+  thanks pages in Settings, reachable via a header back button. Localized in English, Traditional
+  Chinese, and German.
+
+### Patch Changes
+
+- 54a2ac0: Render the privacy, help, and open-source documents with `@ilovecode33/editor-core` in
+  readonly mode. Lazy-load editor-core and prefetch all lazy views during browser idle time to avoid
+  first-use delays.
+- 54a2ac0: Add an AI rule that keeps the privacy, help, and open-source pages in sync with behavior
+  changes across all locales, and correct mixed-script typos in the Traditional Chinese documents.
+
 ## 0.8.8
 
 ### Patch Changes
