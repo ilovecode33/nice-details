@@ -82,6 +82,7 @@ export function Select<T extends string = string>({
     () => ({ open: false, activeIndex: 0 }),
   );
   const [dropUp, setDropUp] = useState(false);
+  const [menuMaxHeight, setMenuMaxHeight] = useState<number>();
   const state: SelectionState<T> = {
     options: list.map((o) => ({ value: o.value, disabled: o.disabled })),
     value: currentValue,
@@ -126,6 +127,32 @@ export function Select<T extends string = string>({
   const openList = () => {
     if (disabled) return;
     dispatch({ type: 'open' });
+  };
+
+  /**
+   * Picks the side with enough room and caps the menu height so the list stays
+   * on screen. Keyboard and drag gestures carry an explicit direction; a plain
+   * click auto-places. The row height comes from the `--touch` token.
+   */
+  const placeMenu = (preferred?: 'up' | 'down') => {
+    const trigger = triggerRef.current;
+    if (!trigger) {
+      setDropUp(preferred === 'up');
+      setMenuMaxHeight(undefined);
+      return;
+    }
+    const rect = trigger.getBoundingClientRect();
+    const viewportH = document.documentElement.clientHeight || window.innerHeight;
+    const touch =
+      parseFloat(getComputedStyle(trigger).getPropertyValue('--touch')) || 44;
+    const estimated = Math.min(list.length * touch + 8, 280);
+    const below = viewportH - rect.bottom - 4;
+    const above = rect.top - 4;
+    const up = preferred
+      ? preferred === 'up'
+      : below < estimated && above > below;
+    setDropUp(up);
+    setMenuMaxHeight(Math.max(touch, Math.min(280, up ? above : below)));
   };
 
   /** Closes the list and, by default, returns focus to the trigger. */
@@ -191,7 +218,7 @@ export function Select<T extends string = string>({
       if (!gestureOpenedRef.current) {
         gestureOpenedRef.current = true;
         if (!state.open) {
-          setDropUp(y < 0);
+          placeMenu(y < 0 ? 'up' : 'down');
           openList();
         }
       }
@@ -309,7 +336,7 @@ export function Select<T extends string = string>({
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!state.open) {
-        setDropUp(event.key === 'ArrowUp');
+        placeMenu(event.key === 'ArrowUp' ? 'up' : 'down');
         openList();
         if (event.key === 'ArrowUp') {
           setInteraction((prev) => ({ ...prev, activeIndex: enabled.at(-1) ?? 0 }));
@@ -322,7 +349,10 @@ export function Select<T extends string = string>({
 
     if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
-      if (!state.open) openList();
+      if (!state.open) {
+        placeMenu();
+        openList();
+      }
       setInteraction((prev) => ({
         ...prev,
         activeIndex:
@@ -333,8 +363,10 @@ export function Select<T extends string = string>({
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (!state.open) openList();
-      else {
+      if (!state.open) {
+        placeMenu();
+        openList();
+      } else {
         const option = list[state.activeIndex];
         if (option) choose(option);
       }
@@ -381,7 +413,7 @@ export function Select<T extends string = string>({
         onClick={() => {
           if (state.open) closeList(false);
           else {
-            setDropUp(false);
+            placeMenu();
             openList();
           }
         }}
@@ -410,6 +442,7 @@ export function Select<T extends string = string>({
           aria-label={accessibleLabel}
           className={[styles['ui-select__menu'], dropUp ? styles['ui-select__menu--up'] : ''].filter(Boolean).join(' ')}
           data-ui={dropUp ? 'select__menu select__menu--up' : 'select__menu'}
+          style={{ maxHeight: menuMaxHeight }}
           onPointerDown={onMenuPointerDown}
         >
           {list.length === 0 && <div className={styles['ui-select__empty']}>No options</div>}
