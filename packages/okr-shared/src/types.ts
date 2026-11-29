@@ -7,6 +7,8 @@ export const KeyResultSchema = z
   .object({
     id: z.string(),
     title: z.string(),
+    /** Optional free text: how the value is measured or what counts. */
+    description: z.string().optional(),
     start: z.number(),
     target: z.number(),
     current: z.number(),

@@ -9,7 +9,7 @@ import {
 import { UIFoundation } from '@ilovecode33/ui';
 import { App } from './App';
 import { DICTIONARIES } from './i18n';
-import { acceptPrivacy } from './onboarding';
+import { acceptPrivacy, PRIVACY_POLICY_VERSION } from './onboarding';
 import type { OkrStorage, StoredView } from './storage';
 
 function createTestStorage(): OkrStorage {
@@ -141,6 +141,7 @@ describe('App', () => {
     await screen.findByText('Current focus');
     await openPage('OKRs');
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Increase Screens value' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
 
     expect((await screen.findByRole('status')).textContent).toContain(
@@ -153,12 +154,37 @@ describe('App', () => {
     await screen.findByText('Current focus');
     await openPage('OKRs');
 
-    const save = await screen.findByRole('button', { name: 'Save' });
-    fireEvent.click(save);
-    fireEvent.click(save);
+    const increase = await screen.findByRole('button', {
+      name: 'Increase Screens value',
+    });
+    fireEvent.click(increase);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Screens value' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     const toast = await screen.findByRole('status');
     expect(toast.textContent).toContain('Progress saved × 2');
+  });
+
+  test('edits a key result description in the editor and shows it on the row', async () => {
+    renderApp({ ...createTestStorage(), load: async () => activeState() });
+    await screen.findByText('Current focus');
+    await openPage('OKRs');
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Edit Ship the mobile layout' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Expand key result 1' }),
+    );
+    fireEvent.change(screen.getByLabelText('Description'), {
+      target: { value: 'Screens that pass the layout review.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save objective' }));
+
+    expect(
+      await screen.findByText('Screens that pass the layout review.'),
+    ).toBeTruthy();
   });
 
   test('confirms saving an objective with a toast', async () => {
@@ -184,6 +210,7 @@ describe('App', () => {
     await screen.findByText('Current focus');
     await openPage('OKRs');
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Increase Screens value' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
     const toast = await screen.findByRole('status');
     fireEvent.click(within(toast).getByRole('button', { name: 'Close' }));
@@ -365,7 +392,7 @@ describe('App', () => {
 
     await waitFor(() => {
       expect(saveOnboarding).toHaveBeenCalledWith(
-        expect.objectContaining({ privacyVersion: 1 }),
+        expect.objectContaining({ privacyVersion: PRIVACY_POLICY_VERSION }),
       );
     });
     // App shell appears once onboarding is accepted.

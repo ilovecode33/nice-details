@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const ONBOARDING_VERSION = 1;
 
 /** Bump when the privacy policy text changes in a way users must re-accept. */
-export const PRIVACY_POLICY_VERSION = 1;
+export const PRIVACY_POLICY_VERSION = 2;
 
 /** What we persist once a user has accepted the current privacy policy. */
 export const StoredOnboardingSchema = z.object({

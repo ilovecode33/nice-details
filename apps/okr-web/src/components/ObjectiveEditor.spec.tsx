@@ -114,6 +114,34 @@ describe('ObjectiveEditor', () => {
     expect(screen.getByText('400')).toBeTruthy();
   });
 
+  test('saves a trimmed key result description and omits an empty one', () => {
+    const onSave = rs.fn();
+    renderEditor(onSave, rs.fn(), SAMPLE_OBJECTIVE);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand key result 1' }));
+    fireEvent.change(screen.getByLabelText('Description'), {
+      target: { value: '  Paid towards the shoes.  ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save objective' }));
+
+    const saved = onSave.mock.calls[0][0] as Objective;
+    expect(saved.keyResults[0]?.description).toBe('Paid towards the shoes.');
+  });
+
+  test('leaves the description out when it is blank', () => {
+    const onSave = rs.fn();
+    renderEditor(onSave, rs.fn(), SAMPLE_OBJECTIVE);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand key result 1' }));
+    fireEvent.change(screen.getByLabelText('Description'), {
+      target: { value: '   ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save objective' }));
+
+    const saved = onSave.mock.calls[0][0] as Objective;
+    expect('description' in (saved.keyResults[0] ?? {})).toBe(false);
+  });
+
   test('saves an edited key result step', () => {
     const onSave = rs.fn();
     renderEditor(onSave, rs.fn(), SAMPLE_OBJECTIVE);

@@ -14,24 +14,29 @@ const numericKr: KeyResult = {
   weight: 5,
 };
 
-function renderRow(
-  onUpdate: (value: number) => void = () => {},
-  onDelete: () => void = () => {},
-) {
+function renderRow(kr: KeyResult = numericKr, onUpdate: (value: number) => void = () => {}) {
   return render(
     <UIFoundation dictionaries={DICTIONARIES}>
-      <KeyResultRow kr={numericKr} onUpdate={onUpdate} onDelete={onDelete} />
+      <KeyResultRow kr={kr} onUpdate={onUpdate} />
     </UIFoundation>,
   );
 }
 
 describe('KeyResultRow', () => {
-  test('renders the current value and commits an update', () => {
-    const onUpdate = rs.fn();
-    renderRow(onUpdate);
+  test('hides the save action until the value changes', () => {
+    renderRow();
 
     expect(screen.getByText('Train')).toBeTruthy();
     expect(screen.getByText('40 of 100')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Train value' }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+  });
+
+  test('commits the edited value from the save action', () => {
+    const onUpdate = rs.fn();
+    renderRow(numericKr, onUpdate);
 
     fireEvent.click(screen.getByRole('button', { name: 'Increase Train value' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -39,17 +44,23 @@ describe('KeyResultRow', () => {
     expect(onUpdate).toHaveBeenCalledWith(45);
   });
 
-  test('uses the key result step for the progress controls', () => {
-    const onUpdate = rs.fn();
-    render(
+  test('hides the save action again once the stored value caught up', () => {
+    const { rerender } = renderRow();
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Train value' }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+
+    rerender(
       <UIFoundation dictionaries={DICTIONARIES}>
-        <KeyResultRow
-          kr={{ ...numericKr, step: 10 }}
-          onUpdate={onUpdate}
-          onDelete={() => {}}
-        />
+        <KeyResultRow kr={{ ...numericKr, current: 45 }} onUpdate={() => {}} />
       </UIFoundation>,
     );
+
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+  });
+
+  test('uses the key result step for the progress controls', () => {
+    const onUpdate = rs.fn();
+    renderRow({ ...numericKr, step: 10 }, onUpdate);
 
     fireEvent.click(screen.getByRole('button', { name: 'Increase Train value' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -57,12 +68,17 @@ describe('KeyResultRow', () => {
     expect(onUpdate).toHaveBeenCalledWith(50);
   });
 
-  test('calls onDelete from the row action', () => {
-    const onDelete = rs.fn();
-    renderRow(() => {}, onDelete);
+  test('shows the description when the key result has one', () => {
+    renderRow({ ...numericKr, description: 'Sessions that actually happened.' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete key result Train' }));
+    expect(screen.getByText('Sessions that actually happened.')).toBeTruthy();
+  });
 
-    expect(onDelete).toHaveBeenCalledTimes(1);
+  test('offers no delete action in the list row', () => {
+    renderRow();
+
+    expect(
+      screen.queryByRole('button', { name: /delete key result/i }),
+    ).toBeNull();
   });
 });
