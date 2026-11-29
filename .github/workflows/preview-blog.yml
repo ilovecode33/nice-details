@@ -16,8 +16,9 @@ concurrency:
 
 jobs:
   preview:
-    # Forks do not have access to the Cloudflare secrets.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Forks do not have access to the Cloudflare secrets; the auto-merged
+    # version PR is validated by release.yml instead.
+    if: github.head_ref != 'changeset-release/main' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
