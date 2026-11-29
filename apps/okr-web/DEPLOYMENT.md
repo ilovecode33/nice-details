@@ -44,6 +44,14 @@ supported, and runs never overlap (concurrency group `deploy-okr-web`).
 The app detects updates by comparing the deployed `app-version` and `app-build` meta tags with the
 values baked into the running bundle.
 
+Choosing **Update now** navigates to `/?__refresh=<timestamp>` instead of reloading the page: the
+service worker answers that navigation with network markup and only rewrites its cached shell once
+the response is ready, so the first click already shows the new version even while the old shell is
+still cached. `main.tsx` then drops the marker with `history.replaceState`, keeping other query
+parameters and the hash (a sync-room link) intact. The worker precaches its shell with
+`cache: 'reload'` so the HTTP cache cannot seed a fresh cache with old markup, and it serves the
+last good shell when an update navigation happens offline.
+
 ## Realtime Worker
 
 - Worker: `ilovecode33-okr-realtime`

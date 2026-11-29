@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import {
   isNewerVersion,
   parseDeployedBuild,
+  updateNavigationUrl,
   useAppUpdate,
 } from './useAppUpdate';
 
@@ -87,40 +88,49 @@ describe('useAppUpdate', () => {
     });
   });
 
-  test('refreshes the cached HTML via __refresh before reloading on update()', async () => {
-    const fetchMock = rs.fn(async (input: RequestInfo | URL) => {
-      void input;
-      return new Response('<html></html>', { status: 200 });
-    });
-    const reloadMock = rs.fn();
-    const originalFetch = globalThis.fetch;
+  test('navigates to the __refresh marker on update()', () => {
+    const replaceMock = rs.fn();
     const originalLocation = window.location;
 
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
     Object.defineProperty(window, 'location', {
       configurable: true,
-      value: { ...originalLocation, href: 'https://okr.test/', reload: reloadMock },
+      value: {
+        ...originalLocation,
+        href: 'https://okr.test/okrs?filter=q4#sync=room',
+        replace: replaceMock,
+      },
     });
 
     try {
-      const { result } = renderHook(() => useAppUpdate('0.8.1'));
+      const { result } = renderHook(() =>
+        useAppUpdate('0.8.1', BUILD, { enabled: false }),
+      );
 
       act(() => {
         result.current.update();
       });
 
-      await waitFor(() => {
-        expect(reloadMock).toHaveBeenCalledTimes(1);
-      });
-
-      const requestedUrls = fetchMock.mock.calls.map(([input]) => String(input));
-      expect(requestedUrls.some((url) => url.includes('__refresh='))).toBe(true);
+      expect(replaceMock).toHaveBeenCalledTimes(1);
+      const target = new URL(String(replaceMock.mock.calls[0][0]));
+      expect(target.origin).toBe('https://okr.test');
+      expect(target.pathname).toBe('/');
+      expect(target.searchParams.has('__refresh')).toBe(true);
+      // Page-specific query parameters are dropped, the sync link survives.
+      expect(target.searchParams.has('filter')).toBe(false);
+      expect(target.hash).toBe('#sync=room');
     } finally {
-      globalThis.fetch = originalFetch;
       Object.defineProperty(window, 'location', {
         configurable: true,
         value: originalLocation,
       });
     }
+  });
+});
+
+describe('updateNavigationUrl', () => {
+  test('targets the root with a one-shot marker and keeps the hash', () => {
+    expect(
+      updateNavigationUrl('https://okr.test/okrs?filter=q4#sync=room', 1234),
+    ).toBe('https://okr.test/?__refresh=1234#sync=room');
   });
 });

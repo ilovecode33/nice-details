@@ -1,14 +1,29 @@
-/* Cache-first static assets and stale-while-revalidate HTML shell so cold
-   opens from an installed Home Screen bookmark render immediately from cache
-   and refresh in the background. */
-const CACHE = 'okr-web-v2';
+/* Cache-first static assets and a revalidating HTML shell, so a cold open from
+   an installed Home Screen bookmark renders immediately from cache and refreshes
+   in the background.
+
+   Updates must land on the first try:
+   - the shell is precached with `cache: 'reload'`, so the HTTP cache can never
+     seed a new cache with old markup;
+   - the `__refresh` navigation the app opens for an update is answered with
+     network markup and only resolves after the cached shell has been rewritten,
+     so a following open cannot race the rewrite. */
+const CACHE = 'okr-web-v3';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      .then((cache) =>
+        Promise.all(
+          SHELL.map((url) =>
+            fetch(url, { cache: 'reload' })
+              .then((response) => (response.ok ? cache.put(url, response) : undefined))
+              .catch(() => undefined),
+          ),
+        ),
+      )
       .catch(() => undefined)
       .then(() => self.skipWaiting()),
   );
@@ -58,25 +73,34 @@ self.addEventListener('fetch', (event) => {
       .catch(() => undefined);
   };
 
-  // Explicit refresh triggered right before reloading for an app update.
+  // Update navigation: answer with network markup and refresh the cached shell
+  // before the response settles, so the next open is never stale.
   if (url.searchParams.has('__refresh')) {
     event.respondWith(
-      fetch('/', { cache: 'no-store' }).then((response) => {
-        if (response.ok) {
-          event.waitUntil(
-            caches
-              .open(CACHE)
-              .then((cache) =>
-                Promise.all([
-                  cache.put('/', response.clone()),
-                  cache.put('/index.html', response.clone()),
-                ]),
-              )
-              .catch(() => undefined),
+      (async () => {
+        try {
+          const response = await fetch('/', { cache: 'no-store' });
+          if (response.ok) {
+            try {
+              const cache = await caches.open(CACHE);
+              await Promise.all([
+                cache.put('/', response.clone()),
+                cache.put('/index.html', response.clone()),
+              ]);
+            } catch {
+              // Serving the fresh markup still beats failing the update.
+            }
+          }
+          return response;
+        } catch {
+          // Offline: keep the last good shell instead of an error page.
+          return (
+            (await caches.match('/')) ??
+            (await caches.match('/index.html')) ??
+            Response.error()
           );
         }
-        return response;
-      }),
+      })(),
     );
     return;
   }

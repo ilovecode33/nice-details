@@ -6,7 +6,7 @@ export interface AppUpdateState {
   checking: boolean;
   latestVersion: string | null;
   checkFailed: boolean;
-  /** Reloads after the user chooses to apply the update. */
+  /** Loads a fresh copy of the app after the user chooses to apply the update. */
   update: () => void;
 }
 
@@ -54,6 +54,22 @@ export function parseDeployedBuild(html: string): DeployedBuild {
       ?.getAttribute('content')
       ?.trim() || null;
   return { version, build };
+}
+
+/**
+ * URL for the one-shot update navigation: the root document with a `__refresh`
+ * marker the service worker answers with fresh markup. Other query parameters
+ * are dropped; the hash stays so a sync-room link survives the update.
+ */
+export function updateNavigationUrl(
+  href: string,
+  now: number = Date.now(),
+): string {
+  const url = new URL(href);
+  url.pathname = '/';
+  url.search = '';
+  url.searchParams.set('__refresh', String(now));
+  return url.toString();
 }
 
 async function fetchDeployedBuild(): Promise<DeployedBuild> {
@@ -150,16 +166,11 @@ export function useAppUpdate(
   }, [checkForUpdates, enabled]);
 
   const update = useCallback(() => {
-    const refreshUrl = new URL(window.location.href);
-    refreshUrl.pathname = '/';
-    refreshUrl.hash = '';
-    refreshUrl.search = '';
-    refreshUrl.searchParams.set('__refresh', String(Date.now()));
-    void fetch(refreshUrl, { cache: 'no-store' })
-      .catch(() => undefined)
-      .finally(() => {
-        window.location.reload();
-      });
+    // Navigate to the marker instead of reloading: the service worker answers
+    // this navigation with network markup, so the first click already shows the
+    // new version even while it rewrites the cached shell. `main.tsx` strips the
+    // marker again once the new build boots.
+    window.location.replace(updateNavigationUrl(window.location.href));
   }, []);
 
   const hasNewerVersion =

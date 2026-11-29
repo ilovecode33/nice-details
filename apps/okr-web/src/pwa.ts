@@ -41,3 +41,23 @@ export function registerServiceWorker(): void {
     window.addEventListener('load', register, { once: true });
   }
 }
+
+/** One-shot query marker the service worker answers with fresh markup. */
+export const UPDATE_MARKER = '__refresh';
+
+/**
+ * Removes the update marker from the address bar after the update navigation
+ * boots, keeping other query parameters and the hash, and without adding a
+ * history entry.
+ */
+export function clearUpdateMarker(): void {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(UPDATE_MARKER)) return;
+  url.searchParams.delete(UPDATE_MARKER);
+  window.history.replaceState(
+    null,
+    '',
+    `${url.pathname}${url.search}${url.hash}`,
+  );
+}

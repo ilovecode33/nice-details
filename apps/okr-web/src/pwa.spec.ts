@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@rstest/core';
-import { isIOSSafari, isStandalone } from './pwa';
+import { clearUpdateMarker, isIOSSafari, isStandalone } from './pwa';
 
 describe('pwa helpers', () => {
   test('detects iPhone and iPad user agents', () => {
@@ -40,5 +40,28 @@ describe('pwa helpers', () => {
     } finally {
       window.matchMedia = original;
     }
+  });
+});
+
+describe('clearUpdateMarker', () => {
+  const reset = () => window.history.replaceState(null, '', '/');
+
+  test('removes only the update marker and keeps other params and the hash', () => {
+    window.history.replaceState(null, '', '/?__refresh=1234&lang=de#sync=room');
+
+    clearUpdateMarker();
+
+    expect(window.location.search).toBe('?lang=de');
+    expect(window.location.hash).toBe('#sync=room');
+    reset();
+  });
+
+  test('leaves a URL without the marker untouched', () => {
+    window.history.replaceState(null, '', '/?lang=de');
+
+    clearUpdateMarker();
+
+    expect(window.location.search).toBe('?lang=de');
+    reset();
   });
 });
