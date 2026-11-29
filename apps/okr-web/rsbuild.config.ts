@@ -76,6 +76,24 @@ export default defineConfig({
   output: {
     copy: [{ from: serviceWorker }],
   },
+  // Long-lived vendors live in their own content-hashed chunks. A release that
+  // only changes app code or copy then re-downloads `index` (~33 kB gz) instead
+  // of the whole eager bundle (~52 kB gz). `lib-react` is split by default.
+  // Workspace libraries resolve to `packages/*/dist`; the `node_modules`
+  // alternates keep the groups working if they are ever installed instead.
+  performance: {
+    chunkSplit: {
+      strategy: 'split-by-experience',
+      forceSplitting: {
+        'lib-zod': /node_modules[\\/]zod[\\/]/,
+        'lib-icons': /node_modules[\\/]lucide-react[\\/]/,
+        'lib-ui':
+          /(packages[\\/]ui|node_modules[\\/]@ilovecode33[\\/]ui)[\\/]dist[\\/]/,
+        'lib-domain':
+          /(packages[\\/](okr-shared|persistence|app-updates)|node_modules[\\/]@ilovecode33[\\/](okr-shared|persistence|app-updates))[\\/]dist[\\/]/,
+      },
+    },
+  },
   resolve: {
     aliasStrategy: 'prefer-alias',
   },
