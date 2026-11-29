@@ -110,7 +110,10 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: "Ada's OKRs" }),
     ).toBeTruthy();
-    expect(document.title).toBe("Ada's OKRs");
+    // The document title follows in an effect, so give it a commit to land.
+    await waitFor(() => {
+      expect(document.title).toBe("Ada's OKRs");
+    });
   });
 
   test('saves the shared user name from settings and updates the title', async () => {
