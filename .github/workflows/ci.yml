@@ -57,5 +57,5 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build and run workspace tests
-        run: bunx turbo run build test
+      - name: Build, run workspace tests, and check the coverage baseline
+        run: bun run test:coverage

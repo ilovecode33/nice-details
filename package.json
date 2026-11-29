@@ -18,6 +18,8 @@
     "typecheck": "turbo run typecheck",
     "lint": "bun run typecheck && bun run check:md",
     "test": "turbo run test",
+    "test:coverage": "turbo run test -- --coverage --coverage.provider=v8 --coverage.reporters=json --coverage.include='src/**/*.{ts,tsx}' && bun scripts/check-coverage.ts",
+    "coverage:update": "bun scripts/check-coverage.ts --update",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "test:e2e:behavior": "playwright test -c e2e/playwright.config.ts --grep-invert @visual",
     "test:e2e:update": "playwright test -c e2e/playwright.config.ts --update-snapshots",
@@ -33,6 +35,7 @@
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
     "@playwright/test": "^1.65.1",
+    "@rstest/coverage-v8": "^0.12.6",
     "markdownlint-cli2": "^0.24.2",
     "prettier": "^3.10.1",
     "turbo": "^2.11.13",

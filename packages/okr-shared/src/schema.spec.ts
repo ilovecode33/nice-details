@@ -1,5 +1,11 @@
 import { describe, expect, test } from '@rstest/core';
-import { parseState } from './schema';
+import {
+  CURRENT_STATE_VERSION,
+  StateReadResultSchema,
+  isStoredObjective,
+  isStoredOKRState,
+  parseState,
+} from './schema';
 import { createSampleState } from './sample';
 
 describe('parseState', () => {
@@ -67,6 +73,45 @@ describe('parseState', () => {
   test('reports a newer version without rewriting it', () => {
     const result = parseState({ version: 2, objectives: [] });
     expect(result).toEqual({ status: 'newer', version: 2 });
+  });
+
+  test('validates stored shapes without normalizing them', () => {
+    const sample = createSampleState();
+    expect(CURRENT_STATE_VERSION).toBe(1);
+    expect(isStoredObjective(sample.objectives[0])).toBe(true);
+    expect(isStoredObjective({ id: 'x' })).toBe(false);
+    expect(isStoredOKRState(sample)).toBe(true);
+    expect(isStoredOKRState({ version: 1 })).toBe(false);
+  });
+
+  test('reports a document without an objectives list', () => {
+    expect(parseState({ version: 1 })).toEqual({
+      status: 'invalid',
+      reason: 'State has no objectives list',
+    });
+  });
+
+  test('refuses versions below the supported minimum', () => {
+    expect(parseState({ version: 0, objectives: [] })).toEqual({
+      status: 'invalid',
+      reason: 'State has no schema version',
+    });
+  });
+
+  test('validates the discriminated read result', () => {
+    expect(
+      StateReadResultSchema.parse({ status: 'ok', state: createSampleState(), migrated: false })
+        .status,
+    ).toBe('ok');
+    expect(StateReadResultSchema.parse({ status: 'invalid', reason: 'bad' })).toEqual({
+      status: 'invalid',
+      reason: 'bad',
+    });
+    expect(StateReadResultSchema.parse({ status: 'newer', version: 2 })).toEqual({
+      status: 'newer',
+      version: 2,
+    });
+    expect(StateReadResultSchema.safeParse({ status: 'unknown' }).success).toBe(false);
   });
 
   test('rejects non-finite numbers and unsupported key result units', () => {

@@ -63,5 +63,6 @@ otherwise the creation date plus two months is used.
 
 - `bunx turbo run build --filter=@ilovecode33/okr-shared` — build ESM output and declarations.
 - `bunx turbo run typecheck --filter=@ilovecode33/okr-shared` — typecheck sources.
-- `bunx turbo run test --filter=@ilovecode33/okr-shared` — run period/normalization specs.
+- `bunx turbo run test --filter=@ilovecode33/okr-shared` — run the colocated specs for every module.
+- `bun run test:coverage` — run all workspace tests with coverage and check the repo baseline.
 - `bunx turbo run dev --filter=@ilovecode33/okr-shared` — watch build.

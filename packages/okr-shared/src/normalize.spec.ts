@@ -1,7 +1,25 @@
-import { describe, expect, test } from '@rstest/core';
-import { normalizeState } from './normalize';
+import { afterEach, describe, expect, rs, test } from '@rstest/core';
+import { normalizeObjective, normalizeState } from './normalize';
+import { todayIso } from './period';
 import { createSampleState } from './sample';
-import type { StoredOKRState } from './types';
+import type { StoredObjective, StoredOKRState } from './types';
+
+afterEach(() => {
+  rs.useRealTimers();
+});
+
+function legacy(overrides: Partial<StoredObjective> = {}): StoredObjective {
+  return {
+    id: 'legacy',
+    title: 'Legacy',
+    note: '',
+    period: '2026 Q4',
+    keyResults: [],
+    createdAt: '2026-10-02T00:00:00.000Z',
+    updatedAt: '2026-10-02T00:00:00.000Z',
+    ...overrides,
+  };
+}
 
 describe('normalizeState', () => {
   test('keeps valid deletion tombstones', () => {
@@ -57,5 +75,61 @@ describe('normalizeState', () => {
     } as unknown as StoredOKRState;
 
     expect(normalizeState(state).deleted).toBeUndefined();
+  });
+
+  test('keeps only one side of a partially valid tombstone map', () => {
+    const objectives = normalizeState({
+      ...createSampleState(),
+      deleted: {
+        objectives: { gone: '2026-11-01T00:00:00.000Z', bad: 7 },
+        keyResults: 'nope',
+      },
+    } as unknown as StoredOKRState);
+    expect(objectives.deleted).toEqual({
+      objectives: { gone: '2026-11-01T00:00:00.000Z' },
+    });
+
+    const keyResults = normalizeState({
+      ...createSampleState(),
+      deleted: { objectives: 3, keyResults: { 'kept/kr': '2026-11-02' } },
+    } as unknown as StoredOKRState);
+    expect(keyResults.deleted).toEqual({
+      keyResults: { 'kept/kr': '2026-11-02' },
+    });
+  });
+});
+
+describe('normalizeObjective', () => {
+  test('keeps explicit dates but recomputes the period label', () => {
+    const normalized = normalizeObjective(
+      legacy({ period: 'Autumn', startDate: '2026-11-15', endDate: '2026-11-30' }),
+    );
+    expect(normalized).toMatchObject({
+      startDate: '2026-11-15',
+      endDate: '2026-11-30',
+      period: '2026 Q4',
+    });
+  });
+
+  test('derives the end date from an explicit start date', () => {
+    expect(normalizeObjective(legacy({ startDate: '2026-11-15' }))).toMatchObject({
+      startDate: '2026-11-15',
+      endDate: '2027-01-15',
+    });
+  });
+
+  test('ignores a quarter range that starts on another date', () => {
+    expect(normalizeObjective(legacy({ period: '2026 Q4', startDate: '2026-11-15' }))).toMatchObject({
+      startDate: '2026-11-15',
+      endDate: '2027-01-15',
+    });
+  });
+
+  test('falls back to today when the creation date is unusable', () => {
+    rs.useFakeTimers();
+    rs.setSystemTime(new Date(2026, 10, 29, 12));
+    const normalized = normalizeObjective(legacy({ period: 'Autumn', createdAt: 'bad' }));
+    expect(normalized.startDate).toBe(todayIso());
+    expect(normalized.endDate).toBe('2027-01-29');
   });
 });
