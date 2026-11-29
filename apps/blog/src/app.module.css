@@ -24,7 +24,7 @@
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(var(--safe-top) + var(--space-8) * 2) var(--space-5) var(--space-8);
+  padding: calc(var(--safe-top) + var(--space-6)) var(--space-5) var(--space-8);
   flex: 1;
 }
 
@@ -63,10 +63,154 @@
   line-height: 1.85;
 }
 
+.serviceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.serviceCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.serviceCard:hover,
+.serviceCard:focus-visible {
+  text-decoration: underline;
+}
+
+.serviceCardTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.serviceCardSummary {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.aboutCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+section.settingsCard {
+  /* Let Select menus and halos escape the card surface. */
+  overflow: visible;
+}
+
+.settingsList {
+  display: flex;
+  flex-direction: column;
+}
+
+.settingsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  min-height: var(--touch);
+  padding-block: var(--space-3);
+}
+
+.settingsRow:first-child {
+  padding-top: 0;
+}
+
+.settingsRow:last-child {
+  padding-bottom: 0;
+}
+
+.settingsRow + .settingsRow {
+  border-top: 1px solid var(--border);
+}
+
+.settingsLabel {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.settingsControl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settingsSelect,
+.settingsControl [data-ui~='inline-select'] [data-ui~='select'] {
+  width: auto;
+  min-width: 140px;
+  max-width: 100%;
+}
+
+.version {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .blogMain {
+    padding-top: calc(var(--safe-top) + var(--space-8) * 2);
+  }
+
+  .settingsSelect,
+  .settingsControl [data-ui~='inline-select'] [data-ui~='select'] {
+    min-width: 180px;
+  }
+}
+
 .blogFooter {
   border-top: 1px solid var(--border);
   padding: var(--space-6) var(--space-5);
   color: var(--text-faint);
   font-size: var(--text-xs);
   text-align: center;
+}
+
+.bottomBar {
+  position: fixed;
+  z-index: 450;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--safe-bottom) + var(--space-3));
+  display: flex;
+  justify-content: center;
+  padding-inline:
+    calc(var(--safe-left) + var(--space-3))
+    calc(var(--safe-right) + var(--space-3));
+  pointer-events: none;
+}
+
+.bottomBar > * {
+  pointer-events: auto;
+}
+
+/* Shrink-to-fit centered floating dock, matching okr-web's compact bar. */
+[data-ui='floating-bar'].dock {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  transform: none;
 }

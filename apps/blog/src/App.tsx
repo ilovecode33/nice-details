@@ -1,23 +1,56 @@
 import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Badge, DockNavigation, UIFoundation } from '@ilovecode33/ui';
+import { AccentSwitcher, Badge, Card, DockNavigation, Select, ThemeSwitcher, useLocale } from '@ilovecode33/ui';
 import { createEditor } from '@ilovecode33/editor-core';
+import { LOCALES, LOCALE_NAMES } from './i18n';
 import styles from './app.module.css';
+
+const APP_VERSION = import.meta.env.PUBLIC_APP_VERSION ?? '0.0.0';
 
 const ROUTES = {
   posts: '/',
+  services: '/services',
   about: '/about',
 } as const;
 
 type RouteId = keyof typeof ROUTES;
 const ROUTE_IDS = Object.keys(ROUTES) as RouteId[];
 
-const LINKS = [
-  { id: 'posts', label: 'Posts' },
-  { id: 'about', label: 'About' },
+const LINKS: Array<{ id: RouteId; labelKey: string }> = [
+  { id: 'posts', labelKey: 'nav.posts' },
+  { id: 'services', labelKey: 'nav.services' },
+  { id: 'about', labelKey: 'nav.about' },
 ];
 
 const ARTICLE_HTML = '<h1>Hallo world!</h1>';
+const ARTICLE_DATE = new Date('2026-11-21T00:00:00');
+
+const SERVICES = [
+  {
+    id: 'blog',
+    titleKey: 'blog.title',
+    summaryKey: 'blog.summary',
+    url: 'http://localhost:3100',
+  },
+  {
+    id: 'ui-landing',
+    titleKey: 'ui-landing.title',
+    summaryKey: 'ui-landing.summary',
+    url: 'http://localhost:3200',
+  },
+  {
+    id: 'editor',
+    titleKey: 'editor.title',
+    summaryKey: 'editor.summary',
+    url: 'http://localhost:3000',
+  },
+  {
+    id: 'okr-web',
+    titleKey: 'okr-web.title',
+    summaryKey: 'okr-web.summary',
+    url: 'http://localhost:3201',
+  },
+];
 
 function routeIdFromPath(path: string): RouteId {
   return ROUTE_IDS.find((id) => ROUTES[id] === path) ?? 'posts';
@@ -26,27 +59,38 @@ function routeIdFromPath(path: string): RouteId {
 function SiteNavigation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { t } = useLocale();
   const activeId = routeIdFromPath(pathname);
 
   return (
-    <DockNavigation
-      label="Site navigation"
-      items={LINKS.map((link) => ({ ...link, href: ROUTES[link.id as RouteId] }))}
-      activeId={activeId}
-      defaultCollapsed
-      collapseLabel="Collapse navigation"
-      expandLabel="Expand navigation"
-      onSelect={(id, event) => {
-        // Keep real hrefs for accessibility, but let the router navigate.
-        event?.preventDefault();
-        navigate(ROUTES[id as RouteId]);
-      }}
-    />
+    <div className={styles.bottomBar}>
+      <DockNavigation
+        className={styles.dock}
+        label={t('nav.label')}
+        items={LINKS.map((link) => ({
+          id: link.id,
+          label: t(link.labelKey),
+          href: ROUTES[link.id],
+        }))}
+        activeId={activeId}
+        collapsible={false}
+        onSelect={(id, event) => {
+          event?.preventDefault();
+          navigate(ROUTES[id as RouteId]);
+        }}
+      />
+    </div>
   );
 }
 
 function Article() {
   const contentRef = useRef<HTMLDivElement>(null);
+  const { locale, t } = useLocale();
+  const formattedDate = new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(ARTICLE_DATE);
 
   useEffect(() => {
     const element = contentRef.current;
@@ -65,30 +109,114 @@ function Article() {
   return (
     <article>
       <div className={styles.blogPostMeta}>
-        <time dateTime="2026-11-21">November 21, 2026</time>
-        <Badge tone="accent">Readonly mode</Badge>
+        <time dateTime="2026-11-21">{formattedDate}</time>
+        <Badge tone="accent">{t('article.readonly')}</Badge>
       </div>
       <div
         ref={contentRef}
         className={styles.blogPostContent}
-        aria-label="Article content"
+        aria-label={t('article.contentLabel')}
       />
     </article>
   );
 }
 
 function About() {
+  const { locale, setLocale, t } = useLocale();
   return (
     <article>
       <div className={styles.blogPostMeta}>
-        <Badge tone="accent">About</Badge>
+        <Badge tone="accent">{t('about.badge')}</Badge>
       </div>
       <div className={styles.blogPostContent}>
-        <h1>About</h1>
-        <p>
-          This blog is a small demo of the shared component library. Every
-          surface, control and motion value comes from the same design tokens.
-        </p>
+        <h1>{t('about.title')}</h1>
+        <p>{t('about.body')}</p>
+      </div>
+      <div className={styles.aboutCards}>
+        <Card className={styles.settingsCard} title={t('preferences.title')}>
+          <div className={styles.settingsList}>
+            <div className={styles.settingsRow}>
+              <span className={styles.settingsLabel}>{t('language.label')}</span>
+              <div className={styles.settingsControl}>
+                <Select
+                  className={styles.settingsSelect}
+                  aria-label={t('language.label')}
+                  value={locale}
+                  onChange={(event) => setLocale(event.target.value)}
+                  options={LOCALES.map((value) => ({
+                    value,
+                    label: LOCALE_NAMES[value],
+                  }))}
+                />
+              </div>
+            </div>
+            <div className={styles.settingsRow}>
+              <span className={styles.settingsLabel}>{t('theme.group')}</span>
+              <div className={styles.settingsControl}>
+                <ThemeSwitcher
+                  labels={{
+                    group: t('theme.group'),
+                    system: t('theme.system'),
+                    light: t('theme.light'),
+                    dark: t('theme.dark'),
+                  }}
+                />
+              </div>
+            </div>
+            <div className={styles.settingsRow}>
+              <span className={styles.settingsLabel}>{t('accent.group')}</span>
+              <div className={styles.settingsControl}>
+                <AccentSwitcher
+                  labels={{
+                    group: t('accent.group'),
+                    warmth: t('accent.warmth'),
+                    serenity: t('accent.serenity'),
+                    growth: t('accent.growth'),
+                    gentle: t('accent.gentle'),
+                    vitality: t('accent.vitality'),
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </Card>
+        <Card className={styles.settingsCard} title={t('about.infoTitle')}>
+          <div className={styles.settingsList}>
+            <div className={styles.settingsRow}>
+              <span className={styles.settingsLabel}>{t('about.version')}</span>
+              <span className={styles.version}>{`v${APP_VERSION}`}</span>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </article>
+  );
+}
+
+function Services() {
+  const { t } = useLocale();
+
+  return (
+    <article>
+      <div className={styles.blogPostMeta}>
+        <Badge tone="accent">{t('services.badge')}</Badge>
+      </div>
+      <div className={styles.blogPostContent}>
+        <h1>{t('services.title')}</h1>
+        <p>{t('services.subtitle')}</p>
+        <ul className={styles.serviceList}>
+          {SERVICES.map((s) => (
+            <li key={s.id}>
+              <a className={styles.serviceCard} href={s.url} target="_blank" rel="noopener noreferrer">
+                <span className={styles.serviceCardTitle}>
+                  {t(s.titleKey)}
+                  <span aria-hidden="true">→</span>
+                </span>
+                <span className={styles.serviceCardSummary}>{t(s.summaryKey)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </article>
   );
@@ -96,10 +224,11 @@ function About() {
 
 export function App() {
   return (
-    <UIFoundation defaultTheme="system" className={styles.blogApp}>
+    <div className={styles.blogApp}>
       <main className={styles.blogMain}>
         <Routes>
           <Route path="/" element={<Article />} />
+          <Route path="/services" element={<Services />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<Article />} />
         </Routes>
@@ -108,6 +237,6 @@ export function App() {
         <p>© 2026 ilovecode33</p>
       </footer>
       <SiteNavigation />
-    </UIFoundation>
+    </div>
   );
 }

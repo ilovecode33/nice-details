@@ -1,11 +1,19 @@
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
+import { readFileSync } from 'node:fs';
+
+const { version } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as { version: string };
 
 export default defineConfig({
   plugins: [pluginReact()],
   source: {
     entry: {
       index: './src/main.tsx',
+    },
+    define: {
+      'import.meta.env.PUBLIC_APP_VERSION': JSON.stringify(version),
     },
   },
   html: {
