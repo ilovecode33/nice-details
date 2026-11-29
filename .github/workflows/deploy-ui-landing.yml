@@ -62,14 +62,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          # Idempotent: attaching an already-attached custom domain returns 409,
-          # which is fine — the domain only needs to be added once.
-          curl -sS -o /dev/null \
+          response=$(curl -sS \
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
             -H "Content-Type: application/json" \
             -X POST \
             "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/ilovecode33-ui/custom_domains" \
-            -d '{"name":"ui-landing.ilovecode33.fyi"}' || true
+            -d '{"name":"ui-landing.ilovecode33.fyi"}')
+          echo "$response"
 
       - name: Run Lighthouse on production deploy
         if: (steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url) != ''
