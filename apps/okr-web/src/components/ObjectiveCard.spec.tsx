@@ -25,7 +25,6 @@ function renderCard(
     onEdit?: () => void;
     onDelete?: () => void;
     onUpdateKr?: (krId: string, current: number) => void;
-    onDeleteKr?: (krId: string) => void;
   } = {},
 ) {
   return render(
@@ -35,7 +34,6 @@ function renderCard(
         onEdit={props.onEdit ?? (() => {})}
         onDelete={props.onDelete ?? (() => {})}
         onUpdateKr={props.onUpdateKr ?? (() => {})}
-        onDeleteKr={props.onDeleteKr ?? (() => {})}
       />
     </UIFoundation>,
   );
@@ -63,22 +61,31 @@ describe('ObjectiveCard', () => {
     expect(screen.getByText('2026 Q4 – 2027 Q1')).toBeTruthy();
   });
 
-  test('wires the objective and key-result actions', () => {
+  test('wires the objective actions and the key-result save', () => {
     const onEdit = rs.fn();
     const onDelete = rs.fn();
     const onUpdateKr = rs.fn();
-    const onDeleteKr = rs.fn();
 
-    renderCard({ onEdit, onDelete, onUpdateKr, onDeleteKr });
+    renderCard({ onEdit, onDelete, onUpdateKr });
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit Read more' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete Read more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete key result Books' }));
+
+    // The row only offers Save once the value changed.
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Books value' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onEdit).toHaveBeenCalledTimes(1);
     expect(onDelete).toHaveBeenCalledTimes(1);
-    expect(onDeleteKr).toHaveBeenCalledWith('kr-1');
-    expect(onUpdateKr).toHaveBeenCalledWith('kr-1', 6);
+    expect(onUpdateKr).toHaveBeenCalledWith('kr-1', 11);
+  });
+
+  test('keeps key-result deletion out of the card', () => {
+    renderCard();
+
+    expect(
+      screen.queryByRole('button', { name: /delete key result/i }),
+    ).toBeNull();
   });
 });

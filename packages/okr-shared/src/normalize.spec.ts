@@ -22,6 +22,33 @@ function legacy(overrides: Partial<StoredObjective> = {}): StoredObjective {
 }
 
 describe('normalizeState', () => {
+  test('keeps an optional key-result description', () => {
+    const state: StoredOKRState = {
+      ...createSampleState(),
+      objectives: [
+        legacy({
+          keyResults: [
+            {
+              id: 'kr-1',
+              title: 'Books',
+              description: 'Finished, not started.',
+              start: 0,
+              target: 12,
+              current: 6,
+              weight: 5,
+            },
+          ],
+        }),
+      ],
+    };
+
+    const normalized = normalizeState(state);
+    expect(normalized.objectives[0]?.keyResults[0]?.description).toBe(
+      'Finished, not started.',
+    );
+  });
+
+
   test('keeps valid deletion tombstones', () => {
     const state: StoredOKRState = {
       ...createSampleState(),

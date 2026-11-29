@@ -20,13 +20,11 @@ export function ObjectiveCard({
   onEdit,
   onDelete,
   onUpdateKr,
-  onDeleteKr,
 }: {
   objective: Objective;
   onEdit: () => void;
   onDelete: () => void;
   onUpdateKr: (krId: string, current: number) => void;
-  onDeleteKr: (krId: string) => void;
 }) {
   const { t, intlLocale } = useOkrI18n();
   const progress = Math.round(objectiveProgress(objective) * 100);
@@ -114,7 +112,6 @@ export function ObjectiveCard({
                 key={kr.id}
                 kr={kr}
                 onUpdate={(value) => onUpdateKr(kr.id, value)}
-                onDelete={() => onDeleteKr(kr.id)}
               />
             ))}
           </ul>

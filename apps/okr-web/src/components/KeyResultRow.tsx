@@ -6,18 +6,21 @@ import {
   keyResultProgress,
   type KeyResult,
 } from '@ilovecode33/okr-shared';
-import { Trash2 } from 'lucide-react';
 import { useOkrI18n } from '../i18n';
 import styles from './KeyResultRow.module.css';
 
+/**
+ * One key result on the objective card: its progress, an optional description,
+ * and the inline value controls. Saving only appears once the draft differs from
+ * the stored value, so the row stays quiet until the user changes something.
+ * Deleting a key result happens in the objective editor.
+ */
 export function KeyResultRow({
   kr,
   onUpdate,
-  onDelete,
 }: {
   kr: KeyResult;
   onUpdate: (value: number) => void;
-  onDelete: () => void;
 }) {
   const { t, intlLocale } = useOkrI18n();
   const [draft, setDraft] = useState(() => String(kr.current));
@@ -25,6 +28,7 @@ export function KeyResultRow({
 
   const parsed = Number(draft);
   const valid = draft.trim() !== '' && Number.isFinite(parsed);
+  const dirty = valid && parsed !== kr.current;
   const percent = Math.round(keyResultProgress(kr) * 100);
   const step = kr.step ?? 5;
   const safeTarget = Number.isFinite(kr.target) ? kr.target : 0;
@@ -49,6 +53,9 @@ export function KeyResultRow({
           })}
         </span>
       </div>
+      {kr.description && (
+        <p className={styles.description}>{kr.description}</p>
+      )}
       <div
         data-ui="progress-track"
         role="progressbar"
@@ -70,18 +77,11 @@ export function KeyResultRow({
           decreaseLabel={t('common.decrease')}
           increaseLabel={t('common.increase')}
         />
-        <Button size="compact" onClick={save} disabled={!valid}>
-          {t('common.save')}
-        </Button>
-        <Button
-          size="compact"
-          variant="plain"
-          onClick={onDelete}
-          aria-label={t('kr.deleteLabel', { title: kr.title })}
-          icon={<Trash2 />}
-        >
-          {t('common.delete')}
-        </Button>
+        {dirty && (
+          <Button size="compact" onClick={save}>
+            {t('common.save')}
+          </Button>
+        )}
       </div>
     </li>
   );

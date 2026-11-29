@@ -37,6 +37,40 @@ describe('parseState', () => {
     ).toBe('kept');
   });
 
+  test('accepts key results with and without an optional description', () => {
+    const sample = createSampleState();
+    const withDescription = parseState(sample);
+    expect(withDescription.status).toBe('ok');
+    if (withDescription.status !== 'ok') return;
+    expect(withDescription.state.objectives[0]?.keyResults[0]?.description).toBe(
+      'Share of the sessions on the plan that actually happened.',
+    );
+
+    const withoutDescription = parseState({
+      version: CURRENT_STATE_VERSION,
+      objectives: [
+        {
+          ...sample.objectives[0],
+          keyResults: [
+            {
+              id: 'kr-legacy',
+              title: 'Legacy key result',
+              start: 0,
+              target: 10,
+              current: 4,
+              weight: 5,
+            },
+          ],
+        },
+      ],
+    });
+    expect(withoutDescription.status).toBe('ok');
+    if (withoutDescription.status !== 'ok') return;
+    expect(
+      withoutDescription.state.objectives[0]?.keyResults[0]?.description,
+    ).toBeUndefined();
+  });
+
   test('rejects values that are not a document', () => {
     expect(parseState(null).status).toBe('invalid');
     expect(parseState({ objectives: [] }).status).toBe('invalid');

@@ -13,8 +13,17 @@ function kr(
   target: number,
   current: number,
   weight: number,
+  description?: string,
 ): KeyResult {
-  return { id, title, start, target, current, weight };
+  return {
+    id,
+    title,
+    start,
+    target,
+    current,
+    weight,
+    ...(description ? { description } : {}),
+  };
 }
 
 /** Builds a deterministic sample state with three personal objectives across two periods. */
@@ -28,7 +37,15 @@ export function createSampleState(): OKRState {
       startDate: Q4_START,
       endDate: Q4_END,
       keyResults: [
-        kr('sample-running-1', 'Complete planned training sessions (%)', 0, 100, 68, 5),
+        kr(
+          'sample-running-1',
+          'Complete planned training sessions (%)',
+          0,
+          100,
+          68,
+          5,
+          'Share of the sessions on the plan that actually happened.',
+        ),
         kr('sample-running-2', 'Runs per month', 0, 12, 9, 3),
         kr('sample-running-3', 'Save for new running shoes ($)', 0, 500, 320, 2),
       ],
@@ -43,7 +60,15 @@ export function createSampleState(): OKRState {
       startDate: Q4_START,
       endDate: Q4_END,
       keyResults: [
-        kr('sample-reading-1', 'Books finished', 0, 12, 7, 6),
+        kr(
+          'sample-reading-1',
+          'Books finished',
+          0,
+          12,
+          7,
+          6,
+          'Finished, not just started — one book per month on average.',
+        ),
         kr('sample-reading-2', 'Books with reading notes (%)', 0, 100, 90, 4),
       ],
       createdAt: '2026-10-05T09:15:00.000Z',

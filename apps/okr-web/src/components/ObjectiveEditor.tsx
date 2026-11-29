@@ -32,6 +32,7 @@ const DEFAULT_STEP = 5;
 interface DraftKR {
   id: string;
   title: string;
+  description: string;
   start: string;
   target: string;
   current: string;
@@ -53,6 +54,7 @@ function blankKr(): DraftKR {
   return {
     id: newId(),
     title: '',
+    description: '',
     start: '0',
     target: '100',
     current: '0',
@@ -85,6 +87,7 @@ function toDraft(objective: Objective | null): Draft {
       ? objective.keyResults.map((kr) => ({
           id: kr.id,
           title: kr.title,
+          description: kr.description ?? '',
           start: String(kr.start),
           target: String(kr.target),
           current: String(kr.current),
@@ -221,15 +224,19 @@ export function ObjectiveEditor({
     }
     const keyResults: KeyResult[] = draft.keyResults
       .filter((kr) => kr.title.trim() !== '')
-      .map((kr) => ({
-        id: kr.id,
-        title: kr.title.trim(),
-        start: numeric(kr.start, 0),
-        target: numeric(kr.target, 0),
-        current: numeric(kr.current, 0),
-        weight: clamp(Math.round(numeric(String(kr.weight), 5)), 1, 10),
-        step: clamp(Math.round(numeric(String(kr.step), DEFAULT_STEP)), 1, 100),
-      }));
+      .map((kr) => {
+        const description = kr.description.trim();
+        return {
+          id: kr.id,
+          title: kr.title.trim(),
+          ...(description ? { description } : {}),
+          start: numeric(kr.start, 0),
+          target: numeric(kr.target, 0),
+          current: numeric(kr.current, 0),
+          weight: clamp(Math.round(numeric(String(kr.weight), 5)), 1, 10),
+          step: clamp(Math.round(numeric(String(kr.step), DEFAULT_STEP)), 1, 100),
+        };
+      });
     onSave({
       id: draft.id,
       title,
@@ -432,6 +439,20 @@ export function ObjectiveEditor({
                           placeholder={t('editor.keyResultPlaceholder')}
                         />
                       </div>
+                      <label className={`${styles.field} ${styles.krTitleField}`}>
+                        <span className={styles.fieldLabel}>
+                          {t('editor.description')}
+                        </span>
+                        <TextArea
+                          className={styles.input}
+                          rows={2}
+                          value={kr.description}
+                          onChange={(event) =>
+                            patchKr(kr.id, { description: event.target.value })
+                          }
+                          placeholder={t('editor.descriptionPlaceholder')}
+                        />
+                      </label>
                       <label className={styles.field}>
                         <span className={styles.fieldLabel}>{t('editor.start')}</span>
                         <NumberField

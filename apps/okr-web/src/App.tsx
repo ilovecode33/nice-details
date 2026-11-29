@@ -19,7 +19,6 @@ import {
 import {
   collectPeriods,
   createSampleState,
-  deleteKeyResult,
   deleteObjective,
   keyResultProgress,
   objectiveProgress,
@@ -100,7 +99,8 @@ function sameKeyResult(left: KeyResult, right: KeyResult): boolean {
     left.start === right.start &&
     left.target === right.target &&
     left.current === right.current &&
-    left.weight === right.weight
+    left.weight === right.weight &&
+    (left.description ?? '') === (right.description ?? '')
   );
 }
 
@@ -400,21 +400,6 @@ export function App({ storage }: AppProps = {}) {
     });
   }
 
-  function askToDeleteKr(objective: Objective, krId: string) {
-    const kr = objective.keyResults.find((item) => item.id === krId);
-    setConfirmation({
-      title: t('confirm.deleteKeyResult.title'),
-      message: t('confirm.deleteKeyResult.message', {
-        title: kr?.title ?? t('kr.thisKeyResult'),
-      }),
-      confirmLabel: t('common.delete'),
-      onConfirm: () =>
-        setState((prev) =>
-          prev ? deleteKeyResult(prev, objective.id, krId) : prev,
-        ),
-    });
-  }
-
   function askToReset() {
     setConfirmation({
       title: t('confirm.reset.title'),
@@ -662,7 +647,6 @@ export function App({ storage }: AppProps = {}) {
                         onUpdateKr={(krId, current) =>
                           updateKeyResult(objective.id, krId, current)
                         }
-                        onDeleteKr={(krId) => askToDeleteKr(objective, krId)}
                       />
                     ))}
                   </section>

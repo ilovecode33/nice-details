@@ -51,9 +51,9 @@ because `@ilovecode33/ui` builds in bundleless mode.
 
 - Objectives with weighted key results whose values are plain numbers. Write a unit such as `%` or
   `$` in the key result title when needed; a target of 100 works like a percentage. Each key result
-  has a configurable step (1–100, default 5) that sets how much the progress controls change the
-  current value. State version 2 removed the old per-result unit field; version 1 records are
-  migrated on read.
+  has an optional description of how it is measured and a configurable step (1–100, default 5) that
+  sets how much the progress controls change the current value. State version 2 removed the old
+  per-result unit field; version 1 records are migrated on read.
 - Quarter buckets (`2026 Q4`) derived from the date window; an objective that crosses quarters
   appears under each one. Includes a quick 2-month preset and a day/percent countdown.
 - Creation and update dates on every objective.
@@ -65,9 +65,10 @@ because `@ilovecode33/ui` builds in bundleless mode.
   warmed during idle time together with the other lazy views.
 - Progress at key-result, objective, and overall level.
 - Quarter and sort filters that are remembered across visits, plus an editable objective sheet and
-  inline updates.
-- Confirmed deletion of objectives and key results; the sample-data reset is available only in
-  development.
+  inline updates. A list row only offers Save once the value differs from the saved one, so finished
+  rows stay quiet.
+- Confirmed deletion of objectives; key results are removed inside the objective editor. The
+  sample-data reset is available only in development.
 - Saving an objective, a key-result value, or the profile name shows a short success toast. There is
   one toast slot (`toastMachine` in `@ilovecode33/ui-core`): an identical message keeps the toast on
   screen, adds a repeat count (`Progress saved × 2`, so screen readers announce the repeat too) and
