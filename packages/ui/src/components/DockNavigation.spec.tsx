@@ -325,6 +325,81 @@ describe('DockNavigation', () => {
     }
   });
 
+  test('syncs is-current highlight with dragged pill before release while preserving aria-current until commit', () => {
+    const items = [
+      { id: 'posts', label: 'Posts' },
+      { id: 'about', label: 'About' },
+      { id: 'more', label: 'More' },
+    ];
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 180, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      const view = render(<DockNavigation items={items} activeId="posts" onSelect={() => {}} />);
+      const dock = view.container.querySelector<HTMLElement>('[data-ui="dock"]');
+      if (!dock) throw new Error('dock missing');
+      const posts = view.getByRole('button', { name: 'Posts' });
+      const about = view.getByRole('button', { name: 'About' });
+      const more = view.getByRole('button', { name: 'More' });
+
+      expect(posts.className).toContain('is-current');
+      expect(posts.getAttribute('aria-current')).toBe('location');
+
+      fireEvent.pointerDown(posts, {
+        pointerId: 11,
+        pointerType: 'mouse',
+        button: 0,
+        clientX: 30,
+        clientY: 20,
+      });
+      fireEvent.pointerMove(dock, {
+        pointerId: 11,
+        pointerType: 'mouse',
+        clientX: 90,
+        clientY: 20,
+      });
+
+      // Highlight follows the live dragged pill over "About", while ARIA stays on committed "Posts".
+      expect(posts.className).not.toContain('is-current');
+      expect(about.className).toContain('is-current');
+      expect(posts.getAttribute('aria-current')).toBe('location');
+      expect(about.getAttribute('aria-current')).toBeNull();
+
+      fireEvent.pointerMove(dock, {
+        pointerId: 11,
+        pointerType: 'mouse',
+        clientX: 150,
+        clientY: 20,
+      });
+
+      expect(about.className).not.toContain('is-current');
+      expect(more.className).toContain('is-current');
+      expect(posts.getAttribute('aria-current')).toBe('location');
+
+      fireEvent.pointerUp(dock, {
+        pointerId: 11,
+        pointerType: 'mouse',
+        clientX: 150,
+        clientY: 20,
+      });
+
+      // Before activeId prop commits asynchronously, visual highlight remains seated on "More".
+      expect(more.className).toContain('is-current');
+      expect(posts.className).not.toContain('is-current');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
   test('the imperative handle toggles the dock', () => {
     const ref = createRef<DockNavigationHandle>();
     render(<DockNavigation ref={ref} label="Dock" items={items} />);

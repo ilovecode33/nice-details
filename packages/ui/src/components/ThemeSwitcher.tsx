@@ -46,7 +46,7 @@ export function ThemeSwitcher({ labels }: { labels?: ThemeSwitcherLabels }) {
     thumbRef,
     shiftRef,
     slots,
-    activeIndex,
+    highlightedIndex,
     dragging,
     settling,
     hoveredIndex,
@@ -61,7 +61,7 @@ export function ThemeSwitcher({ labels }: { labels?: ThemeSwitcherLabels }) {
     feel: THEME_PILL_FEEL,
   });
 
-  const hovered = hoveredIndex === activeIndex;
+  const hovered = dragging || hoveredIndex === highlightedIndex;
   const dataUi = dragging
     ? 'theme__thumb theme__thumb--dragging'
     : settling
@@ -71,7 +71,7 @@ export function ThemeSwitcher({ labels }: { labels?: ThemeSwitcherLabels }) {
   return (
     <div
       ref={trackRef}
-      className={styles['ui-theme']}
+      className={[styles['ui-theme'], styles[dragging ? 'is-dragging' : ''] || ''].filter(Boolean).join(' ')}
       role="group"
       aria-label={l.group}
       title={l.group}
@@ -92,10 +92,12 @@ export function ThemeSwitcher({ labels }: { labels?: ThemeSwitcherLabels }) {
           key={o.value}
           type="button"
           data-index={index}
-          className={[styles['ui-theme__option'], styles[theme === o.value ? 'is-active' : ''] || ''].filter(Boolean).join(' ')}
+          className={[styles['ui-theme__option'], styles[index === highlightedIndex ? 'is-active' : ''] || ''].filter(Boolean).join(' ')}
           aria-pressed={theme === o.value}
           title={o.label}
-          onPointerEnter={() => setHoveredIndex(index)}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== 'touch') setHoveredIndex(index);
+          }}
           onPointerLeave={() => setHoveredIndex(null)}
           onClick={() => setTheme(o.value)}
         >

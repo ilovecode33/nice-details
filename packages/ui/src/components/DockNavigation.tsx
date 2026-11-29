@@ -285,7 +285,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
           key={collapsed ? 'compact' : 'expanded'}
           ref={attachDock}
           data-ui="dock"
-          className={[styles['ui-dock'], styles['ui-dock--enter'], styles[collapsed ? 'is-collapsed' : ''] || '', styles[collapsed && items.length < 3 ? 'is-short' : ''] || ''].filter(Boolean).join(' ')}
+          className={[styles['ui-dock'], styles['ui-dock--enter'], styles[collapsed ? 'is-collapsed' : ''] || '', styles[collapsed && items.length < 3 ? 'is-short' : ''] || '', styles[pill.dragging ? 'is-dragging' : ''] || ''].filter(Boolean).join(' ')}
           {...pill.handlers}
         >
           {pill.slots && (
@@ -297,7 +297,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
             >
               <div
                 ref={pill.shiftRef}
-                className={[styles['ui-dock__thumb-shift'], pill.hoveredIndex === pill.activeIndex ? styles['is-hovered'] : ''].filter(Boolean).join(' ')}
+                className={[styles['ui-dock__thumb-shift'], pill.dragging || pill.hoveredIndex === pill.highlightedIndex ? styles['is-hovered'] : ''].filter(Boolean).join(' ')}
                 data-ui="dock__thumb-shift"
                 style={pill.shiftStyle}
               />
@@ -305,7 +305,8 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
           )}
           {items.map((item, index) => {
             const current = item.id === activeId;
-            const itemClass = [styles['ui-dock__item'], styles[current ? 'is-current' : ''] || ''].filter(Boolean).join(' ');
+            const highlighted = index === pill.highlightedIndex;
+            const itemClass = [styles['ui-dock__item'], styles[highlighted ? 'is-current' : ''] || ''].filter(Boolean).join(' ');
             const content = (
               <>
                 {item.icon}
@@ -321,7 +322,9 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
                   data-index={index}
                   className={itemClass}
                   onDragStart={(event) => event.preventDefault()}
-                  onPointerEnter={() => pill.setHoveredIndex(index)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== 'touch') pill.setHoveredIndex(index);
+                  }}
                   onPointerLeave={() => pill.setHoveredIndex(null)}
                   data-active={current}
                   aria-current={current ? 'page' : undefined}
@@ -337,7 +340,9 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
                 type="button"
                 data-index={index}
                 className={itemClass}
-                onPointerEnter={() => pill.setHoveredIndex(index)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== 'touch') pill.setHoveredIndex(index);
+                }}
                 onPointerLeave={() => pill.setHoveredIndex(null)}
                 data-active={current}
                 aria-current={current ? 'location' : undefined}
