@@ -324,17 +324,21 @@ describe('App', () => {
 
     // Privacy policy
     fireEvent.click(await screen.findByRole('button', { name: 'Read privacy policy' }));
-    expect(await screen.findByRole('heading', { name: 'Privacy Policy' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeTruthy();
+    expect(screen.getByText('How your data is handled, in brief.')).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Settings' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     // Help
     fireEvent.click(await screen.findByRole('button', { name: 'Open help' }));
-    expect(await screen.findByRole('heading', { name: 'What is an OKR?' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Help' })).toBeTruthy();
+    expect(screen.getAllByText('A quick guide to My OKRs.').length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'What is an OKR?' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     // Open source thanks
     fireEvent.click(await screen.findByRole('button', { name: 'View open source thanks' }));
-    expect(await screen.findByRole('heading', { name: 'Open source thanks' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Open source thanks' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'First-party libraries' })).toBeTruthy();
   });
 

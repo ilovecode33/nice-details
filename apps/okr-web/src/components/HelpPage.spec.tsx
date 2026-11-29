@@ -18,17 +18,8 @@ describe('HelpPage', () => {
 
     expect(screen.getByRole('heading', { level: 2, name: 'Help' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'What is an OKR?' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Getting started' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Tracking progress' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Syncing two devices' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Privacy and your data' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Troubleshooting' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Get help' })).toBeTruthy();
-  });
-
-  test('links to the open source project', () => {
-    renderHelp();
-    const link = screen.getByRole('link', { name: 'View source on GitHub' });
-    expect(link.getAttribute('href')).toBe('https://github.com/ilovecode33/nice-details');
+    expect(screen.getByRole('heading', { name: 'Get started' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Sync' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Need help?' })).toBeTruthy();
   });
 });

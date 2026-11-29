@@ -265,18 +265,31 @@ export function App({ storage }: AppProps = {}) {
   const title = sharedName
     ? t('app.titleWithName', { name: sharedName })
     : t('app.title');
+  const settingsSubpage =
+    page === 'settings' && settingsView !== 'home'
+      ? {
+          privacy: { title: t('privacy.title'), subtitle: t('privacy.subtitle') },
+          help: { title: t('help.title'), subtitle: t('help.subtitle') },
+          openSource: {
+            title: t('openSource.title'),
+            subtitle: t('openSource.subtitle'),
+          },
+        }[settingsView]
+      : null;
   const pageTitle =
-    page === 'dashboard'
+    settingsSubpage?.title ??
+    (page === 'dashboard'
       ? title
       : page === 'okrs'
         ? t('nav.okrs')
-        : t('nav.settings');
+        : t('nav.settings'));
   const pageSubtitle =
-    page === 'dashboard'
+    settingsSubpage?.subtitle ??
+    (page === 'dashboard'
       ? t('app.subtitle')
       : page === 'okrs'
         ? t('okrs.subtitle')
-        : t('settings.subtitle');
+        : t('settings.subtitle'));
 
   const progress = state ? Math.round(overallProgress(objectives) * 100) : 0;
   const completedKrs = objectives.reduce(

@@ -1,16 +1,7 @@
 import { useOkrI18n } from '../i18n';
 import styles from './PrivacyPolicy.module.css';
 
-const SECTIONS = [
-  'local',
-  'sync',
-  'noTracking',
-  'network',
-  'thirdParty',
-  'control',
-  'changes',
-  'contact',
-] as const;
+const SECTIONS = ['local', 'sync', 'noTracking', 'control', 'contact'] as const;
 
 /** Renders the user privacy policy; localized via app-level i18n. */
 export function PrivacyPolicy() {

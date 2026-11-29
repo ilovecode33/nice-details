@@ -1,15 +1,7 @@
 import { useOkrI18n } from '../i18n';
 import styles from './HelpPage.module.css';
 
-const SECTIONS = [
-  'what',
-  'start',
-  'track',
-  'sync',
-  'privacy',
-  'troubleshoot',
-  'contact',
-] as const;
+const SECTIONS = ['what', 'start', 'sync', 'contact'] as const;
 
 /** In-app help: how My OKRs works, plus troubleshooting and where to get support. */
 export function HelpPage() {
@@ -31,18 +23,6 @@ export function HelpPage() {
           </li>
         ))}
       </ol>
-
-      <p className={styles.source}>
-        {t('help.source')}{' '}
-        <a
-          className={styles.link}
-          href="https://github.com/ilovecode33/nice-details"
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          {t('help.viewSource')}
-        </a>
-      </p>
     </section>
   );
 }
