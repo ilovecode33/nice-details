@@ -5,13 +5,12 @@ import { UIFoundation } from '@ilovecode33/ui';
 import { DICTIONARIES } from '../i18n';
 import { KeyResultRow } from './KeyResultRow';
 
-const percentKr: KeyResult = {
+const numericKr: KeyResult = {
   id: 'kr-1',
   title: 'Train',
   start: 0,
   target: 100,
   current: 40,
-  unit: 'percent',
   weight: 5,
 };
 
@@ -21,7 +20,7 @@ function renderRow(
 ) {
   return render(
     <UIFoundation dictionaries={DICTIONARIES}>
-      <KeyResultRow kr={percentKr} onUpdate={onUpdate} onDelete={onDelete} />
+      <KeyResultRow kr={numericKr} onUpdate={onUpdate} onDelete={onDelete} />
     </UIFoundation>,
   );
 }
@@ -32,9 +31,9 @@ describe('KeyResultRow', () => {
     renderRow(onUpdate);
 
     expect(screen.getByText('Train')).toBeTruthy();
-    expect(screen.getByText('40% of 100%')).toBeTruthy();
+    expect(screen.getByText('40 of 100')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Increase Train percent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Train value' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onUpdate).toHaveBeenCalledWith(45);
@@ -45,14 +44,14 @@ describe('KeyResultRow', () => {
     render(
       <UIFoundation dictionaries={DICTIONARIES}>
         <KeyResultRow
-          kr={{ ...percentKr, step: 10 }}
+          kr={{ ...numericKr, step: 10 }}
           onUpdate={onUpdate}
           onDelete={() => {}}
         />
       </UIFoundation>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Increase Train percent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Train value' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onUpdate).toHaveBeenCalledWith(50);

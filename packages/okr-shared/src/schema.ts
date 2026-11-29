@@ -13,7 +13,7 @@ import {
  * `STATE_MIGRATIONS` whenever a stored field is renamed, removed, or changes
  * meaning. Additive optional fields do not need a bump.
  */
-export const CURRENT_STATE_VERSION = 1;
+export const CURRENT_STATE_VERSION = 2;
 
 const RawStateSchema = z.record(z.string(), z.unknown());
 type RawState = z.infer<typeof RawStateSchema>;
@@ -34,7 +34,29 @@ const ObjectivesEnvelopeSchema = z
  * Example:
  *   1: (state) => ({ ...state, version: 2, objectives: ... })
  */
-const STATE_MIGRATIONS: Record<number, (state: RawState) => RawState> = {};
+const STATE_MIGRATIONS: Record<number, (state: RawState) => RawState> = {
+  // Version 2 replaced the three unit modes with plain numbers. The unit is
+  // removed from every key result; authors can write it in the title instead.
+  1: (state) => {
+    const objectives = Array.isArray(state.objectives)
+      ? state.objectives.map((objective) => {
+          if (!objective || typeof objective !== 'object') return objective;
+          const record = objective as Record<string, unknown>;
+          if (!Array.isArray(record.keyResults)) return record;
+          return {
+            ...record,
+            keyResults: record.keyResults.map((keyResult) => {
+              if (!keyResult || typeof keyResult !== 'object') return keyResult;
+              const { unit: _removed, ...rest } =
+                keyResult as Record<string, unknown>;
+              return rest;
+            }),
+          };
+        })
+      : state.objectives;
+    return { ...state, version: 2, objectives };
+  },
+};
 
 export const StateReadResultSchema = z.discriminatedUnion('status', [
   z.object({

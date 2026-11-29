@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "rslib build",
+    "build": "rslib build --no-clean",
     "dev": "rslib build --watch --no-dts --no-clean",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",

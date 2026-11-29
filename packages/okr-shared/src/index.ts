@@ -1,6 +1,5 @@
 export {
   DeletedItemsSchema,
-  KRUnitSchema,
   KeyResultSchema,
   OKRStateSchema,
   ObjectiveSchema,
@@ -12,7 +11,6 @@ export {
 } from './types';
 export type {
   DeletedItems,
-  KRUnit,
   KeyResult,
   Objective,
   OKRState,

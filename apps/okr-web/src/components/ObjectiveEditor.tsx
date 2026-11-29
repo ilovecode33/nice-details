@@ -20,7 +20,6 @@ import {
   quarterSpan,
   todayIso,
   type KeyResult,
-  type KRUnit,
   type Objective,
 } from '@ilovecode33/okr-shared';
 import { Calendar, ChevronDown, Plus, Trash2 } from 'lucide-react';
@@ -36,7 +35,6 @@ interface DraftKR {
   start: string;
   target: string;
   current: string;
-  unit: KRUnit;
   weight: number;
   step: number;
 }
@@ -58,7 +56,6 @@ function blankKr(): DraftKR {
     start: '0',
     target: '100',
     current: '0',
-    unit: 'percent',
     weight: 5,
     step: DEFAULT_STEP,
   };
@@ -91,7 +88,6 @@ function toDraft(objective: Objective | null): Draft {
           start: String(kr.start),
           target: String(kr.target),
           current: String(kr.current),
-          unit: kr.unit,
           weight: kr.weight,
           step: kr.step ?? DEFAULT_STEP,
         }))
@@ -123,15 +119,15 @@ function summarizeKr(kr: DraftKR, intlLocale: string) {
       start,
       target,
       current,
-      unit: kr.unit,
       weight,
     }) * 100,
   );
   return {
-    startText: formatValue(kr.unit, start, intlLocale),
-    currentText: formatValue(kr.unit, current, intlLocale),
-    targetText: formatValue(kr.unit, target, intlLocale),
+    startText: formatValue(start, intlLocale),
+    currentText: formatValue(current, intlLocale),
+    targetText: formatValue(target, intlLocale),
     weight,
+    step: kr.step,
     percent,
   };
 }
@@ -157,11 +153,6 @@ export function ObjectiveEditor({
   });
   const [error, setError] = useState('');
 
-  const unitOptions: Array<{ value: KRUnit; label: string }> = [
-    { value: 'percent', label: t('editor.unit.percent') },
-    { value: 'number', label: t('editor.unit.number') },
-    { value: 'currency', label: t('editor.unit.currency') },
-  ];
   const lengthOptions: Array<{ value: string; label: string }> = [
     { value: 'custom', label: t('editor.length.custom') },
     ...LENGTH_VALUES.map((months) => ({
@@ -236,7 +227,6 @@ export function ObjectiveEditor({
         start: numeric(kr.start, 0),
         target: numeric(kr.target, 0),
         current: numeric(kr.current, 0),
-        unit: kr.unit,
         weight: clamp(Math.round(numeric(String(kr.weight), 5)), 1, 10),
         step: clamp(Math.round(numeric(String(kr.step), DEFAULT_STEP)), 1, 100),
       }));
@@ -466,15 +456,6 @@ export function ObjectiveEditor({
                           onChange={(event) => patchKr(kr.id, { current: event.target.value })}
                         />
                       </label>
-                      <div className={styles.field}>
-                        <span className={styles.fieldLabel}>{t('editor.unit')}</span>
-                        <Select<KRUnit>
-                          aria-label={t('editor.unitAria', { index: index + 1 })}
-                          value={kr.unit}
-                          options={unitOptions}
-                          onChange={(event) => patchKr(kr.id, { unit: event.target.value })}
-                        />
-                      </div>
                       <div className={styles.weightRow}>
                         <span className={styles.fieldLabel}>{t('editor.weight')}</span>
                         <Stepper
@@ -526,12 +507,12 @@ export function ObjectiveEditor({
                           <dd>{summary.targetText}</dd>
                         </div>
                         <div className={styles.krMetric}>
-                          <dt className="ui-sr-only">{t('editor.unit')}</dt>
-                          <dd>{t(`editor.unit.${kr.unit}`)}</dd>
-                        </div>
-                        <div className={styles.krMetric}>
                           <dt>{t('editor.weight')}</dt>
                           <dd>{summary.weight}/10</dd>
+                        </div>
+                        <div className={styles.krMetric}>
+                          <dt>{t('editor.step')}</dt>
+                          <dd>{summary.step}</dd>
                         </div>
                       </dl>
                     </div>

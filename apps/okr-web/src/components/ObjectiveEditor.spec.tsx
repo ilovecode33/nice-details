@@ -33,7 +33,6 @@ const SAMPLE_OBJECTIVE: Objective = {
       start: 0,
       target: 500,
       current: 320,
-      unit: 'currency',
       weight: 4,
     },
   ],
@@ -94,10 +93,9 @@ describe('ObjectiveEditor', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(screen.getByText('Save for new running shoes')).toBeTruthy();
     expect(screen.getByText('64%')).toBeTruthy();
-    expect(screen.getByText('$0')).toBeTruthy();
-    expect(screen.getByText('$320')).toBeTruthy();
-    expect(screen.getByText('$500')).toBeTruthy();
-    expect(screen.getByText('Currency')).toBeTruthy();
+    expect(screen.getByText('0')).toBeTruthy();
+    expect(screen.getByText('320')).toBeTruthy();
+    expect(screen.getByText('500')).toBeTruthy();
     expect(screen.getByText('4/10')).toBeTruthy();
     expect(screen.queryByLabelText('Key result 1')).toBeNull();
 
@@ -113,7 +111,7 @@ describe('ObjectiveEditor', () => {
     fireEvent.click(collapseToggle);
     expect(screen.getByText('Save for marathon gear')).toBeTruthy();
     expect(screen.getByText('80%')).toBeTruthy();
-    expect(screen.getByText('$400')).toBeTruthy();
+    expect(screen.getByText('400')).toBeTruthy();
   });
 
   test('saves an edited key result step', () => {

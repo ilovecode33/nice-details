@@ -228,7 +228,7 @@ export function mergeStates(local: OKRState, remote: OKRState): OKRState {
   const profile = mergeProfile(local.profile, remote.profile);
 
   return {
-    version: 1,
+    version: 2,
     objectives: merged,
     ...(deleted ? { deleted } : {}),
     ...(profile ? { profile } : {}),

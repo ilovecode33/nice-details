@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
-/** Unit used to display and format a key result's numbers. */
-export const KRUnitSchema = z.enum(['percent', 'number', 'currency']);
-export type KRUnit = z.infer<typeof KRUnitSchema>;
-
-/** A measurable result that contributes to an objective. */
+/** A measurable result that contributes to an objective. Values are plain
+ * numbers; write any unit (%, $, days) in the title. State version 2 removed
+ * the old `unit` field. */
 export const KeyResultSchema = z
   .object({
     id: z.string(),
@@ -12,7 +10,6 @@ export const KeyResultSchema = z
     start: z.number(),
     target: z.number(),
     current: z.number(),
-    unit: KRUnitSchema,
     /** Relative importance inside the objective, from 1 to 10. */
     weight: z.number(),
     /** Increment for the progress controls; older records without it use 5. */
@@ -65,7 +62,7 @@ export type UserProfile = z.infer<typeof UserProfileSchema>;
 /** State persisted by the app and exchanged over a sync room. */
 export const OKRStateSchema = z
   .object({
-    version: z.literal(1),
+    version: z.literal(2),
     objectives: z.array(ObjectiveSchema),
     deleted: DeletedItemsSchema.optional(),
     profile: UserProfileSchema.optional(),
@@ -87,7 +84,7 @@ export type StoredObjective = z.infer<typeof StoredObjectiveSchema>;
 /** Persisted state that may still need date normalization. */
 export const StoredOKRStateSchema = z
   .object({
-    version: z.literal(1),
+    version: z.literal(2),
     objectives: z.array(StoredObjectiveSchema),
     deleted: DeletedItemsSchema.optional(),
     profile: UserProfileSchema.optional(),

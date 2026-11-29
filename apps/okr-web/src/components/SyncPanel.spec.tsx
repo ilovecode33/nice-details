@@ -37,7 +37,7 @@ function remoteState(): OKRState {
     title: 'Remote goal',
     updatedAt: '2030-01-01T00:00:00.000Z',
   };
-  return { version: 1, objectives: [objective] };
+  return { version: 2, objectives: [objective] };
 }
 
 function createFakeSession(
@@ -304,7 +304,7 @@ describe('SyncPanel', () => {
     await screen.findByText('Connected. Changes sync in realtime.');
 
     act(() => {
-      getSession()?.emitState({ version: 1, objectives: [] });
+      getSession()?.emitState({ version: 2, objectives: [] });
     });
 
     const merged = onRemoteState.mock.calls[0]?.[0] as OKRState;
@@ -319,7 +319,7 @@ describe('SyncPanel', () => {
     expect(screen.getByText(roomId, { selector: 'code' })).toBeTruthy();
     act(() => {
       getSession()?.emitState(
-        { version: 1, objectives: [] },
+        { version: 2, objectives: [] },
         { revision: 3, updatedAt: '2026-11-28T00:00:00.000Z' },
       );
     });

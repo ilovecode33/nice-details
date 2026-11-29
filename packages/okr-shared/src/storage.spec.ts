@@ -38,7 +38,7 @@ describe('loadState', () => {
 
   test('loads and normalizes a stored document', () => {
     const stored: StoredOKRState = {
-      version: 1,
+      version: 2,
       objectives: [
         {
           id: 'legacy',
@@ -63,10 +63,10 @@ describe('loadState', () => {
     const sample = createSampleState();
     expect(loadState(memoryStorage({ [STORAGE_KEY]: 'not json' }))).toEqual(sample);
     expect(
-      loadState(memoryStorage({ [STORAGE_KEY]: JSON.stringify({ version: 1 }) })),
+      loadState(memoryStorage({ [STORAGE_KEY]: JSON.stringify({ version: 2 }) })),
     ).toEqual(sample);
     expect(
-      loadState(memoryStorage({ [STORAGE_KEY]: JSON.stringify({ version: 2, objectives: [] }) })),
+      loadState(memoryStorage({ [STORAGE_KEY]: JSON.stringify({ version: 3, objectives: [] }) })),
     ).toEqual(sample);
   });
 
@@ -87,7 +87,7 @@ describe('saveState', () => {
   test('writes the document under the storage key and overwrites it', () => {
     const storage = memoryStorage();
     const first = createSampleState();
-    const second: OKRState = { version: 1, objectives: [] };
+    const second: OKRState = { version: 2, objectives: [] };
 
     saveState(first, storage);
     expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null')).toEqual(first);

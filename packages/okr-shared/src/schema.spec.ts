@@ -27,7 +27,7 @@ describe('parseState', () => {
     const result = parseState(legacy);
     expect(result.status).toBe('ok');
     if (result.status !== 'ok') return;
-    expect(result.migrated).toBe(false);
+    expect(result.migrated).toBe(true);
     expect(result.state.objectives[0]?.startDate).toBe('2026-10-01');
     expect(result.state.objectives[0]?.endDate).toBe('2026-12-31');
     expect(result.state.objectives[0]?.period).toBe('2026 Q4');
@@ -71,21 +71,21 @@ describe('parseState', () => {
   });
 
   test('reports a newer version without rewriting it', () => {
-    const result = parseState({ version: 2, objectives: [] });
-    expect(result).toEqual({ status: 'newer', version: 2 });
+    const result = parseState({ version: 3, objectives: [] });
+    expect(result).toEqual({ status: 'newer', version: 3 });
   });
 
   test('validates stored shapes without normalizing them', () => {
     const sample = createSampleState();
-    expect(CURRENT_STATE_VERSION).toBe(1);
+    expect(CURRENT_STATE_VERSION).toBe(2);
     expect(isStoredObjective(sample.objectives[0])).toBe(true);
     expect(isStoredObjective({ id: 'x' })).toBe(false);
     expect(isStoredOKRState(sample)).toBe(true);
-    expect(isStoredOKRState({ version: 1 })).toBe(false);
+    expect(isStoredOKRState({ version: 2 })).toBe(false);
   });
 
   test('reports a document without an objectives list', () => {
-    expect(parseState({ version: 1 })).toEqual({
+    expect(parseState({ version: 2 })).toEqual({
       status: 'invalid',
       reason: 'State has no objectives list',
     });
@@ -107,14 +107,14 @@ describe('parseState', () => {
       status: 'invalid',
       reason: 'bad',
     });
-    expect(StateReadResultSchema.parse({ status: 'newer', version: 2 })).toEqual({
+    expect(StateReadResultSchema.parse({ status: 'newer', version: 3 })).toEqual({
       status: 'newer',
-      version: 2,
+      version: 3,
     });
     expect(StateReadResultSchema.safeParse({ status: 'unknown' }).success).toBe(false);
   });
 
-  test('rejects non-finite numbers and unsupported key result units', () => {
+  test('rejects non-finite numbers', () => {
     const sample = createSampleState();
     const badNumber = {
       ...sample,
@@ -125,17 +125,33 @@ describe('parseState', () => {
         },
       ],
     };
-    const badUnit = {
-      ...sample,
-      objectives: [
-        {
-          ...sample.objectives[0],
-          keyResults: [{ ...sample.objectives[0].keyResults[0], unit: 'points' }],
-        },
-      ],
-    };
 
     expect(parseState(badNumber).status).toBe('invalid');
-    expect(parseState(badUnit).status).toBe('invalid');
+  });
+
+  test('migrates version 1 documents by removing key result units', () => {
+    const sample = createSampleState();
+    const legacy = {
+      ...sample,
+      version: 1,
+      objectives: sample.objectives.map((objective) => ({
+        ...objective,
+        keyResults: objective.keyResults.map((kr) => ({ ...kr, unit: 'percent' })),
+      })),
+    };
+
+    const result = parseState(legacy);
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.migrated).toBe(true);
+    expect(result.state.version).toBe(2);
+    expect(
+      result.state.objectives.every(
+        (objective) =>
+          objective.keyResults.every(
+            (kr) => !('unit' in kr),
+          ),
+      ),
+    ).toBe(true);
   });
 });

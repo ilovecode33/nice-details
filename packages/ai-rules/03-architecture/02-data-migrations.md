@@ -51,6 +51,9 @@ Notes for encrypted sync payloads and derived values:
 
 - `KeyResult.step` (progress-control increment) is an additive optional field on the OKR document;
   records written before it was introduced read as `5` and no version bump is needed.
+- State version 2 removed the `unit` field from key results: values are plain numbers and any unit
+  is written in the title. Version 1 records migrate on read by dropping `unit`, then the app writes
+  the upgraded document back once.
 - Opaque encrypted room payloads share the client document schema and migrate via `parseState` on
   the client.
 - Purely derived fields recomputed on read never require a version bump.

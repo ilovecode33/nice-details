@@ -37,14 +37,13 @@ function keyResult(
     start: 0,
     target: 100,
     current,
-    unit: 'percent',
     weight: 5,
     updatedAt,
   };
 }
 
 function state(objectives: Objective[]): OKRState {
-  return { version: 1, objectives };
+  return { version: 2, objectives };
 }
 
 describe('mergeStates', () => {

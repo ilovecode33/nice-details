@@ -1,27 +1,15 @@
 import { objectiveQuarters, quarterOrder } from './period';
-import type { KRUnit, KeyResult, Objective, ObjectiveSort } from './types';
+import type { KeyResult, Objective, ObjectiveSort } from './types';
 
-interface ValueFormatters {
-  number: Intl.NumberFormat;
-  currency: Intl.NumberFormat;
-}
+const formatterCache = new Map<string, Intl.NumberFormat>();
 
-const formatterCache = new Map<string, ValueFormatters>();
-
-function valueFormatters(locale: string): ValueFormatters {
-  let formatters = formatterCache.get(locale);
-  if (!formatters) {
-    formatters = {
-      number: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
-      currency: new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: 'USD',
-        maximumFractionDigits: 0,
-      }),
-    };
-    formatterCache.set(locale, formatters);
+function numberFormatter(locale: string): Intl.NumberFormat {
+  let formatter = formatterCache.get(locale);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+    formatterCache.set(locale, formatter);
   }
-  return formatters;
+  return formatter;
 }
 
 /** Creates a unique id using crypto.randomUUID when available, with a safe fallback. */
@@ -68,18 +56,10 @@ export function overallProgress(objectives: Objective[]): number {
   return clamp(total / objectives.length, 0, 1);
 }
 
-/** Formats a value for display with locale-aware currency and number grouping. */
-export function formatValue(
-  unit: KRUnit,
-  value: number,
-  locale = 'en-US',
-): string {
+/** Formats a plain numeric value with locale-aware grouping. */
+export function formatValue(value: number, locale = 'en-US'): string {
   const safe = Number.isFinite(value) ? value : 0;
-  if (unit === 'percent') return `${Math.round(safe)}%`;
-  const formatters = valueFormatters(locale);
-  return unit === 'currency'
-    ? formatters.currency.format(safe)
-    : formatters.number.format(safe);
+  return numberFormatter(locale).format(safe);
 }
 
 /** Returns a new sorted array without mutating the input or its objectives. */

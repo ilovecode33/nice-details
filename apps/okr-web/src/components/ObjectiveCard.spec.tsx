@@ -13,7 +13,7 @@ const objective: Objective = {
   startDate: '2026-10-01',
   endDate: '2026-12-31',
   keyResults: [
-    { id: 'kr-1', title: 'Books', start: 0, target: 12, current: 6, unit: 'number', weight: 5 },
+    { id: 'kr-1', title: 'Books', start: 0, target: 12, current: 6, weight: 5 },
   ],
   createdAt: '2026-10-01T00:00:00.000Z',
   updatedAt: '2026-11-20T00:00:00.000Z',

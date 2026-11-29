@@ -12,10 +12,9 @@ function kr(
   start: number,
   target: number,
   current: number,
-  unit: KeyResult['unit'],
   weight: number,
 ): KeyResult {
-  return { id, title, start, target, current, unit, weight };
+  return { id, title, start, target, current, weight };
 }
 
 /** Builds a deterministic sample state with three personal objectives across two periods. */
@@ -29,9 +28,9 @@ export function createSampleState(): OKRState {
       startDate: Q4_START,
       endDate: Q4_END,
       keyResults: [
-        kr('sample-running-1', 'Complete planned training sessions', 0, 100, 68, 'percent', 5),
-        kr('sample-running-2', 'Runs per month', 0, 12, 9, 'number', 3),
-        kr('sample-running-3', 'Save for new running shoes', 0, 500, 320, 'currency', 2),
+        kr('sample-running-1', 'Complete planned training sessions (%)', 0, 100, 68, 5),
+        kr('sample-running-2', 'Runs per month', 0, 12, 9, 3),
+        kr('sample-running-3', 'Save for new running shoes ($)', 0, 500, 320, 2),
       ],
       createdAt: '2026-10-02T08:00:00.000Z',
       updatedAt: '2026-11-24T18:30:00.000Z',
@@ -44,8 +43,8 @@ export function createSampleState(): OKRState {
       startDate: Q4_START,
       endDate: Q4_END,
       keyResults: [
-        kr('sample-reading-1', 'Books finished', 0, 12, 7, 'number', 6),
-        kr('sample-reading-2', 'Books with reading notes', 0, 100, 90, 'percent', 4),
+        kr('sample-reading-1', 'Books finished', 0, 12, 7, 6),
+        kr('sample-reading-2', 'Books with reading notes (%)', 0, 100, 90, 4),
       ],
       createdAt: '2026-10-05T09:15:00.000Z',
       updatedAt: '2026-11-20T20:00:00.000Z',
@@ -58,12 +57,12 @@ export function createSampleState(): OKRState {
       startDate: Q3_START,
       endDate: Q3_END,
       keyResults: [
-        kr('sample-mornings-1', 'Days without checking the phone first', 0, 90, 90, 'number', 6),
-        kr('sample-mornings-2', 'Morning routine completion', 0, 100, 100, 'percent', 4),
+        kr('sample-mornings-1', 'Days without checking the phone first', 0, 90, 90, 6),
+        kr('sample-mornings-2', 'Morning routine completion (%)', 0, 100, 100, 4),
       ],
       createdAt: '2026-07-01T07:00:00.000Z',
       updatedAt: '2026-09-30T07:45:00.000Z',
     },
   ];
-  return { version: 1, objectives };
+  return { version: 2, objectives };
 }

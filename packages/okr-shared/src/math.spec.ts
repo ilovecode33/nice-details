@@ -18,7 +18,6 @@ function keyResult(overrides: Partial<KeyResult> = {}): KeyResult {
     start: 0,
     target: 100,
     current: 50,
-    unit: 'percent',
     weight: 1,
     ...overrides,
   };
@@ -135,23 +134,16 @@ describe('overallProgress', () => {
 });
 
 describe('formatValue', () => {
-  test('keeps percentages compact and rounds them', () => {
-    expect(formatValue('percent', 68)).toBe('68%');
-    expect(formatValue('percent', 67.6)).toBe('68%');
-    expect(formatValue('percent', Number.NaN)).toBe('0%');
-  });
-
   test('groups numbers with the requested locale', () => {
-    expect(formatValue('number', 1200)).toBe('1,200');
-    expect(formatValue('number', 1200, 'de-DE')).toBe('1.200');
-    expect(formatValue('number', Number.NaN)).toBe('0');
+    expect(formatValue(1200)).toBe('1,200');
+    expect(formatValue(1200, 'de-DE')).toBe('1.200');
+    expect(formatValue(67.6)).toBe('68');
   });
 
-  test('formats currency and reuses formatter caches', () => {
-    expect(formatValue('currency', 320)).toBe('$320');
-    expect(formatValue('currency', 320)).toBe('$320');
-    expect(formatValue('currency', Number.POSITIVE_INFINITY)).toBe('$0');
-    expect(formatValue('number', 1200, 'de-DE')).toBe('1.200');
+  test('reuses formatter caches and falls back for non-finite values', () => {
+    expect(formatValue(Number.NaN)).toBe('0');
+    expect(formatValue(Number.POSITIVE_INFINITY)).toBe('0');
+    expect(formatValue(1200, 'de-DE')).toBe('1.200');
   });
 });
 

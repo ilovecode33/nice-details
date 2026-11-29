@@ -6,7 +6,6 @@ describe('public entry', () => {
   test('exports the state schemas and types', () => {
     for (const name of [
       'DeletedItemsSchema',
-      'KRUnitSchema',
       'KeyResultSchema',
       'OKRStateSchema',
       'ObjectiveSchema',
