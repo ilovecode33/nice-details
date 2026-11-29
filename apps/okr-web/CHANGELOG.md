@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.10.2
+
+### Patch Changes
+
+- fd1d325: Add `@ilovecode33/app-updates`: deployment version detection (`isNewerVersion`,
+  `parseDeployedBuild`, `fetchDeployedBuild`), the one-click refresh contract
+  (`updateNavigationUrl`, `clearUpdateMarker`), service-worker helpers (`registerServiceWorker`,
+  `watchServiceWorkerUpdates`), the `useAppUpdate` React hook, and a shared `sw.js` that caches
+  hashed assets, revalidates the HTML shell, and answers the update navigation with fresh markup.
+
+  `okr-web` now consumes the package instead of keeping its own update hook and service worker: its
+  `useAppUpdate.ts` and `public/sw.js` are gone, `main.tsx` registers the shared worker, and the
+  build copies `sw.js` into the deploy output.
+
+- fd1d325: Fix applying an available update needing two refreshes. **Update now** now navigates to
+  `/?__refresh=<timestamp>` instead of prefetching the shell and reloading: the service worker
+  answers that navigation with network markup and rewrites its cached shell only before the response
+  settles, so the first click shows the new version while an offline update still falls back to the
+  last good copy. The marker is removed from the address bar on boot without dropping other
+  parameters or the sync-room hash.
+- Updated dependencies [fd1d325]
+  - @ilovecode33/app-updates@0.1.0
+
 ## 0.10.1
 
 ### Patch Changes
