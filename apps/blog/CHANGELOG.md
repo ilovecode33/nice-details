@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3
+
+### Patch Changes
+
+- Updated dependencies [ea3365c]
+  - @ilovecode33/ui@0.5.5
+
 ## 0.2.2
 
 ### Patch Changes
