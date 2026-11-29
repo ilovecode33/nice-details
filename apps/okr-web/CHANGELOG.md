@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.9.3
+
+### Patch Changes
+
+- b8fbf27: Replace the percent/number/currency unit modes with plain numeric key results. Write a
+  unit such as `%` or `$` in the title when needed, and use a target of 100 for percentages. The
+  stored document moves to version 2: reading a version 1 record drops the old `unit` field and the
+  app writes the migrated copy back once. `formatValue` now takes `(value, locale?)` and the
+  `KRUnit`/`KRUnitSchema` exports are removed.
+- Updated dependencies [b8fbf27]
+- Updated dependencies [b8fbf27]
+- Updated dependencies [b8fbf27]
+  - @ilovecode33/editor-core@0.1.4
+  - @ilovecode33/persistence@0.2.1
+  - @ilovecode33/ui-tokens@0.7.0
+  - @ilovecode33/ui-types@0.7.0
+  - @ilovecode33/okr-shared@1.0.0
+  - @ilovecode33/ui@0.7.0
+
 ## 0.9.2
 
 ### Patch Changes

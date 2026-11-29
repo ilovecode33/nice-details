@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0
+
+### Patch Changes
+
+- b8fbf27: Keep library builds in place (`--no-clean`) so a build running next to a dev watcher does
+  not remove `dist` and break app module resolution.
+- Updated dependencies [b8fbf27]
+  - @ilovecode33/state-machine@0.1.1
+  - @ilovecode33/ui-types@0.7.0
+
 ## 0.6.1
 
 ### Patch Changes
