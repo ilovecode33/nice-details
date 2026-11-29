@@ -116,6 +116,10 @@
   white-space: nowrap;
 }
 
+.ui-segmented.is-dragging .ui-segmented__item {
+  transition: none;
+}
+
 .ui-segmented__item.is-active {
   color: var(--seg-thumb-ink);
 }

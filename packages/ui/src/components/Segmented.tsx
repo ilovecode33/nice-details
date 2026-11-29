@@ -36,7 +36,7 @@ export function Segmented<T extends string>({
     thumbRef,
     shiftRef,
     slots,
-    activeIndex,
+    highlightedIndex,
     dragging,
     settling,
     hoveredIndex,
@@ -53,7 +53,7 @@ export function Segmented<T extends string>({
     deform,
   });
 
-  const hovered = hoveredIndex !== null && hoveredIndex === activeIndex;
+  const hovered = dragging || (hoveredIndex !== null && hoveredIndex === highlightedIndex);
   const dataUi = dragging
     ? 'segmented__thumb segmented__thumb--dragging'
     : settling
@@ -63,7 +63,7 @@ export function Segmented<T extends string>({
   return (
     <div
       ref={trackRef}
-      className={styles['ui-segmented']}
+      className={[styles['ui-segmented'], styles[dragging ? 'is-dragging' : ''] || ''].filter(Boolean).join(' ')}
       role="tablist"
       aria-label={label}
       {...handlers}
@@ -111,8 +111,10 @@ export function Segmented<T extends string>({
             aria-disabled={semantics.disabled || undefined}
             aria-label={semantics.label}
             tabIndex={o.value === value ? 0 : -1}
-            className={[styles['ui-segmented__item'], styles[value === o.value ? 'is-active' : ''] || ''].filter(Boolean).join(' ')}
-            onPointerEnter={() => setHoveredIndex(index)}
+            className={[styles['ui-segmented__item'], styles[index === highlightedIndex ? 'is-active' : ''] || ''].filter(Boolean).join(' ')}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== 'touch') setHoveredIndex(index);
+            }}
             onPointerLeave={() => setHoveredIndex(null)}
             onClick={() => {
               if (o.disabled) return;

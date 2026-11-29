@@ -109,6 +109,32 @@ export function weightedOffset(
   return target + delta * follow;
 }
 
+function nearestSlot(
+  centerX: number,
+  centerY: number | undefined,
+  slots: ReadonlyArray<SegmentPillSlot>,
+  isDisabled?: (index: number) => boolean,
+): number | null {
+  const firstTop = slots[0]?.top ?? 0;
+  const multiRow = slots.some((slot) => Math.abs((slot.top ?? firstTop) - firstTop) > 4);
+  let nearest: number | null = null;
+  let distance = Infinity;
+  slots.forEach((slot, index) => {
+    if (isDisabled?.(index)) return;
+    const dx = slot.left + slot.width / 2 - centerX;
+    const dy =
+      multiRow && centerY !== undefined && slot.top !== undefined && slot.height !== undefined
+        ? slot.top + slot.height / 2 - centerY
+        : 0;
+    const delta = Math.hypot(dx, dy);
+    if (delta < distance) {
+      distance = delta;
+      nearest = index;
+    }
+  });
+  return nearest;
+}
+
 export interface UseSegmentPillDragOptions<T extends string> {
   /** Option values in render order. Keep this reference or at least its length stable. */
   values: readonly T[];
@@ -156,6 +182,7 @@ export function useSegmentPillDrag<T extends string>({
   // instead of transitioning in from zero on first paint.
   const [slots, setSlots] = useState<SegmentPillSlot[] | null>(null);
   const [dragOffset, setDragOffset] = useState<number | null>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
   // Optimistic target held while a host (e.g. React Router's startTransition)
   // commits the new `value`, preventing a 1-frame snap back to the old seat.
   const [pending, setPending] = useState<{ fromValue: T; index: number } | null>(null);
@@ -175,6 +202,7 @@ export function useSegmentPillDrag<T extends string>({
   const pendingActive =
     pending !== null && pending.fromValue === value && pending.index < values.length;
   const effectiveIndex = pendingActive ? pending.index : activeIndex;
+  const highlightedIndex = dragIndex ?? effectiveIndex;
   const geometry = slots?.[effectiveIndex] ?? { left: 0, width: 0, top: 0, height: 0 };
 
   // Measure every slot, not just the active one: the pill needs the other
@@ -285,6 +313,7 @@ export function useSegmentPillDrag<T extends string>({
     if (!deform || index !== effectiveIndex || isDisabled?.(index)) return;
     motion.handlers.onPointerDown(event);
     spark(relativeTo(shiftRef.current, event.clientX, event.clientY), true);
+    setDragIndex(effectiveIndex);
     drag.current = { startX: event.clientX, baseLeft: geometry.left, atEdge: false };
   };
 
@@ -309,6 +338,10 @@ export function useSegmentPillDrag<T extends string>({
           feel,
         );
     setDragOffset(nextOffset);
+    const pillCenter = drag.current.baseLeft + nextOffset + geometry.width / 2;
+    const pillCenterY = (geometry.top ?? 0) + (geometry.height ?? 0) / 2;
+    const nextTarget = nearestSlot(pillCenter, pillCenterY, slots, isDisabled);
+    if (nextTarget !== null) setDragIndex(nextTarget);
     // The spot lives on the inner shift layer, which will move by `nextShift`
     // on the upcoming render. Measure against the stable outer thumb and
     // subtract that pending shift first; measuring the inner rect now would
@@ -325,28 +358,28 @@ export function useSegmentPillDrag<T extends string>({
     // Snap to the slot under the released pointer, not the pill's centre —
     // that is where the user's finger actually is.
     const track = trackRef.current;
-    const trackLeft = track?.getBoundingClientRect().left ?? 0;
+    const trackRect = track?.getBoundingClientRect();
     const pointerX =
       event.type === 'pointercancel'
         ? baseLeft + (dragOffset ?? 0) + geometry.width / 2
-        : event.clientX - trackLeft + (track?.scrollLeft ?? 0);
-    let nearest = 0;
-    let distance = Infinity;
-    slots?.forEach((slot, index) => {
-      const delta = Math.abs(slot.left + slot.width / 2 - pointerX);
-      if (delta < distance) {
-        distance = delta;
-        nearest = index;
-      }
-    });
+        : event.clientX - (trackRect?.left ?? 0) + (track?.scrollLeft ?? 0);
+    const pointerY =
+      event.type === 'pointercancel'
+        ? (geometry.top ?? 0) + (geometry.height ?? 0) / 2
+        : event.clientY - (trackRect?.top ?? 0) + (track?.scrollTop ?? 0);
+    const nearest = (slots ? nearestSlot(pointerX, pointerY, slots) : null) ?? 0;
     let selectionChanged = false;
     if (!isDisabled?.(nearest) && values[nearest] !== value) {
       onChange(values[nearest]);
       selectionChanged = true;
     }
-    // The pill snapped under the pointer; keep it highlighted on release.
-    if (event.type === 'pointerup') setHoveredIndex(nearest);
+    // The pill snapped under the pointer; keep it highlighted on release for
+    // fine pointers, and clear hover on touch so no sticky glow remains.
+    if (event.type === 'pointerup') {
+      setHoveredIndex(event.pointerType === 'touch' ? null : nearest);
+    }
     drag.current = null;
+    setDragIndex(null);
     setDragOffset(null);
     setGlow((current) => ({ ...current, held: false }));
     cancelSettle();
@@ -415,6 +448,7 @@ export function useSegmentPillDrag<T extends string>({
     slots,
     geometry,
     activeIndex: effectiveIndex,
+    highlightedIndex,
     dragging,
     settling,
     hoveredIndex,

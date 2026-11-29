@@ -33,9 +33,22 @@
   transition: color var(--dur) var(--ease);
 }
 
-.ui-dock__item:hover,
+@media (hover: hover) and (pointer: fine) {
+  .ui-dock__item:hover {
+    color: var(--accent);
+  }
+}
+
 .ui-dock__item:focus-visible {
   color: var(--accent);
+}
+
+.ui-dock.is-dragging .ui-dock__item {
+  transition: none;
+}
+
+.ui-dock.is-dragging .ui-dock__item:not(.is-current) {
+  color: var(--text-dim);
 }
 
 .ui-dock__item.is-current {

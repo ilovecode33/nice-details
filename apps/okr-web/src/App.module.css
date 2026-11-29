@@ -171,7 +171,6 @@
 /* Bottom-navigation and page layouts. */
 .navIcon {
   display: inline-flex;
-  margin-right: var(--space-1);
 }
 
 .focus {
