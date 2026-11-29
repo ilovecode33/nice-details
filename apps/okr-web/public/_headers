@@ -3,6 +3,8 @@
 /static/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Revalidate the worker on every navigation so updates are always picked up.
+# Never let a cache answer for the worker: a stale script keeps an old shell
+# alive. `no-store` also survives edge and browser TTL defaults.
 /sw.js
-  Cache-Control: no-cache
+  Cache-Control: no-store
+  CDN-Cache-Control: no-store

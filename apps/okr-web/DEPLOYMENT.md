@@ -54,6 +54,11 @@ parameters and the hash (a sync-room link) intact. The worker precaches its shel
 `cache: 'reload'` so the HTTP cache cannot seed a fresh cache with old markup, and it serves the
 last good shell when an update navigation happens offline.
 
+The worker only ever reads its own cache (`app-updates-shell-v1`). Reading through the global
+`caches.match()` would walk every cache on the origin in creation order, so a shell left behind by
+an older worker (the previous `okr-web-v2` / `okr-web-v3` names) would shadow the fresh copy and
+keep installed apps stuck on an old build even after the worker updated itself.
+
 ## Realtime Worker
 
 - Worker: `ilovecode33-okr-realtime`

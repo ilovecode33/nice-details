@@ -11,15 +11,21 @@
  *   before that response settles, so the next open cannot race the rewrite.
  * - Markup navigations are served from cache and revalidated in the background.
  * - Hashed assets, icons, and the manifest are cache-first with a network fill.
+ *
+ * Cache reads go through this worker's own cache handle, never the global
+ * `caches.match()`. A global match walks every cache on the origin in creation
+ * order, so a shell left behind by an earlier worker (a different cache name
+ * from an older release) would shadow the fresh copy forever.
  */
 const CACHE = 'app-updates-shell-v1';
 const CACHE_PREFIX = 'app-updates-';
 const SHELL = ['/', '/index.html'];
 
+const openCache = () => caches.open(CACHE);
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE)
+    openCache()
       .then((cache) =>
         Promise.all(
           SHELL.map((url) =>
@@ -65,19 +71,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const cacheHtml = (response, targetUrl) => {
+  const cacheHtml = (cache, response, targetUrl) => {
     if (!response.ok) return undefined;
-    return caches
-      .open(CACHE)
-      .then((cache) => {
-        const ops = [cache.put(request, response.clone())];
-        if (targetUrl.pathname === '/') {
-          ops.push(cache.put('/', response.clone()));
-          ops.push(cache.put('/index.html', response.clone()));
-        }
-        return Promise.all(ops);
-      })
-      .catch(() => undefined);
+    const ops = [cache.put(request, response.clone())];
+    if (targetUrl.pathname === '/') {
+      ops.push(cache.put('/', response.clone()));
+      ops.push(cache.put('/index.html', response.clone()));
+    }
+    return Promise.all(ops).catch(() => undefined);
   };
 
   // Update navigation: answer with network markup and refresh the cached shell
@@ -89,7 +90,7 @@ self.addEventListener('fetch', (event) => {
           const response = await fetch('/', { cache: 'no-store' });
           if (response.ok) {
             try {
-              const cache = await caches.open(CACHE);
+              const cache = await openCache();
               await Promise.all([
                 cache.put('/', response.clone()),
                 cache.put('/index.html', response.clone()),
@@ -101,9 +102,10 @@ self.addEventListener('fetch', (event) => {
           return response;
         } catch {
           // Offline: keep the last good shell instead of an error page.
+          const cache = await openCache().catch(() => undefined);
           return (
-            (await caches.match('/')) ??
-            (await caches.match('/index.html')) ??
+            (await cache?.match('/')) ??
+            (await cache?.match('/index.html')) ??
             Response.error()
           );
         }
@@ -114,54 +116,49 @@ self.addEventListener('fetch', (event) => {
 
   // Markup navigation: serve the cached shell immediately, revalidate after.
   if (request.mode === 'navigate') {
-    const revalidate = () =>
-      fetch(request, { cache: 'no-cache' })
-        .then((response) => cacheHtml(response, url))
-        .catch(() => undefined);
-
     event.respondWith(
-      caches.match(request).then((cached) => {
+      (async () => {
+        const cache = await openCache();
+        const revalidate = () =>
+          fetch(request, { cache: 'no-cache' })
+            .then((response) => cacheHtml(cache, response, url))
+            .catch(() => undefined);
+
+        const cached = await cache.match(request);
         if (cached) {
           event.waitUntil(revalidate());
           return cached;
         }
-        return caches
-          .match('/')
-          .then((shell) => shell ?? caches.match('/index.html'))
-          .then((shell) => {
-            if (shell) {
-              event.waitUntil(revalidate());
-              return shell;
-            }
-            return fetch(request)
-              .then((response) => {
-                event.waitUntil(cacheHtml(response, url));
-                return response;
-              })
-              .catch(() => caches.match('/'));
-          });
-      }),
+        const shell =
+          (await cache.match('/')) ?? (await cache.match('/index.html'));
+        if (shell) {
+          event.waitUntil(revalidate());
+          return shell;
+        }
+        try {
+          const response = await fetch(request);
+          event.waitUntil(cacheHtml(cache, response, url));
+          return response;
+        } catch {
+          return Response.error();
+        }
+      })(),
     );
     return;
   }
 
   // Hashed static assets, manifest, and icons: cache-first with network fill.
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            event.waitUntil(
-              caches
-                .open(CACHE)
-                .then((cache) => cache.put(request, copy))
-                .catch(() => undefined),
-            );
-          }
-          return response;
-        }),
-    ),
+    (async () => {
+      const cache = await openCache();
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) {
+        const copy = response.clone();
+        event.waitUntil(cache.put(request, copy).catch(() => undefined));
+      }
+      return response;
+    })(),
   );
 });
