@@ -1,5 +1,6 @@
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
+import { themeBootstrapScript } from '@ilovecode33/ui/theme';
 
 export default defineConfig({
   plugins: [pluginReact()],
@@ -11,6 +12,13 @@ export default defineConfig({
   html: {
     template: './src/index.html',
     title: '@ilovecode33/ui · component gallery',
+    tags: [
+      {
+        tag: 'script',
+        children: themeBootstrapScript(),
+        head: true,
+      },
+    ],
   },
   server: {
     port: 3200,

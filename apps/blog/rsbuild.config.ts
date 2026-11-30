@@ -1,5 +1,6 @@
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
+import { themeBootstrapScript } from '@ilovecode33/ui/theme';
 import { resolveAppVersion } from '../../scripts/resolve-app-version';
 
 const prNumber = process.env.PUBLIC_PR_NUMBER;
@@ -21,6 +22,13 @@ export default defineConfig({
   html: {
     template: './src/index.html',
     title: 'ilovecode33 · blog',
+    tags: [
+      {
+        tag: 'script',
+        children: themeBootstrapScript(),
+        head: true,
+      },
+    ],
   },
   server: {
     port: 3100,
