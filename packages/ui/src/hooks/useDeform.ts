@@ -178,6 +178,8 @@ export function useDeform({
           ? { x: point.x - origin.x, y: point.y - origin.y }
           : { x: 0, y: 0 },
       committed: previous.phase === 'dragging' && event.type === 'up',
+      pointerType: pointerType.current || 'mouse',
+      cancelled: event.type === 'cancel',
     };
 
     if (previous.phase !== next.state) applyPhase(previous.phase, next.state);

@@ -103,8 +103,9 @@ The host reserves room with padding or `scroll-padding` so nothing is permanentl
 - [ ] The state model and semantics live in `@ilovecode33/ui-core`; the React renderer only maps
       them to styles.
 - [ ] The floating dock carries the elastic drag deformation on its **outermost bar**, not on the
-      pill; a press anywhere on the bar starts it, the pill only slides. One gesture owner, never a
-      second `Deformable` wrapper. Naming and the full contract live in
+      pill; a press anywhere on the bar starts it **and grabs the pill at the nearest slot under the
+      finger**, so the same gesture continues as a drag. One gesture owner, never a second
+      `Deformable` wrapper. Naming and the full contract live in
       [`06-drag-deformation.md`](06-drag-deformation.md).
 - [ ] Transient feedback follows the same split: `toastMachine` in `@ilovecode33/ui-core` owns the
       single-slot lifecycle (`hidden → shown ⇄ leaving`, merge-by-message counting, newest-request

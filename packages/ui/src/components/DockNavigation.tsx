@@ -1,6 +1,16 @@
-import type { DockNavigationHandle, DockNavigationProps } from '@ilovecode33/ui-types';
+import type {
+  DockNavigationHandle,
+  DockNavigationProps,
+  GestureSnapshot,
+} from '@ilovecode33/ui-types';
 import styles from './DockNavigation.module.css';
-import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { FloatingBar } from './FloatingBar';
 import { useSegmentPillDrag } from '../hooks/useSegmentPillDrag';
 
@@ -250,7 +260,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
       value: activeId ?? items[0]?.id ?? '',
       onChange: (id) => onSelect?.(id),
       deform,
-      deformTarget: 'surface',
+      gestureOwner: 'external',
       layoutKey: collapsed,
     });
     const thumbTransition = pill.thumbStyle.transition;
@@ -270,6 +280,35 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
       pill.trackRef.current = node;
     };
 
+    /**
+     * The floating bar owns the pointer gesture: it deforms like a `Deformable`
+     * surface and reports every snapshot here. The pill rides the same gesture,
+     * so a press anywhere on the bar first positions the pill under the finger
+     * and then slides it; the collapsed/expanded layouts share the code path.
+     */
+    const grabbed = useRef(false);
+    const handleSurfaceGesture = (snapshot: GestureSnapshot) => {
+      const point = snapshot.point;
+      if (!point) return;
+      if (snapshot.phase === 'idle') {
+        if (!grabbed.current) return;
+        grabbed.current = false;
+        pill.gesture.end(point.x, point.y, {
+          cancelled: snapshot.cancelled,
+          pointerType: snapshot.pointerType,
+        });
+        return;
+      }
+      if (!grabbed.current) {
+        // The bar's own deform gesture starts at the press, so the pill is
+        // positioned under the finger before any movement.
+        grabbed.current = true;
+        pill.gesture.start(point.x, point.y);
+        return;
+      }
+      if (snapshot.phase === 'dragging') pill.gesture.move(point.x, point.y);
+    };
+
     return (
       <FloatingBar
         position="bottom"
@@ -279,9 +318,10 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
         onCollapsedChange={changeCollapsed}
         collapseLabel={collapseLabel}
         expandLabel={expandLabel}
-        deform={false}
-        surfaceStyle={pill.surfaceStyle}
-        glowPulse={pill.pulse}
+        deform={deform}
+        axis="x"
+        touchAction="pan-y"
+        onGesture={handleSurfaceGesture}
         className={className}
       >
         <div
@@ -289,7 +329,6 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
           ref={attachDock}
           data-ui="dock"
           className={[styles['ui-dock'], styles['ui-dock--enter'], styles[collapsed ? 'is-collapsed' : ''] || '', styles[collapsed && items.length < 3 ? 'is-short' : ''] || '', styles[pill.dragging ? 'is-dragging' : ''] || ''].filter(Boolean).join(' ')}
-          {...pill.handlers}
         >
           {pill.slots && (
             <div

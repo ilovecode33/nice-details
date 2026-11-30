@@ -17,4 +17,8 @@ export interface GestureSnapshot {
   delta: GesturePoint;
   /** True when this snapshot ends a drag with a pointerup. */
   committed: boolean;
+  /** `pointerType` of the gesture (e.g. `'touch'`), or `'mouse'` before any press. */
+  pointerType: string;
+  /** True when the gesture ended because the pointer was cancelled, not released. */
+  cancelled: boolean;
 }

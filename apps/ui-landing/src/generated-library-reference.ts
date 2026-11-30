@@ -1436,12 +1436,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "FloatingBar",
     "kind": "component",
-    "description": "Floating glass surface hosting top/bottom/leading chrome above content (the\nhost reserves scroll space). Optional toggle controls collapse: controlled\nwhen `collapsed` is passed, otherwise internal, with `onCollapsedChange`\nalways notified. Deformation is on by default and reduced-motion aware;\n`collapseLabel`/`expandLabel` default to English, `label` is caller-supplied.",
+    "description": "Floating glass surface hosting top/bottom/leading chrome above content (the\nhost reserves scroll space). Optional toggle controls collapse: controlled\nwhen `collapsed` is passed, otherwise internal, with `onCollapsedChange`\nalways notified. Deformation is on by default and reduced-motion aware; an\nowner that also needs the same gesture can subscribe with `onGesture` and pick\nits own `axis`/`touchAction`. `collapseLabel`/`expandLabel` default to English,\n`label` is caller-supplied.",
     "returnType": "JSX.Element",
     "parameters": [
       {
         "name": "options",
-        "type": "{ position?: \"top\" | \"bottom\" | \"leading\"; label?: string; className?: string; collapsible?: boolean; collapsed?: boolean; onCollapsedChange?: (collapsed: boolean) => void; collapseLabel?: string; expandLabel?: string; deform?: boolean; surfaceStyle?: CSSProperties; glowPulse?: number; children: ReactNode; }",
+        "type": "{ position?: \"top\" | \"bottom\" | \"leading\"; label?: string; className?: string; collapsible?: boolean; collapsed?: boolean; onCollapsedChange?: (collapsed: boolean) => void; collapseLabel?: string; expandLabel?: string; deform?: boolean; axis?: DeformAxis; touchAction?: CSSProperties[\"touchAction\"]; onGesture?: (snapshot: GestureSnapshot) => void; children: ReactNode; }",
         "optional": false,
         "description": "",
         "options": [
@@ -1500,16 +1500,22 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "description": ""
           },
           {
-            "name": "surfaceStyle",
-            "type": "CSSProperties | undefined",
+            "name": "axis",
+            "type": "DeformAxis | undefined",
             "optional": true,
-            "description": "Overrides the generated deform style on the surface (external gesture owner)."
+            "description": "Deform axis; defaults to both. Bars that slide horizontally use `x`."
           },
           {
-            "name": "glowPulse",
-            "type": "number | undefined",
+            "name": "touchAction",
+            "type": "Property.TouchAction | undefined",
             "optional": true,
-            "description": "Renders the press bloom from a gesture owned elsewhere."
+            "description": "Overrides the axis-derived touch action, e.g. `pan-y` for a horizontal bar."
+          },
+          {
+            "name": "onGesture",
+            "type": "((snapshot: GestureSnapshot) => void) | undefined",
+            "optional": true,
+            "description": "Receives each gesture snapshot so another surface can share this gesture."
           },
           {
             "name": "children",
@@ -1576,16 +1582,22 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       },
       {
-        "name": "surfaceStyle",
-        "type": "CSSProperties | undefined",
+        "name": "axis",
+        "type": "DeformAxis | undefined",
         "optional": true,
-        "description": "Overrides the generated deform style on the surface (external gesture owner)."
+        "description": "Deform axis; defaults to both. Bars that slide horizontally use `x`."
       },
       {
-        "name": "glowPulse",
-        "type": "number | undefined",
+        "name": "touchAction",
+        "type": "Property.TouchAction | undefined",
         "optional": true,
-        "description": "Renders the press bloom from a gesture owned elsewhere."
+        "description": "Overrides the axis-derived touch action, e.g. `pan-y` for a horizontal bar."
+      },
+      {
+        "name": "onGesture",
+        "type": "((snapshot: GestureSnapshot) => void) | undefined",
+        "optional": true,
+        "description": "Receives each gesture snapshot so another surface can share this gesture."
       },
       {
         "name": "children",
@@ -3905,7 +3917,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "name": "useSegmentPillDrag",
     "kind": "hook",
     "description": "Shared pointer-drag engine for a sliding \"pill\" over a row of equal-or-mixed\nwidth options. It measures each `[data-index]` item inside `trackRef`, tracks\nthe weighted drag offset on a dedicated inner shift layer, re-bases the\npost-release settle against the new seat (so releasing at a boundary never\njumps or rebounds), and composes with `useDeform` for stretch/glow feedback.\n\nRender the returned refs/styles on three nested elements:\n`trackRef` → outer scroll/layout row, `thumbRef` → absolutely positioned\nseat, `shiftRef` → the visible pill carrying the drag offset.",
-    "returnType": "{ trackRef: RefObject<HTMLDivElement | null>; thumbRef: RefObject<HTMLDivElement | null>; shiftRef: RefObject<HTMLDivElement | null>; slots: { left: number; width: number; top?: number | undefined; height?: number | undefined; }[] | null; geometry: { left: number; width: number; top?: number | undefined; height?: number | undefined; }; activeIndex: number; highlightedIndex: number; dragging: boolean; settling: boolean; hoveredIndex: number | null; setHoveredIndex: Dispatch<SetStateAction<number | null>>; glow: { x: number; y: number; held: boolean; }; handlers: { onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void; }; thumbStyle: CSSProperties; shiftStyle: CSSProperties; surfaceStyle: CSSProperties; pulse: number; }",
+    "returnType": "{ trackRef: RefObject<HTMLDivElement | null>; thumbRef: RefObject<HTMLDivElement | null>; shiftRef: RefObject<HTMLDivElement | null>; slots: { left: number; width: number; top?: number | undefined; height?: number | undefined; }[] | null; geometry: { left: number; width: number; top?: number | undefined; height?: number | undefined; }; activeIndex: number; highlightedIndex: number; dragging: boolean; settling: boolean; hoveredIndex: number | null; setHoveredIndex: Dispatch<SetStateAction<number | null>>; glow: { x: number; y: number; held: boolean; }; handlers: { onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void; }; thumbStyle: CSSProperties; shiftStyle: CSSProperties; pulse: number; gesture: { start: (clientX: number, clientY: number, index?: number) => void; move: (clientX: number, clientY: number) => void; end: (clientX: number, clientY: number, { cancelled, pointerType }: { cancelled: boolean; pointerType: string; }) => void; }; }",
     "parameters": [
       {
         "name": "options",
@@ -3950,10 +3962,10 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "description": "Disables the elastic deform feedback (still allows selection)."
           },
           {
-            "name": "deformTarget",
-            "type": "\"pill\" | \"surface\" | undefined",
+            "name": "gestureOwner",
+            "type": "\"external\" | \"internal\" | undefined",
             "optional": true,
-            "description": "Where the elastic deformation renders: the dragged pill (default) or the\nsurrounding bar surface. Bars use `surface` so the whole footer deforms\nwhile the pill only slides."
+            "description": "Who owns the pointer gesture. `internal` (default) attaches the handlers\nreturned by the hook and lets pressing another slot act as a click. `external`\nleaves the handlers to a surface that already tracks the gesture (e.g. a\n`FloatingBar`) and exposes `gesture.start/move/end` so that surface can also\ndrive the pill from any press on it."
           },
           {
             "name": "feel",
@@ -3965,7 +3977,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": "const pill = useSegmentPillDrag({\n    values: items.map((item) => item.id),\n    value: activeId ?? items[0]?.id ?? '',\n    onChange: (id) => onSelect?.(id),\n    deform,\n    deformTarget: 'surface',\n    layoutKey: collapsed,\n});"
+    "example": "const pill = useSegmentPillDrag({\n    values: items.map((item) => item.id),\n    value: activeId ?? items[0]?.id ?? '',\n    onChange: (id) => onSelect?.(id),\n    deform,\n    gestureOwner: 'external',\n    layoutKey: collapsed,\n});"
   },
   {
     "name": "useSelectionMode",

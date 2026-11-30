@@ -13,8 +13,9 @@ use.
 | **Elastic drag deformation** (“drag deformation”, “deform”) | A pressed surface follows the pointer with rubber-band resistance, stretches along the drag axis, squashes on the perpendicular axis, blooms from the press point, and springs back on release. This is the umbrella term — prefer it over “bounce”, “jiggle”, “jelly”, or “squish”. | `useDeform`, `Deformable`, `deformReducer`, `resist`, `--deform-*` tokens |
 | **Press bloom**                                             | The radial glow that starts under the finger for the whole press and fades on release; part of the deformation, not a separate animation.                                                                                                                                            | `PressGlow`, `--glow-x` / `--glow-y`, the hook's `pulse`                  |
 | **Pill slide** (magnetic seat)                              | The selection pill following a drag with a dead zone, breakaway curve, slot magnet, hard end clamps, a snap to the slot under the release point, and a rebound-free settle.                                                                                                          | `useSegmentPillDrag`, `weightedOffset`, `--spring-dur`                    |
-| **Bar drag deformation**                                    | The dock/footer case: the elastic deformation lives on the **outer floating bar** while the pill only slides.                                                                                                                                                                        | `deformTarget: 'surface'`, `FloatingBar` `surfaceStyle` / `glowPulse`     |
-| **Deform target**                                           | Which element owns the deformation for a pill-based control: the pill itself (segmented) or the surrounding surface (dock).                                                                                                                                                          | `useSegmentPillDrag({ deformTarget: 'pill' \| 'surface' })`               |
+| **Bar drag deformation**                                    | The dock/footer case: the elastic deformation lives on the **outer floating bar** while the pill only slides.                                                                                                                                                                        | `FloatingBar` `deform` / `axis` / `touchAction` / `onGesture`             |
+| **Grab anywhere**                                           | Pressing anywhere on the dock bar places the pill at the nearest slot under the finger and keeps that press as the start of a drag; no click or “press the active pill first” step.                                                                                                  | `useSegmentPillDrag({ gestureOwner: 'external' })` + dock `gesture`       |
+| **Gesture owner**                                           | Which surface runs the pointer gesture for a pill control: the hook itself (`internal`, press another slot = click) or an outer surface that reports `onGesture` (`external`, the dock bar).                                                                                         | `useSegmentPillDrag({ gestureOwner: 'internal' \| 'external' })`          |
 
 The portable contract is `deformContract` in `@ilovecode33/ui-core`; its native counterpart is
 `DragGesture + rubber-band + spring animation`.
@@ -27,7 +28,9 @@ The portable contract is `deformContract` in `@ilovecode33/ui-core`; its native 
       `glowPulse`, `onGesture`).
 - [ ] **Deform the element the user grabbed.** For a composite control, the outermost surface
       deforms and the inner element slides; the inner movement subtracts the outer translate so the
-      grabbed element stays under the finger.
+      grabbed element stays under the finger. A navigation dock also **grabs its pill at the press
+      point** (nearest slot), so the drag can start anywhere on the bar — one press positions the
+      pill and continues as a drag instead of requiring a click or a press on the active pill.
 - [ ] **Stretch along the drag axis, squash paired with it.** No rotation or tilt. Anchor the
       transform on the edge opposite the pull so the far edge stays put.
 - [ ] **Transform only while dragging.** At rest the element must stay in the normal flow, otherwise
