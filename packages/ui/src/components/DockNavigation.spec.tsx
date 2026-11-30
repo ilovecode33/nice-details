@@ -384,6 +384,70 @@ describe('DockNavigation', () => {
     }
   });
 
+  test('keeps the pill under the finger when a grab-anywhere drag keeps the selection', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 120, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      const selections: string[] = [];
+      render(
+        <DockNavigation
+          items={[
+            { id: 'one', label: 'One' },
+            { id: 'two', label: 'Two' },
+          ]}
+          activeId="one"
+          onSelect={(id) => selections.push(id)}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      const thumb = document.querySelector<HTMLElement>('[data-ui="dock__thumb"]');
+      const shift = document.querySelector<HTMLElement>('[data-ui="dock__thumb-shift"]');
+      if (!dock || !thumb || !shift) throw new Error('dock parts missing');
+
+      // Press the non-active item: the pill jumps under the finger.
+      fireEvent.pointerDown(dock, {
+        pointerId: 11,
+        pointerType: 'touch',
+        clientX: 90,
+        clientY: 20,
+      });
+      expect(thumb.style.left).toBe('60px');
+
+      // Drag back to the active slot and release without changing the selection.
+      fireEvent.pointerMove(dock, {
+        pointerId: 11,
+        pointerType: 'touch',
+        clientX: 10,
+        clientY: 20,
+      });
+      fireEvent.pointerUp(dock, {
+        pointerId: 11,
+        pointerType: 'touch',
+        clientX: 10,
+        clientY: 20,
+      });
+
+      expect(selections).toEqual([]);
+      expect(thumb.style.left).toBe('0px');
+      // No slide: the seat snaps and the offset is already zero, so the pill
+      // stays under the finger instead of flying across the bar.
+      expect(thumb.style.transition).toBe('none');
+      expect(shift.style.transform).toBe('translate3d(0px, 0, 0)');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
   test('disables native link dragging so mouse drag switches href items', () => {
     const original = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = function () {

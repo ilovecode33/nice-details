@@ -394,7 +394,7 @@ export function useSegmentPillDrag<T extends string>({
     { cancelled, pointerType }: { cancelled: boolean; pointerType: string },
   ) => {
     if (!drag.current) return;
-    const { atEdge, baseLeft } = drag.current;
+    const { baseLeft } = drag.current;
     // Snap to the slot under the released pointer, not the pill's centre —
     // that is where the user's finger actually is.
     const track = trackRef.current;
@@ -422,9 +422,30 @@ export function useSegmentPillDrag<T extends string>({
     setGlow((current) => ({ ...current, held: false }));
     cancelSettle();
     if (selectionChanged) setPending({ fromValue: value, index: nearest });
-    // A tap never moved the pill, so it has nothing to settle. An end-clamped
-    // drag that kept the same selection is already seated and skips too.
-    if (reduced || dragOffset === null || (atEdge && !selectionChanged)) {
+    // Re-base the settle start against the new seat. The outer `left` snaps to
+    // the target slot in the same paint, so without this the stale drag offset
+    // would be added on top and the pill would jump away and slide back — the
+    // rebound seen at the last slot. `baseLeft + dragOffset` is the pill's
+    // current visual left; subtracting the target keeps it exactly in place.
+    //
+    // This also covers the cases that look like "nothing to settle": a press
+    // anywhere on the bar seats the pill on the *pressed* slot, so releasing
+    // without changing the selection still moves the seat back to the active
+    // slot. Skipping the re-base there animates that seat change and the pill
+    // flashes across the bar instead of staying under the finger.
+    // The released seat is the newly selected slot, or the active slot when the
+    // selection did not change. Using the pending geometry here would keep the
+    // pressed slot as the target and launch the pill across the bar.
+    const targetSlot = slots?.[selectionChanged ? nearest : activeIndex];
+    const targetLeft = targetSlot?.left ?? geometry.left;
+    const from = reduced ? 0 : baseLeft + (dragOffset ?? 0) - targetLeft;
+    // Nothing was displaced and the seat stayed put (a tap, or an end-clamped
+    // drag that kept the selection): skip the settle so the pill draws no
+    // settling state. A press that re-seated the pill on another slot still
+    // needs the instant seat swap above, so it always settles — that is what
+    // keeps the pill under the finger instead of sliding across the bar.
+    const seatMoved = !reduced && Math.abs(baseLeft - targetLeft) >= 0.5;
+    if (!seatMoved && Math.abs(from) < 0.5) {
       if (selectionChanged) {
         settleTimer.current = setTimeout(() => {
           settleTimer.current = null;
@@ -433,15 +454,6 @@ export function useSegmentPillDrag<T extends string>({
       }
       return;
     }
-    // Re-base the settle start against the new seat. The outer `left` snaps to
-    // the target slot in the same paint, so without this the stale drag offset
-    // would be added on top and the pill would jump away and slide back — the
-    // rebound seen at the last slot. `baseLeft + dragOffset` is the pill's
-    // current visual left; subtracting the target keeps it exactly in place.
-    const targetLeft = selectionChanged
-      ? (slots?.[nearest]?.left ?? geometry.left)
-      : geometry.left;
-    const from = baseLeft + dragOffset - targetLeft;
     // The inner shift animates from `from` to 0 with `--ease` (no overshoot).
     // A new interaction cancels the timer.
     setSettle({ from, run: false });
