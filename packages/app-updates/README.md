@@ -88,19 +88,19 @@ the `CACHE` constant in `sw.js` when the worker contract changes.
 
 ## API
 
-| Export                                                  | Description                                                                                                         |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `isSemanticVersion(value)`                              | True for `major.minor.patch`.                                                                                       |
-| `isNewerVersion(candidate, current)`                    | Numeric major/minor/patch comparison; unparsable values are never newer.                                            |
-| `parseDeployedBuild(html)`                              | Reads `app-version` and `app-build` from HTML; throws without a valid version.                                      |
-| `fetchDeployedBuild(options?)`                          | Fetches the page with `__version_check`; accepts `href`, `now`, and `fetchImpl`.                                    |
-| `updateNavigationUrl(href, now?)`                       | Root URL with the `__refresh` marker, hash preserved.                                                               |
-| `clearUpdateMarker(target?)`                            | Removes the marker from the address bar without a history entry.                                                    |
-| `registerServiceWorker(options?)`                       | `{ url?, enabled? }`; registers after load, failures are non-fatal.                                                 |
-| `requestServiceWorkerUpdate()`                          | Asks the registration to refetch the worker script.                                                                 |
-| `watchServiceWorkerUpdates(onReady, container?)`        | Calls back when a worker is waiting or newly installed; returns a cleanup.                                          |
-| `useAppUpdate(currentVersion, currentBuild?, options?)` | `{ updateReady, checking, latestVersion, checkFailed, update }`; options `enabled`, `checkIntervalMs`, `fetchImpl`. |
-| `DEFAULT_CHECK_INTERVAL_MS`                             | 15 minutes between background checks.                                                                               |
+| Export                                                  | Description                                                                                                                                                                  |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isSemanticVersion(value)`                              | True for `major.minor.patch`.                                                                                                                                                |
+| `isNewerVersion(candidate, current)`                    | Numeric major/minor/patch comparison; unparsable values are never newer.                                                                                                     |
+| `parseDeployedBuild(html)`                              | Reads `app-version` and `app-build` from HTML; throws without a valid version.                                                                                               |
+| `fetchDeployedBuild(options?)`                          | Fetches the page with `__version_check`; accepts `href`, `now`, `fetchImpl`, and `timeoutMs` (default 10 s, aborts a stalled request so the check fails instead of hanging). |
+| `updateNavigationUrl(href, now?)`                       | Root URL with the `__refresh` marker, hash preserved.                                                                                                                        |
+| `clearUpdateMarker(target?)`                            | Removes the marker from the address bar without a history entry.                                                                                                             |
+| `registerServiceWorker(options?)`                       | `{ url?, enabled? }`; registers after load, failures are non-fatal.                                                                                                          |
+| `requestServiceWorkerUpdate()`                          | Asks the registration to refetch the worker script.                                                                                                                          |
+| `watchServiceWorkerUpdates(onReady, container?)`        | Calls back when a worker is waiting or newly installed; returns a cleanup.                                                                                                   |
+| `useAppUpdate(currentVersion, currentBuild?, options?)` | `{ updateReady, checking, latestVersion, checkFailed, update }`; options `enabled`, `checkIntervalMs`, `fetchImpl`.                                                          |
+| `DEFAULT_CHECK_INTERVAL_MS`                             | 15 minutes between background checks.                                                                                                                                        |
 
 `react` is a peer dependency; the helpers and `sw.js` have no runtime dependencies.
 

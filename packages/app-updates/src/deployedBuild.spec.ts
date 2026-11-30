@@ -1,4 +1,4 @@
-import { describe, expect, rs, test } from '@rstest/core';
+import { afterEach, describe, expect, rs, test } from '@rstest/core';
 import {
   APP_BUILD_META,
   APP_VERSION_META,
@@ -8,6 +8,10 @@ import {
 } from './deployedBuild';
 
 const BUILD = '2026-11-28T16:03:00.000Z';
+
+afterEach(() => {
+  rs.unstubAllGlobals();
+});
 
 function page(version: string, build?: string): string {
   return `<html><head><meta name="${APP_VERSION_META}" content="${version}">${
@@ -76,5 +80,47 @@ describe('fetchDeployedBuild', () => {
 
   test('needs a page URL to check against', async () => {
     await expect(fetchDeployedBuild({ href: '' })).rejects.toThrow();
+  });
+});
+
+describe('fetchDeployedBuild timeout', () => {
+  test('aborts a stalled request so the check can fail', async () => {
+    const fetchMock = rs.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new Error('aborted')),
+          );
+        }),
+    );
+
+    const pending = fetchDeployedBuild({
+      href: 'https://app.test/',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      timeoutMs: 20,
+    });
+
+    await expect(pending).rejects.toThrow();
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init?.signal?.aborted).toBe(true);
+  });
+});
+
+describe('fetchDeployedBuild without AbortController', () => {
+  test('still resolves when the environment cannot abort', async () => {
+    rs.stubGlobal('AbortController', undefined);
+    const fetchMock = rs.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        new Response(page('0.8.3', BUILD), { status: 200 }),
+    );
+
+    await expect(
+      fetchDeployedBuild({
+        href: 'https://app.test/',
+        fetchImpl: fetchMock as unknown as typeof fetch,
+      }),
+    ).resolves.toEqual({ version: '0.8.3', build: BUILD });
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init?.signal).toBeUndefined();
   });
 });

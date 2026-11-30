@@ -55,6 +55,7 @@ import { DocumentPage } from './components/DocumentPage';
 import { WelcomePage } from './components/WelcomePage';
 import { acceptPrivacy, needsWelcome, type OnboardingRead } from './onboarding';
 import { runWhenIdle } from './idle';
+import { withTimeout } from './timeout';
 import { prefetchLazyViews } from './prefetch';
 
 const ObjectiveCard = lazy(() =>
@@ -195,9 +196,12 @@ export function App({ storage }: AppProps = {}) {
     setOnboarding({ status: 'none' });
     setOnboardingLoaded(false);
 
+    /** A cold IndexedDB open after the OS evicted storage can stall for
+     * minutes; give up after this long and offer the retry instead. */
+    const LOAD_TIMEOUT_MS = 12_000;
     const pending = storage ? Promise.resolve(storage) : getOkrStorage();
-    pending
-      .then(async (current) => {
+    withTimeout(
+      pending.then(async (current) => {
         const [loaded, view, onboardingState] = await Promise.all([
           current.load(),
           current.loadView(),
@@ -218,7 +222,10 @@ export function App({ storage }: AppProps = {}) {
           );
         }
         viewLoadedRef.current = true;
-      })
+      }),
+      LOAD_TIMEOUT_MS,
+      t('loadError.timeout'),
+    )
       .catch((error: unknown) => {
         if (!cancelled) {
           setLoadError(error instanceof Error ? error.message : String(error));

@@ -33,6 +33,9 @@ export function parseDeployedBuild(html: string): DeployedBuild {
   return { version, build };
 }
 
+/** Version checks give up after this long so a stalled network cannot hang them. */
+export const DEFAULT_VERSION_CHECK_TIMEOUT_MS = 10_000;
+
 export interface FetchDeployedBuildOptions {
   /** Page whose deployed markup should be read; defaults to the current URL. */
   href?: string;
@@ -40,6 +43,8 @@ export interface FetchDeployedBuildOptions {
   now?: number;
   /** Fetch implementation; defaults to the global one. */
   fetchImpl?: typeof fetch;
+  /** Abort the request after this many ms; defaults to 10 s. */
+  timeoutMs?: number;
 }
 
 /**
@@ -50,13 +55,30 @@ export async function fetchDeployedBuild({
   href,
   now = Date.now(),
   fetchImpl = globalThis.fetch,
+  timeoutMs = DEFAULT_VERSION_CHECK_TIMEOUT_MS,
 }: FetchDeployedBuildOptions = {}): Promise<DeployedBuild> {
   const base = href ?? globalThis.location?.href;
   if (!base) throw new Error('Version check needs a page URL');
   const url = new URL(base);
   url.hash = '';
   url.searchParams.set(VERSION_CHECK_PARAM, String(now));
-  const response = await fetchImpl(url, { cache: 'no-store' });
-  if (!response.ok) throw new Error('Version check failed');
-  return parseDeployedBuild(await response.text());
+
+  // A background launch check must not sit on "Checking…" for minutes when the
+  // network is stalled (a common cold-start state on mobile). Abort it and let
+  // the caller report a failed check; the next poll tries again.
+  const controller =
+    typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => controller.abort(), Math.max(0, timeoutMs))
+    : null;
+  try {
+    const response = await fetchImpl(url, {
+      cache: 'no-store',
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    if (!response.ok) throw new Error('Version check failed');
+    return parseDeployedBuild(await response.text());
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
 }

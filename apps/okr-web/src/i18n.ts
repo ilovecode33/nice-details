@@ -87,6 +87,8 @@ const en: Record<string, string> = {
   loading: 'Loading your objectives',
   'loadError.title': "Couldn't open your OKR database",
   'loadError.retry': 'Try again',
+  'loadError.timeout':
+    'The database took too long to open. Close other tabs of this app, then try again.',
   saveError: 'Changes are not being saved: {error}',
 
   'confirm.deleteObjective.title': 'Delete objective?',
@@ -329,6 +331,7 @@ const zhTW: Record<string, string> = {
   loading: '正在載入你的目標',
   'loadError.title': '無法開啟 OKR 資料庫',
   'loadError.retry': '再試一次',
+  'loadError.timeout': '資料庫開啟太久沒有回應。請關閉此 App 的其他分頁後再試一次。',
   saveError: '變更尚未儲存：{error}',
 
   'confirm.deleteObjective.title': '刪除目標？',
@@ -570,6 +573,8 @@ const de: Record<string, string> = {
   loading: 'Ziele werden geladen',
   'loadError.title': 'OKR-Datenbank konnte nicht geöffnet werden',
   'loadError.retry': 'Erneut versuchen',
+  'loadError.timeout':
+    'Die Datenbank hat zu lange zum Öffnen gebraucht. Schließe andere Tabs dieser App und versuche es erneut.',
   saveError: 'Änderungen werden nicht gespeichert: {error}',
 
   'confirm.deleteObjective.title': 'Ziel löschen?',
