@@ -287,17 +287,21 @@ section.settingsCard {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-  min-height: var(--touch);
-  padding-block: var(--space-1);
+  /* Vertical rhythm around the hairline: even padding keeps the line halfway
+     between two rows, and the block gap stays larger than the inline one. */
+  gap: var(--space-3) var(--space-4);
+  min-height: calc(var(--touch) + var(--space-2));
+  padding-block: var(--space-2);
   min-width: 0;
 }
 
 .settingsList > .settingsRow:first-child {
+  min-height: var(--touch);
   padding-top: 0;
 }
 
 .settingsList > .settingsRow:last-child {
+  min-height: var(--touch);
   padding-bottom: 0;
 }
 
@@ -327,13 +331,16 @@ section.settingsCard {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .settingsRow > [class*='ui-btn'] {
   flex: 0 0 auto;
   margin-left: auto;
+  /* Cancel the button's own inline padding so its label lines up with the
+     numbers and selects in the rows above instead of floating inset. */
+  margin-inline-end: calc(-1 * var(--space-4));
 }
 
 .settingsHint {
@@ -343,6 +350,12 @@ section.settingsCard {
   line-height: 1.45;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.settingsList > .settingsHint {
+  /* The note belongs to the row above it, so it carries no divider of its own. */
+  border-top: 0;
+  padding-block: 0 var(--space-2);
 }
 
 .version {
