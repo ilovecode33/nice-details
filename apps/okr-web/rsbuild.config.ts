@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
 import { SURFACES } from '@ilovecode33/ui-tokens';
+import { themeBootstrapScript } from '@ilovecode33/ui/theme';
 import { resolveAppVersion } from '../../scripts/resolve-app-version';
 
 const require = createRequire(import.meta.url);
@@ -10,19 +11,6 @@ const serviceWorker = require.resolve('@ilovecode33/app-updates/sw.js');
 const syncUrl = process.env.PUBLIC_SYNC_URL;
 const buildTime = new Date().toISOString();
 const version = resolveAppVersion(new URL('./package.json', import.meta.url));
-
-// Runs before first paint so a standalone window opens with the saved theme's
-// background instead of a white status bar. The colors come from the tokens.
-const themeChromeScript = `(function(){try{
-  var saved=localStorage.getItem('gallery.theme')||'system';
-  var dark=saved==='dark'||(saved!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-  var bg=dark?${JSON.stringify(SURFACES.dark.bg)}:${JSON.stringify(SURFACES.light.bg)};
-  var meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',bg);
-  var status=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-  if(status)status.setAttribute('content',dark?'black-translucent':'default');
-  document.documentElement.style.backgroundColor=bg;
-}catch(e){}})();`;
 
 export default defineConfig({
   plugins: [pluginReact()],
@@ -68,7 +56,7 @@ export default defineConfig({
       },
       {
         tag: 'script',
-        children: themeChromeScript,
+        children: themeBootstrapScript(),
         head: true,
       },
     ],

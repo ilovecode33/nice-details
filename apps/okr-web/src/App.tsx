@@ -14,6 +14,7 @@ import {
   TextInput,
   ThemeSwitcher,
   Toast,
+  useThemeChrome,
   useToast,
 } from '@ilovecode33/ui';
 import {
@@ -74,7 +75,6 @@ const SyncPanel = lazy(() =>
 import { LOCALES, LOCALE_NAMES, useOkrI18n } from './i18n';
 import { formatBuildTime } from './buildInfo';
 import { useInstallPrompt } from './useInstallPrompt';
-import { useThemeChrome } from './useThemeChrome';
 import { getOkrStorage, type OkrStorage, type StoredSyncRoom } from './storage';
 import styles from './App.module.css';
 

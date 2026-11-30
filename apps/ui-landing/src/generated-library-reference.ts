@@ -4006,6 +4006,15 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "example": "function ThemeStatus() {\n  const { resolved, setTheme } = useTheme();\n  return <button onClick={() => setTheme('system')}>Theme: {resolved}</button>;\n}"
   },
   {
+    "name": "useThemeChrome",
+    "kind": "hook",
+    "description": "Keeps the page background and the browser chrome (status bar, browser UI) in\nsync with the resolved theme. The inline `themeBootstrapScript` handles the\nfirst paint; this covers every later switch.",
+    "returnType": "void",
+    "parameters": [],
+    "props": [],
+    "example": ""
+  },
+  {
     "name": "useToast",
     "kind": "hook",
     "description": "Single-slot toast host: owns the countdown and drives `Toast` through its\nenter and leave animation. The lifecycle lives in `toastMachine`\n(`@ilovecode33/ui-core`); this hook only interprets it. The message is the\ntoast's identity, `toast.id` is its React identity, and `toast.count` is the\nnumber of identical requests it stands for.",

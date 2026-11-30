@@ -1,4 +1,12 @@
-export { useTheme, DEFAULT_THEME, ThemeSchema } from './useTheme';
+export {
+  useTheme,
+  DEFAULT_THEME,
+  ThemeSchema,
+  STORAGE_KEY,
+  systemPrefersDark,
+  readSaved,
+} from './useTheme';
+export { useThemeChrome } from './useThemeChrome';
 export { useAccent, AccentSchema } from './useAccent';
 export { useLocale, StoredLocaleSchema } from './useLocale';
 export { useDeform } from './useDeform';

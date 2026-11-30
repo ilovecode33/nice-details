@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { createContext, useContext } from 'react';
 import type { Theme, ThemeValue } from '@ilovecode33/ui-types';
+import { THEME_STORAGE_KEY } from '../theme';
 
 export const ThemeSchema = z.enum(['system', 'light', 'dark']) satisfies z.ZodType<Theme>;
 
 export const DEFAULT_THEME: z.infer<typeof ThemeSchema> = 'system';
 
-export const STORAGE_KEY = 'gallery.theme';
+export const STORAGE_KEY = THEME_STORAGE_KEY;
 
 export const ThemeContext = createContext<ThemeValue | null>(null);
 

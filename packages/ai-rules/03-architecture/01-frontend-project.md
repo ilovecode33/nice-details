@@ -72,9 +72,24 @@ Component.spec.tsx
 - Use the same pattern for other apps by replacing the workspace name. Run `bun run dev` only when
   starting every app is intended.
 
-## 4. Checklist
+## 4. Theme before the first paint
+
+A dark page must never paint the light base while React mounts. Every app applies the saved theme in
+an inline `<head>` script **before any stylesheet renders**, and keeps the browser chrome in sync at
+runtime — both from the shared helpers, never a per-app copy:
+
+- Inject `themeBootstrapScript()` from `@ilovecode33/ui/theme` as the first head script
+  (`html.tags: [{ tag: 'script', children: themeBootstrapScript(), head: true }]`). It sets
+  `data-theme`, the page background, `theme-color`, and the iOS standalone status-bar style.
+- Call `useThemeChrome()` in the app shell so later theme switches repaint the same chrome.
+- Set `data-theme` **before** the stylesheet loads; an inline `backgroundColor` alone does not help,
+  because the `body` background from the tokens then overrides it with the light palette.
+
+## 5. Checklist
 
 - [ ] No app-level global CSS; the entry imports only the shared design system.
+- [ ] The saved theme is applied by `themeBootstrapScript()` before the first paint, and
+      `useThemeChrome()` keeps the browser chrome in sync afterwards.
 - [ ] Every styled component imports its own `Name.module.css`.
 - [ ] `Name.tsx`, `Name.module.css`, and `Name.spec.tsx` share one base name and one directory.
 - [ ] No component imports another component's module.
