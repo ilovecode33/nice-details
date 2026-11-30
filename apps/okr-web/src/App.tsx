@@ -753,7 +753,9 @@ export function App({ storage }: AppProps = {}) {
                   </div>
                 ) : (
                   <div className={styles.settingsList}>
-                    <div className={styles.settingsRow}>
+                    <div
+                      className={`${styles.settingsRow} ${styles.settingsRowWideAction}`}
+                    >
                       <span className={styles.settingsDoc}>
                         <span className={styles.installHint}>{t('install.hint')}</span>
                         {!install.canPrompt && (

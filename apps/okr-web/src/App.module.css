@@ -327,6 +327,31 @@ section.settingsCard {
   max-width: 100%;
 }
 
+/* A wide primary action (Add to Home Screen) stacks under its copy on a phone,
+   so the text is never squeezed into a narrow column, and sits on the right from
+   the tablet layout up. */
+.settingsRowWideAction {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.settingsRow.settingsRowWideAction > [class*='ui-btn'] {
+  margin-left: 0;
+}
+
+@media (min-width: 768px) {
+  .settingsRowWideAction {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .settingsRow.settingsRowWideAction > [class*='ui-btn'] {
+    margin-left: auto;
+  }
+}
+
 .settingsDoc {
   display: flex;
   flex: 1 1 0;
@@ -338,8 +363,12 @@ section.settingsCard {
 .settingsRow > [class*='ui-btn'] {
   flex: 0 0 auto;
   margin-left: auto;
-  /* Cancel the button's own inline padding so its label lines up with the
-     numbers and selects in the rows above instead of floating inset. */
+}
+
+/* Text-only row actions line their label up with the numbers and selects in the
+   rows above. Filled buttons keep their own inset so they never touch the card
+   edge. */
+.settingsRow > [class*='ui-btn--plain'] {
   margin-inline-end: calc(-1 * var(--space-4));
 }
 
