@@ -134,5 +134,46 @@ test.describe('Reference navigation & feedback', () => {
 
     await dockBar.getByRole('button', { name: 'Collapse dock' }).click();
     await expect(dockBar.getByRole('button', { name: 'Expand dock' })).toBeVisible();
+    await dockBar.getByRole('button', { name: 'Expand dock' }).click();
+    // Let the collapse/expand morph settle before measuring slots again.
+    await page.waitForTimeout(400);
+
+    // A press anywhere on the bar grabs the pill at the finger first, so a drag
+    // can start on another item instead of only on the active pill.
+    const dockButtons = dockBar.locator('[data-ui="dock"] button');
+    const firstItem = await dockButtons.first().boundingBox();
+    const lastItem = await dockButtons.last().boundingBox();
+    expect(firstItem).not.toBeNull();
+    expect(lastItem).not.toBeNull();
+    const grabY = lastItem!.y + lastItem!.height - 6;
+    await page.mouse.move(lastItem!.x + lastItem!.width / 2, grabY);
+    await page.mouse.down();
+    await page.mouse.move(firstItem!.x + firstItem!.width / 2, grabY, { steps: 10 });
+    await page.mouse.up();
+    await expect(dockButtons.first()).toHaveAttribute('data-active', 'true');
+    await expect.poll(surfaceTransform).toBe('none');
+
+    // Vertical drags deform the bar too, exactly like the sync chip's
+    // `Deformable` (rubber-band on y, paired x squash).
+    const activeItem = await dockButtons.first().boundingBox();
+    expect(activeItem).not.toBeNull();
+    await page.mouse.move(
+      activeItem!.x + activeItem!.width / 2,
+      activeItem!.y + activeItem!.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      activeItem!.x + activeItem!.width / 2,
+      activeItem!.y - 40,
+      { steps: 6 },
+    );
+    const vertical = await dockBar.evaluate((el) => {
+      const matrix = new DOMMatrix(getComputedStyle(el).transform);
+      return { y: Math.abs(matrix.f), scaleY: matrix.d };
+    });
+    expect(vertical.y).toBeGreaterThan(0.05);
+    expect(vertical.scaleY).toBeGreaterThan(1.001);
+    await page.mouse.up();
+    await expect.poll(surfaceTransform).toBe('none');
   });
 });

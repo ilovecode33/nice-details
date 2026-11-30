@@ -269,7 +269,73 @@ describe('DockNavigation', () => {
     }
   });
 
-  test('deforms from a press on the bar itself without starting a pill drag', () => {
+  test('grabs the pill from a press anywhere on the bar and keeps dragging', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 180, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      const selections: string[] = [];
+      render(
+        <DockNavigation
+          items={[
+            { id: 'one', label: 'One' },
+            { id: 'two', label: 'Two' },
+            { id: 'three', label: 'Three' },
+          ]}
+          activeId="one"
+          onSelect={(id) => selections.push(id)}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      if (!dock) throw new Error('dock missing');
+      const thumb = document.querySelector<HTMLElement>('[data-ui="dock__thumb"]');
+      if (!thumb) throw new Error('pill missing');
+      expect(thumb.style.left).toBe('0px');
+
+      // Press the bar itself over the third slot: the pill jumps under the
+      // finger (still on the first item in ARIA until release).
+      fireEvent.pointerDown(dock, {
+        pointerId: 3,
+        pointerType: 'touch',
+        clientX: 130,
+        clientY: 20,
+      });
+      expect(thumb.style.left).toBe('120px');
+      expect(thumb.style.transition).toBe('none');
+      expect(
+        screen.getByRole('button', { name: 'One' }).getAttribute('aria-current'),
+      ).toBe('location');
+
+      // Continue the same gesture across the bar and release on the last slot.
+      fireEvent.pointerMove(dock, {
+        pointerId: 3,
+        pointerType: 'touch',
+        clientX: 175,
+        clientY: 20,
+      });
+      fireEvent.pointerUp(dock, {
+        pointerId: 3,
+        pointerType: 'touch',
+        clientX: 175,
+        clientY: 20,
+      });
+
+      expect(selections).toEqual(['three']);
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
+  test('a tap on the bar selects the slot under the finger', () => {
     const original = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = function () {
       if (this instanceof HTMLElement && this.dataset.index !== undefined) {
@@ -298,37 +364,143 @@ describe('DockNavigation', () => {
       );
       const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
       if (!dock) throw new Error('dock missing');
-      const surface = dock
-        .closest<HTMLElement>('[data-ui="floating-bar"]')
-        ?.querySelector<HTMLElement>('[class*="ui-floating__surface"]');
-      if (!surface) throw new Error('floating surface missing');
 
-      // Press the bar's own surface, not an item: it still deforms.
       fireEvent.pointerDown(dock, {
-        pointerId: 5,
+        pointerId: 4,
+        pointerType: 'touch',
+        clientX: 100,
+        clientY: 20,
+      });
+      fireEvent.pointerUp(dock, {
+        pointerId: 4,
+        pointerType: 'touch',
+        clientX: 100,
+        clientY: 20,
+      });
+
+      expect(selected).toBe('two');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
+  test('keeps the pill under the finger when a grab-anywhere drag keeps the selection', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 120, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      const selections: string[] = [];
+      render(
+        <DockNavigation
+          items={[
+            { id: 'one', label: 'One' },
+            { id: 'two', label: 'Two' },
+          ]}
+          activeId="one"
+          onSelect={(id) => selections.push(id)}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      const thumb = document.querySelector<HTMLElement>('[data-ui="dock__thumb"]');
+      const shift = document.querySelector<HTMLElement>('[data-ui="dock__thumb-shift"]');
+      if (!dock || !thumb || !shift) throw new Error('dock parts missing');
+
+      // Press the non-active item: the pill jumps under the finger.
+      fireEvent.pointerDown(dock, {
+        pointerId: 11,
+        pointerType: 'touch',
+        clientX: 90,
+        clientY: 20,
+      });
+      expect(thumb.style.left).toBe('60px');
+
+      // Drag back to the active slot and release without changing the selection.
+      fireEvent.pointerMove(dock, {
+        pointerId: 11,
         pointerType: 'touch',
         clientX: 10,
         clientY: 20,
       });
-      fireEvent.pointerMove(dock, {
-        pointerId: 5,
+      fireEvent.pointerUp(dock, {
+        pointerId: 11,
         pointerType: 'touch',
-        clientX: 60,
+        clientX: 10,
         clientY: 20,
       });
-      expect(surface.style.transform).toContain('translate3d');
-      expect(
-        document.querySelector<HTMLElement>('[data-ui="dock__thumb-shift"]')?.style
-          .transform,
-      ).toBe('translate3d(0px, 0, 0)');
+
+      expect(selections).toEqual([]);
+      expect(thumb.style.left).toBe('0px');
+      // No slide: the seat snaps and the offset is already zero, so the pill
+      // stays under the finger instead of flying across the bar.
+      expect(thumb.style.transition).toBe('none');
+      expect(shift.style.transform).toBe('translate3d(0px, 0, 0)');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
+  test('deforms on the vertical axis too, like a Deformable surface', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 120, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      render(
+        <DockNavigation
+          items={[
+            { id: 'one', label: 'One' },
+            { id: 'two', label: 'Two' },
+          ]}
+          activeId="one"
+          onSelect={() => {}}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      const surface = dock
+        ?.closest<HTMLElement>('[data-ui="floating-bar"]')
+        ?.querySelector<HTMLElement>('[class*="ui-floating__surface"]');
+      if (!dock || !surface) throw new Error('dock surface missing');
+
+      fireEvent.pointerDown(dock, {
+        pointerId: 21,
+        pointerType: 'touch',
+        clientX: 30,
+        clientY: 20,
+      });
+      fireEvent.pointerMove(dock, {
+        pointerId: 21,
+        pointerType: 'touch',
+        clientX: 30,
+        clientY: -20,
+      });
+
+      // Same rubber-band on y as on x: the bar leans up, it does not ignore it.
+      expect(surface.style.transform).toMatch(/translate3d\(0px, -0\./);
+      expect(surface.style.transform).toContain('scale(');
 
       fireEvent.pointerUp(dock, {
-        pointerId: 5,
+        pointerId: 21,
         pointerType: 'touch',
-        clientX: 60,
-        clientY: 20,
+        clientX: 30,
+        clientY: -20,
       });
-      expect(selected).toBe('');
       expect(surface.style.transform).toBe('');
     } finally {
       Element.prototype.getBoundingClientRect = original;

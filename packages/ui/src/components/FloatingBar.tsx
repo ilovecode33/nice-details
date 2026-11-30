@@ -1,7 +1,11 @@
 import glassSurfaceClasses from './GlassSurface.module.css';
 import styles from './FloatingBar.module.css';
 import { floatingReducer, floatingSemantics } from '@ilovecode33/ui-core';
-import type { FloatingState } from '@ilovecode33/ui-types';
+import type {
+  DeformAxis,
+  FloatingState,
+  GestureSnapshot,
+} from '@ilovecode33/ui-types';
 import { useReducer, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PressGlow } from './PressGlow';
@@ -11,8 +15,10 @@ import { useDeform } from '../hooks/useDeform';
  * Floating glass surface hosting top/bottom/leading chrome above content (the
  * host reserves scroll space). Optional toggle controls collapse: controlled
  * when `collapsed` is passed, otherwise internal, with `onCollapsedChange`
- * always notified. Deformation is on by default and reduced-motion aware;
- * `collapseLabel`/`expandLabel` default to English, `label` is caller-supplied.
+ * always notified. Deformation is on by default and reduced-motion aware; an
+ * owner that also needs the same gesture can subscribe with `onGesture` and pick
+ * its own `axis`/`touchAction`. `collapseLabel`/`expandLabel` default to English,
+ * `label` is caller-supplied.
  */
 
 export function FloatingBar({
@@ -25,8 +31,9 @@ export function FloatingBar({
   collapseLabel = 'Collapse',
   expandLabel = 'Expand',
   deform = true,
-  surfaceStyle,
-  glowPulse,
+  axis,
+  touchAction,
+  onGesture,
   children,
 }: {
   position?: 'top' | 'bottom' | 'leading';
@@ -38,13 +45,15 @@ export function FloatingBar({
   collapseLabel?: string;
   expandLabel?: string;
   deform?: boolean;
-  /** Overrides the generated deform style on the surface (external gesture owner). */
-  surfaceStyle?: CSSProperties;
-  /** Renders the press bloom from a gesture owned elsewhere. */
-  glowPulse?: number;
+  /** Deform axis; defaults to both. Bars that slide horizontally use `x`. */
+  axis?: DeformAxis;
+  /** Overrides the axis-derived touch action, e.g. `pan-y` for a horizontal bar. */
+  touchAction?: CSSProperties['touchAction'];
+  /** Receives each gesture snapshot so another surface can share this gesture. */
+  onGesture?: (snapshot: GestureSnapshot) => void;
   children: ReactNode;
 }) {
-  const motion = useDeform({ enabled: deform });
+  const motion = useDeform({ enabled: deform, axis, touchAction, onGesture });
   const [state, dispatch] = useReducer(floatingReducer, {
     collapsed: false,
     hidden: false,
@@ -70,12 +79,10 @@ export function FloatingBar({
         className={[glassSurfaceClasses['ui-glass'], styles['ui-floating__surface'], styles[current.collapsed ? 'is-collapsed' : ''] || ''].filter(Boolean).join(' ')}
         role={semantics.role}
         aria-label={semantics.label}
-        style={{ ...motion.style, ...surfaceStyle }}
+        style={motion.style}
         {...(deform ? motion.handlers : {})}
       >
-        {(deform || glowPulse !== undefined) && (
-          <PressGlow pulse={deform ? motion.pulse : (glowPulse ?? 0)} />
-        )}
+        {deform && <PressGlow pulse={motion.pulse} />}
         <div className={styles['ui-floating__content']}>{children}</div>
         {collapsible && (
           <button
@@ -83,6 +90,9 @@ export function FloatingBar({
             className={styles['ui-floating__toggle']}
             aria-expanded={semantics.expanded}
             aria-label={current.collapsed ? expandLabel : collapseLabel}
+            // The toggle is a control, not part of the drag surface: letting the
+            // press reach the surface would start a drag and swallow the click.
+            onPointerDown={(event) => event.stopPropagation()}
             onClick={toggle}
           >
             {current.collapsed ? <ChevronUp /> : <ChevronDown />}
