@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.10.8
+
+### Patch Changes
+
+- 20d5011: Grab the dock's pill from anywhere. A press anywhere on the floating navigation bar now
+  positions the pill at the nearest slot under the finger before the same gesture continues as a
+  drag, so moving the selection no longer needs a click first or a drag that starts on the active
+  pill.
+
+  `useSegmentPillDrag` gains `gestureOwner: 'internal' | 'external'` (default `internal`, so
+  `Segmented` keeps its pill-only drag) and exposes `gesture.start/move/end`. `FloatingBar` accepts
+  `axis`, `touchAction`, and `onGesture`, so the bar owns the single gesture while the pill rides
+  it. The collapse toggle stops its press from reaching the drag surface, and `GestureSnapshot` now
+  reports `pointerType` and `cancelled`.
+
+- Updated dependencies [20d5011]
+  - @ilovecode33/ui@0.11.0
+  - @ilovecode33/ui-tokens@0.11.0
+  - @ilovecode33/ui-types@0.11.0
+
 ## 0.10.7
 
 ### Patch Changes
