@@ -263,14 +263,6 @@ section.settingsCard {
   min-width: 0;
 }
 
-.settingsFields {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
 .settingsSubpage {
   display: flex;
   flex-direction: column;
@@ -278,12 +270,35 @@ section.settingsCard {
   min-width: 0;
 }
 
-.settingsRow {
+/* Compact rows: one hairline-separated list per card, label on the left and the
+   control on the right, instead of a field stack per setting. */
+.settingsList {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
   min-width: 0;
+}
+
+.settingsList > * + * {
+  border-top: 1px solid var(--border);
+}
+
+.settingsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  min-height: var(--touch);
+  padding-block: var(--space-1);
+  min-width: 0;
+}
+
+.settingsList > .settingsRow:first-child {
+  padding-top: 0;
+}
+
+.settingsList > .settingsRow:last-child {
+  padding-bottom: 0;
 }
 
 .settingsLabel {
@@ -292,12 +307,47 @@ section.settingsCard {
   font-weight: 600;
 }
 
+.settingsControl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
 .settingsSelect {
-  width: 100%;
+  width: auto;
+  min-width: 140px;
+  max-width: 100%;
+}
+
+.settingsDoc {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settingsRow > [class*='ui-btn'] {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.settingsHint {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .version {
   color: var(--text-dim);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -305,13 +355,6 @@ section.settingsCard {
   .focusList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-.installBody {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
 }
 
 .installHint {

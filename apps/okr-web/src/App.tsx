@@ -663,103 +663,121 @@ export function App({ storage }: AppProps = {}) {
               {settingsView === 'home' ? (
                 <>
               <Card className={styles.settingsCard} title={t('settings.profile')}>
-                <div className={styles.settingsFields}>
+                <div className={styles.settingsList}>
                   <div className={styles.settingsRow}>
                     <span className={styles.settingsLabel}>
                       {t('settings.userName')}
                     </span>
-                    <TextInput
-                      className={styles.settingsSelect}
-                      aria-label={t('settings.userName')}
-                      value={nameDraft}
-                      maxLength={40}
-                      placeholder={t('settings.userNamePlaceholder')}
-                      onChange={(event) => setNameDraft(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') saveUserName();
-                      }}
-                    />
-                    <Button
-                      variant="secondary"
-                      onClick={saveUserName}
-                      disabled={nameDraft.trim() === sharedName}
-                    >
-                      {t('common.save')}
-                    </Button>
-                    <span className={styles.installHint}>
-                      {t('settings.userNameHint')}
-                    </span>
+                    <div className={styles.settingsControl}>
+                      <TextInput
+                        className={styles.settingsSelect}
+                        aria-label={t('settings.userName')}
+                        value={nameDraft}
+                        maxLength={40}
+                        placeholder={t('settings.userNamePlaceholder')}
+                        onChange={(event) => setNameDraft(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') saveUserName();
+                        }}
+                      />
+                      <Button
+                        variant="secondary"
+                        onClick={saveUserName}
+                        disabled={nameDraft.trim() === sharedName}
+                      >
+                        {t('common.save')}
+                      </Button>
+                    </div>
                   </div>
+                  <p className={styles.settingsHint}>{t('settings.userNameHint')}</p>
                 </div>
               </Card>
 
-              <Card className={styles.settingsCard} title={t('theme.group')}>
-                <div className={styles.settingsFields}>
-                  <ThemeSwitcher
-                    labels={{
-                      group: t('theme.group'),
-                      system: t('theme.system'),
-                      light: t('theme.light'),
-                      dark: t('theme.dark'),
-                    }}
-                  />
+              <Card className={styles.settingsCard} title={t('settings.preferences')}>
+                <div className={styles.settingsList}>
+                  <div className={styles.settingsRow}>
+                    <span className={styles.settingsLabel}>{t('theme.group')}</span>
+                    <div className={styles.settingsControl}>
+                      <ThemeSwitcher
+                        labels={{
+                          group: t('theme.group'),
+                          system: t('theme.system'),
+                          light: t('theme.light'),
+                          dark: t('theme.dark'),
+                        }}
+                      />
+                    </div>
+                  </div>
                   <div className={styles.settingsRow}>
                     <span className={styles.settingsLabel}>{t('accent.group')}</span>
-                    <AccentSwitcher
-                      labels={{
-                        group: t('accent.group'),
-                        warmth: t('accent.warmth'),
-                        serenity: t('accent.serenity'),
-                        growth: t('accent.growth'),
-                        gentle: t('accent.gentle'),
-                        vitality: t('accent.vitality'),
-                      }}
-                    />
+                    <div className={styles.settingsControl}>
+                      <AccentSwitcher
+                        labels={{
+                          group: t('accent.group'),
+                          warmth: t('accent.warmth'),
+                          serenity: t('accent.serenity'),
+                          growth: t('accent.growth'),
+                          gentle: t('accent.gentle'),
+                          vitality: t('accent.vitality'),
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div className={styles.settingsRow}>
+                    <span className={styles.settingsLabel}>{t('app.language')}</span>
+                    <div className={styles.settingsControl}>
+                      <Select
+                        className={styles.settingsSelect}
+                        aria-label={t('app.language')}
+                        value={locale}
+                        options={LOCALES.map((value) => ({
+                          value,
+                          label: LOCALE_NAMES[value],
+                        }))}
+                        onChange={(event) => setLocale(event.target.value)}
+                      />
+                    </div>
                   </div>
                 </div>
-              </Card>
-
-              <Card className={styles.settingsCard} title={t('app.language')}>
-                <Select
-                  className={styles.settingsSelect}
-                  aria-label={t('app.language')}
-                  value={locale}
-                  options={LOCALES.map((value) => ({
-                    value,
-                    label: LOCALE_NAMES[value],
-                  }))}
-                  onChange={(event) => setLocale(event.target.value)}
-                />
               </Card>
 
               <Card className={styles.settingsCard} title={t('install.title')}>
                 {install.installed ? (
-                  <p className={styles.installState}>
-                    <Check size={16} aria-hidden="true" />
-                    {t('install.installed')}
-                  </p>
-                ) : (
-                  <div className={styles.installBody}>
-                    <p className={styles.installHint}>{t('install.hint')}</p>
-                    {install.canPrompt ? (
-                      <Button
-                        variant="primary"
-                        icon={<MonitorDown />}
-                        onClick={() => void install.prompt()}
-                      >
-                        {t('install.action')}
-                      </Button>
-                    ) : (
-                      <p className={styles.installHint}>
-                        {install.ios ? t('install.ios') : t('install.manual')}
+                  <div className={styles.settingsList}>
+                    <div className={styles.settingsRow}>
+                      <p className={styles.installState}>
+                        <Check size={16} aria-hidden="true" />
+                        {t('install.installed')}
                       </p>
-                    )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className={styles.settingsList}>
+                    <div className={styles.settingsRow}>
+                      <span className={styles.settingsDoc}>
+                        <span className={styles.installHint}>{t('install.hint')}</span>
+                        {!install.canPrompt && (
+                          <span className={styles.settingsHint}>
+                            {install.ios ? t('install.ios') : t('install.manual')}
+                          </span>
+                        )}
+                      </span>
+                      {install.canPrompt && (
+                        <Button
+                          variant="primary"
+                          icon={<MonitorDown />}
+                          onClick={() => void install.prompt()}
+                        >
+                          {t('install.action')}
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 )}
               </Card>
 
               <Card className={styles.settingsCard} title={t('settings.about')}>
-                <div className={styles.settingsFields}>
+                <div className={styles.settingsList}>
                   <div className={styles.settingsRow}>
                     <span className={styles.settingsLabel}>
                       {t('settings.version')}
@@ -813,30 +831,47 @@ export function App({ storage }: AppProps = {}) {
                 </div>
               </Card>
 
-              <Card className={styles.settingsCard} title={t('settings.privacyTitle')}>
-                <div className={styles.settingsFields}>
-                  <span className={styles.installHint}>{t('settings.privacyHint')}</span>
-                  <Button variant="secondary" onClick={() => setSettingsView('privacy')}>
-                    {t('settings.viewPrivacy')}
-                  </Button>
-                </div>
-              </Card>
-
-              <Card className={styles.settingsCard} title={t('settings.helpTitle')}>
-                <div className={styles.settingsFields}>
-                  <span className={styles.installHint}>{t('settings.helpHint')}</span>
-                  <Button variant="secondary" onClick={() => setSettingsView('help')}>
-                    {t('settings.viewHelp')}
-                  </Button>
-                </div>
-              </Card>
-
-              <Card className={styles.settingsCard} title={t('settings.openSourceTitle')}>
-                <div className={styles.settingsFields}>
-                  <span className={styles.installHint}>{t('settings.openSourceHint')}</span>
-                  <Button variant="secondary" onClick={() => setSettingsView('openSource')}>
-                    {t('settings.viewOpenSource')}
-                  </Button>
+              <Card className={styles.settingsCard} title={t('settings.documents')}>
+                <div className={styles.settingsList}>
+                  <div className={styles.settingsRow}>
+                    <span className={styles.settingsDoc}>
+                      <span className={styles.settingsLabel}>
+                        {t('settings.privacyTitle')}
+                      </span>
+                    </span>
+                    <Button
+                      variant="plain"
+                      onClick={() => setSettingsView('privacy')}
+                    >
+                      {t('settings.viewPrivacy')}
+                    </Button>
+                  </div>
+                  <div className={styles.settingsRow}>
+                    <span className={styles.settingsDoc}>
+                      <span className={styles.settingsLabel}>
+                        {t('settings.helpTitle')}
+                      </span>
+                    </span>
+                    <Button
+                      variant="plain"
+                      onClick={() => setSettingsView('help')}
+                    >
+                      {t('settings.viewHelp')}
+                    </Button>
+                  </div>
+                  <div className={styles.settingsRow}>
+                    <span className={styles.settingsDoc}>
+                      <span className={styles.settingsLabel}>
+                        {t('settings.openSourceTitle')}
+                      </span>
+                    </span>
+                    <Button
+                      variant="plain"
+                      onClick={() => setSettingsView('openSource')}
+                    >
+                      {t('settings.viewOpenSource')}
+                    </Button>
+                  </div>
                 </div>
               </Card>
                 </>
