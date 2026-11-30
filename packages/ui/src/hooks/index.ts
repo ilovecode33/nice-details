@@ -7,7 +7,11 @@ export {
   readSaved,
 } from './useTheme';
 export { useThemeChrome } from './useThemeChrome';
-export { useAccent, AccentSchema } from './useAccent';
+export {
+  useAccent,
+  AccentSchema,
+  STORAGE_KEY as ACCENT_STORAGE_KEY,
+} from './useAccent';
 export { useLocale, StoredLocaleSchema } from './useLocale';
 export { useDeform } from './useDeform';
 export {

@@ -42,6 +42,12 @@ const en: Record<string, string> = {
   'settings.profile': 'Profile',
   'settings.preferences': 'Preferences',
   'settings.documents': 'Documents',
+  'settings.backup': 'Backup',
+  'settings.backupHint':
+    'Downloads a zip of everything stored on this device: objectives, preferences, the sync room (including its key), and the consent record. Keep the file private.',
+  'settings.exportBackup': 'Export backup',
+  'backup.done': 'Backup downloaded',
+  'backup.failed': "Couldn't create the backup.",
   'settings.userName': 'Your name',
   'settings.userNamePlaceholder': 'Alex',
   'settings.userNameHint':
@@ -288,6 +294,12 @@ const zhTW: Record<string, string> = {
   'settings.profile': '個人檔案',
   'settings.preferences': '偏好設定',
   'settings.documents': '文件',
+  'settings.backup': '備份',
+  'settings.backupHint':
+    '下載一個 zip，內含此裝置儲存的所有資料：目標、偏好設定、同步房間（含金鑰）與同意紀錄。請妥善保管此檔案。',
+  'settings.exportBackup': '匯出備份',
+  'backup.done': '備份已下載',
+  'backup.failed': '無法建立備份。',
   'settings.userName': '你的名字',
   'settings.userNamePlaceholder': '小明',
   'settings.userNameHint': '顯示在標題上，並與同一個房間的裝置共享。',
@@ -525,6 +537,12 @@ const de: Record<string, string> = {
   'settings.profile': 'Profil',
   'settings.preferences': 'Präferenzen',
   'settings.documents': 'Dokumente',
+  'settings.backup': 'Sicherung',
+  'settings.backupHint':
+    'Lädt ein Zip mit allen auf diesem Gerät gespeicherten Daten herunter: Ziele, Einstellungen, Sync-Raum (inklusive Schlüssel) und Zustimmungsprotokoll. Bewahre die Datei sicher auf.',
+  'settings.exportBackup': 'Sicherung exportieren',
+  'backup.done': 'Sicherung heruntergeladen',
+  'backup.failed': 'Sicherung konnte nicht erstellt werden.',
   'settings.userName': 'Dein Name',
   'settings.userNamePlaceholder': 'Alex',
   'settings.userNameHint':
