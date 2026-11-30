@@ -152,5 +152,28 @@ test.describe('Reference navigation & feedback', () => {
     await page.mouse.up();
     await expect(dockButtons.first()).toHaveAttribute('data-active', 'true');
     await expect.poll(surfaceTransform).toBe('none');
+
+    // Vertical drags deform the bar too, exactly like the sync chip's
+    // `Deformable` (rubber-band on y, paired x squash).
+    const activeItem = await dockButtons.first().boundingBox();
+    expect(activeItem).not.toBeNull();
+    await page.mouse.move(
+      activeItem!.x + activeItem!.width / 2,
+      activeItem!.y + activeItem!.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      activeItem!.x + activeItem!.width / 2,
+      activeItem!.y - 40,
+      { steps: 6 },
+    );
+    const vertical = await dockBar.evaluate((el) => {
+      const matrix = new DOMMatrix(getComputedStyle(el).transform);
+      return { y: Math.abs(matrix.f), scaleY: matrix.d };
+    });
+    expect(vertical.y).toBeGreaterThan(0.05);
+    expect(vertical.scaleY).toBeGreaterThan(1.001);
+    await page.mouse.up();
+    await expect.poll(surfaceTransform).toBe('none');
   });
 });

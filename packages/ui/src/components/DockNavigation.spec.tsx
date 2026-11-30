@@ -448,6 +448,65 @@ describe('DockNavigation', () => {
     }
   });
 
+  test('deforms on the vertical axis too, like a Deformable surface', () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === 'dock') {
+        return new DOMRect(0, 0, 120, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      render(
+        <DockNavigation
+          items={[
+            { id: 'one', label: 'One' },
+            { id: 'two', label: 'Two' },
+          ]}
+          activeId="one"
+          onSelect={() => {}}
+        />,
+      );
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      const surface = dock
+        ?.closest<HTMLElement>('[data-ui="floating-bar"]')
+        ?.querySelector<HTMLElement>('[class*="ui-floating__surface"]');
+      if (!dock || !surface) throw new Error('dock surface missing');
+
+      fireEvent.pointerDown(dock, {
+        pointerId: 21,
+        pointerType: 'touch',
+        clientX: 30,
+        clientY: 20,
+      });
+      fireEvent.pointerMove(dock, {
+        pointerId: 21,
+        pointerType: 'touch',
+        clientX: 30,
+        clientY: -20,
+      });
+
+      // Same rubber-band on y as on x: the bar leans up, it does not ignore it.
+      expect(surface.style.transform).toMatch(/translate3d\(0px, -0\./);
+      expect(surface.style.transform).toContain('scale(');
+
+      fireEvent.pointerUp(dock, {
+        pointerId: 21,
+        pointerType: 'touch',
+        clientX: 30,
+        clientY: -20,
+      });
+      expect(surface.style.transform).toBe('');
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
   test('disables native link dragging so mouse drag switches href items', () => {
     const original = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = function () {

@@ -319,7 +319,9 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
         collapseLabel={collapseLabel}
         expandLabel={expandLabel}
         deform={deform}
-        axis="x"
+        // Both axes, like any `Deformable` surface: the bar leans up/down as
+        // well as sideways, while `touch-action: pan-y` keeps vertical touch
+        // scrolls on the page. The pill itself still only uses the x delta.
         touchAction="pan-y"
         onGesture={handleSurfaceGesture}
         className={className}
