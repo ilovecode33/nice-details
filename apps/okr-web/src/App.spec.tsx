@@ -296,7 +296,13 @@ describe('App', () => {
     expect(screen.getByRole('combobox', { name: 'Language' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Sync/ })).toBeTruthy();
     expect(
+      screen.getByRole('heading', { level: 2, name: 'Preferences' }),
+    ).toBeTruthy();
+    expect(
       screen.getByRole('heading', { level: 2, name: 'Install' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Documents' }),
     ).toBeTruthy();
     expect(screen.getByText('Version')).toBeTruthy();
     expect(

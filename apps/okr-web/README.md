@@ -65,9 +65,11 @@ because `@ilovecode33/ui` builds in bundleless mode.
 - English, Traditional Chinese, and German UI with a persisted language selector.
 - First-launch welcome page with a privacy policy that requires explicit acceptance; the consent
   version is stored separately and re-prompts only when the policy version changes.
-- Settings entries for the privacy policy, a help page, and an open-source thanks page. Their
-  localized text is rendered by `@ilovecode33/editor-core` in readonly mode, loaded lazily and
-  warmed during idle time together with the other lazy views.
+- Settings is a compact, hairline-separated list (profile, preferences, install, about, documents):
+  one row per setting instead of one card per group. The privacy policy, help page, and open-source
+  thanks open from the documents card; their localized text is rendered by
+  `@ilovecode33/editor-core` in readonly mode, loaded lazily and warmed during idle time together
+  with the other lazy views.
 - Progress at key-result, objective, and overall level.
 - Quarter and sort filters that are remembered across visits, plus an editable objective sheet and
   inline updates. A list row only offers Save once the value differs from the saved one, so finished

@@ -40,6 +40,8 @@ const en: Record<string, string> = {
   'install.installed': 'Installed',
   'settings.about': 'About',
   'settings.profile': 'Profile',
+  'settings.preferences': 'Preferences',
+  'settings.documents': 'Documents',
   'settings.userName': 'Your name',
   'settings.userNamePlaceholder': 'Alex',
   'settings.userNameHint':
@@ -242,13 +244,10 @@ const en: Record<string, string> = {
 
   // Settings additions
   'settings.privacyTitle': 'Privacy policy',
-  'settings.privacyHint': 'How your data is stored and protected.',
   'settings.viewPrivacy': 'Read privacy policy',
   'settings.helpTitle': 'Help',
-  'settings.helpHint': 'Learn how My OKRs works and get support.',
   'settings.viewHelp': 'Open help',
   'settings.openSourceTitle': 'Open source',
-  'settings.openSourceHint': 'Thank-you note and third-party licenses.',
   'settings.viewOpenSource': 'View open source thanks',
   'settings.back': 'Back',
 
@@ -287,6 +286,8 @@ const zhTW: Record<string, string> = {
   'install.installed': '已安裝',
   'settings.about': '關於',
   'settings.profile': '個人檔案',
+  'settings.preferences': '偏好設定',
+  'settings.documents': '文件',
   'settings.userName': '你的名字',
   'settings.userNamePlaceholder': '小明',
   'settings.userNameHint': '顯示在標題上，並與同一個房間的裝置共享。',
@@ -479,13 +480,10 @@ const zhTW: Record<string, string> = {
 
   // 設定頁新增
   'settings.privacyTitle': '隱私協議',
-  'settings.privacyHint': '你的資料如何儲存與保護。',
   'settings.viewPrivacy': '閱讀隱私協議',
   'settings.helpTitle': '說明',
-  'settings.helpHint': '了解 My OKRs 的使用方式並取得支援。',
   'settings.viewHelp': '開啟說明',
   'settings.openSourceTitle': '開源',
-  'settings.openSourceHint': '感謝說明與第三方授權。',
   'settings.viewOpenSource': '查看開源感謝',
   'settings.back': '返回',
 
@@ -525,6 +523,8 @@ const de: Record<string, string> = {
   'install.installed': 'Installiert',
   'settings.about': 'Über',
   'settings.profile': 'Profil',
+  'settings.preferences': 'Präferenzen',
+  'settings.documents': 'Dokumente',
   'settings.userName': 'Dein Name',
   'settings.userNamePlaceholder': 'Alex',
   'settings.userNameHint':
@@ -732,13 +732,10 @@ const de: Record<string, string> = {
 
   // Einstellungen, Ergänzungen
   'settings.privacyTitle': 'Datenschutzrichtlinie',
-  'settings.privacyHint': 'Wie deine Daten gespeichert und geschützt werden.',
   'settings.viewPrivacy': 'Datenschutzrichtlinie lesen',
   'settings.helpTitle': 'Hilfe',
-  'settings.helpHint': 'Erfahre, wie My OKRs funktioniert, und erhalte Unterstützung.',
   'settings.viewHelp': 'Hilfe öffnen',
   'settings.openSourceTitle': 'Open Source',
-  'settings.openSourceHint': 'Dankesnote und Drittanbieter-Lizenzen.',
   'settings.viewOpenSource': 'Open-Source-Danksagungen ansehen',
   'settings.back': 'Zurück',
 
