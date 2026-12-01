@@ -40,6 +40,8 @@ Every component keeps its implementation, CSS Module, and spec together with the
 - `src/documents/<locale>/<document>.ts` / `src/useDocument.ts` — localized long-form copy as lazy
   chunks, one per document and language
 - `src/onboarding.ts` / `src/onboarding.spec.ts` — versioned first-run onboarding + consent record
+- `src/backup.ts` / `src/zip.ts` / `src/download.ts` (+ specs) — Settings → Backup exports a plain
+  store-only zip of the OKR document, preferences, sync room, device name and consent record
 - `src/idle.ts` / `src/prefetch.ts` — idle-time warm-up of lazy views, including editor-core
 - Update detection, the one-click refresh, and `/sw.js` come from `@ilovecode33/app-updates`
 - Save confirmation uses `useToast` from `@ilovecode33/ui` (see below); the app keeps no toast code
@@ -70,6 +72,9 @@ because `@ilovecode33/ui` builds in bundleless mode.
   thanks open from the documents card; their localized text is rendered by
   `@ilovecode33/editor-core` in readonly mode, loaded lazily and warmed during idle time together
   with the other lazy views.
+- Settings → Backup exports one zip with every stored value (`okr.json`, `preferences.json`,
+  `sync.json`, `onboarding.json`, `manifest.json`) so the user can keep a copy; importing is not
+  implemented yet.
 - Progress at key-result, objective, and overall level.
 - Quarter and sort filters that are remembered across visits, plus an editable objective sheet and
   inline updates. A list row only offers Save once the value differs from the saved one, so finished

@@ -304,6 +304,12 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Documents' }),
     ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Backup' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Export backup' }),
+    ).toBeTruthy();
     expect(screen.getByText('Version')).toBeTruthy();
     expect(
       screen.getByText(

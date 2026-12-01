@@ -37,6 +37,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
+  Download,
   LayoutDashboard,
   ListChecks,
   MonitorDown,
@@ -54,6 +55,8 @@ import { SyncStatus } from './components/SyncStatus';
 import { DocumentPage } from './components/DocumentPage';
 import { WelcomePage } from './components/WelcomePage';
 import { acceptPrivacy, needsWelcome, type OnboardingRead } from './onboarding';
+import { createBackup } from './backup';
+import { downloadBlob } from './download';
 import { runWhenIdle } from './idle';
 import { prefetchLazyViews } from './prefetch';
 
@@ -389,6 +392,19 @@ export function App({ storage }: AppProps = {}) {
         : prev,
     );
     toast.show(t('toast.nameSaved'), 'success');
+  }
+
+  /** Saves every stored value into one zip the user keeps locally. */
+  async function exportBackup() {
+    const current = storageRef.current;
+    if (!current) return;
+    try {
+      const backup = await createBackup(current, { appVersion });
+      downloadBlob(backup.fileName, backup.blob);
+      toast.show(t('backup.done'), 'success');
+    } catch {
+      toast.show(t('backup.failed'), 'danger');
+    }
   }
 
   function askToDeleteObjective(objective: Objective) {
@@ -872,6 +888,27 @@ export function App({ storage }: AppProps = {}) {
                       onClick={() => setSettingsView('openSource')}
                     >
                       {t('settings.viewOpenSource')}
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className={styles.settingsCard} title={t('settings.backup')}>
+                <div className={styles.settingsList}>
+                  <div
+                    className={`${styles.settingsRow} ${styles.settingsRowWideAction}`}
+                  >
+                    <span className={styles.settingsDoc}>
+                      <span className={styles.settingsHint}>
+                        {t('settings.backupHint')}
+                      </span>
+                    </span>
+                    <Button
+                      variant="primary"
+                      icon={<Download />}
+                      onClick={() => void exportBackup()}
+                    >
+                      {t('settings.exportBackup')}
                     </Button>
                   </div>
                 </div>
