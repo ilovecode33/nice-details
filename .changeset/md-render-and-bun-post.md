@@ -1,0 +1,15 @@
+---
+"@ilovecode33/md-render": minor
+"@ilovecode33/blog": minor
+---
+
+Add `@ilovecode33/md-render`, a `marked`-based Markdown to HTML renderer for article content: GFM
+(tables, task lists), escaped raw HTML, unsafe link/image schemes replaced with `#`, stable
+de-duplicated heading ids, and a `renderMarkdownDocument` helper that also returns the heading
+outline, reading time, and an excerpt.
+
+The blog now publishes a Markdown article — "What Bun can do today", about the Bun 1.4 runtime,
+toolchain, and which of its features this repository does not use yet — imported as a raw string and
+rendered with the new library. The article page shows the computed reading time and a Markdown
+badge, Article typography covers code, quotes, lists, and a phone-scrollable comparison table, and
+the blog no longer loads `@ilovecode33/editor-core` for articles.

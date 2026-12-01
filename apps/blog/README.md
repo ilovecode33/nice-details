@@ -7,8 +7,10 @@ A small React Router single-page app that renders a blog using the shared UI and
 The app is a three-route SPA (Posts at `/`, Services at `/services`, About at `/about`) wrapped in
 `UIFoundation`, so surfaces, controls and motion all come from the shared design tokens. It renders:
 
-- **Posts** — a readonly article whose HTML is loaded through `createEditor({ readonly: true })`
-  from `@ilovecode33/editor-core`, shown with a "Readonly mode" badge and cleaned up on unmount.
+- **Posts** — one English article authored in Markdown (`src/posts/bun-today.md`, imported as a raw
+  string by Rsbuild) and rendered with `@ilovecode33/md-render`. The page shows the date, a
+  **Markdown** badge, the computed reading time, and the sanitized HTML with heading anchors and a
+  comparison table.
 - **Services** — a navigation hub that links out to shipped services (`blog` points to `/` on
   itself, `localhost` shows all four local dev apps, PR previews link to matching
   `pr-<N>.*.pages.dev` previews, and production omits apps without a production deployment). Cards
@@ -38,8 +40,8 @@ Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `cle
 
 ## Dependencies
 
-- Runtime: `@ilovecode33/ui`, `@ilovecode33/editor-core`, `react`, `react-dom`, `react-router-dom`
-  (v7).
+- Runtime: `@ilovecode33/ui`, `@ilovecode33/md-render`, `react`, `react-dom`, `react-router-dom`
+  (v7). Articles no longer load `@ilovecode33/editor-core`; the Markdown path needs far less code.
 - Dev: `@rsbuild/core`, `@rsbuild/plugin-react`, TypeScript and React types.
 
 All `@ilovecode33/*` packages are workspace dependencies. Use the dependency-aware dev command
