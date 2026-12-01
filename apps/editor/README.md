@@ -28,14 +28,14 @@ bun install
 bunx turbo run dev --filter=@ilovecode33/editor-app...
 ```
 
-The dev server listens on **port 3000** (see [`bun.app.ts`](bun.app.ts)).
+The dev server listens on **port 3000** (see [`rsbuild.config.ts`](rsbuild.config.ts)).
 
 Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `clean`.
 
 ## Dependencies
 
 - Runtime: `@ilovecode33/editor-core` (workspace package, backed by Lexical).
-- Dev: TypeScript (built and served with Bun via `scripts/bun-build-app.ts`).
+- Dev: `@rsbuild/core`, TypeScript.
 
 No React or UI package is used — this is deliberately the smallest possible host for the editor SDK.
 

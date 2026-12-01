@@ -18,8 +18,8 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "bun ../../scripts/bun-build-lib.ts",
-    "dev": "bun ../../scripts/bun-build-lib.ts --watch --no-dts",
+    "build": "rslib build --no-clean",
+    "dev": "rslib build --watch --no-dts --no-clean",
     "typecheck": "tsc --noEmit",
     "test": "bun test --preload ../../scripts/bun-test-preload.ts",
     "clean": "rm -rf dist"
@@ -29,6 +29,9 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@rsbuild/core": "^2.3.5",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@rslib/core": "^1.1.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",

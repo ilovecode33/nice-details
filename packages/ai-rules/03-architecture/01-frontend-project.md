@@ -79,7 +79,7 @@ an inline `<head>` script **before any stylesheet renders**, and keeps the brows
 runtime — both from the shared helpers, never a per-app copy:
 
 - Inject `themeBootstrapScript()` from `@ilovecode33/ui/theme` as the first head script
-  (`bun.app.ts` `html.tags: [{ tag: 'script', children: themeBootstrapScript() }]`). It sets
+  (`html.tags: [{ tag: 'script', children: themeBootstrapScript(), head: true }]`). It sets
   `data-theme`, the page background, `theme-color`, and the iOS standalone status-bar style.
 - Call `useThemeChrome()` in the app shell so later theme switches repaint the same chrome.
 - Set `data-theme` **before** the stylesheet loads; an inline `backgroundColor` alone does not help,

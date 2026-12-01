@@ -50,7 +50,6 @@ rules for developers and agents, not user-facing copy.
 | [03 · Deployment workflows](04-workflow/03-deployment.md)                | Production deploys on `push` to `main`, build-time dry-run versions, and preview checks |
 | [04 · Formatting and Markdown](04-workflow/04-markdown-documentation.md) | `bun fmt` for every source file, markdownlint for Markdown documents                    |
 | [05 · User-facing documents](04-workflow/05-user-facing-documents.md)    | Keep privacy, help, and open-source pages in sync with behavior changes across locales  |
-| [06 · External dependency updates](04-workflow/06-dependency-updates.md) | Align versions across workspaces, refresh `bun.lock`, and re-verify without stale cache |
 
 ## Updating rules
 

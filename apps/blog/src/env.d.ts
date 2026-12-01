@@ -1,12 +1,8 @@
+/// <reference types="@rsbuild/core/types" />
+
 interface ImportMetaEnv {
-  readonly PROD?: boolean;
-  readonly DEV?: boolean;
   readonly PUBLIC_APP_VERSION?: string;
   readonly PUBLIC_PR_NUMBER?: string;
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
 }
 
 declare module "*.css";

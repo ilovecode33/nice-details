@@ -28,8 +28,8 @@ The hook compares the running bundle with the deployed document, so the HTML mus
 <meta name="app-build" content="2026-11-29T12:00:00.000Z" />
 ```
 
-Inject them at build time (see `apps/okr-web/bun.app.ts` for an example) and pass the same values to
-the hook:
+Inject them at build time (see `apps/okr-web/rsbuild.config.ts` for an Rsbuild example) and pass the
+same values to the hook:
 
 ```tsx
 const appVersion = import.meta.env.PUBLIC_APP_VERSION ?? "0.0.0";
@@ -47,13 +47,13 @@ update.update(); // loads the new build
 The worker must be served from the app root to control the whole app. Copy it during the build:
 
 ```ts
-// bun.app.ts
-export default defineAppConfig(({ resolve }) => {
-  const serviceWorker = resolve("@ilovecode33/app-updates/sw.js");
-  return {
-    // ...
-    copy: [{ from: serviceWorker }],
-  };
+// rsbuild.config.ts
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const serviceWorker = require.resolve("@ilovecode33/app-updates/sw.js");
+
+export default defineConfig({
+  output: { copy: [{ from: serviceWorker }] },
 });
 ```
 
