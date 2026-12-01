@@ -60,7 +60,9 @@ jobs:
         id: changesets
         uses: changesets/action@v1
         with:
-          version: bun run version:packages
+          # Changesets writes CHANGELOG.md in its own style; format it before the PR is created so
+          # the repository formatting check stays strict.
+          version: bun run version:packages && bun run format
           commit: "chore: version packages"
           title: "chore: version packages"
           createGithubReleases: false
