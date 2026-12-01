@@ -3,7 +3,7 @@
   "note": "Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.",
   "global": {
     "statements": 89,
-    "functions": 82,
+    "functions": 83,
     "lines": 89
   },
   "workspaces": {
@@ -26,6 +26,11 @@
       "statements": 69,
       "functions": 61,
       "lines": 69
+    },
+    "packages/md-render": {
+      "statements": 99,
+      "functions": 100,
+      "lines": 99
     },
     "packages/okr-shared": {
       "statements": 98,
