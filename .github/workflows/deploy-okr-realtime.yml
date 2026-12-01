@@ -15,6 +15,15 @@ concurrency:
   group: deploy-okr-realtime
   cancel-in-progress: false
 
+env:
+  # Remote cache. Set `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) in the
+  # repository settings; empty values leave remote caching disabled and the job falls back to the
+  # GitHub Actions cache restored by `./.github/actions/turbo-cache`.
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+  TURBO_API: ${{ vars.TURBO_API }}
+  TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -28,6 +37,12 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.5"
+
+      - name: Restore toolchain caches
+        uses: ./.github/actions/turbo-cache
+        with:
+          scope: okr-realtime
+          remote: ${{ env.TURBO_TOKEN != '' }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile

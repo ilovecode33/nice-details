@@ -102,7 +102,11 @@ Reference:
   - `bunx turbo run typecheck build`
   - `bunx turbo run dev --filter=@ilovecode33/ui-landing...` (3200)
   - `bunx turbo run dev --filter=@ilovecode33/okr-web...` (3201)
-- `turbo.json` task `outputs` must be accurate, otherwise a cache hit restores nothing.
+- `turbo.json` task `outputs` must be accurate, otherwise a cache hit restores nothing. The remote
+  cache is the primary cache: every workflow forwards `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or
+  `TURBO_API` (self-hosted) from its top-level `env:` block, and `./.github/actions/turbo-cache`
+  restores `.turbo/cache` only when no token is configured. See `## Caching` in
+  [`README.md`](README.md); never add remote-cache configuration to a single deploy workflow.
 - Versioning and changelogs are managed with Changesets; follow [`RELEASING.md`](RELEASING.md) and
   [`02-changesets.md`](packages/ai-rules/04-workflow/02-changesets.md) to ensure every commit that
   modifies a workspace includes a matching `.changeset/*.md` file before committing.

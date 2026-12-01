@@ -61,6 +61,91 @@ coverage and checks every workspace and the system total against the floors in
 [`coverage-baseline.json`](coverage-baseline.json); CI runs the same gate. Versioning and changelogs
 are managed with Changesets, as described in [`RELEASING.md`](RELEASING.md).
 
+## Caching
+
+Turbo hashes each task from the files in its package, the outputs of the tasks it depends on, the
+task definition, and the `inputs` / `env` lists below. A hash that was seen before replays the
+recorded logs and restores the declared `outputs` instead of running the task again.
+
+| Task        | Inputs (on top of the package's own files)                          | Env                                                         | Outputs          |
+| ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------- |
+| `build`     | `tsconfig.base.json`                                                | `PUBLIC_SYNC_URL`, `PUBLIC_PR_NUMBER`, `PUBLIC_APP_VERSION` | `dist/**`        |
+| `typecheck` | `tsconfig.base.json`, `types/bun-test.d.ts`                         | —                                                           | none (logs only) |
+| `test`      | `bunfig.toml`, `types/bun-test.d.ts`, `scripts/bun-test-preload.ts` | —                                                           | `coverage/**`    |
+
+The list is deliberately narrow: editing `README.md` or `scripts/check-coverage.ts` keeps every
+cache entry, editing the test preload only invalidates `test`, and editing `tsconfig.base.json`
+invalidates `build` + `typecheck` (+ `test` through its `^build` dependency). The three `PUBLIC_*`
+variables are only read by app builds, but Turbo scopes `env` per task name rather than per package,
+so a preview build (different `PUBLIC_PR_NUMBER`) rebuilds the libraries too — a couple of seconds
+in jobs that have to build the apps anyway.
+
+### Remote cache
+
+The remote cache is the one that matters on CI: a runner starts with an empty disk, so without it
+every job rebuilds the whole graph. Turbo asks the remote first and keeps `.turbo/cache` as a second
+level, so one hit is shared by your machine, pull requests, and deploys.
+
+**Vercel Remote Cache** (hosted, free for small teams):
+
+```bash
+bunx turbo login        # one browser round-trip; the token lands in ~/.turbo/config.json
+bunx turbo link         # picks the team scope for this repository
+bunx turbo run build --dry=json | jq .user   # shows the linked user/team
+```
+
+Then add two repository secrets — `TURBO_TOKEN` (printed by `turbo login`, or a Vercel access token)
+and `TURBO_TEAM` (the team slug) — and CI reads the same cache you do. Leave `TURBO_API` empty for
+Vercel.
+
+**Self-hosted** (`ducktors/turborepo-remote-cache`, for example on Cloudflare Workers + R2, which
+this repository already uses for Pages and the realtime Worker):
+
+- repository variable `TURBO_API` = `https://<worker-host>`, secrets `TURBO_TOKEN` and `TURBO_TEAM`;
+- optional `TURBO_REMOTE_CACHE_SIGNATURE_KEY` plus `"remoteCache": { "signature": true }` in
+  [`turbo.json`](turbo.json) so artifacts are verified end to end.
+
+Every workflow already forwards those values from its top-level `env:` block, so configuring the
+secret is the whole change: with a token the remote is used and the GitHub Actions file cache is
+skipped, while empty values leave remote caching `disabled` and the file cache takes over. Forks
+cannot read secrets, so their pull requests fall back to the file cache — expected.
+
+Verify a hit by dropping the local cache and rebuilding; turbo reports `>>> FULL TURBO` and the
+tasks are downloaded instead of executed:
+
+```bash
+bun run cache:clean
+bun run build           # artifacts come from the remote cache
+```
+
+### Local cache
+
+Without a remote (offline, or before `turbo login`) `.turbo/cache` still caches every task:
+
+```bash
+bun run build          # 4.0 s cold
+bun run build          # 0.01 s — ">>> FULL TURBO"
+bun run typecheck      # 3.0 s cold → 0.01 s
+bun run test           # 5.6 s cold → 0.01 s
+bunx turbo run build --dry=json | jq '.tasks[] | {taskId, hash}'   # inspect hashes
+bun run cache:clean    # drop it when a hash looks wrong
+```
+
+Use `--force` only to verify that a task really runs; it bypasses both cache levels. Pass-through
+arguments are part of the hash, so `turbo run test` and
+`turbo run test -- --coverage --coverage-reporter=lcov` keep separate entries — a plain test run can
+never be replayed into the coverage job.
+
+### GitHub Actions fallback
+
+[`.github/actions/turbo-cache`](.github/actions/turbo-cache/action.yml) runs after `setup-bun` in
+every workflow. It caches `~/.bun/install/cache` by `bun.lock` and, unless the caller passes
+`remote: true` (job-level `env` is not visible inside a composite action, so each job forwards
+`${{ env.TURBO_TOKEN != '' }}`), `.turbo/cache` keyed by `runner.os`, a per-job `scope`,
+`bun.lock` + `turbo.json`, and the commit SHA, with `restore-keys` falling back to broader prefixes.
+Each job saves its own entry, so a push only re-runs the tasks whose inputs changed, and a pull
+request warms the cache that the `deploy-*` workflows reuse after merge.
+
 ## Workspaces, versions and READMEs
 
 All npm workspaces have a README, as does the Swift package. Versions below are the current ones.

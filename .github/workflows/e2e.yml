@@ -13,6 +13,15 @@ concurrency:
   group: e2e-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
+env:
+  # Remote cache. Set `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) in the
+  # repository settings; empty values leave remote caching disabled and the job falls back to the
+  # GitHub Actions cache restored by `./.github/actions/turbo-cache`.
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+  TURBO_API: ${{ vars.TURBO_API }}
+  TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
 jobs:
   e2e:
     # The auto-merged version PR is validated by release.yml instead.
@@ -26,6 +35,12 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.5"
+
+      - name: Restore toolchain caches
+        uses: ./.github/actions/turbo-cache
+        with:
+          scope: ui-landing
+          remote: ${{ env.TURBO_TOKEN != '' }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
