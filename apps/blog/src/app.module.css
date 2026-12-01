@@ -28,6 +28,25 @@
   flex: 1;
 }
 
+.postList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.postCardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.postExcerpt {
+  margin: 0;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
 .blogPostMeta {
   display: flex;
   flex-wrap: wrap;

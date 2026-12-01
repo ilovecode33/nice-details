@@ -1,17 +1,17 @@
 import { useEffect } from "react";
-import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   AccentSwitcher,
   Badge,
+  Button,
   Card,
   DockNavigation,
   Select,
   ThemeSwitcher,
   useLocale,
 } from "@ilovecode33/ui";
-import { renderMarkdownDocument } from "@ilovecode33/md-render";
 import { LOCALES, LOCALE_NAMES } from "./i18n";
-import articleSource from "./posts/bun-today.md";
+import { POSTS, findPost, type Post } from "./posts";
 import { resolveServices } from "./services";
 import styles from "./app.module.css";
 
@@ -23,6 +23,8 @@ const ROUTES = {
   about: "/about",
 } as const;
 
+const postPath = (slug: string) => `/posts/${slug}`;
+
 type RouteId = keyof typeof ROUTES;
 const ROUTE_IDS = Object.keys(ROUTES) as RouteId[];
 
@@ -32,12 +34,17 @@ const LINKS: Array<{ id: RouteId; labelKey: string }> = [
   { id: "about", labelKey: "nav.about" },
 ];
 
-/** The published article; its Markdown lives in `src/posts/`. */
-const ARTICLE = renderMarkdownDocument(articleSource);
-const ARTICLE_DATE = new Date("2026-12-01T00:00:00");
-
 function routeIdFromPath(path: string): RouteId {
+  if (path.startsWith("/posts/")) return "posts";
   return ROUTE_IDS.find((id) => ROUTES[id] === path) ?? "posts";
+}
+
+function formatDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(new Date(`${iso}T00:00:00`));
 }
 
 function SiteNavigation() {
@@ -67,28 +74,53 @@ function SiteNavigation() {
   );
 }
 
+function PostList() {
+  const { locale, t } = useLocale();
+  const navigate = useNavigate();
+
+  return (
+    <div className={styles.postList}>
+      {POSTS.map((post) => (
+        <Card key={post.slug} title={post.title}>
+          <div className={styles.postCardBody}>
+            <div className={styles.blogPostMeta}>
+              <time dateTime={post.date}>{formatDate(post.date, locale)}</time>
+              <span className={styles.blogPostReadingTime}>
+                {t("article.readTime").replace("{minutes}", String(post.readingMinutes))}
+              </span>
+            </div>
+            <p className={styles.postExcerpt}>{post.excerpt}</p>
+            <Button variant="secondary" onClick={() => navigate(postPath(post.slug))}>
+              {t("posts.read")}
+            </Button>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 function Article() {
   const { locale, t } = useLocale();
-  const formattedDate = new Intl.DateTimeFormat(locale, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(ARTICLE_DATE);
+  const { slug } = useParams();
+  const post = findPost(slug);
+
+  if (!post) return <Navigate to={ROUTES.posts} replace />;
 
   return (
     <article>
       <div className={styles.blogPostMeta}>
-        <time dateTime="2026-12-01">{formattedDate}</time>
+        <time dateTime={post.date}>{formatDate(post.date, locale)}</time>
         <Badge tone="accent">{t("article.formatBadge")}</Badge>
         <span className={styles.blogPostReadingTime}>
-          {t("article.readTime").replace("{minutes}", String(ARTICLE.readingMinutes))}
+          {t("article.readTime").replace("{minutes}", String(post.readingMinutes))}
         </span>
       </div>
       <div
         className={styles.blogPostContent}
         aria-label={t("article.contentLabel")}
         // md-render escapes raw HTML and unsafe URLs before this is injected.
-        dangerouslySetInnerHTML={{ __html: ARTICLE.html }}
+        dangerouslySetInnerHTML={{ __html: post.html }}
       />
     </article>
   );
@@ -216,10 +248,11 @@ export function App() {
     <div className={styles.blogApp}>
       <main className={styles.blogMain}>
         <Routes>
-          <Route path="/" element={<Article />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/about" element={<About />} />
-          <Route path="*" element={<Article />} />
+          <Route path={ROUTES.posts} element={<PostList />} />
+          <Route path="/posts/:slug" element={<Article />} />
+          <Route path={ROUTES.services} element={<Services />} />
+          <Route path={ROUTES.about} element={<About />} />
+          <Route path="*" element={<Navigate to={ROUTES.posts} replace />} />
         </Routes>
       </main>
       <footer className={styles.blogFooter}>

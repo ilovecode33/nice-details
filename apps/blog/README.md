@@ -7,10 +7,11 @@ A small React Router single-page app that renders a blog using the shared UI and
 The app is a three-route SPA (Posts at `/`, Services at `/services`, About at `/about`) wrapped in
 `UIFoundation`, so surfaces, controls and motion all come from the shared design tokens. It renders:
 
-- **Posts** — one English article authored in Markdown (`src/posts/bun-today.md`, imported as a raw
-  string by Rsbuild) and rendered with `@ilovecode33/md-render`. The page shows the date, a
-  **Markdown** badge, the computed reading time, and the sanitized HTML with heading anchors and a
-  comparison table.
+- **Posts** — the home page lists every Markdown post (`src/posts/*.md`, imported as raw strings by
+  Rsbuild) newest first, with its date, reading time, and a word-trimmed excerpt. Each card opens
+  `/posts/<slug>`, which renders the article with `@ilovecode33/md-render`: date, **Markdown**
+  badge, computed reading time, and sanitized HTML with heading anchors and tables. Unknown slugs
+  redirect to the list, and the dock keeps **Posts** active on both routes.
 - **Services** — a navigation hub that links out to shipped services (`blog` points to `/` on
   itself, `localhost` shows all four local dev apps, PR previews link to matching
   `pr-<N>.*.pages.dev` previews, and production omits apps without a production deployment). Cards

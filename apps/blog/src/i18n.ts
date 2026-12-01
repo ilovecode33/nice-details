@@ -17,6 +17,7 @@ const en = {
   "article.formatBadge": "Markdown",
   "article.contentLabel": "Article content",
   "article.readTime": "{minutes} min read",
+  "posts.read": "Read article",
 
   "preferences.title": "Preferences",
   "language.label": "Language",
@@ -61,6 +62,7 @@ const zhTW: typeof en = {
   "article.formatBadge": "Markdown",
   "article.contentLabel": "文章內容",
   "article.readTime": "閱讀約 {minutes} 分鐘",
+  "posts.read": "閱讀文章",
   "preferences.title": "偏好設定",
   "language.label": "語言",
   "theme.group": "外觀",
@@ -101,6 +103,7 @@ const de: typeof en = {
   "article.formatBadge": "Markdown",
   "article.contentLabel": "Artikelinhalt",
   "article.readTime": "{minutes} Min. Lesezeit",
+  "posts.read": "Artikel lesen",
   "preferences.title": "Einstellungen",
   "language.label": "Sprache",
   "theme.group": "Aussehen",
