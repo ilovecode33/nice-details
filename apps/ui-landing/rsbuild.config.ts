@@ -1,6 +1,11 @@
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
-import { themeBootstrapScript } from '@ilovecode33/ui/theme';
+import {
+  createBootLoader,
+  themeBootstrapScript,
+} from '@ilovecode33/ui/theme';
+
+const bootLoader = createBootLoader();
 
 export default defineConfig({
   plugins: [pluginReact()],
@@ -17,6 +22,16 @@ export default defineConfig({
         tag: 'script',
         children: themeBootstrapScript(),
         head: true,
+      },
+      {
+        tag: 'style',
+        children: bootLoader.style,
+        head: true,
+      },
+      {
+        tag: 'div',
+        attrs: bootLoader.attrs,
+        children: bootLoader.children,
       },
     ],
   },

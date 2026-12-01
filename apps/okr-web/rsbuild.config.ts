@@ -2,12 +2,16 @@ import { createRequire } from 'node:module';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
 import { SURFACES } from '@ilovecode33/ui-tokens';
-import { themeBootstrapScript } from '@ilovecode33/ui/theme';
+import {
+  createBootLoader,
+  themeBootstrapScript,
+} from '@ilovecode33/ui/theme';
 import { resolveAppVersion } from '../../scripts/resolve-app-version';
 
 const require = createRequire(import.meta.url);
 // The shared worker ships with the app-updates package; serve it at the root.
 const serviceWorker = require.resolve('@ilovecode33/app-updates/sw.js');
+const bootLoader = createBootLoader();
 const syncUrl = process.env.PUBLIC_SYNC_URL;
 const buildTime = new Date().toISOString();
 const version = resolveAppVersion(new URL('./package.json', import.meta.url));
@@ -58,6 +62,16 @@ export default defineConfig({
         tag: 'script',
         children: themeBootstrapScript(),
         head: true,
+      },
+      {
+        tag: 'style',
+        children: bootLoader.style,
+        head: true,
+      },
+      {
+        tag: 'div',
+        attrs: bootLoader.attrs,
+        children: bootLoader.children,
       },
     ],
   },

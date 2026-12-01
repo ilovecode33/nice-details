@@ -55,7 +55,9 @@ library does not depend on an i18n package.
 
 Theme bootstrapping lives in `@ilovecode33/ui/theme`, a React-free subpath for build configs:
 `themeBootstrapScript()` returns the inline `<head>` script that applies the saved theme
-(`data-theme`, page background, `theme-color`, iOS status bar) before the first paint, and
+(`data-theme`, page background, `theme-color`, iOS status bar) before the first paint,
+`createBootLoader()` returns a CSS-only three-dot loader (`style` / `attrs` / `children` for Rsbuild
+`html.tags`) that covers the empty shell of a cold load and hides itself once `#root` is filled, and
 `applyThemeChrome(resolved)` repaints the same chrome at runtime. Apps inject the script in their
 Rsbuild config and call `useThemeChrome()` in the shell, so no app keeps its own copy.
 

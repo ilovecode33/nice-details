@@ -4,6 +4,7 @@ import {
   THEME_ATTRIBUTE,
   THEME_STORAGE_KEY,
   applyThemeChrome,
+  createBootLoader,
   themeBootstrapScript,
 } from './index';
 
@@ -101,5 +102,32 @@ describe('applyThemeChrome', () => {
 
     expect(meta('theme-color')).toBe(SURFACES.light.bg);
     expect(meta('apple-mobile-web-app-status-bar-style')).toBe('default');
+  });
+});
+
+describe('createBootLoader', () => {
+  test('returns the inline style and the sibling markup', () => {
+    const loader = createBootLoader();
+
+    expect(loader.attrs).toEqual({
+      id: 'boot-loader',
+      role: 'status',
+      'aria-label': 'Loading',
+    });
+    expect(loader.children.match(/ui-boot__dot/g)?.length).toBe(4); // wrapper + 3 dots
+    expect(loader.style).toContain('#root:not(:empty) ~ #boot-loader{display:none}');
+    expect(loader.style).toContain('@keyframes ui-boot-pulse');
+    expect(loader.style).toContain('@media (prefers-reduced-motion: reduce)');
+    // Theme colours come from the tokens as var() fallbacks.
+    expect(loader.style).toContain(SURFACES.light.textDim);
+    expect(loader.style).toContain(SURFACES.dark.textDim);
+    expect(loader.style).toContain("[data-theme='dark']");
+    expect(loader.style).toContain("[data-theme='system']");
+  });
+
+  test('accepts a custom id and label', () => {
+    const loader = createBootLoader({ id: 'boot', label: 'Wird geladen' });
+    expect(loader.attrs).toMatchObject({ id: 'boot', 'aria-label': 'Wird geladen' });
+    expect(loader.style).toContain('#root:not(:empty) ~ #boot{display:none}');
   });
 });

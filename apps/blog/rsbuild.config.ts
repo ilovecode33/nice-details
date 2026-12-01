@@ -1,8 +1,12 @@
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rsbuild/core';
-import { themeBootstrapScript } from '@ilovecode33/ui/theme';
+import {
+  createBootLoader,
+  themeBootstrapScript,
+} from '@ilovecode33/ui/theme';
 import { resolveAppVersion } from '../../scripts/resolve-app-version';
 
+const bootLoader = createBootLoader();
 const prNumber = process.env.PUBLIC_PR_NUMBER;
 const version = resolveAppVersion(new URL('./package.json', import.meta.url));
 
@@ -27,6 +31,16 @@ export default defineConfig({
         tag: 'script',
         children: themeBootstrapScript(),
         head: true,
+      },
+      {
+        tag: 'style',
+        children: bootLoader.style,
+        head: true,
+      },
+      {
+        tag: 'div',
+        attrs: bootLoader.attrs,
+        children: bootLoader.children,
       },
     ],
   },

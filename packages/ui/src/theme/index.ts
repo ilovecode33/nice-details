@@ -79,3 +79,62 @@ export function themeBootstrapScript({
   meta('apple-mobile-web-app-status-bar-style',resolved?'black-translucent':'default');
 }catch(e){}})();`;
 }
+
+export interface BootLoaderOptions {
+  /** Element id; must match the hide rule below. */
+  id?: string;
+  /** English status label read before the app's i18n exists. */
+  label?: string;
+}
+
+export interface BootLoader {
+  /** Inline `<style>` content; the token stylesheet is not loaded yet. */
+  style: string;
+  /** Attributes for the injected `<div>` sibling of `#root`. */
+  attrs: Record<string, string>;
+  /** Inner HTML (the dots) for that `<div>`. */
+  children: string;
+}
+
+/**
+ * A tiny CSS-only loading indicator for the static HTML. A cold load (no
+ * service worker yet, bundles still downloading) would otherwise paint an empty
+ * page; this shows three pulsing dots on the themed background and disappears
+ * the moment React fills `#root`, via `#root:not(:empty) ~ #<id>`.
+ *
+ * The colours come from the surface tokens as `var(--text-dim, <token>)`
+ * fallbacks, so they are right before the stylesheet arrives and follow the
+ * tokens afterwards. Motion is disabled under `prefers-reduced-motion`.
+ *
+ * Inject with Rsbuild `html.tags`:
+ * `[{ tag: 'style', children: style, head: true }, { tag: 'div', attrs, children }]`.
+ */
+export function createBootLoader({
+  id = 'boot-loader',
+  label = 'Loading',
+}: BootLoaderOptions = {}): BootLoader {
+  const selector = `#${id}`;
+  const light = SURFACES.light.textDim;
+  const dark = SURFACES.dark.textDim;
+  const gap = 'var(--space-2, 8px)';
+  const dot = 'var(--space-2, 8px)';
+
+  const style = `${selector}{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--text-dim, ${light})}
+${selector} .ui-boot__dots{display:flex;gap:${gap}}
+${selector} .ui-boot__dot{width:${dot};height:${dot};border-radius:50%;background:currentColor;opacity:.25;animation:ui-boot-pulse 1s var(--ease, ease-in-out) infinite}
+${selector} .ui-boot__dot:nth-child(2){animation-delay:.15s}
+${selector} .ui-boot__dot:nth-child(3){animation-delay:.3s}
+[data-theme='dark'] ${selector}{color:var(--text-dim, ${dark})}
+@media (prefers-color-scheme: dark){[data-theme='system'] ${selector}{color:var(--text-dim, ${dark})}}
+@media (prefers-reduced-motion: reduce){${selector} .ui-boot__dot{animation:none;opacity:.6}}
+#root:not(:empty) ~ ${selector}{display:none}
+@keyframes ui-boot-pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}`;
+
+  const children = `<span class="ui-boot__dots"><span class="ui-boot__dot"></span><span class="ui-boot__dot"></span><span class="ui-boot__dot"></span></span>`;
+
+  return {
+    style,
+    attrs: { id, role: 'status', 'aria-label': label },
+    children,
+  };
+}

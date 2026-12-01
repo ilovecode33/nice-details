@@ -84,12 +84,16 @@ runtime — both from the shared helpers, never a per-app copy:
 - Call `useThemeChrome()` in the app shell so later theme switches repaint the same chrome.
 - Set `data-theme` **before** the stylesheet loads; an inline `backgroundColor` alone does not help,
   because the `body` background from the tokens then overrides it with the light palette.
+- A cold load (no service worker yet, bundles still downloading) must show the shared boot loader
+  instead of an empty page: inject `createBootLoader()`'s `style`/`attrs`/`children` through
+  `html.tags`; it hides itself via `#root:not(:empty) ~ #boot-loader` and respects reduced motion.
 
 ## 5. Checklist
 
 - [ ] No app-level global CSS; the entry imports only the shared design system.
 - [ ] The saved theme is applied by `themeBootstrapScript()` before the first paint, and
       `useThemeChrome()` keeps the browser chrome in sync afterwards.
+- [ ] The cold load shows `createBootLoader()`'s dots until `#root` is filled.
 - [ ] Every styled component imports its own `Name.module.css`.
 - [ ] `Name.tsx`, `Name.module.css`, and `Name.spec.tsx` share one base name and one directory.
 - [ ] No component imports another component's module.
