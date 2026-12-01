@@ -1,12 +1,3 @@
-// Rstest Snapshot v1
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`PressGlow > matches its structural snapshot 1`] = `
-<body>
-  <div>
-    <span
-      aria-hidden="true"
-      class="src-components-PressGlow-module__ui-glow-geGfr3"
-    />
-  </div>
-</body>
-`;
+exports[`PressGlow matches its structural snapshot 1`] = `"<body><div><span class="ui-glow" aria-hidden="true"></span></div></body>"`;

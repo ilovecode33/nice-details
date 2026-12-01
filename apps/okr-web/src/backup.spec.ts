@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { createSampleState } from "@ilovecode33/okr-shared";
 import { acceptPrivacy } from "./onboarding";
 import { BACKUP_FORMAT_VERSION, backupFileName, createBackup } from "./backup";

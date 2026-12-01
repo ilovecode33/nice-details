@@ -1,10 +1,10 @@
-import { describe, expect, rs, test } from "@rstest/core";
+import { describe, expect, mock, test } from "bun:test";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { UIFoundation } from "@ilovecode33/ui";
 import { DICTIONARIES } from "../i18n";
 import { WelcomePage } from "./WelcomePage";
 
-function renderWelcome(onAccept = rs.fn()) {
+function renderWelcome(onAccept = mock(() => undefined)) {
   render(
     <UIFoundation dictionaries={DICTIONARIES}>
       <WelcomePage onAccept={onAccept} />

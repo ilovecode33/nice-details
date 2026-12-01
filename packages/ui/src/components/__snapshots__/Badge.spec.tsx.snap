@@ -1,13 +1,3 @@
-// Rstest Snapshot v1
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`Badge > matches its structural snapshot 1`] = `
-<body>
-  <div>
-    <span
-      class="src-components-Badge-module__ui-badge-z1ggYj src-components-Badge-module__is-success-SrcQE4"
-    >
-      Live
-    </span>
-  </div>
-</body>
-`;
+exports[`Badge matches its structural snapshot 1`] = `"<body><div><span class="ui-badge is-success">Live</span></div></body>"`;

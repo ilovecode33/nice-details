@@ -1,4 +1,4 @@
-import { describe, expect, rs, test } from "@rstest/core";
+import { describe, expect, mock, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { Objective } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
@@ -40,7 +40,7 @@ const SAMPLE_OBJECTIVE: Objective = {
 
 describe("ObjectiveEditor", () => {
   test("requires a title before saving", () => {
-    const onSave = rs.fn();
+    const onSave = mock((_objective: Objective) => undefined);
     renderEditor(onSave);
 
     fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
@@ -50,7 +50,7 @@ describe("ObjectiveEditor", () => {
   });
 
   test("closes the quick length menu after choosing a length", async () => {
-    renderEditor(rs.fn());
+    renderEditor(mock(() => undefined));
 
     fireEvent.click(screen.getByRole("combobox", { name: "Set period length" }));
     expect(screen.getByRole("listbox")).toBeTruthy();
@@ -60,8 +60,8 @@ describe("ObjectiveEditor", () => {
   });
 
   test("saves the edited objective and calls onClose from cancel", () => {
-    const onSave = rs.fn();
-    const onClose = rs.fn();
+    const onSave = mock((_objective: Objective) => undefined);
+    const onClose = mock(() => undefined);
     renderEditor(onSave, onClose);
 
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New goal" } });
@@ -74,7 +74,7 @@ describe("ObjectiveEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
 
     expect(onSave).toHaveBeenCalledTimes(1);
-    const saved = onSave.mock.calls[0][0] as Objective;
+    const saved = onSave.mock.calls[0][0];
     expect(saved.title).toBe("New goal");
     expect(saved.startDate).toBe("2027-01-01");
     expect(saved.endDate).toBe("2027-03-01");
@@ -85,7 +85,11 @@ describe("ObjectiveEditor", () => {
   });
 
   test("starts existing key results collapsed with a detail summary and toggles expansion", () => {
-    renderEditor(rs.fn(), rs.fn(), SAMPLE_OBJECTIVE);
+    renderEditor(
+      mock(() => undefined),
+      mock(() => undefined),
+      SAMPLE_OBJECTIVE,
+    );
 
     const toggle = screen.getByRole("button", { name: "Expand key result 1" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -113,8 +117,12 @@ describe("ObjectiveEditor", () => {
   });
 
   test("saves a trimmed key result description and omits an empty one", () => {
-    const onSave = rs.fn();
-    renderEditor(onSave, rs.fn(), SAMPLE_OBJECTIVE);
+    const onSave = mock((_objective: Objective) => undefined);
+    renderEditor(
+      onSave,
+      mock(() => undefined),
+      SAMPLE_OBJECTIVE,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Expand key result 1" }));
     fireEvent.change(screen.getByLabelText("Description"), {
@@ -122,13 +130,17 @@ describe("ObjectiveEditor", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
 
-    const saved = onSave.mock.calls[0][0] as Objective;
+    const saved = onSave.mock.calls[0][0];
     expect(saved.keyResults[0]?.description).toBe("Paid towards the shoes.");
   });
 
   test("leaves the description out when it is blank", () => {
-    const onSave = rs.fn();
-    renderEditor(onSave, rs.fn(), SAMPLE_OBJECTIVE);
+    const onSave = mock((_objective: Objective) => undefined);
+    renderEditor(
+      onSave,
+      mock(() => undefined),
+      SAMPLE_OBJECTIVE,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Expand key result 1" }));
     fireEvent.change(screen.getByLabelText("Description"), {
@@ -136,13 +148,17 @@ describe("ObjectiveEditor", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
 
-    const saved = onSave.mock.calls[0][0] as Objective;
+    const saved = onSave.mock.calls[0][0];
     expect("description" in (saved.keyResults[0] ?? {})).toBe(false);
   });
 
   test("saves an edited key result step", () => {
-    const onSave = rs.fn();
-    renderEditor(onSave, rs.fn(), SAMPLE_OBJECTIVE);
+    const onSave = mock((_objective: Objective) => undefined);
+    renderEditor(
+      onSave,
+      mock(() => undefined),
+      SAMPLE_OBJECTIVE,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Expand key result 1" }));
     const increase = screen.getByRole("button", {
@@ -152,12 +168,16 @@ describe("ObjectiveEditor", () => {
     fireEvent.click(increase);
     fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
 
-    const saved = onSave.mock.calls[0][0] as Objective;
+    const saved = onSave.mock.calls[0][0];
     expect(saved.keyResults[0].step).toBe(7);
   });
 
   test("expands newly added key results automatically", () => {
-    renderEditor(rs.fn(), rs.fn(), SAMPLE_OBJECTIVE);
+    renderEditor(
+      mock(() => undefined),
+      mock(() => undefined),
+      SAMPLE_OBJECTIVE,
+    );
 
     expect(screen.queryByLabelText("Key result 2")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Add key result" }));

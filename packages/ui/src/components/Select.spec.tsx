@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Select } from "./Select";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
@@ -83,23 +83,23 @@ describe("Select", () => {
   });
 
   test("a held touch then drag opens the list", () => {
-    rs.useFakeTimers();
+    jest.useFakeTimers();
     try {
       renderSelect();
       const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
       fireEvent.pointerDown(trigger, { ...touch, clientY: 150 });
       act(() => {
-        rs.advanceTimersByTime(500);
+        jest.advanceTimersByTime(500);
       });
       fireEvent.pointerMove(trigger, { ...touch, clientY: 220 });
 
       expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu");
       act(() => {
-        rs.advanceTimersByTime(0);
+        jest.advanceTimersByTime(0);
       });
     } finally {
-      rs.useRealTimers();
+      jest.useRealTimers();
     }
   });
 

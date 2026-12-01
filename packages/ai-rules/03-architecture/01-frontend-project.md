@@ -53,8 +53,8 @@ Component.spec.tsx
   private render helper may stay in the parent file, but it must use the parent's module and be
   covered by the parent's spec.
 - **Every component has a spec.** At minimum it renders, exposes its accessible name/role, and
-  covers its main interaction and error path. Tests use Rstest with Testing Library (`*.spec.tsx`)
-  and live next to the component.
+  covers its main interaction and error path. Tests use `bun test` with Testing Library
+  (`*.spec.tsx`) and live next to the component.
 - **No orphan files.** Every `*.module.css` and `*.spec.tsx` belongs to a component with the same
   base name. Delete styles and tests when their component is removed.
 

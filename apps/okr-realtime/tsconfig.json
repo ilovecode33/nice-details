@@ -5,5 +5,5 @@
     "types": ["@cloudflare/workers-types"],
     "rootDir": "src"
   },
-  "include": ["src"]
+  "include": ["src", "../../types/bun-test.d.ts"]
 }

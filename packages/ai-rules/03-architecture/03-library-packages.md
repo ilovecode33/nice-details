@@ -33,13 +33,14 @@ commands live in each package's own `README.md`.
 ## 3. Deterministic tests and snapshots
 
 - **Colocated unit tests.** Every component and non-trivial source module has a colocated spec
-  (`rstest run` with `happy-dom` when DOM/React rendering is needed).
+  (`bun test --preload ../../scripts/bun-test-preload.ts`; the preload installs `happy-dom`, the
+  jest-dom matchers, and `stubGlobal`).
 - **Structural snapshots.** Component specs that capture structural snapshots keep them under
   `src/components/__snapshots__/<Component>.spec.tsx.snap` via a shared helper in `src/test-utils/`
   that normalizes generated IDs and resets persisted globals (`localStorage`, `data-theme`,
   `data-accent`, `lang`). Snapshots assert DOM structure, roles, ARIA, `data-*` slots, and CSS
   Module classes only; never hand-edit `.snap` files — regenerate deliberately with
-  `bunx rstest run -u` in that package.
+  `bun test --preload ../../scripts/bun-test-preload.ts -u` in that package.
 - **Deterministic fixtures and teardown.** Tests must not rely on real timers, `Date.now()`,
   unseeded randomness, or network access. Destroy mounted controllers, remove temporary DOM hosts,
   and clear listeners in `afterEach` so cases never leak state.

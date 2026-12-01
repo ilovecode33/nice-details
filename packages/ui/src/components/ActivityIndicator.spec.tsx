@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { render, screen } from "@testing-library/react";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
 import { ActivityIndicator } from "./ActivityIndicator";

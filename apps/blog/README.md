@@ -27,7 +27,7 @@ serve `index.html`.
 
 ## Run locally
 
-From the repository root (Bun 1.4.4, workspaces):
+From the repository root (Bun 1.4.5, workspaces):
 
 ```bash
 bun install

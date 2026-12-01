@@ -5,7 +5,7 @@
   "devEngines": {
     "packageManager": {
       "name": "bun",
-      "version": "1.4.4"
+      "version": "1.4.5"
     }
   },
   "workspaces": [
@@ -18,7 +18,7 @@
     "typecheck": "turbo run typecheck",
     "lint": "bun run typecheck && bun run check:md",
     "test": "turbo run test",
-    "test:coverage:collect": "turbo run test -- --coverage --coverage.provider=v8 --coverage.reporters=json --coverage.include='src/**/*.{ts,tsx}'",
+    "test:coverage:collect": "turbo run test -- --coverage --coverage-reporter=lcov",
     "coverage:check": "bun scripts/check-coverage.ts",
     "test:coverage": "bun run test:coverage:collect && bun run coverage:check",
     "coverage:update": "bun scripts/check-coverage.ts --update",
@@ -37,8 +37,12 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
+    "@happy-dom/global-registrator": "^21.0.4",
     "@playwright/test": "^1.65.1",
-    "@rstest/coverage-v8": "^0.12.6",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/bun": "^1.4.5",
+    "fake-indexeddb": "^6.2.8",
     "markdownlint-cli2": "^0.24.2",
     "turbo": "^2.11.13",
     "typescript": "^7.0.2"

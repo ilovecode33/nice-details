@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import * as api from "./index";
 
 /** The package has a single public entry; every supported helper must stay exported. */

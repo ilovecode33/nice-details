@@ -1,14 +1,14 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import { act, renderHook } from "@testing-library/react";
 import { useToast } from "./useToast";
 
 afterEach(() => {
-  rs.useRealTimers();
+  jest.useRealTimers();
 });
 
 describe("useToast", () => {
   test("shows a message, hides it after the duration, then clears it", () => {
-    rs.useFakeTimers();
+    jest.useFakeTimers();
     const { result } = renderHook(() => useToast(1000));
 
     expect(result.current.toast).toBeNull();
@@ -22,10 +22,10 @@ describe("useToast", () => {
       count: 1,
     });
 
-    act(() => rs.advanceTimersByTime(999));
+    act(() => jest.advanceTimersByTime(999));
     expect(result.current.visible).toBe(true);
 
-    act(() => rs.advanceTimersByTime(1));
+    act(() => jest.advanceTimersByTime(1));
     // The toast stays mounted while it animates out; the host clears it after.
     expect(result.current.visible).toBe(false);
     expect(result.current.toast?.message).toBe("Progress saved");
@@ -35,12 +35,12 @@ describe("useToast", () => {
   });
 
   test("merges an identical message into the toast already on screen", () => {
-    rs.useFakeTimers();
+    jest.useFakeTimers();
     const { result } = renderHook(() => useToast(1000));
 
     act(() => result.current.show("Objective saved"));
     const first = result.current.toast?.id;
-    act(() => rs.advanceTimersByTime(800));
+    act(() => jest.advanceTimersByTime(800));
     act(() => result.current.show("Objective saved"));
 
     // Same toast: no second element, the repeat is counted, countdown restarted.
@@ -48,15 +48,15 @@ describe("useToast", () => {
     expect(result.current.toast?.count).toBe(2);
     expect(result.current.visible).toBe(true);
 
-    act(() => rs.advanceTimersByTime(800));
+    act(() => jest.advanceTimersByTime(800));
     expect(result.current.visible).toBe(true);
 
-    act(() => rs.advanceTimersByTime(200));
+    act(() => jest.advanceTimersByTime(200));
     expect(result.current.visible).toBe(false);
   });
 
   test("swaps a different message only after the current toast leaves", () => {
-    rs.useFakeTimers();
+    jest.useFakeTimers();
     const { result } = renderHook(() => useToast(1000));
 
     act(() => result.current.show("Progress saved"));
@@ -74,7 +74,7 @@ describe("useToast", () => {
   });
 
   test("keeps only the newest message that arrives while one is leaving", () => {
-    rs.useFakeTimers();
+    jest.useFakeTimers();
     const { result } = renderHook(() => useToast(1000));
 
     act(() => result.current.show("Progress saved"));
@@ -88,7 +88,7 @@ describe("useToast", () => {
   });
 
   test("counts a repeat that is queued while the current toast leaves", () => {
-    rs.useFakeTimers();
+    jest.useFakeTimers();
     const { result } = renderHook(() => useToast(1000));
 
     act(() => result.current.show("Progress saved"));
@@ -101,11 +101,11 @@ describe("useToast", () => {
   });
 
   test("brings a fading toast back when the same message repeats", () => {
-    rs.useFakeTimers();
+    jest.useFakeTimers();
     const { result } = renderHook(() => useToast(1000));
 
     act(() => result.current.show("Progress saved"));
-    act(() => rs.advanceTimersByTime(1000));
+    act(() => jest.advanceTimersByTime(1000));
     expect(result.current.visible).toBe(false);
 
     act(() => result.current.show("Progress saved"));
@@ -114,7 +114,7 @@ describe("useToast", () => {
   });
 
   test("clears the toast after a dismiss and exit", () => {
-    rs.useFakeTimers();
+    jest.useFakeTimers();
     const { result } = renderHook(() => useToast(1000));
 
     act(() => result.current.show("Progress saved"));

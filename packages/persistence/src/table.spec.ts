@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "@rstest/core";
+import { afterEach, describe, expect, test } from "bun:test";
 import { openPersistence, PersistenceError, type Persistence } from "./index";
 
 interface Note {

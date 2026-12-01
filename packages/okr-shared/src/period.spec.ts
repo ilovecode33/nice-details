@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import {
   addMonths,
   collectPeriods,
@@ -14,9 +14,10 @@ import {
   toDateOnly,
   todayIso,
 } from "./index";
+import type { PeriodProgress } from "./index";
 
 afterEach(() => {
-  rs.useRealTimers();
+  jest.useRealTimers();
 });
 
 describe("period helpers", () => {
@@ -138,8 +139,8 @@ describe("date primitives", () => {
   });
 
   test("reports today in local calendar dates", () => {
-    rs.useFakeTimers();
-    rs.setSystemTime(new Date(2026, 10, 29, 12));
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 10, 29, 12));
     expect(todayIso()).toBe("2026-11-29");
   });
 
@@ -155,7 +156,7 @@ describe("date primitives", () => {
 });
 
 describe("periodProgress edge cases", () => {
-  const ended = { status: "ended", daysLeft: 0, percent: 100 };
+  const ended: PeriodProgress = { status: "ended", daysLeft: 0, percent: 100 };
 
   test("treats missing or invalid windows as ended", () => {
     expect(periodProgress(undefined, "2026-12-31", "2026-11-27")).toEqual(ended);

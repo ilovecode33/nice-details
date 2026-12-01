@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { isAllowedOrigin, parseClientMessage, parseConnection, parseRoom } from "./protocol";
 
 const room = "abcdefghijklmnopqrstuvwx";

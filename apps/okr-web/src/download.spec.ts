@@ -1,19 +1,19 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, jest, mock, spyOn, test } from "bun:test";
 import { downloadBlob } from "./download";
 
 afterEach(() => {
-  rs.useRealTimers();
-  rs.unstubAllGlobals();
-  rs.restoreAllMocks?.();
+  jest.useRealTimers();
+  unstubAllGlobals();
+  jest.restoreAllMocks();
 });
 
 describe("downloadBlob", () => {
   test("clicks a temporary download link and releases the URL", () => {
-    rs.useFakeTimers();
-    const createObjectURL = rs.fn(() => "blob:okr-backup");
-    const revokeObjectURL = rs.fn();
-    rs.stubGlobal("URL", { ...URL, createObjectURL, revokeObjectURL } as unknown as typeof URL);
-    const click = rs.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    jest.useFakeTimers();
+    const createObjectURL = mock(() => "blob:okr-backup");
+    const revokeObjectURL = mock(() => undefined);
+    stubGlobal("URL", { ...URL, createObjectURL, revokeObjectURL } as unknown as typeof URL);
+    const click = spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     downloadBlob("okr-backup.zip", new Blob(["x"], { type: "application/zip" }));
 
@@ -22,7 +22,7 @@ describe("downloadBlob", () => {
     expect(document.querySelector("a[download]")).toBeNull();
     expect(revokeObjectURL).not.toHaveBeenCalled();
 
-    rs.advanceTimersByTime(1000);
+    jest.advanceTimersByTime(1000);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:okr-backup");
     click.mockRestore();
   });

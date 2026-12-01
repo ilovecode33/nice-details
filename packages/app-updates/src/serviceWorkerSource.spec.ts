@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 /** Guards the contract the page helpers rely on; the worker itself runs in the browser. */

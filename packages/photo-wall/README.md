@@ -63,10 +63,11 @@ depending on generated CSS Module class names.
 | `bun run build`     | Bundleless ESM, declarations and per-module CSS into `dist/` |
 | `bun run dev`       | Watch build                                                  |
 | `bun run typecheck` | `tsc --noEmit`                                               |
-| `bun run test`      | Rstest specs (happy-dom for component tests)                 |
+| `bun run test`      | `bun test` specs (happy-dom for component tests)             |
 
-From the repository root, `bunx turbo run typecheck build` checks all workspaces. Rstest uses
-`@rstest/adapter-rslib` for React and CSS Modules; `rstest.setup.ts` registers jest-dom matchers.
+From the repository root, `bunx turbo run typecheck build` checks all workspaces. `bun test` runs
+with `scripts/bun-test-preload.ts`, which installs happy-dom, the jest-dom matchers, and a CSS
+Module loader that keeps class names readable.
 
 ## Links
 

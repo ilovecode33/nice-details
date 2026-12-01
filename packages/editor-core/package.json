@@ -19,7 +19,7 @@
     "dev": "rslib build --watch --no-dts --no-clean",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
-    "test": "rstest run"
+    "test": "bun test --preload ../../scripts/bun-test-preload.ts"
   },
   "dependencies": {
     "@lexical/history": "^0.53.0",
@@ -30,7 +30,6 @@
   },
   "devDependencies": {
     "@rslib/core": "^1.1.0",
-    "@rstest/core": "^0.12.6",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2"
   }

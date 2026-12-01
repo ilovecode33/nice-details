@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, test } from "bun:test";
 import { SURFACES } from "@ilovecode33/ui-tokens";
 import {
   THEME_ATTRIBUTE,
@@ -21,7 +21,7 @@ afterEach(() => {
   document.documentElement.style.removeProperty("background-color");
   document.head.innerHTML = "";
   localStorage.clear();
-  rs.unstubAllGlobals();
+  unstubAllGlobals();
 });
 
 describe("themeBootstrapScript", () => {
@@ -47,7 +47,7 @@ describe("themeBootstrapScript", () => {
 
   test("falls back to system and the OS preference", () => {
     localStorage.setItem(THEME_STORAGE_KEY, "sepia");
-    rs.stubGlobal("matchMedia", (query: string) => ({
+    stubGlobal("matchMedia", (query: string) => ({
       matches: query === "(prefers-color-scheme: dark)",
     }));
     runBootstrap(themeBootstrapScript());
@@ -59,7 +59,7 @@ describe("themeBootstrapScript", () => {
 
   test("keeps the light base when the user chose light", () => {
     localStorage.setItem(THEME_STORAGE_KEY, "light");
-    rs.stubGlobal("matchMedia", () => ({ matches: true }));
+    stubGlobal("matchMedia", () => ({ matches: true }));
     runBootstrap(themeBootstrapScript());
 
     expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe("light");

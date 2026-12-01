@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { createSheetMachine, type SheetMachineEvent } from "./sheet";
 
 const machine = createSheetMachine();

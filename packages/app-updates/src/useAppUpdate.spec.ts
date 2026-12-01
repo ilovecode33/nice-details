@@ -1,4 +1,4 @@
-import { describe, expect, rs, test } from "@rstest/core";
+import { describe, expect, mock, test } from "bun:test";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useAppUpdate } from "./useAppUpdate";
 
@@ -11,7 +11,7 @@ function page(version: string, build?: string): string {
 }
 
 function fetchReturning(html: string) {
-  return rs.fn(async () => new Response(html, { status: 200 })) as unknown as typeof fetch;
+  return mock(async () => new Response(html, { status: 200 })) as unknown as typeof fetch;
 }
 
 const enabled = { enabled: true as const };
@@ -52,7 +52,7 @@ describe("useAppUpdate", () => {
   });
 
   test("reports a failed check without claiming an update", async () => {
-    const fetchImpl = rs.fn(
+    const fetchImpl = mock(
       async () => new Response("offline", { status: 503 }),
     ) as unknown as typeof fetch;
     const { result } = renderHook(() => useAppUpdate("0.8.2", BUILD, { ...enabled, fetchImpl }));
@@ -73,7 +73,7 @@ describe("useAppUpdate", () => {
   });
 
   test("navigates to the __refresh marker on update()", () => {
-    const replaceMock = rs.fn();
+    const replaceMock = mock((_url?: unknown) => undefined);
     const originalLocation = window.location;
 
     Object.defineProperty(window, "location", {

@@ -1,4 +1,4 @@
-import { describe, expect, rs, test } from "@rstest/core";
+import { describe, expect, mock, test } from "bun:test";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { addMonths, createSampleState, todayIso, type OKRState } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
@@ -104,7 +104,7 @@ describe("App", () => {
   });
 
   test("saves the shared user name from settings and updates the title", async () => {
-    const save = rs.fn(async (next: OKRState) => {
+    const save = mock(async (next: OKRState) => {
       void next;
     });
     renderApp({ ...createTestStorage(), save });
@@ -188,12 +188,16 @@ describe("App", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Increase Screens value" }));
     fireEvent.click(await screen.findByRole("button", { name: "Save" }));
-    const toast = await screen.findByRole("status");
-    fireEvent.click(within(toast).getByRole("button", { name: "Close" }));
+    // The list's Suspense fallback is also a status, so match the toast by text.
+    const toast = (await screen.findByText("Progress saved")).closest('[role="status"]');
+    expect(toast).not.toBeNull();
+    fireEvent.click(within(toast as HTMLElement).getByRole("button", { name: "Close" }));
 
-    await waitFor(() => {
-      expect(screen.queryByRole("status")).toBeNull();
-    });
+    // The leave animation falls back to a 300 ms timer; give the loop real time
+    // instead of polling, because Bun's waitFor does not see timer-driven updates.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect((toast as HTMLElement).isConnected).toBe(false);
+    expect(screen.queryByText("Progress saved")).toBeNull();
   });
 
   test("shows active objectives on the dashboard", async () => {
@@ -272,7 +276,7 @@ describe("App", () => {
     renderApp();
     await screen.findByText("Current focus");
 
-    const prompt = rs.fn(async () => {});
+    const prompt = mock(async () => {});
     const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
       prompt,
       userChoice: Promise.resolve({ outcome: "accepted", platform: "web" }),
@@ -290,7 +294,7 @@ describe("App", () => {
   });
 
   test("restores the saved period and sort filters on the OKR list", async () => {
-    const saveView = rs.fn();
+    const saveView = mock(async (_view: StoredView) => undefined);
     const view: StoredView = { period: "2026 Q3", sort: "title" };
     renderApp({
       ...createTestStorage(),
@@ -351,7 +355,7 @@ describe("App", () => {
   });
 
   test("shows the first-run welcome + privacy screen when no consent is stored", async () => {
-    const saveOnboarding = rs.fn(async () => {});
+    const saveOnboarding = mock(async () => {});
     renderApp({
       ...createTestStorage(),
       loadOnboarding: async () => ({ status: "none" }),

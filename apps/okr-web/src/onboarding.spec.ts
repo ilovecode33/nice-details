@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import {
   ONBOARDING_VERSION,
   PRIVACY_POLICY_VERSION,

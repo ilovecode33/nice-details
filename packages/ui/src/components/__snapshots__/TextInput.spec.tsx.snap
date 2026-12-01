@@ -1,12 +1,3 @@
-// Rstest Snapshot v1
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`TextInput > matches its structural snapshot 1`] = `
-<body>
-  <div>
-    <input
-      aria-label="Name"
-      class="src-components-TextInput-module__ui-input-VwSgrT"
-    />
-  </div>
-</body>
-`;
+exports[`TextInput matches its structural snapshot 1`] = `"<body><div><input class="ui-input" aria-label="Name"></div></body>"`;

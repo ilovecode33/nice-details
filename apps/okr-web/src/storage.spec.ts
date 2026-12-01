@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { afterEach, describe, expect, test } from "@rstest/core";
+import { afterEach, describe, expect, test } from "bun:test";
 import { openPersistence } from "@ilovecode33/persistence";
 import { createSampleState, STORAGE_KEY } from "@ilovecode33/okr-shared";
 import { openOkrStorage, type OkrStorage } from "./storage";

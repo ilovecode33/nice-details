@@ -4,5 +4,5 @@
     "jsx": "react-jsx",
     "rootDir": "src"
   },
-  "include": ["src"]
+  "include": ["src", "../../types/bun-test.d.ts"]
 }

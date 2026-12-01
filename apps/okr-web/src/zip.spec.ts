@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { createZip, crc32, type ZipEntry } from "./zip";
 
 const NOW = new Date("2026-11-30T09:47:12Z");
