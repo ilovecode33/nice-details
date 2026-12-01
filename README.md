@@ -63,10 +63,22 @@ are managed with Changesets, as described in [`RELEASING.md`](RELEASING.md).
 
 ## Caching
 
-Turbo hashes each task from its package's files, its dependencies' outputs, the task definition in
-[`turbo.json`](turbo.json), and the `globalEnv` values (`PUBLIC_SYNC_URL`, `PUBLIC_PR_NUMBER`,
-`PUBLIC_APP_VERSION`). A hash that was seen before replays the recorded logs and restores the
-declared `outputs` instead of running the task again.
+Turbo hashes each task from the files in its package, the outputs of the tasks it depends on, the
+task definition, and the `inputs` / `env` lists below. A hash that was seen before replays the
+recorded logs and restores the declared `outputs` instead of running the task again.
+
+| Task        | Inputs (on top of the package's own files)                          | Env                                                         | Outputs          |
+| ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------- |
+| `build`     | `tsconfig.base.json`                                                | `PUBLIC_SYNC_URL`, `PUBLIC_PR_NUMBER`, `PUBLIC_APP_VERSION` | `dist/**`        |
+| `typecheck` | `tsconfig.base.json`, `types/bun-test.d.ts`                         | —                                                           | none (logs only) |
+| `test`      | `bunfig.toml`, `types/bun-test.d.ts`, `scripts/bun-test-preload.ts` | —                                                           | `coverage/**`    |
+
+The list is deliberately narrow: editing `README.md` or `scripts/check-coverage.ts` keeps every
+cache entry, editing the test preload only invalidates `test`, and editing `tsconfig.base.json`
+invalidates `build` + `typecheck` (+ `test` through its `^build` dependency). The three `PUBLIC_*`
+variables are only read by app builds, but Turbo scopes `env` per task name rather than per package,
+so a preview build (different `PUBLIC_PR_NUMBER`) rebuilds the libraries too — a couple of seconds
+in jobs that have to build the apps anyway.
 
 ### Remote cache
 

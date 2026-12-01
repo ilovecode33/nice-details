@@ -1,9 +1,10 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalEnv": ["PUBLIC_SYNC_URL", "PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["PUBLIC_SYNC_URL", "PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
       "outputs": ["dist/**"]
     },
     "dev": {
@@ -13,10 +14,21 @@
     },
     "typecheck": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/types/bun-test.d.ts"
+      ],
       "outputs": []
     },
     "test": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/bunfig.toml",
+        "$TURBO_ROOT$/types/bun-test.d.ts",
+        "$TURBO_ROOT$/scripts/bun-test-preload.ts"
+      ],
       "outputs": ["coverage/**"]
     },
     "clean": {
