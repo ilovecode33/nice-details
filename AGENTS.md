@@ -72,9 +72,12 @@ Reference:
 ## 5. Engineering workflow
 
 - Use Bun as the package manager; every package name uses the `@ilovecode33/` scope.
-- Apps use Rsbuild (on top of Rspack); libraries use Rslib in bundleless mode (`bundle: false` with
-  a glob `source.entry`) so per-module imports and CSS modules are preserved. There is no standalone
-  Storybook — component showcase lives in `apps/ui-landing`.
+- Apps and libraries both build with Bun through shared scripts in `scripts/`:
+  [`bun-build-app.ts`](scripts/bun-build-app.ts) (configured per app in `bun.app.ts` via
+  [`bun-app-config.ts`](scripts/bun-app-config.ts)) bundles apps (`build`, `dev`, `preview`), and
+  [`bun-build-lib.ts`](scripts/bun-build-lib.ts) transpiles libraries in bundleless mode
+  (`--no-bundle` + `tsc --emitDeclarationOnly`) so per-module imports and CSS Modules are preserved.
+  There is no standalone Storybook — component showcase lives in `apps/ui-landing`.
 - Every frontend project follows
   [`01-frontend-project.md`](packages/ai-rules/03-architecture/01-frontend-project.md): component
   styles are CSS Modules (no app-level global stylesheets), and each component keeps `Name.tsx`,
@@ -82,16 +85,16 @@ Reference:
 - Every shared library and SDK under `packages/*` follows
   [`03-library-packages.md`](packages/ai-rules/03-architecture/03-library-packages.md) (single
   `src/index.ts` entry, app-independent boundaries, colocated specs, deterministic tests).
-- Do not map workspace `paths` in an app's `tsconfig.json` to library `src` (or set
-  `resolve: { aliasStrategy: 'prefer-alias' }` in `rsbuild.config.ts`), because Rsbuild resolves
-  `tsconfig.json` `paths` during bundling and fails on transitive workspace dependencies; resolve
-  both typechecking and runtime imports through each library's built `dist`. `turbo` `dev` builds
-  dependencies first (`dependsOn: ["^build"]`) and then runs their `build --watch` tasks alongside
-  the app, so use the dependency-aware filter:
+- Resolve both typechecking and runtime imports of workspace libraries through each library's built
+  `dist` (note that `apps/ui-landing`, `apps/blog`, and `apps/editor` map `paths` only where
+  source-level JSDoc extraction or local aliasing is intended). `turbo` `dev` builds dependencies
+  first (`dependsOn: ["^build"]`) and then runs their `bun-build-lib.ts --watch --no-dts` tasks
+  alongside the app, so use the dependency-aware filter:
   `bunx turbo run dev --filter=@ilovecode33/okr-web...`. Library edits are picked up after the watch
-  rebuild writes `dist`. Library `build` scripts pass `--no-clean`: a clean build removes `dist`
-  while a dev watcher is reading it, which makes apps fail module resolution until the dev server is
-  restarted. Rebuilding in place keeps dev servers and CI builds safe to run at the same time.
+  rebuild writes `dist`. Library `build` scripts rebuild `dist` in place without deleting it first:
+  cleaning `dist` while a dev watcher is reading it makes apps fail module resolution until the dev
+  server is restarted. Rebuilding in place keeps dev servers and CI builds safe to run at the same
+  time.
 - TypeScript 7 removes `baseUrl`; write `paths` relative to the tsconfig file and declare `*.css` /
   `*.module.css` in an `env.d.ts` or `css-modules.d.ts` for every side-effect CSS import.
 - `@ilovecode33/ui` builds in bundleless mode: component CSS Modules stay attached to their

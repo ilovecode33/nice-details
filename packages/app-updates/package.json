@@ -18,8 +18,8 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "rslib build --no-clean",
-    "dev": "rslib build --watch --no-dts --no-clean",
+    "build": "bun ../../scripts/bun-build-lib.ts",
+    "dev": "bun ../../scripts/bun-build-lib.ts --watch --no-dts",
     "typecheck": "tsc --noEmit",
     "test": "bun test --preload ../../scripts/bun-test-preload.ts",
     "clean": "rm -rf dist"
@@ -28,7 +28,6 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "@rslib/core": "^1.1.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",

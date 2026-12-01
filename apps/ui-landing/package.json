@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun scripts/generate-library-reference.ts && rsbuild dev",
-    "build": "bun scripts/generate-library-reference.ts && rsbuild build",
-    "preview": "rsbuild preview",
+    "dev": "bun scripts/generate-library-reference.ts && bun ../../scripts/bun-build-app.ts dev",
+    "build": "bun scripts/generate-library-reference.ts && bun ../../scripts/bun-build-app.ts build",
+    "preview": "bun ../../scripts/bun-build-app.ts preview",
     "typecheck": "bun scripts/generate-library-reference.ts && tsc --noEmit",
     "clean": "rm -rf dist"
   },
@@ -20,8 +20,6 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.5",
-    "@rsbuild/plugin-react": "^2.1.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2",

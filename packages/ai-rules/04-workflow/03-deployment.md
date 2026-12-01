@@ -32,8 +32,8 @@ content and its final version number deploy together immediately on merge to `ma
 ## Checklist for a new deploy workflow
 
 ```md
-- [ ] Web apps embedding `PUBLIC_APP_VERSION` use `scripts/resolve-app-version.ts` in
-      `rsbuild.config.ts`
+- [ ] Web apps embedding `PUBLIC_APP_VERSION` use `scripts/resolve-app-version.ts` (via
+      `resolveVersion` in `bun.app.ts`)
 - [ ] Has `workflow_dispatch` and its own non-cancelling `concurrency` group
 - [ ] Documented in the app's `DEPLOYMENT.md` and in `RELEASING.md` if the rule changes
 ```

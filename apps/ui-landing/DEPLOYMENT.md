@@ -61,10 +61,10 @@ From the repository root:
 
 ```bash
 bun install
-bunx turbo run dev --filter=@ilovecode33/ui-landing... # dev server on port 3200 (rsbuild.config.ts)
+bunx turbo run dev --filter=@ilovecode33/ui-landing... # dev server on port 3200 (bun.app.ts)
 bunx turbo run build --filter=@ilovecode33/ui-landing  # static output in apps/ui-landing/dist
 bunx turbo run typecheck build                         # full repo typecheck + build check
 bun run test:e2e                                       # run Playwright E2E + visual screenshot diffs
-bun run test:e2e:behavior                              # run behavioral E2E only (also runs in CI via e2e.yml)
+bun run test:e2e:behavior                              # run behavioral E2E only (also runs in CI via ci.yml)
 bun run test:e2e:update                                # regenerate local visual screenshot baselines
 ```

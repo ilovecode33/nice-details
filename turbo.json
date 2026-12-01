@@ -4,7 +4,14 @@
     "build": {
       "dependsOn": ["^build"],
       "env": ["PUBLIC_SYNC_URL", "PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/bun-build-lib.ts",
+        "$TURBO_ROOT$/scripts/bun-build-app.ts",
+        "$TURBO_ROOT$/scripts/bun-app-config.ts",
+        "$TURBO_ROOT$/scripts/resolve-app-version.ts"
+      ],
       "outputs": ["dist/**"]
     },
     "dev": {

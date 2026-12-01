@@ -38,8 +38,8 @@ export function applyThemeChrome(resolved: ResolvedTheme): void {
  * the first paint. Without it a dark page paints the light base for one frame
  * while React mounts and sets `data-theme`.
  *
- * Inject it as the first head script (`rsbuild.config.ts` `html.tags` with
- * `head: true`), or paste the returned source into the app's `index.html`.
+ * Inject it as a head script (`bun.app.ts` `html.tags`), or paste the returned
+ * source into the app's `index.html`.
  * It sets `data-theme`, the page background, `theme-color`, and the iOS status
  * bar style; creating the chrome metas when the app does not declare them.
  *

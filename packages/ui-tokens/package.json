@@ -17,14 +17,13 @@
     "generated"
   ],
   "scripts": {
-    "build": "rslib build --no-clean",
-    "dev": "rslib build --watch --no-dts --no-clean",
+    "build": "bun ../../scripts/bun-build-lib.ts",
+    "dev": "bun ../../scripts/bun-build-lib.ts --watch --no-dts",
     "typecheck": "tsc --noEmit",
     "generate": "bun scripts/generate.ts",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
-    "@rslib/core": "^1.1.0",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }

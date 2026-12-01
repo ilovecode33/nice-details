@@ -5,5 +5,5 @@
       "@ilovecode33/editor-core": ["../../packages/editor-core/src/index.ts"]
     }
   },
-  "include": ["src", "rsbuild.config.ts"]
+  "include": ["src", "bun.app.ts"]
 }

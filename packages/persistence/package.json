@@ -16,14 +16,13 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "rslib build --no-clean",
-    "dev": "rslib build --watch --no-dts --no-clean",
+    "build": "bun ../../scripts/bun-build-lib.ts",
+    "dev": "bun ../../scripts/bun-build-lib.ts --watch --no-dts",
     "typecheck": "tsc --noEmit",
     "test": "bun test --preload ../../scripts/bun-test-preload.ts",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
-    "@rslib/core": "^1.1.0",
     "fake-indexeddb": "^6.2.8",
     "typescript": "^7.0.2"
   }

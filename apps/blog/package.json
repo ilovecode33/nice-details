@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "rsbuild dev",
-    "build": "rsbuild build",
-    "preview": "rsbuild preview",
+    "dev": "bun ../../scripts/bun-build-app.ts dev",
+    "build": "bun ../../scripts/bun-build-app.ts build",
+    "preview": "bun ../../scripts/bun-build-app.ts preview",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
@@ -18,8 +18,6 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.5",
-    "@rsbuild/plugin-react": "^2.1.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2"

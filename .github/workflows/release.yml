@@ -71,7 +71,7 @@ jobs:
         if: steps.changesets.outputs.pullRequestNumber != ''
         run: bunx turbo run typecheck build test && bun run check:md
 
-      # CI, E2E, Markdown and the preview workflows skip the version branch, so
+      # CI and the preview workflows skip the version branch, so
       # report every required check from this workflow after validation above
       # to let branch protection merge it.
       - name: Report the required preview checks
@@ -87,7 +87,7 @@ jobs:
               repo,
               pull_number: Number(process.env.PR_NUMBER),
             });
-            for (const name of ['preview', 'preview-ui', 'preview-okr-web', 'lint', 'test']) {
+            for (const name of ['preview', 'preview-ui', 'preview-okr-web', 'verify', 'e2e']) {
               await github.rest.checks.create({
                 owner,
                 repo,
