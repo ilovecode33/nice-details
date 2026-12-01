@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.3
+
+### Patch Changes
+
+- dfaa0df: Restore Rsbuild and Rslib builds to fix runtime failures on the deployed OKR list view.
+
 ## 0.11.2
 
 ### Patch Changes
