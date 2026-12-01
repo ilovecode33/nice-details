@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.2
+
+### Patch Changes
+
+- 7552da2: Replace Rslib and Rsbuild with Bun (`scripts/bun-build-lib.ts` and
+  `scripts/bun-build-app.ts`) across every library and frontend app, consolidate CI workflows
+  (`verify` + `e2e` in `ci.yml`), add an external dependency update rule in `packages/ai-rules`, and
+  update open-source notices and repository docs accordingly.
+
 ## 1.1.1
 
 ### Patch Changes
