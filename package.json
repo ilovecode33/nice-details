@@ -28,7 +28,7 @@
     "lint:md": "markdownlint-cli2",
     "check:md": "bun run check:format && bun run lint:md",
     "changeset": "changeset",
-    "version:packages": "changeset version",
+    "version:packages": "changeset version && bun run format",
     "check:changesets": "changeset status --since=origin/main",
     "clean": "turbo run clean",
     "cache:clean": "rm -rf .turbo/cache",
