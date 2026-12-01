@@ -1,4 +1,4 @@
-# Moving 567 tests from Rstest to Bun's test runner
+# Moving 584 tests from Rstest to Bun's test runner
 
 This repository ran its specs with Rstest, a bundler-aware Jest replacement. That was a deliberate
 choice — component tests need TypeScript, JSX, CSS Modules, and a DOM — but it meant a second test
@@ -6,7 +6,7 @@ toolchain next to Bun, which the repo already uses as its package manager and sc
 post records what it took to run everything with `bun test`, and the failure modes that only showed
 up halfway through.
 
-The short version: **567 tests across ten packages now run on `bun test`**, the whole suite finishes
+The short version: **584 tests across ten packages now run on `bun test`**, the whole suite finishes
 in about four seconds warm, and the migration is one shared preload plus a handful of honest fixes.
 
 ## What changed
