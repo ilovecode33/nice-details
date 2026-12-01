@@ -22,9 +22,13 @@ export function expectComponentSnapshot(element: ReactElement): void {
   const clone = baseElement.cloneNode(true) as HTMLElement;
   for (const node of [clone, ...Array.from(clone.querySelectorAll("*"))]) {
     for (const attribute of Array.from(node.attributes)) {
-      // React 19 emits `_r_2_`; older versions (or an identifierPrefix) emit
-      // `«r2»` / `r2`. Normalize all three spellings.
-      const normalized = attribute.value.replace(/_r_\d+_|«r\d+»|\br\d+\b/g, "ID");
+      // React 19 emits `_r_<base32>_` (`_r_2_`, `_r_k_`, `_r_1a_`); older versions or an
+      // identifierPrefix emit `«r2»` / `r2`. The counter depends on how many components the
+      // process rendered before, so every spelling has to go, digits or not. The Button halo
+      // anchor is derived from the same id, so it is rewritten with it.
+      const normalized = attribute.value
+        .replace(/_r_[0-9a-z]+_|«r[0-9a-z]+»|\br[0-9a-z]+\b/gi, "ID")
+        .replace(/--btn-halo-[0-9a-z]*/gi, "--btn-halo-ID");
       if (normalized !== attribute.value) node.setAttribute(attribute.name, normalized);
     }
   }
