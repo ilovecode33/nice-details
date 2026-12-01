@@ -1,16 +1,11 @@
-import { describe, expect, rs, test } from '@rstest/core';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import {
-  addMonths,
-  createSampleState,
-  todayIso,
-  type OKRState,
-} from '@ilovecode33/okr-shared';
-import { UIFoundation } from '@ilovecode33/ui';
-import { App } from './App';
-import { DICTIONARIES } from './i18n';
-import { acceptPrivacy, PRIVACY_POLICY_VERSION } from './onboarding';
-import type { OkrStorage, StoredView } from './storage';
+import { describe, expect, rs, test } from "@rstest/core";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { addMonths, createSampleState, todayIso, type OKRState } from "@ilovecode33/okr-shared";
+import { UIFoundation } from "@ilovecode33/ui";
+import { App } from "./App";
+import { DICTIONARIES } from "./i18n";
+import { acceptPrivacy, PRIVACY_POLICY_VERSION } from "./onboarding";
+import type { OkrStorage, StoredView } from "./storage";
 
 function createTestStorage(): OkrStorage {
   return {
@@ -24,7 +19,7 @@ function createTestStorage(): OkrStorage {
     loadDeviceName: async () => null,
     saveDeviceName: async () => {},
     // Tests exercise the app itself; onboarding is covered separately.
-    loadOnboarding: async () => ({ status: 'ok', value: acceptPrivacy() }),
+    loadOnboarding: async () => ({ status: "ok", value: acceptPrivacy() }),
     saveOnboarding: async () => {},
     close: () => {},
     destroy: async () => {},
@@ -39,8 +34,8 @@ function renderApp(storage: OkrStorage = createTestStorage()) {
   );
 }
 
-async function openPage(name: 'Dashboard' | 'OKRs' | 'Settings') {
-  fireEvent.click(await screen.findByRole('button', { name }));
+async function openPage(name: "Dashboard" | "OKRs" | "Settings") {
+  fireEvent.click(await screen.findByRole("button", { name }));
 }
 
 /** A state with one objective whose window contains today. */
@@ -50,16 +45,16 @@ function activeState(): OKRState {
     version: 2,
     objectives: [
       {
-        id: 'active',
-        title: 'Ship the mobile layout',
-        note: '',
-        period: '2026 Q4',
+        id: "active",
+        title: "Ship the mobile layout",
+        note: "",
+        period: "2026 Q4",
         startDate: addMonths(today, -1),
         endDate: addMonths(today, 1),
         keyResults: [
           {
-            id: 'kr',
-            title: 'Screens',
+            id: "kr",
+            title: "Screens",
             start: 0,
             target: 10,
             current: 5,
@@ -73,173 +68,151 @@ function activeState(): OKRState {
   };
 }
 
-describe('App', () => {
-  test('renders the dashboard with summary and primary navigation', async () => {
+describe("App", () => {
+  test("renders the dashboard with summary and primary navigation", async () => {
     renderApp();
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'My OKRs' }),
-    ).toBeTruthy();
-    expect(await screen.findByText('Current focus')).toBeTruthy();
-    expect(screen.getByText('Objectives')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Dashboard' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'OKRs' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "My OKRs" })).toBeTruthy();
+    expect(await screen.findByText("Current focus")).toBeTruthy();
+    expect(screen.getByText("Objectives")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Dashboard" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "OKRs" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeTruthy();
     // The list actions live on the OKR page; the sync chip floats with the dock.
-    expect(screen.queryByRole('button', { name: 'New objective' })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Sync/ })).toBeTruthy();
-    expect(
-      screen.queryByRole('button', { name: /Expand navigation/ }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "New objective" })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Sync/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Expand navigation/ })).toBeNull();
     // Sample-data reset is a development-only convenience.
-    expect(
-      screen.queryByRole('button', { name: 'Reset sample data' }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reset sample data" })).toBeNull();
   });
 
-  test('shows the shared profile name in the dashboard title', async () => {
+  test("shows the shared profile name in the dashboard title", async () => {
     const sample = createSampleState();
     renderApp({
       ...createTestStorage(),
       load: async () => ({
         ...sample,
-        profile: { name: 'Ada', updatedAt: '2026-11-28T00:00:00.000Z' },
+        profile: { name: "Ada", updatedAt: "2026-11-28T00:00:00.000Z" },
       }),
     });
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: "Ada's OKRs" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Ada's OKRs" })).toBeTruthy();
     // The document title follows in an effect, so give it a commit to land.
     await waitFor(() => {
       expect(document.title).toBe("Ada's OKRs");
     });
   });
 
-  test('saves the shared user name from settings and updates the title', async () => {
+  test("saves the shared user name from settings and updates the title", async () => {
     const save = rs.fn(async (next: OKRState) => {
       void next;
     });
     renderApp({ ...createTestStorage(), save });
-    await screen.findByText('Current focus');
-    await openPage('Settings');
+    await screen.findByText("Current focus");
+    await openPage("Settings");
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), {
-      target: { value: 'Grace' },
+    fireEvent.change(screen.getByRole("textbox", { name: "Your name" }), {
+      target: { value: "Grace" },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => {
       const saved = save.mock.calls.at(-1)?.[0] as OKRState | undefined;
-      expect(saved?.profile?.name).toBe('Grace');
+      expect(saved?.profile?.name).toBe("Grace");
     });
 
-    await openPage('Dashboard');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: "Grace's OKRs" }),
-    ).toBeTruthy();
+    await openPage("Dashboard");
+    expect(await screen.findByRole("heading", { level: 1, name: "Grace's OKRs" })).toBeTruthy();
   });
 
-  test('confirms saving a key result with a toast', async () => {
+  test("confirms saving a key result with a toast", async () => {
     renderApp({ ...createTestStorage(), load: async () => activeState() });
-    await screen.findByText('Current focus');
-    await openPage('OKRs');
+    await screen.findByText("Current focus");
+    await openPage("OKRs");
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Increase Screens value' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    fireEvent.click(await screen.findByRole("button", { name: "Increase Screens value" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save" }));
 
-    expect((await screen.findByRole('status')).textContent).toContain(
-      'Progress saved',
-    );
+    expect((await screen.findByRole("status")).textContent).toContain("Progress saved");
   });
 
-  test('counts identical saves in the same toast', async () => {
+  test("counts identical saves in the same toast", async () => {
     renderApp({ ...createTestStorage(), load: async () => activeState() });
-    await screen.findByText('Current focus');
-    await openPage('OKRs');
+    await screen.findByText("Current focus");
+    await openPage("OKRs");
 
-    const increase = await screen.findByRole('button', {
-      name: 'Increase Screens value',
+    const increase = await screen.findByRole("button", {
+      name: "Increase Screens value",
     });
     fireEvent.click(increase);
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease Screens value' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Decrease Screens value" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    const toast = await screen.findByRole('status');
-    expect(toast.textContent).toContain('Progress saved × 2');
+    const toast = await screen.findByRole("status");
+    expect(toast.textContent).toContain("Progress saved × 2");
   });
 
-  test('edits a key result description in the editor and shows it on the row', async () => {
+  test("edits a key result description in the editor and shows it on the row", async () => {
     renderApp({ ...createTestStorage(), load: async () => activeState() });
-    await screen.findByText('Current focus');
-    await openPage('OKRs');
+    await screen.findByText("Current focus");
+    await openPage("OKRs");
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Edit Ship the mobile layout' }),
-    );
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Expand key result 1' }),
-    );
-    fireEvent.change(screen.getByLabelText('Description'), {
-      target: { value: 'Screens that pass the layout review.' },
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Ship the mobile layout" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Expand key result 1" }));
+    fireEvent.change(screen.getByLabelText("Description"), {
+      target: { value: "Screens that pass the layout review." },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save objective' }));
+    fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
 
-    expect(
-      await screen.findByText('Screens that pass the layout review.'),
-    ).toBeTruthy();
+    expect(await screen.findByText("Screens that pass the layout review.")).toBeTruthy();
   });
 
-  test('confirms saving an objective with a toast', async () => {
+  test("confirms saving an objective with a toast", async () => {
     renderApp();
-    await screen.findByText('Current focus');
-    await openPage('OKRs');
+    await screen.findByText("Current focus");
+    await openPage("OKRs");
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'New objective' }),
-    );
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Title' }), {
-      target: { value: 'Read more books' },
+    fireEvent.click(await screen.findByRole("button", { name: "New objective" }));
+    fireEvent.change(await screen.findByRole("textbox", { name: "Title" }), {
+      target: { value: "Read more books" },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save objective' }));
+    fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
 
-    expect((await screen.findByRole('status')).textContent).toContain(
-      'Objective saved',
-    );
+    expect((await screen.findByRole("status")).textContent).toContain("Objective saved");
   });
 
-  test('lets the toast be dismissed before it times out', async () => {
+  test("lets the toast be dismissed before it times out", async () => {
     renderApp({ ...createTestStorage(), load: async () => activeState() });
-    await screen.findByText('Current focus');
-    await openPage('OKRs');
+    await screen.findByText("Current focus");
+    await openPage("OKRs");
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Increase Screens value' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
-    const toast = await screen.findByRole('status');
-    fireEvent.click(within(toast).getByRole('button', { name: 'Close' }));
+    fireEvent.click(await screen.findByRole("button", { name: "Increase Screens value" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save" }));
+    const toast = await screen.findByRole("status");
+    fireEvent.click(within(toast).getByRole("button", { name: "Close" }));
 
     await waitFor(() => {
-      expect(screen.queryByRole('status')).toBeNull();
+      expect(screen.queryByRole("status")).toBeNull();
     });
   });
 
-  test('shows active objectives on the dashboard', async () => {
+  test("shows active objectives on the dashboard", async () => {
     renderApp({
       ...createTestStorage(),
       load: async () => activeState(),
     });
 
-    expect(await screen.findByText('Ship the mobile layout')).toBeTruthy();
+    expect(await screen.findByText("Ship the mobile layout")).toBeTruthy();
     expect(
       screen
-        .getByRole('progressbar', {
-          name: 'Ship the mobile layout progress',
+        .getByRole("progressbar", {
+          name: "Ship the mobile layout progress",
         })
-        .getAttribute('aria-valuenow'),
-    ).toBe('50');
+        .getAttribute("aria-valuenow"),
+    ).toBe("50");
   });
 
-  test('shows every active objective in current focus, soonest first', async () => {
+  test("shows every active objective in current focus, soonest first", async () => {
     const base = activeState();
     const today = todayIso();
     const state: OKRState = {
@@ -253,185 +226,148 @@ describe('App', () => {
     };
     renderApp({ ...createTestStorage(), load: async () => state });
 
-    const focus = await screen.findByRole('region', { name: 'Current focus' });
+    const focus = await screen.findByRole("region", { name: "Current focus" });
     for (let index = 1; index <= 5; index += 1) {
       expect(within(focus).getByText(`Active objective ${index}`)).toBeTruthy();
     }
     // The objective with the fewest days left comes first.
-    const text = focus.textContent ?? '';
-    expect(text.indexOf('Active objective 1')).toBeLessThan(
-      text.indexOf('Active objective 2'),
-    );
-    expect(text.indexOf('Active objective 2')).toBeLessThan(
-      text.indexOf('Active objective 5'),
-    );
+    const text = focus.textContent ?? "";
+    expect(text.indexOf("Active objective 1")).toBeLessThan(text.indexOf("Active objective 2"));
+    expect(text.indexOf("Active objective 2")).toBeLessThan(text.indexOf("Active objective 5"));
   });
 
-  test('opens the OKR list from the dashboard', async () => {
+  test("opens the OKR list from the dashboard", async () => {
     renderApp();
-    await screen.findByText('Current focus');
+    await screen.findByText("Current focus");
 
-    fireEvent.click(screen.getByRole('button', { name: 'View all objectives' }));
+    fireEvent.click(screen.getByRole("button", { name: "View all objectives" }));
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'OKRs' }),
-    ).toBeTruthy();
-    expect(
-      await screen.findByRole('button', { name: 'New objective' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "OKRs" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "New objective" })).toBeTruthy();
   });
 
-  test('shows appearance, language, and install in settings', async () => {
+  test("shows appearance, language, and install in settings", async () => {
     renderApp();
-    await screen.findByText('Current focus');
-    await openPage('Settings');
+    await screen.findByText("Current focus");
+    await openPage("Settings");
 
+    expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Appearance" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Accent color" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Language" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Sync/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Preferences" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Install" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Documents" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Backup" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Export backup" })).toBeTruthy();
+    expect(screen.getByText("Version")).toBeTruthy();
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Settings' }),
+      screen.getByText("Updates are checked automatically. You choose when to install."),
     ).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Appearance' })).toBeTruthy();
-    expect(
-      screen.getByRole('combobox', { name: 'Accent color' }),
-    ).toBeTruthy();
-    expect(screen.getByRole('combobox', { name: 'Language' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^Sync/ })).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Preferences' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Install' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Documents' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Backup' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: 'Export backup' }),
-    ).toBeTruthy();
-    expect(screen.getByText('Version')).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Updates are checked automatically. You choose when to install.',
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.queryByRole('button', { name: 'Check for updates' }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Check for updates" })).toBeNull();
   });
 
-  test('offers the browser install prompt when the event fires', async () => {
+  test("offers the browser install prompt when the event fires", async () => {
     renderApp();
-    await screen.findByText('Current focus');
+    await screen.findByText("Current focus");
 
     const prompt = rs.fn(async () => {});
-    const event = Object.assign(
-      new Event('beforeinstallprompt', { cancelable: true }),
-      {
-        prompt,
-        userChoice: Promise.resolve({ outcome: 'accepted', platform: 'web' }),
-      },
-    );
+    const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+      prompt,
+      userChoice: Promise.resolve({ outcome: "accepted", platform: "web" }),
+    });
     act(() => {
       window.dispatchEvent(event);
     });
 
-    await openPage('Settings');
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Add to Home Screen' }),
-    );
+    await openPage("Settings");
+    fireEvent.click(await screen.findByRole("button", { name: "Add to Home Screen" }));
 
     await waitFor(() => {
       expect(prompt).toHaveBeenCalledTimes(1);
     });
   });
 
-  test('restores the saved period and sort filters on the OKR list', async () => {
+  test("restores the saved period and sort filters on the OKR list", async () => {
     const saveView = rs.fn();
-    const view: StoredView = { period: '2026 Q3', sort: 'title' };
+    const view: StoredView = { period: "2026 Q3", sort: "title" };
     renderApp({
       ...createTestStorage(),
       loadView: async () => view,
       saveView,
     });
 
-    await openPage('OKRs');
+    await openPage("OKRs");
 
     // The saved period filters out the Q4 objectives.
-    expect(await screen.findByText('Make mornings calmer')).toBeTruthy();
-    expect(
-      screen.queryByText('Build a consistent running habit'),
-    ).toBeNull();
+    expect(await screen.findByText("Make mornings calmer")).toBeTruthy();
+    expect(screen.queryByText("Build a consistent running habit")).toBeNull();
     await waitFor(() => {
-      expect(
-        screen.getByRole('combobox', { name: 'Filter by period' })
-          .textContent,
-      ).toContain('2026 Q3');
-      expect(
-        screen.getByRole('combobox', { name: 'Sort objectives' }).textContent,
-      ).toContain('Title');
+      expect(screen.getByRole("combobox", { name: "Filter by period" }).textContent).toContain(
+        "2026 Q3",
+      );
+      expect(screen.getByRole("combobox", { name: "Sort objectives" }).textContent).toContain(
+        "Title",
+      );
     });
 
-    fireEvent.click(
-      screen.getByRole('combobox', { name: 'Sort objectives' }),
-    );
-    fireEvent.click(screen.getByText('Progress'));
+    fireEvent.click(screen.getByRole("combobox", { name: "Sort objectives" }));
+    fireEvent.click(screen.getByText("Progress"));
     await waitFor(() => {
       expect(saveView).toHaveBeenCalledWith({
-        period: '2026 Q3',
-        sort: 'progress',
+        period: "2026 Q3",
+        sort: "progress",
       });
     });
   });
 
-  test('keeps a spanning objective under every quarter it covers', async () => {
+  test("keeps a spanning objective under every quarter it covers", async () => {
     const spanning = {
-      id: 'spanning',
-      title: 'Across the new year',
-      note: '',
-      period: '2026 Q4',
-      startDate: '2026-11-28',
-      endDate: '2027-01-28',
+      id: "spanning",
+      title: "Across the new year",
+      note: "",
+      period: "2026 Q4",
+      startDate: "2026-11-28",
+      endDate: "2027-01-28",
       keyResults: [],
-      createdAt: '2026-11-01T00:00:00.000Z',
-      updatedAt: '2026-11-20T00:00:00.000Z',
+      createdAt: "2026-11-01T00:00:00.000Z",
+      updatedAt: "2026-11-20T00:00:00.000Z",
     };
     renderApp({
       ...createTestStorage(),
       load: async () => ({ version: 2, objectives: [spanning] }),
-      loadView: async () => ({ period: '2027 Q1', sort: 'updated' }),
+      loadView: async () => ({ period: "2027 Q1", sort: "updated" }),
     });
 
-    await openPage('OKRs');
+    await openPage("OKRs");
 
-    expect(await screen.findByText('Across the new year')).toBeTruthy();
+    expect(await screen.findByText("Across the new year")).toBeTruthy();
     await waitFor(() => {
-      expect(
-        screen.getByRole('combobox', { name: 'Filter by period' })
-          .textContent,
-      ).toContain('2027 Q1');
+      expect(screen.getByRole("combobox", { name: "Filter by period" }).textContent).toContain(
+        "2027 Q1",
+      );
     });
   });
 
-  test('shows the first-run welcome + privacy screen when no consent is stored', async () => {
+  test("shows the first-run welcome + privacy screen when no consent is stored", async () => {
     const saveOnboarding = rs.fn(async () => {});
     renderApp({
       ...createTestStorage(),
-      loadOnboarding: async () => ({ status: 'none' }),
+      loadOnboarding: async () => ({ status: "none" }),
       saveOnboarding,
     });
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome to My OKRs' }),
+      await screen.findByRole("heading", { level: 1, name: "Welcome to My OKRs" }),
     ).toBeTruthy();
     // The main app is not shown until consent is given.
-    expect(screen.queryByRole('button', { name: 'Dashboard' })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Dashboard" })).toBeNull();
 
     fireEvent.click(
-      screen.getByRole('checkbox', { name: 'I have read and agree to the Privacy Policy.' }),
+      screen.getByRole("checkbox", { name: "I have read and agree to the Privacy Policy." }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
+    fireEvent.click(screen.getByRole("button", { name: "Get started" }));
 
     await waitFor(() => {
       expect(saveOnboarding).toHaveBeenCalledWith(
@@ -439,55 +375,54 @@ describe('App', () => {
       );
     });
     // App shell appears once onboarding is accepted.
-    expect(await screen.findByRole('button', { name: 'Dashboard' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Welcome to My OKRs' })).toBeNull();
+    expect(await screen.findByRole("button", { name: "Dashboard" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Welcome to My OKRs" })).toBeNull();
   });
 
-  test('settings exposes privacy, help, and open source subpages', async () => {
+  test("settings exposes privacy, help, and open source subpages", async () => {
     renderApp();
-    await screen.findByText('Current focus');
-    await openPage('Settings');
+    await screen.findByText("Current focus");
+    await openPage("Settings");
 
     // Privacy policy
-    fireEvent.click(await screen.findByRole('button', { name: 'Read privacy policy' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeTruthy();
-    expect(screen.getByText('How your data is handled, in brief.')).toBeTruthy();
-    expect(screen.queryByRole('heading', { level: 1, name: 'Settings' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(await screen.findByRole("button", { name: "Read privacy policy" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Privacy Policy" })).toBeTruthy();
+    expect(screen.getByText("How your data is handled, in brief.")).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 1, name: "Settings" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
 
     // Help
-    fireEvent.click(await screen.findByRole('button', { name: 'Open help' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Help' })).toBeTruthy();
-    expect(screen.getAllByText('A quick guide to My OKRs.').length).toBeGreaterThan(0);
+    fireEvent.click(await screen.findByRole("button", { name: "Open help" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Help" })).toBeTruthy();
+    expect(screen.getAllByText("A quick guide to My OKRs.").length).toBeGreaterThan(0);
     await waitFor(() =>
-      expect(screen.getByLabelText('Help').textContent).toContain('What an OKR is'),
+      expect(screen.getByLabelText("Help").textContent).toContain("What an OKR is"),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
 
     // Open source thanks
-    fireEvent.click(await screen.findByRole('button', { name: 'View open source thanks' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Open source thanks' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "View open source thanks" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Open source thanks" }),
+    ).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByLabelText('Open source thanks').textContent).toContain('MIT'),
+      expect(screen.getByLabelText("Open source thanks").textContent).toContain("MIT"),
     );
   });
 
-  test('falls back to all periods when the saved quarter is gone', async () => {
+  test("falls back to all periods when the saved quarter is gone", async () => {
     renderApp({
       ...createTestStorage(),
-      loadView: async () => ({ period: '2019 Q1', sort: 'updated' }),
+      loadView: async () => ({ period: "2019 Q1", sort: "updated" }),
     });
 
-    await openPage('OKRs');
+    await openPage("OKRs");
 
-    expect(
-      await screen.findByText('Build a consistent running habit'),
-    ).toBeTruthy();
+    expect(await screen.findByText("Build a consistent running habit")).toBeTruthy();
     await waitFor(() => {
-      expect(
-        screen.getByRole('combobox', { name: 'Filter by period' })
-          .textContent,
-      ).toContain('All periods');
+      expect(screen.getByRole("combobox", { name: "Filter by period" }).textContent).toContain(
+        "All periods",
+      );
     });
   });
 });

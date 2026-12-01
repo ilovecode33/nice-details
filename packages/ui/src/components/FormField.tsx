@@ -1,14 +1,14 @@
-import styles from './FormField.module.css';
-import { fieldSemantics } from '@ilovecode33/ui-core';
+import styles from "./FormField.module.css";
+import { fieldSemantics } from "@ilovecode33/ui-core";
 
-import { cloneElement, isValidElement, useId, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useId, type ReactNode } from "react";
 
 /** ARIA props injected into the wrapped control by `FormField`. */
 
 export type FieldControlProps = {
   id: string;
-  'aria-describedby': string | undefined;
-  'aria-invalid': boolean | undefined;
+  "aria-describedby": string | undefined;
+  "aria-invalid": boolean | undefined;
 };
 
 /**
@@ -34,43 +34,43 @@ export function FormField({
   const controlId = id ?? generated;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
-  const semantics = fieldSemantics(
-    { value: '', touched: Boolean(error), error },
-    label,
-    errorId,
-  );
+  const semantics = fieldSemantics({ value: "", touched: Boolean(error), error }, label, errorId);
   const describedBy = semantics.describedBy ?? (hint ? hintId : undefined);
   const controlProps: FieldControlProps = {
     id: controlId,
-    'aria-describedby': describedBy,
-    'aria-invalid': semantics.invalid || undefined,
+    "aria-describedby": describedBy,
+    "aria-invalid": semantics.invalid || undefined,
   };
 
   let control: ReactNode;
-  if (typeof children === 'function') {
+  if (typeof children === "function") {
     control = children(controlProps);
   } else if (isValidElement(children)) {
     control = cloneElement(children as React.ReactElement<FieldControlProps>, {
       id: controlId,
-      'aria-describedby': describedBy,
-      'aria-invalid': semantics.invalid || undefined,
+      "aria-describedby": describedBy,
+      "aria-invalid": semantics.invalid || undefined,
     });
   } else {
     control = children;
   }
 
   return (
-    <div className={styles['ui-formfield']}>
-      <label className={styles['ui-formfield__label']} htmlFor={controlId}>
+    <div className={styles["ui-formfield"]}>
+      <label className={styles["ui-formfield__label"]} htmlFor={controlId}>
         {label}
       </label>
       {control}
       {error ? (
-        <p id={errorId} className={styles['ui-formfield__error']} role="alert">
+        <p id={errorId} className={styles["ui-formfield__error"]} role="alert">
           <span aria-hidden="true">✕</span> {error}
         </p>
       ) : (
-        hint && <p id={hintId} className={styles['ui-formfield__hint']}>{hint}</p>
+        hint && (
+          <p id={hintId} className={styles["ui-formfield__hint"]}>
+            {hint}
+          </p>
+        )
       )}
     </div>
   );

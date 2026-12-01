@@ -112,7 +112,8 @@ Reference:
 - The `@ilovecode33/ai-rules` workspace holds the project rules as plain Markdown documents grouped
   under `packages/ai-rules/01-design/` through `04-workflow/`, with an index in
   `packages/ai-rules/README.md`. Rule content lives only in `AGENTS.md` and that workspace.
-- Format and lint every Markdown document with `bun run format:md` and `bun run check:md`; see
+- Format code, styles, JSON, YAML, and Markdown with `bun run format` and check them with
+  `bun run check:md` (which also runs markdownlint); see
   [`04-markdown-documentation.md`](packages/ai-rules/04-workflow/04-markdown-documentation.md).
 - **Never push directly to `main`** — work on a topic branch and merge through a PR with green
   checks and a changeset. See
@@ -142,7 +143,7 @@ Before declaring work complete:
    [`02-changesets.md`](packages/ai-rules/04-workflow/02-changesets.md), and
    `bun run check:changesets` is green.
 6. Any changed behavior, convention, or setup is promptly updated in the relevant documentation
-   (`README.md`, `AGENTS.md`, or `packages/ai-rules/`), and `bun run format:md` / `bun run check:md`
+   (`README.md`, `AGENTS.md`, or `packages/ai-rules/`), and `bun run format` / `bun run check:md`
    pass. In `okr-web`, update the privacy, help, and open-source pages in the same change that
    alters what they describe, per
    [`05-user-facing-documents.md`](packages/ai-rules/04-workflow/05-user-facing-documents.md).

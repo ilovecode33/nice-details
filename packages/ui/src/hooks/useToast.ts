@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { toastMachine } from '@ilovecode33/ui-core';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toastMachine } from "@ilovecode33/ui-core";
 import type {
   FeedbackTone,
   ToastContext,
   ToastEvent,
   ToastItem,
   ToastPhase,
-} from '@ilovecode33/ui-types';
+} from "@ilovecode33/ui-types";
 
 /** How long a toast stays on screen before it starts to leave. */
 export const DEFAULT_TOAST_DURATION_MS = 4000;
@@ -60,20 +60,20 @@ export function useToast(duration = DEFAULT_TOAST_DURATION_MS): ToastController 
     setSnapshot(next);
   }, []);
 
-  const visible = snapshot.state === 'shown';
+  const visible = snapshot.state === "shown";
   const revision = snapshot.context.revision;
   useEffect(() => {
     if (!visible) return;
-    const timer = setTimeout(() => send({ type: 'timeout' }), duration);
+    const timer = setTimeout(() => send({ type: "timeout" }), duration);
     return () => clearTimeout(timer);
   }, [visible, revision, duration, send]);
 
   const show = useCallback(
-    (message: string, tone?: FeedbackTone) => send({ type: 'show', message, tone }),
+    (message: string, tone?: FeedbackTone) => send({ type: "show", message, tone }),
     [send],
   );
-  const dismiss = useCallback(() => send({ type: 'dismiss' }), [send]);
-  const handleExited = useCallback(() => send({ type: 'exited' }), [send]);
+  const dismiss = useCallback(() => send({ type: "dismiss" }), [send]);
+  const handleExited = useCallback(() => send({ type: "exited" }), [send]);
 
   return { toast: snapshot.context.current, visible, show, dismiss, handleExited };
 }

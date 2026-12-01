@@ -1,6 +1,6 @@
-import styles from './Chip.module.css';
+import styles from "./Chip.module.css";
 
-import { type ReactNode } from 'react';
+import { type ReactNode } from "react";
 
 /**
  * Renders a compact chip whose `selected` state is mirrored to `aria-pressed`.
@@ -22,7 +22,9 @@ export function Chip({
   return (
     <button
       type="button"
-      className={[styles['ui-chip'], styles[selected ? 'is-active' : ''] || ''].filter(Boolean).join(' ')}
+      className={[styles["ui-chip"], styles[selected ? "is-active" : ""] || ""]
+        .filter(Boolean)
+        .join(" ")}
       aria-pressed={selected}
       aria-label={label}
       onClick={onClick}

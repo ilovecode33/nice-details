@@ -1,28 +1,28 @@
-import { describe, expect, test } from '@rstest/core';
-import { createZip, crc32, type ZipEntry } from './zip';
+import { describe, expect, test } from "@rstest/core";
+import { createZip, crc32, type ZipEntry } from "./zip";
 
-const NOW = new Date('2026-11-30T09:47:12Z');
+const NOW = new Date("2026-11-30T09:47:12Z");
 const entries: ZipEntry[] = [
-  { name: 'manifest.json', content: '{"formatVersion":1}' },
-  { name: 'okr.json', content: '{"objectives":[]}' },
+  { name: "manifest.json", content: '{"formatVersion":1}' },
+  { name: "okr.json", content: '{"objectives":[]}' },
 ];
 
 async function bytesOf(blob: Blob): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-describe('crc32', () => {
+describe("crc32", () => {
   test('matches the reference value for "hello"', () => {
-    expect(crc32(new TextEncoder().encode('hello'))).toBe(0x3610a686);
+    expect(crc32(new TextEncoder().encode("hello"))).toBe(0x3610a686);
   });
 
-  test('is zero for empty input', () => {
+  test("is zero for empty input", () => {
     expect(crc32(new Uint8Array())).toBe(0);
   });
 });
 
-describe('createZip', () => {
-  test('writes a stored archive with local headers, directory, and EOCD', async () => {
+describe("createZip", () => {
+  test("writes a stored archive with local headers, directory, and EOCD", async () => {
     const bytes = await bytesOf(createZip(entries, NOW));
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
@@ -40,11 +40,11 @@ describe('createZip', () => {
     }
 
     // Central directory entry and end-of-central-directory record.
-    expect(text).toContain('PK\u0001\u0002');
+    expect(text).toContain("PK\u0001\u0002");
     expect(view.getUint32(bytes.length - 22, true)).toBe(0x06054b50);
   });
 
-  test('records the entry count and stores the CRC and sizes', async () => {
+  test("records the entry count and stores the CRC and sizes", async () => {
     const bytes = await bytesOf(createZip(entries, NOW));
     const eocd = bytes.length - 22;
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -57,13 +57,13 @@ describe('createZip', () => {
     expect(view.getUint32(22, true)).toBe(firstContent.length);
   });
 
-  test('is deterministic for a fixed timestamp', async () => {
+  test("is deterministic for a fixed timestamp", async () => {
     const first = await bytesOf(createZip(entries, NOW));
     const second = await bytesOf(createZip(entries, NOW));
     expect([...first]).toEqual([...second]);
   });
 
-  test('handles an empty archive', async () => {
+  test("handles an empty archive", async () => {
     const view = new DataView(await (await createZip([], NOW)).arrayBuffer());
     expect(view.getUint32(0, true)).toBe(0x06054b50);
     expect(view.getUint16(8, true)).toBe(0);

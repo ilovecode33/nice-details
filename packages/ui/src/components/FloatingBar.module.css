@@ -58,7 +58,9 @@
   border-radius: var(--radius-lg);
 }
 
-.ui-floating--leading { display: none; }
+.ui-floating--leading {
+  display: none;
+}
 
 @media (min-width: 768px) {
   .ui-floating--top {

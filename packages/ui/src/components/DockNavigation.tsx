@@ -2,17 +2,11 @@ import type {
   DockNavigationHandle,
   DockNavigationProps,
   GestureSnapshot,
-} from '@ilovecode33/ui-types';
-import styles from './DockNavigation.module.css';
-import {
-  forwardRef,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
-import { FloatingBar } from './FloatingBar';
-import { useSegmentPillDrag } from '../hooks/useSegmentPillDrag';
+} from "@ilovecode33/ui-types";
+import styles from "./DockNavigation.module.css";
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { FloatingBar } from "./FloatingBar";
+import { useSegmentPillDrag } from "../hooks/useSegmentPillDrag";
 
 /**
  * Pixel geometry captured before a collapse or expand. Using pixel frames
@@ -30,21 +24,21 @@ interface Geometry {
  * seconds to milliseconds. Returns `fallback` on the server or if unparsable.
  */
 function durationMs(variable: string, fallback: number): number {
-  if (typeof window === 'undefined') return fallback;
+  if (typeof window === "undefined") return fallback;
   const raw = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
   const value = Number.parseFloat(raw);
   if (!Number.isFinite(value)) return fallback;
-  return raw.endsWith('ms') ? value : value * 1000;
+  return raw.endsWith("ms") ? value : value * 1000;
 }
 
 /** Returns the `--morph-dur` duration in milliseconds, defaulting to 260. */
 function morphDurationMs(): number {
-  return durationMs('--morph-dur', 260);
+  return durationMs("--morph-dur", 260);
 }
 
 /** Returns the `--dock-scroll-dur` duration in milliseconds, defaulting to 240. */
 function dockScrollDurationMs(): number {
-  return durationMs('--dock-scroll-dur', 240);
+  return durationMs("--dock-scroll-dur", 240);
 }
 
 /**
@@ -52,10 +46,10 @@ function dockScrollDurationMs(): number {
  * material curve when unset or when there is no window.
  */
 function morphEasing(): string {
-  if (typeof window === 'undefined') return 'cubic-bezier(0.4, 0, 0.2, 1)';
+  if (typeof window === "undefined") return "cubic-bezier(0.4, 0, 0.2, 1)";
   return (
-    getComputedStyle(document.documentElement).getPropertyValue('--morph-ease').trim() ||
-    'cubic-bezier(0.4, 0, 0.2, 1)'
+    getComputedStyle(document.documentElement).getPropertyValue("--morph-ease").trim() ||
+    "cubic-bezier(0.4, 0, 0.2, 1)"
   );
 }
 
@@ -75,8 +69,7 @@ function measure(bar: HTMLElement, dock: HTMLElement): Geometry {
 /** Reports the `prefers-reduced-motion: reduce` media query; false on the server. */
 function prefersReducedMotion(): boolean {
   return (
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
 
@@ -93,15 +86,15 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
       items,
       activeId,
       onSelect,
-      label = 'Navigation',
+      label = "Navigation",
       collapsible = true,
       collapsed: controlledCollapsed,
       defaultCollapsed = false,
       onCollapsedChange,
-      collapseLabel = 'Collapse',
-      expandLabel = 'Expand',
+      collapseLabel = "Collapse",
+      expandLabel = "Expand",
       deform = true,
-      className = '',
+      className = "",
     },
     ref,
   ) {
@@ -152,10 +145,10 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
       if (!bar) return;
 
       const probe = bar.cloneNode(true) as HTMLElement;
-      probe.style.position = 'fixed';
-      probe.style.visibility = 'hidden';
-      probe.style.pointerEvents = 'none';
-      probe.style.transition = 'none';
+      probe.style.position = "fixed";
+      probe.style.visibility = "hidden";
+      probe.style.pointerEvents = "none";
+      probe.style.transition = "none";
       document.body.append(probe);
       const target = probe.getBoundingClientRect();
       const probeDock = probe.querySelector<HTMLElement>('[data-ui="dock"]');
@@ -169,7 +162,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
         maxWidth: dock.style.maxWidth,
         flex: dock.style.flex,
         overflow: dock.style.overflow,
-        surfaceOverflow: surface?.style.overflow ?? '',
+        surfaceOverflow: surface?.style.overflow ?? "",
       };
       let released = false;
       const release = () => {
@@ -188,9 +181,9 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
       // surface clips the early overflow as the bar widens.
       if (targetWidth) {
         dock.style.width = `${targetWidth}px`;
-        dock.style.maxWidth = 'none';
-        dock.style.flex = '0 0 auto';
-        if (surface) surface.style.overflow = 'hidden';
+        dock.style.maxWidth = "none";
+        dock.style.flex = "0 0 auto";
+        if (surface) surface.style.overflow = "hidden";
       }
 
       const duration = morphDurationMs();
@@ -198,8 +191,8 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
 
       const barAnimation = bar.animate(
         [
-          { left: `${from.left}px`, width: `${from.width}px`, transform: 'none' },
-          { left: `${target.left}px`, width: `${target.width}px`, transform: 'none' },
+          { left: `${from.left}px`, width: `${from.width}px`, transform: "none" },
+          { left: `${target.left}px`, width: `${target.width}px`, transform: "none" },
         ],
         { duration, easing },
       );
@@ -212,7 +205,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
           [{ height: `${from.height}px` }, { height: `${targetHeight}px` }],
           { duration, easing },
         );
-        dock.style.overflow = 'hidden';
+        dock.style.overflow = "hidden";
         animations.current.dock = heightAnimation;
         heightAnimation.onfinish = release;
         heightAnimation.oncancel = release;
@@ -239,8 +232,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
         if (active) {
           const view = container.getBoundingClientRect();
           const item = active.getBoundingClientRect();
-          const delta =
-            item.left + item.width / 2 - (view.left + view.width / 2);
+          const delta = item.left + item.width / 2 - (view.left + view.width / 2);
           if (reduced || Math.abs(delta) < 0.5) {
             container.scrollLeft += delta;
           } else {
@@ -257,10 +249,10 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
 
     const pill = useSegmentPillDrag({
       values: items.map((item) => item.id),
-      value: activeId ?? items[0]?.id ?? '',
+      value: activeId ?? items[0]?.id ?? "",
       onChange: (id) => onSelect?.(id),
       deform,
-      gestureOwner: 'external',
+      gestureOwner: "external",
       layoutKey: collapsed,
     });
     const thumbTransition = pill.thumbStyle.transition;
@@ -268,10 +260,10 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
       ...pill.thumbStyle,
       top: pill.geometry.top ?? 0,
       height: pill.geometry.height ?? 0,
-      bottom: 'auto',
+      bottom: "auto",
       transition:
-        !thumbTransition || thumbTransition === 'none'
-          ? 'none'
+        !thumbTransition || thumbTransition === "none"
+          ? "none"
           : `${thumbTransition}, top var(--dur) var(--ease), height var(--dur) var(--ease)`,
     };
     // The dock element is both the collapse geometry source and the pill track.
@@ -290,7 +282,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
     const handleSurfaceGesture = (snapshot: GestureSnapshot) => {
       const point = snapshot.point;
       if (!point) return;
-      if (snapshot.phase === 'idle') {
+      if (snapshot.phase === "idle") {
         if (!grabbed.current) return;
         grabbed.current = false;
         pill.gesture.end(point.x, point.y, {
@@ -306,7 +298,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
         pill.gesture.start(point.x, point.y);
         return;
       }
-      if (snapshot.phase === 'dragging') pill.gesture.move(point.x, point.y);
+      if (snapshot.phase === "dragging") pill.gesture.move(point.x, point.y);
     };
 
     return (
@@ -327,21 +319,36 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
         className={className}
       >
         <div
-          key={collapsed ? 'compact' : 'expanded'}
+          key={collapsed ? "compact" : "expanded"}
           ref={attachDock}
           data-ui="dock"
-          className={[styles['ui-dock'], styles['ui-dock--enter'], styles[collapsed ? 'is-collapsed' : ''] || '', styles[collapsed && items.length < 3 ? 'is-short' : ''] || '', styles[pill.dragging ? 'is-dragging' : ''] || ''].filter(Boolean).join(' ')}
+          className={[
+            styles["ui-dock"],
+            styles["ui-dock--enter"],
+            styles[collapsed ? "is-collapsed" : ""] || "",
+            styles[collapsed && items.length < 3 ? "is-short" : ""] || "",
+            styles[pill.dragging ? "is-dragging" : ""] || "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
         >
           {pill.slots && (
             <div
               ref={pill.thumbRef}
-              className={styles['ui-dock__thumb']}
+              className={styles["ui-dock__thumb"]}
               data-ui="dock__thumb"
               style={dockThumbStyle}
             >
               <div
                 ref={pill.shiftRef}
-                className={[styles['ui-dock__thumb-shift'], pill.dragging || pill.hoveredIndex === pill.highlightedIndex ? styles['is-hovered'] : ''].filter(Boolean).join(' ')}
+                className={[
+                  styles["ui-dock__thumb-shift"],
+                  pill.dragging || pill.hoveredIndex === pill.highlightedIndex
+                    ? styles["is-hovered"]
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 data-ui="dock__thumb-shift"
                 style={pill.shiftStyle}
               />
@@ -350,7 +357,12 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
           {items.map((item, index) => {
             const current = item.id === activeId;
             const highlighted = index === pill.highlightedIndex;
-            const itemClass = [styles['ui-dock__item'], styles[highlighted ? 'is-current' : ''] || ''].filter(Boolean).join(' ');
+            const itemClass = [
+              styles["ui-dock__item"],
+              styles[highlighted ? "is-current" : ""] || "",
+            ]
+              .filter(Boolean)
+              .join(" ");
             const content = (
               <>
                 {item.icon}
@@ -367,11 +379,11 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
                   className={itemClass}
                   onDragStart={(event) => event.preventDefault()}
                   onPointerEnter={(event) => {
-                    if (event.pointerType !== 'touch') pill.setHoveredIndex(index);
+                    if (event.pointerType !== "touch") pill.setHoveredIndex(index);
                   }}
                   onPointerLeave={() => pill.setHoveredIndex(null)}
                   data-active={current}
-                  aria-current={current ? 'page' : undefined}
+                  aria-current={current ? "page" : undefined}
                   onClick={(event) => onSelect?.(item.id, event)}
                 >
                   {content}
@@ -385,11 +397,11 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
                 data-index={index}
                 className={itemClass}
                 onPointerEnter={(event) => {
-                  if (event.pointerType !== 'touch') pill.setHoveredIndex(index);
+                  if (event.pointerType !== "touch") pill.setHoveredIndex(index);
                 }}
                 onPointerLeave={() => pill.setHoveredIndex(null)}
                 data-active={current}
-                aria-current={current ? 'location' : undefined}
+                aria-current={current ? "location" : undefined}
                 onClick={(event) => onSelect?.(item.id, event)}
               >
                 {content}

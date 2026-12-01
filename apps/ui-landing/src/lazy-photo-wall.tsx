@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Skeleton } from '@ilovecode33/ui';
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Skeleton } from "@ilovecode33/ui";
 
 /**
  * The Photo Wall demo pulls in the full renderer and its styles, making it by
  * far the heaviest chunk on the landing page. Keep it out of the first load.
  */
-const loadPhotoWallDemo = () => import('./photo-wall-demo');
+const loadPhotoWallDemo = () => import("./photo-wall-demo");
 
 const PhotoWallDemo = lazy(() =>
   loadPhotoWallDemo().then((module) => ({ default: module.PhotoWallDemo })),
@@ -39,13 +39,13 @@ export function LazyPhotoWallDemo() {
   // Warm the browser cache during idle time so in-page navigation and the
   // next page open can use the already-downloaded chunk.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     const prefetch = () => {
       void loadPhotoWallDemo();
     };
 
-    if (typeof window.requestIdleCallback === 'function') {
+    if (typeof window.requestIdleCallback === "function") {
       const handle = window.requestIdleCallback(prefetch);
       return () => window.cancelIdleCallback(handle);
     }
@@ -57,11 +57,11 @@ export function LazyPhotoWallDemo() {
   // Only mount the real demo once it is close to the viewport, then stop
   // observing. Falls back eagerly where IntersectionObserver is unavailable.
   useEffect(() => {
-    if (shouldLoad || typeof window === 'undefined') return;
+    if (shouldLoad || typeof window === "undefined") return;
     const node = ref.current;
     if (!node) return;
 
-    if (typeof IntersectionObserver === 'undefined') {
+    if (typeof IntersectionObserver === "undefined") {
       setShouldLoad(true);
       return;
     }
@@ -73,7 +73,7 @@ export function LazyPhotoWallDemo() {
           observer.disconnect();
         }
       },
-      { rootMargin: '600px' },
+      { rootMargin: "600px" },
     );
     observer.observe(node);
     return () => observer.disconnect();

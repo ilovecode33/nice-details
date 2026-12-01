@@ -1,35 +1,43 @@
-import { useEffect } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { AccentSwitcher, Badge, Card, DockNavigation, Select, ThemeSwitcher, useLocale } from '@ilovecode33/ui';
-import { renderMarkdownDocument } from '@ilovecode33/md-render';
-import { LOCALES, LOCALE_NAMES } from './i18n';
-import articleSource from './posts/bun-today.md';
-import { resolveServices } from './services';
-import styles from './app.module.css';
+import { useEffect } from "react";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import {
+  AccentSwitcher,
+  Badge,
+  Card,
+  DockNavigation,
+  Select,
+  ThemeSwitcher,
+  useLocale,
+} from "@ilovecode33/ui";
+import { renderMarkdownDocument } from "@ilovecode33/md-render";
+import { LOCALES, LOCALE_NAMES } from "./i18n";
+import articleSource from "./posts/bun-today.md";
+import { resolveServices } from "./services";
+import styles from "./app.module.css";
 
-const APP_VERSION = import.meta.env.PUBLIC_APP_VERSION ?? '0.0.0';
+const APP_VERSION = import.meta.env.PUBLIC_APP_VERSION ?? "0.0.0";
 
 const ROUTES = {
-  posts: '/',
-  services: '/services',
-  about: '/about',
+  posts: "/",
+  services: "/services",
+  about: "/about",
 } as const;
 
 type RouteId = keyof typeof ROUTES;
 const ROUTE_IDS = Object.keys(ROUTES) as RouteId[];
 
 const LINKS: Array<{ id: RouteId; labelKey: string }> = [
-  { id: 'posts', labelKey: 'nav.posts' },
-  { id: 'services', labelKey: 'nav.services' },
-  { id: 'about', labelKey: 'nav.about' },
+  { id: "posts", labelKey: "nav.posts" },
+  { id: "services", labelKey: "nav.services" },
+  { id: "about", labelKey: "nav.about" },
 ];
 
 /** The published article; its Markdown lives in `src/posts/`. */
 const ARTICLE = renderMarkdownDocument(articleSource);
-const ARTICLE_DATE = new Date('2026-12-01T00:00:00');
+const ARTICLE_DATE = new Date("2026-12-01T00:00:00");
 
 function routeIdFromPath(path: string): RouteId {
-  return ROUTE_IDS.find((id) => ROUTES[id] === path) ?? 'posts';
+  return ROUTE_IDS.find((id) => ROUTES[id] === path) ?? "posts";
 }
 
 function SiteNavigation() {
@@ -42,7 +50,7 @@ function SiteNavigation() {
     <div className={styles.bottomBar}>
       <DockNavigation
         className={styles.dock}
-        label={t('nav.label')}
+        label={t("nav.label")}
         items={LINKS.map((link) => ({
           id: link.id,
           label: t(link.labelKey),
@@ -62,26 +70,23 @@ function SiteNavigation() {
 function Article() {
   const { locale, t } = useLocale();
   const formattedDate = new Intl.DateTimeFormat(locale, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   }).format(ARTICLE_DATE);
 
   return (
     <article>
       <div className={styles.blogPostMeta}>
         <time dateTime="2026-12-01">{formattedDate}</time>
-        <Badge tone="accent">{t('article.formatBadge')}</Badge>
+        <Badge tone="accent">{t("article.formatBadge")}</Badge>
         <span className={styles.blogPostReadingTime}>
-          {t('article.readTime').replace(
-            '{minutes}',
-            String(ARTICLE.readingMinutes),
-          )}
+          {t("article.readTime").replace("{minutes}", String(ARTICLE.readingMinutes))}
         </span>
       </div>
       <div
         className={styles.blogPostContent}
-        aria-label={t('article.contentLabel')}
+        aria-label={t("article.contentLabel")}
         // md-render escapes raw HTML and unsafe URLs before this is injected.
         dangerouslySetInnerHTML={{ __html: ARTICLE.html }}
       />
@@ -94,21 +99,21 @@ function About() {
   return (
     <article>
       <div className={styles.blogPostMeta}>
-        <Badge tone="accent">{t('about.badge')}</Badge>
+        <Badge tone="accent">{t("about.badge")}</Badge>
       </div>
       <div className={styles.blogPostContent}>
-        <h1>{t('about.title')}</h1>
-        <p>{t('about.body')}</p>
+        <h1>{t("about.title")}</h1>
+        <p>{t("about.body")}</p>
       </div>
       <div className={styles.aboutCards}>
-        <Card className={styles.settingsCard} title={t('preferences.title')}>
+        <Card className={styles.settingsCard} title={t("preferences.title")}>
           <div className={styles.settingsList}>
             <div className={styles.settingsRow}>
-              <span className={styles.settingsLabel}>{t('language.label')}</span>
+              <span className={styles.settingsLabel}>{t("language.label")}</span>
               <div className={styles.settingsControl}>
                 <Select
                   className={styles.settingsSelect}
-                  aria-label={t('language.label')}
+                  aria-label={t("language.label")}
                   value={locale}
                   onChange={(event) => setLocale(event.target.value)}
                   options={LOCALES.map((value) => ({
@@ -119,39 +124,39 @@ function About() {
               </div>
             </div>
             <div className={styles.settingsRow}>
-              <span className={styles.settingsLabel}>{t('theme.group')}</span>
+              <span className={styles.settingsLabel}>{t("theme.group")}</span>
               <div className={styles.settingsControl}>
                 <ThemeSwitcher
                   labels={{
-                    group: t('theme.group'),
-                    system: t('theme.system'),
-                    light: t('theme.light'),
-                    dark: t('theme.dark'),
+                    group: t("theme.group"),
+                    system: t("theme.system"),
+                    light: t("theme.light"),
+                    dark: t("theme.dark"),
                   }}
                 />
               </div>
             </div>
             <div className={styles.settingsRow}>
-              <span className={styles.settingsLabel}>{t('accent.group')}</span>
+              <span className={styles.settingsLabel}>{t("accent.group")}</span>
               <div className={styles.settingsControl}>
                 <AccentSwitcher
                   labels={{
-                    group: t('accent.group'),
-                    warmth: t('accent.warmth'),
-                    serenity: t('accent.serenity'),
-                    growth: t('accent.growth'),
-                    gentle: t('accent.gentle'),
-                    vitality: t('accent.vitality'),
+                    group: t("accent.group"),
+                    warmth: t("accent.warmth"),
+                    serenity: t("accent.serenity"),
+                    growth: t("accent.growth"),
+                    gentle: t("accent.gentle"),
+                    vitality: t("accent.vitality"),
                   }}
                 />
               </div>
             </div>
           </div>
         </Card>
-        <Card className={styles.settingsCard} title={t('about.infoTitle')}>
+        <Card className={styles.settingsCard} title={t("about.infoTitle")}>
           <div className={styles.settingsList}>
             <div className={styles.settingsRow}>
-              <span className={styles.settingsLabel}>{t('about.version')}</span>
+              <span className={styles.settingsLabel}>{t("about.version")}</span>
               <span className={styles.version}>{`v${APP_VERSION}`}</span>
             </div>
           </div>
@@ -169,14 +174,14 @@ function Services() {
   return (
     <article>
       <div className={styles.blogPostMeta}>
-        <Badge tone="accent">{t('services.badge')}</Badge>
+        <Badge tone="accent">{t("services.badge")}</Badge>
       </div>
       <div className={styles.blogPostContent}>
-        <h1>{t('services.title')}</h1>
-        <p>{t('services.subtitle')}</p>
+        <h1>{t("services.title")}</h1>
+        <p>{t("services.subtitle")}</p>
         <ul className={styles.serviceList}>
           {services.map((s) => {
-            const internal = s.url.startsWith('/');
+            const internal = s.url.startsWith("/");
             return (
               <li key={s.id}>
                 <a
@@ -189,7 +194,7 @@ function Services() {
                           navigate(s.url);
                         },
                       }
-                    : { target: '_blank', rel: 'noopener noreferrer' })}
+                    : { target: "_blank", rel: "noopener noreferrer" })}
                 >
                   <span className={styles.serviceCardTitle}>
                     {t(s.titleKey)}

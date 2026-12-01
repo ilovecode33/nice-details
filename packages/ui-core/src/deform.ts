@@ -1,5 +1,4 @@
-import type { DeformEvent, DeformState, PortableComponent, Semantics } from '@ilovecode33/ui-types';
-
+import type { DeformEvent, DeformState, PortableComponent, Semantics } from "@ilovecode33/ui-types";
 
 /**
  * Rubber-band resistance: maps an unresisted offset to
@@ -20,13 +19,13 @@ export function resist(value: number, max: number): number {
  */
 export function deformReducer(state: DeformState, event: DeformEvent): DeformState {
   switch (event.type) {
-    case 'start':
+    case "start":
       return { ...state, active: true };
-    case 'move': {
+    case "move": {
       const max = event.max ?? 8;
-      const axis = event.axis ?? 'both';
-      const rawX = axis === 'y' ? 0 : event.dx;
-      const rawY = axis === 'x' ? 0 : event.dy;
+      const axis = event.axis ?? "both";
+      const rawX = axis === "y" ? 0 : event.dx;
+      const rawY = axis === "x" ? 0 : event.dy;
       const dx = resist(rawX, max);
       const dy = resist(rawY, max);
       return {
@@ -40,7 +39,7 @@ export function deformReducer(state: DeformState, event: DeformEvent): DeformSta
         progress: Math.min(1, Math.hypot(dx, dy) / max),
       };
     }
-    case 'end':
+    case "end":
       return {
         active: false,
         dx: 0,
@@ -59,13 +58,13 @@ export function deformReducer(state: DeformState, event: DeformEvent): DeformSta
  * adds no ARIA state.
  */
 export function deformSemantics(label?: string): Semantics {
-  return { role: 'group', label };
+  return { role: "group", label };
 }
 
 /** Portable definition of `Deformable`: initial state, reducer, and role mapping. */
 export const deformContract: PortableComponent<DeformState, DeformEvent> = {
-  name: 'Deformable',
-  swiftUI: 'DragGesture + rubber-band + spring animation',
+  name: "Deformable",
+  swiftUI: "DragGesture + rubber-band + spring animation",
   initial: () => ({
     active: false,
     dx: 0,

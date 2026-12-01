@@ -1,6 +1,6 @@
-import styles from './AspectImage.module.css';
+import styles from "./AspectImage.module.css";
 
-import { type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode } from "react";
 
 /**
  * Renders a lazily loaded image inside a box with a fixed aspect ratio.
@@ -12,7 +12,7 @@ import { type CSSProperties, type ReactNode } from 'react';
 export function AspectImage({
   src,
   alt,
-  ratio = '4 / 3',
+  ratio = "4 / 3",
   style,
   children,
 }: {
@@ -23,11 +23,11 @@ export function AspectImage({
   children?: ReactNode;
 }) {
   return (
-    <div className={styles['ui-aspect']} style={{ aspectRatio: ratio, ...style }}>
+    <div className={styles["ui-aspect"]} style={{ aspectRatio: ratio, ...style }}>
       {src ? (
-        <img className={styles['ui-aspect__img']} src={src} alt={alt ?? ''} loading="lazy" />
+        <img className={styles["ui-aspect__img"]} src={src} alt={alt ?? ""} loading="lazy" />
       ) : (
-        <div className={styles['ui-aspect__placeholder']} role="img" aria-label={alt}>
+        <div className={styles["ui-aspect__placeholder"]} role="img" aria-label={alt}>
           {children}
         </div>
       )}

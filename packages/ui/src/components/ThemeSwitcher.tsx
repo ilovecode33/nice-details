@@ -1,21 +1,21 @@
-import type { ThemeSwitcherLabels } from '@ilovecode33/ui-types';
-import styles from './ThemeSwitcher.module.css';
-import { type ReactNode } from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
-import { useTheme } from '../hooks/useTheme';
-import { useSegmentPillDrag } from '../hooks/useSegmentPillDrag';
-import type { Theme } from '@ilovecode33/ui-types';
+import type { ThemeSwitcherLabels } from "@ilovecode33/ui-types";
+import styles from "./ThemeSwitcher.module.css";
+import { type ReactNode } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useTheme } from "../hooks/useTheme";
+import { useSegmentPillDrag } from "../hooks/useSegmentPillDrag";
+import type { Theme } from "@ilovecode33/ui-types";
 
 const DEFAULT_THEME_LABELS: Required<ThemeSwitcherLabels> = {
-  group: 'Appearance',
-  system: 'Follow system',
-  light: 'Light',
-  dark: 'Dark',
+  group: "Appearance",
+  system: "Follow system",
+  light: "Light",
+  dark: "Dark",
 };
 
 // Stable order shared by the pill engine and the rendered options. Keeping the
 // reference constant prevents the measurement effect from re-running each render.
-const THEME_VALUES = ['system', 'light', 'dark'] as const;
+const THEME_VALUES = ["system", "light", "dark"] as const;
 
 // The theme pill is only 44px wide, so keep the snap/magnet zone small; the
 // defaults tuned for ~100px segmented slots would cover most of the slot.
@@ -37,9 +37,9 @@ export function ThemeSwitcher({ labels }: { labels?: ThemeSwitcherLabels }) {
   const { theme, setTheme } = useTheme();
   const l = { ...DEFAULT_THEME_LABELS, ...labels };
   const options: Array<{ value: Theme; label: string; icon: ReactNode }> = [
-    { value: 'system', label: l.system, icon: <Monitor /> },
-    { value: 'light', label: l.light, icon: <Sun /> },
-    { value: 'dark', label: l.dark, icon: <Moon /> },
+    { value: "system", label: l.system, icon: <Monitor /> },
+    { value: "light", label: l.light, icon: <Sun /> },
+    { value: "dark", label: l.dark, icon: <Moon /> },
   ];
   const {
     trackRef,
@@ -63,25 +63,34 @@ export function ThemeSwitcher({ labels }: { labels?: ThemeSwitcherLabels }) {
 
   const hovered = dragging || hoveredIndex === highlightedIndex;
   const dataUi = dragging
-    ? 'theme__thumb theme__thumb--dragging'
+    ? "theme__thumb theme__thumb--dragging"
     : settling
-      ? 'theme__thumb theme__thumb--settling'
-      : 'theme__thumb';
+      ? "theme__thumb theme__thumb--settling"
+      : "theme__thumb";
 
   return (
     <div
       ref={trackRef}
-      className={[styles['ui-theme'], styles[dragging ? 'is-dragging' : ''] || ''].filter(Boolean).join(' ')}
+      className={[styles["ui-theme"], styles[dragging ? "is-dragging" : ""] || ""]
+        .filter(Boolean)
+        .join(" ")}
       role="group"
       aria-label={l.group}
       title={l.group}
       {...handlers}
     >
       {slots && (
-        <div ref={thumbRef} className={styles['ui-theme__thumb']} data-ui={dataUi} style={thumbStyle}>
+        <div
+          ref={thumbRef}
+          className={styles["ui-theme__thumb"]}
+          data-ui={dataUi}
+          style={thumbStyle}
+        >
           <div
             ref={shiftRef}
-            className={[styles['ui-theme__thumb-shift'], styles[hovered ? 'is-hovered' : ''] || ''].filter(Boolean).join(' ')}
+            className={[styles["ui-theme__thumb-shift"], styles[hovered ? "is-hovered" : ""] || ""]
+              .filter(Boolean)
+              .join(" ")}
             data-ui="theme__thumb-shift"
             style={shiftStyle}
           />
@@ -92,17 +101,22 @@ export function ThemeSwitcher({ labels }: { labels?: ThemeSwitcherLabels }) {
           key={o.value}
           type="button"
           data-index={index}
-          className={[styles['ui-theme__option'], styles[index === highlightedIndex ? 'is-active' : ''] || ''].filter(Boolean).join(' ')}
+          className={[
+            styles["ui-theme__option"],
+            styles[index === highlightedIndex ? "is-active" : ""] || "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           aria-pressed={theme === o.value}
           title={o.label}
           onPointerEnter={(event) => {
-            if (event.pointerType !== 'touch') setHoveredIndex(index);
+            if (event.pointerType !== "touch") setHoveredIndex(index);
           }}
           onPointerLeave={() => setHoveredIndex(null)}
           onClick={() => setTheme(o.value)}
         >
           <span aria-hidden="true">{o.icon}</span>
-          <span className={'ui-sr-only'}>{o.label}</span>
+          <span className={"ui-sr-only"}>{o.label}</span>
         </button>
       ))}
     </div>

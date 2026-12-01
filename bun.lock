@@ -9,14 +9,13 @@
         "@playwright/test": "^1.65.1",
         "@rstest/coverage-v8": "^0.12.6",
         "markdownlint-cli2": "^0.24.2",
-        "prettier": "^3.10.1",
         "turbo": "^2.11.13",
         "typescript": "^7.0.2",
       },
     },
     "apps/blog": {
       "name": "@ilovecode33/blog",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "dependencies": {
         "@ilovecode33/md-render": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
@@ -55,7 +54,7 @@
     },
     "apps/okr-web": {
       "name": "@ilovecode33/okr-web",
-      "version": "0.10.10",
+      "version": "0.11.0",
       "dependencies": {
         "@ilovecode33/app-updates": "workspace:*",
         "@ilovecode33/editor-core": "workspace:*",
@@ -87,7 +86,7 @@
     },
     "apps/ui-landing": {
       "name": "@ilovecode33/ui-landing",
-      "version": "0.1.18",
+      "version": "0.1.19",
       "dependencies": {
         "@ilovecode33/photo-wall": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
@@ -215,7 +214,7 @@
     },
     "packages/ui": {
       "name": "@ilovecode33/ui",
-      "version": "0.12.0",
+      "version": "0.13.0",
       "dependencies": {
         "@ilovecode33/ui-core": "workspace:*",
         "@ilovecode33/ui-tokens": "workspace:*",
@@ -245,7 +244,7 @@
     },
     "packages/ui-core": {
       "name": "@ilovecode33/ui-core",
-      "version": "0.12.0",
+      "version": "0.13.0",
       "dependencies": {
         "@ilovecode33/state-machine": "workspace:*",
         "@ilovecode33/ui-types": "workspace:*",
@@ -258,7 +257,7 @@
     },
     "packages/ui-tokens": {
       "name": "@ilovecode33/ui-tokens",
-      "version": "0.12.0",
+      "version": "0.13.0",
       "devDependencies": {
         "@rslib/core": "^1.1.0",
         "@types/node": "^26.6.11",
@@ -267,7 +266,7 @@
     },
     "packages/ui-types": {
       "name": "@ilovecode33/ui-types",
-      "version": "0.12.0",
+      "version": "0.13.0",
       "dependencies": {
         "@ilovecode33/ui-tokens": "workspace:*",
       },
@@ -1048,8 +1047,6 @@
     "playwright-core": ["playwright-core@1.65.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw=="],
 
     "pngjs": ["pngjs@5.0.0", "", {}, "sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw=="],
-
-    "prettier": ["prettier@3.10.1", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg=="],
 
     "pretty-format": ["pretty-format@27.5.1", "", { "dependencies": { "ansi-regex": "^5.0.1", "ansi-styles": "^5.0.0", "react-is": "^17.0.1" } }, "sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ=="],
 

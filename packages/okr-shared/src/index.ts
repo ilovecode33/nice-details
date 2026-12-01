@@ -8,7 +8,7 @@ export {
   StoredOKRStateSchema,
   StoredObjectiveSchema,
   UserProfileSchema,
-} from './types';
+} from "./types";
 export type {
   DeletedItems,
   KeyResult,
@@ -18,7 +18,7 @@ export type {
   StoredObjective,
   StoredOKRState,
   UserProfile,
-} from './types';
+} from "./types";
 
 export {
   clamp,
@@ -29,9 +29,9 @@ export {
   objectiveProgress,
   overallProgress,
   sortObjectives,
-} from './math';
+} from "./math";
 
-export type { PeriodProgress, PeriodStatus } from './period';
+export type { PeriodProgress, PeriodStatus } from "./period";
 export {
   addMonths,
   formatQuarterSpan,
@@ -43,22 +43,17 @@ export {
   quarterSpan,
   toDateOnly,
   todayIso,
-} from './period';
+} from "./period";
 
-export { normalizeObjective, normalizeState } from './normalize';
-export {
-  canonicalJson,
-  deleteKeyResult,
-  deleteObjective,
-  mergeStates,
-} from './merge';
+export { normalizeObjective, normalizeState } from "./normalize";
+export { canonicalJson, deleteKeyResult, deleteObjective, mergeStates } from "./merge";
 export {
   CURRENT_STATE_VERSION,
   StateReadResultSchema,
   isStoredObjective,
   isStoredOKRState,
   parseState,
-} from './schema';
-export type { StateReadResult } from './schema';
-export { createSampleState } from './sample';
-export { loadState, saveState } from './storage';
+} from "./schema";
+export type { StateReadResult } from "./schema";
+export { createSampleState } from "./sample";
+export { loadState, saveState } from "./storage";

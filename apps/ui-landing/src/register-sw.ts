@@ -3,19 +3,19 @@
  * Development and browsers without service worker support are no-ops.
  */
 export function registerServiceWorker(): void {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) {
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) {
     return;
   }
 
   const register = () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
       // Registration failure is non-fatal: the app still works without a cache.
     });
   };
 
-  if (document.readyState === 'complete') {
+  if (document.readyState === "complete") {
     register();
   } else {
-    window.addEventListener('load', register, { once: true });
+    window.addEventListener("load", register, { once: true });
   }
 }

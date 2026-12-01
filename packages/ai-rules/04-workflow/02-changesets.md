@@ -39,7 +39,7 @@ workspace under `apps/` or `packages/`.
 4. Format and lint the changeset file together with all Markdown files before committing:
 
    ```bash
-   bun run format:md && bun run check:md
+   bun run format && bun run check:md
    ```
 
 5. Check branch status before merging or pushing:

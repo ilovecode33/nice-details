@@ -1,6 +1,6 @@
-import styles from './Checkbox.module.css';
-import { checkboxSemantics } from '@ilovecode33/ui-core';
-import { Deformable } from './Deformable';
+import styles from "./Checkbox.module.css";
+import { checkboxSemantics } from "@ilovecode33/ui-core";
+import { Deformable } from "./Deformable";
 
 /**
  * Renders a controlled checkbox with field-state styling and a visible text label.
@@ -23,13 +23,15 @@ export function Checkbox({
   const semantics = checkboxSemantics(checked, label);
   return (
     <Deformable enabled={deform} touchAction="pan-y">
-      <label className={styles['ui-checkbox']}>
+      <label className={styles["ui-checkbox"]}>
         <button
           type="button"
           role={semantics.role}
           aria-checked={semantics.checked}
           aria-label={semantics.label}
-          className={[styles['ui-checkbox__box'], styles[checked ? 'is-checked' : ''] || ''].filter(Boolean).join(' ')}
+          className={[styles["ui-checkbox__box"], styles[checked ? "is-checked" : ""] || ""]
+            .filter(Boolean)
+            .join(" ")}
           onClick={() => onChange(!checked)}
         >
           {checked && <span aria-hidden="true">✓</span>}

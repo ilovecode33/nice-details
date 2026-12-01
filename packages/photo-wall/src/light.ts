@@ -30,10 +30,10 @@
  *   z — virtual-stage px; the gallery's preview renders a 1920px-wide stage,
  *       so that is used as the fixed reference for mixing z with cqw-based x/y.
  */
-import { TILE_VW } from './geometry';
-import type { FrameGeometry } from './geometry';
-import type { WallFrame } from './tiles';
-import { DEFAULT_WALL_PARAMS, type WallParams } from './params';
+import { TILE_VW } from "./geometry";
+import type { FrameGeometry } from "./geometry";
+import type { WallFrame } from "./tiles";
+import { DEFAULT_WALL_PARAMS, type WallParams } from "./params";
 
 /** Reference width of the virtual stage (matches the gallery's preview stage). */
 export const VIRTUAL_STAGE_PX = 1920;
@@ -81,8 +81,7 @@ export interface FrameLighting {
   throwFactor: number;
 }
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
  * The control console still exposes the original shadow-tuning sliders. Keep
@@ -101,8 +100,7 @@ function legacyGain(
   refDepthTerm = 0,
 ): number {
   const value = base + depth * depthTerm + jitter * random;
-  const reference =
-    refBase + depth * refDepthTerm + jitter * refRandom;
+  const reference = refBase + depth * refDepthTerm + jitter * refRandom;
   if (Math.abs(reference) < 1e-6) return 1;
   return clamp(value / reference, 0.1, 4);
 }
@@ -136,8 +134,7 @@ export function computeFrameLighting(input: FrameLightingInput): FrameLighting {
   // Frame centre in the two layout coordinate systems. Frame height as a
   // fraction of the stage is widthPct * aspect / ratio (see geometry.ts).
   const centerX = frame.x + geometry.widthPct / 2;
-  const centerY =
-    frame.y + (geometry.widthPct * aspect) / geometry.ratio / 2;
+  const centerY = frame.y + (geometry.widthPct * aspect) / geometry.ratio / 2;
   const frameZ = Math.max(0, frame.z);
 
   // Similar-triangles projection factor. The light must stay in front of the
@@ -151,24 +148,42 @@ export function computeFrameLighting(input: FrameLightingInput): FrameLighting {
   const depth = frameZ / 100;
   const D = DEFAULT_WALL_PARAMS;
   const gainX = legacyGain(
-    params.shadowXBase, params.shadowXRandom, D.shadowXBase, D.shadowXRandom, jitter,
+    params.shadowXBase,
+    params.shadowXRandom,
+    D.shadowXBase,
+    D.shadowXRandom,
+    jitter,
   );
   const gainY = legacyGain(
-    params.shadowYBase, params.shadowYRandom, D.shadowYBase, D.shadowYRandom,
-    jitter, depth, params.shadowYDepth, D.shadowYDepth,
+    params.shadowYBase,
+    params.shadowYRandom,
+    D.shadowYBase,
+    D.shadowYRandom,
+    jitter,
+    depth,
+    params.shadowYDepth,
+    D.shadowYDepth,
   );
   const gainBlur = legacyGain(
-    params.shadowBlurBase, params.shadowBlurRandom, D.shadowBlurBase, D.shadowBlurRandom,
-    jitter, depth, params.shadowBlurDepth, D.shadowBlurDepth,
+    params.shadowBlurBase,
+    params.shadowBlurRandom,
+    D.shadowBlurBase,
+    D.shadowBlurRandom,
+    jitter,
+    depth,
+    params.shadowBlurDepth,
+    D.shadowBlurDepth,
   );
   const gainSpread = legacyGain(
-    -params.shadowSpreadRandom, params.shadowSpreadBase,
-    -D.shadowSpreadRandom, D.shadowSpreadBase, jitter,
+    -params.shadowSpreadRandom,
+    params.shadowSpreadBase,
+    -D.shadowSpreadRandom,
+    D.shadowSpreadBase,
+    jitter,
   );
 
   const shadowX = throwFactor * (centerX - light.x) * TILE_VW * gainX;
-  const shadowY =
-    ((throwFactor * (centerY - light.y) * TILE_VW) / aspect) * gainY;
+  const shadowY = ((throwFactor * (centerY - light.y) * TILE_VW) / aspect) * gainY;
 
   // Penumbra of an area light: r * Fz / (Lz - Fz) = r * throwFactor.
   const shadowBlur = (0.12 + Math.max(0, light.radius) * throwFactor) * gainBlur;
@@ -239,14 +254,12 @@ export interface FrameLightingSet {
 }
 
 /** `FrameLightingInput` with a list of lights instead of a single one. */
-export type MultiFrameLightingInput = Omit<FrameLightingInput, 'light'> & {
+export type MultiFrameLightingInput = Omit<FrameLightingInput, "light"> & {
   lights?: VirtualLight[];
 };
 
 /** Solve a frame against any number of lights. Empty input falls back to the default spot. */
-export function computeFrameLightingMulti(
-  input: MultiFrameLightingInput,
-): FrameLightingSet {
+export function computeFrameLightingMulti(input: MultiFrameLightingInput): FrameLightingSet {
   const lights = input.lights?.length ? input.lights : [DEFAULT_LIGHT];
   const shadows = lights.map((light) => computeFrameLighting({ ...input, light }));
   const highlight = clamp(
@@ -287,7 +300,7 @@ export function computeWallGlow(light: VirtualLight = DEFAULT_LIGHT): WallGlow {
     yPct: light.y,
     sizeCqw: Math.max(20, Math.abs(light.radius) * 2.4),
     alpha: clamp(0.42 * Math.max(0, light.intensity), 0, 0.85),
-    color: light.glowColor ?? '255, 250, 236',
+    color: light.glowColor ?? "255, 250, 236",
   };
 }
 
@@ -303,7 +316,7 @@ export function computeWallGlows(lights?: VirtualLight[]): WallGlow[] {
  * independent light sources behave.
  */
 export function formatFrameShadow(shadows: FrameLighting[]): string {
-  const contact = '0 0.12cqw 0.3cqw rgba(36, 26, 15, 0.16)';
+  const contact = "0 0.12cqw 0.3cqw rgba(36, 26, 15, 0.16)";
   const layers = shadows.flatMap((shadow) => {
     const x = shadow.shadowX.toFixed(3);
     const y = shadow.shadowY.toFixed(3);
@@ -316,7 +329,7 @@ export function formatFrameShadow(shadows: FrameLighting[]): string {
       `calc(${x} * 2.1cqw) calc(${y} * 2.3cqw) calc(${blur} * 2.1cqw) calc(${spread} * 1.7cqw) rgba(38, 27, 16, ${soft})`,
     ];
   });
-  return [contact, ...layers].join(', ');
+  return [contact, ...layers].join(", ");
 }
 
 /** One wall-wash gradient per light, followed by the ambient falloff. */
@@ -327,7 +340,7 @@ export function formatWallGlow(glows: WallGlow[]): string {
   );
   return [
     ...washes,
-    'radial-gradient(96% 64% at 50% 0%, rgba(255, 255, 255, 0.1), transparent 70%)',
-    'radial-gradient(62% 62% at 88% 98%, rgba(84, 66, 43, 0.15), transparent 72%)',
-  ].join(', ');
+    "radial-gradient(96% 64% at 50% 0%, rgba(255, 255, 255, 0.1), transparent 70%)",
+    "radial-gradient(62% 62% at 88% 98%, rgba(84, 66, 43, 0.15), transparent 72%)",
+  ].join(", ");
 }

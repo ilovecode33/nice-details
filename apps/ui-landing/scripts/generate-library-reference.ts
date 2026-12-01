@@ -1,19 +1,22 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import ts from 'typescript-compiler-api';
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import ts from "typescript-compiler-api";
 
-const repositoryRoot = resolve(import.meta.dir, '../../..');
-const appRoot = resolve(repositoryRoot, 'apps/ui-landing');
-const uiEntryPath = resolve(repositoryRoot, 'packages/ui/src/index.ts');
-const galleryPath = resolve(appRoot, 'src/component-details.tsx');
-const outputPath = resolve(appRoot, 'src/generated-library-reference.ts');
+const repositoryRoot = resolve(import.meta.dir, "../../..");
+const appRoot = resolve(repositoryRoot, "apps/ui-landing");
+const uiEntryPath = resolve(repositoryRoot, "packages/ui/src/index.ts");
+const galleryPath = resolve(appRoot, "src/component-details.tsx");
+const outputPath = resolve(appRoot, "src/generated-library-reference.ts");
 
-const configPath = resolve(appRoot, 'tsconfig.json');
+const configPath = resolve(appRoot, "tsconfig.json");
 const config = ts.readConfigFile(configPath, ts.sys.readFile);
-if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'));
+if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
 
 const parsedConfig = ts.parseJsonConfigFileContent(config.config, ts.sys, dirname(configPath));
-const program = ts.createProgram({ rootNames: parsedConfig.fileNames, options: parsedConfig.options });
+const program = ts.createProgram({
+  rootNames: parsedConfig.fileNames,
+  options: parsedConfig.options,
+});
 const checker = program.getTypeChecker();
 const uiSource = program.getSourceFile(uiEntryPath);
 if (!uiSource) throw new Error(`Could not load UI exports: ${uiEntryPath}`);
@@ -29,26 +32,30 @@ type ParameterDoc = PropDoc & { options: PropDoc[] };
 
 type ReferenceDoc = {
   name: string;
-  kind: 'component' | 'hook';
+  kind: "component" | "hook";
   description: string;
   returnType: string;
   parameters: ParameterDoc[];
   props: PropDoc[];
-  nativeElement?: 'button' | 'input' | 'textarea' | 'html';
+  nativeElement?: "button" | "input" | "textarea" | "html";
   example: string;
 };
 
 const gallerySources = [
   program.getSourceFile(galleryPath),
-  program.getSourceFile(resolve(appRoot, 'src/main.tsx')),
+  program.getSourceFile(resolve(appRoot, "src/main.tsx")),
 ].filter((source): source is ts.SourceFile => Boolean(source));
 const sourcePrinter = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed });
-const workspacePackagePath = `${resolve(repositoryRoot, 'packages')}/`;
+const workspacePackagePath = `${resolve(repositoryRoot, "packages")}/`;
 
 function commentText(symbol: ts.Symbol, tagName?: string): string {
   const tag = tagName && symbol.getJsDocTags(checker).find((item) => item.name === tagName);
-  if (tag?.text) return tag.text.map((part) => part.text).join('').trim();
-  return tagName ? '' : ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
+  if (tag?.text)
+    return tag.text
+      .map((part) => part.text)
+      .join("")
+      .trim();
+  return tagName ? "" : ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
 }
 
 function typeText(type: ts.Type, location: ts.Node): string {
@@ -62,19 +69,25 @@ function typeText(type: ts.Type, location: ts.Node): string {
 function propertyDocs(type: ts.Type, location: ts.Node): PropDoc[] {
   return checker.getPropertiesOfType(type).flatMap((property) => {
     const declaration = property.valueDeclaration ?? property.declarations?.[0];
-    if (!declaration || !resolve(declaration.getSourceFile().fileName).startsWith(workspacePackagePath)) return [];
+    if (
+      !declaration ||
+      !resolve(declaration.getSourceFile().fileName).startsWith(workspacePackagePath)
+    )
+      return [];
 
     const propertyType = checker.getTypeOfSymbolAtLocation(property, declaration);
-    return [{
-      name: property.getName(),
-      type: typeText(propertyType, declaration),
-      optional: Boolean(property.flags & ts.SymbolFlags.Optional),
-      description: ts.displayPartsToString(property.getDocumentationComment(checker)).trim(),
-    }];
+    return [
+      {
+        name: property.getName(),
+        type: typeText(propertyType, declaration),
+        optional: Boolean(property.flags & ts.SymbolFlags.Optional),
+        description: ts.displayPartsToString(property.getDocumentationComment(checker)).trim(),
+      },
+    ];
   });
 }
 
-function nativeElement(type: ts.Type): ReferenceDoc['nativeElement'] {
+function nativeElement(type: ts.Type): ReferenceDoc["nativeElement"] {
   const names = new Set<string>();
   const visited = new Set<ts.Type>();
   const visit = (current: ts.Type) => {
@@ -88,17 +101,17 @@ function nativeElement(type: ts.Type): ReferenceDoc['nativeElement'] {
     }
   };
   visit(type);
-  if ([...names].some((name) => name.includes('InputHTMLAttributes'))) return 'input';
-  if ([...names].some((name) => name.includes('TextareaHTMLAttributes'))) return 'textarea';
-  if ([...names].some((name) => name.includes('ButtonHTMLAttributes'))) return 'button';
-  if ([...names].some((name) => name === 'HTMLAttributes')) return 'html';
+  if ([...names].some((name) => name.includes("InputHTMLAttributes"))) return "input";
+  if ([...names].some((name) => name.includes("TextareaHTMLAttributes"))) return "textarea";
+  if ([...names].some((name) => name.includes("ButtonHTMLAttributes"))) return "button";
+  if ([...names].some((name) => name === "HTMLAttributes")) return "html";
   return undefined;
 }
 
 function stripExampleFence(example: string): string {
   return example
-    .replace(/^\s*```(?:tsx?|jsx?)?\s*\n?/, '')
-    .replace(/\n?\s*```\s*$/, '')
+    .replace(/^\s*```(?:tsx?|jsx?)?\s*\n?/, "")
+    .replace(/\n?\s*```\s*$/, "")
     .trim();
 }
 
@@ -125,13 +138,14 @@ function componentUsage(name: string): string {
     const closing = found.closingElement.tagName.getText(source);
     return `${openingText}\n  {/* content */}\n</${closing}>`;
   }
-  return '';
+  return "";
 }
 
 function hookUsage(name: string): string {
   const sourceFiles = [
     ...gallerySources,
-    ...program.getSourceFiles()
+    ...program
+      .getSourceFiles()
       .filter((source) => resolve(source.fileName).startsWith(workspacePackagePath))
       .filter((source) => !/\.(?:spec|test)\.[cm]?[jt]sx?$/.test(source.fileName)),
   ];
@@ -140,7 +154,11 @@ function hookUsage(name: string): string {
     let statement: ts.VariableStatement | ts.ExpressionStatement | undefined;
     const visit = (node: ts.Node) => {
       if (statement) return;
-      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === name) {
+      if (
+        ts.isCallExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === name
+      ) {
         const parent = node.parent;
         if (ts.isVariableDeclaration(parent) && ts.isVariableStatement(parent.parent.parent)) {
           statement = parent.parent.parent;
@@ -151,9 +169,10 @@ function hookUsage(name: string): string {
       ts.forEachChild(node, visit);
     };
     visit(source);
-    if (statement) return sourcePrinter.printNode(ts.EmitHint.Unspecified, statement, source).trim();
+    if (statement)
+      return sourcePrinter.printNode(ts.EmitHint.Unspecified, statement, source).trim();
   }
-  return '';
+  return "";
 }
 
 function isReactComponent(signature: ts.Signature): boolean {
@@ -164,12 +183,18 @@ function isReactComponent(signature: ts.Signature): boolean {
 
 function parameterDocs(signature: ts.Signature): ParameterDoc[] {
   return signature.getParameters().map((parameter) => {
-    const declaration = parameter.valueDeclaration ?? parameter.declarations?.[0] ?? signature.getDeclaration() ?? uiSource;
+    const declaration =
+      parameter.valueDeclaration ??
+      parameter.declarations?.[0] ??
+      signature.getDeclaration() ??
+      uiSource;
     const parameterType = checker.getTypeOfSymbolAtLocation(parameter, declaration);
     const options = propertyDocs(parameterType, declaration);
     return {
-      name: parameter.getName().startsWith('__')
-        ? (options.length ? 'options' : 'props')
+      name: parameter.getName().startsWith("__")
+        ? options.length
+          ? "options"
+          : "props"
         : parameter.getName(),
       type: typeText(parameterType, declaration),
       optional: Boolean(parameter.flags & ts.SymbolFlags.Optional),
@@ -180,14 +205,15 @@ function parameterDocs(signature: ts.Signature): ParameterDoc[] {
 }
 
 const moduleSymbol = checker.getSymbolAtLocation(uiSource);
-if (!moduleSymbol) throw new Error('Could not resolve the public @ilovecode33/ui exports.');
+if (!moduleSymbol) throw new Error("Could not resolve the public @ilovecode33/ui exports.");
 
 const references: ReferenceDoc[] = [];
 for (const exported of checker.getExportsOfModule(moduleSymbol)) {
-  const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+  const symbol =
+    exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
   const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0] ?? uiSource;
   const name = exported.getName();
-  const kind = /^use[A-Z]/.test(name) ? 'hook' : undefined;
+  const kind = /^use[A-Z]/.test(name) ? "hook" : undefined;
   const signatures = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures();
   const signature = signatures.find((item) => kind || isReactComponent(item));
   if (!signature || (!kind && !isReactComponent(signature))) continue;
@@ -197,17 +223,17 @@ for (const exported of checker.getExportsOfModule(moduleSymbol)) {
   const primaryParameter = parameters[0];
   const parameterType = signature.getParameters()[0]
     ? checker.getTypeOfSymbolAtLocation(
-      signature.getParameters()[0],
-      signature.getParameters()[0].valueDeclaration ?? declaration,
-    )
+        signature.getParameters()[0],
+        signature.getParameters()[0].valueDeclaration ?? declaration,
+      )
     : undefined;
-  const typedExample = stripExampleFence(commentText(symbol, 'example'));
+  const typedExample = stripExampleFence(commentText(symbol, "example"));
   const sourceExample = isComponent ? componentUsage(name) : hookUsage(name);
   const example = typedExample || sourceExample;
 
   references.push({
     name,
-    kind: isComponent ? 'component' : 'hook',
+    kind: isComponent ? "component" : "hook",
     description: commentText(symbol),
     returnType: typeText(signature.getReturnType(), declaration),
     parameters,
@@ -217,9 +243,13 @@ for (const exported of checker.getExportsOfModule(moduleSymbol)) {
   });
 }
 
-references.sort((left, right) => left.kind === right.kind
-  ? left.name.localeCompare(right.name)
-  : left.kind === 'component' ? -1 : 1);
+references.sort((left, right) =>
+  left.kind === right.kind
+    ? left.name.localeCompare(right.name)
+    : left.kind === "component"
+      ? -1
+      : 1,
+);
 
 await mkdir(dirname(outputPath), { recursive: true });
 await writeFile(

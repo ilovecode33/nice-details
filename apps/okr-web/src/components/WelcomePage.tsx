@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Button } from '@ilovecode33/ui';
-import { useOkrI18n } from '../i18n';
-import { DocumentPage } from './DocumentPage';
-import styles from './WelcomePage.module.css';
+import { useState } from "react";
+import { Button } from "@ilovecode33/ui";
+import { useOkrI18n } from "../i18n";
+import { DocumentPage } from "./DocumentPage";
+import styles from "./WelcomePage.module.css";
 
 export interface WelcomePageProps {
   /** Called once the user has read the policy and given explicit consent. */
@@ -28,21 +28,21 @@ export function WelcomePage({ onAccept }: WelcomePageProps) {
   return (
     <main className={styles.root} aria-labelledby="welcome-title">
       <header className={styles.header}>
-        <p className={styles.eyebrow}>{t('welcome.eyebrow')}</p>
+        <p className={styles.eyebrow}>{t("welcome.eyebrow")}</p>
         <h1 id="welcome-title" className={styles.title}>
-          {t('welcome.title')}
+          {t("welcome.title")}
         </h1>
-        <p className={styles.subtitle}>{t('welcome.subtitle')}</p>
+        <p className={styles.subtitle}>{t("welcome.subtitle")}</p>
       </header>
 
-      <ul className={styles.features} aria-label={t('welcome.featuresAria')}>
-        <li className={styles.feature}>{t('welcome.featureLocal')}</li>
-        <li className={styles.feature}>{t('welcome.featureSync')}</li>
-        <li className={styles.feature}>{t('welcome.featureOpenSource')}</li>
+      <ul className={styles.features} aria-label={t("welcome.featuresAria")}>
+        <li className={styles.feature}>{t("welcome.featureLocal")}</li>
+        <li className={styles.feature}>{t("welcome.featureSync")}</li>
+        <li className={styles.feature}>{t("welcome.featureOpenSource")}</li>
       </ul>
 
-      <section className={styles.policy} aria-label={t('welcome.policyAria')}>
-        <DocumentPage kind="privacy" label={t('privacy.title')} />
+      <section className={styles.policy} aria-label={t("welcome.policyAria")}>
+        <DocumentPage kind="privacy" label={t("privacy.title")} />
       </section>
 
       <form
@@ -59,12 +59,12 @@ export function WelcomePage({ onAccept }: WelcomePageProps) {
             checked={accepted}
             onChange={(event) => setAccepted(event.target.checked)}
           />
-          <span>{t('welcome.consent')}</span>
+          <span>{t("welcome.consent")}</span>
         </label>
         <Button type="submit" variant="primary" disabled={!accepted || submitting}>
-          {t('welcome.getStarted')}
+          {t("welcome.getStarted")}
         </Button>
-        <p className={styles.hint}>{t('welcome.noAccount')}</p>
+        <p className={styles.hint}>{t("welcome.noAccount")}</p>
       </form>
     </main>
   );

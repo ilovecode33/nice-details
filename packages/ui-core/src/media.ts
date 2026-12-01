@@ -1,4 +1,11 @@
-import type { MediaState, MediaEvent, Semantics, PortableComponent, SelectionModeState, SelectionModeEvent } from '@ilovecode33/ui-types';
+import type {
+  MediaState,
+  MediaEvent,
+  Semantics,
+  PortableComponent,
+  SelectionModeState,
+  SelectionModeEvent,
+} from "@ilovecode33/ui-types";
 
 /** Bound an index to `[0, count - 1]`; a non-positive count yields 0. */
 function clamp(index: number, count: number): number {
@@ -13,11 +20,11 @@ function clamp(index: number, count: number): number {
  */
 export function mediaReducer(state: MediaState, event: MediaEvent): MediaState {
   switch (event.type) {
-    case 'next':
+    case "next":
       return { ...state, index: clamp(state.index + 1, state.count) };
-    case 'previous':
+    case "previous":
       return { ...state, index: clamp(state.index - 1, state.count) };
-    case 'goTo':
+    case "goTo":
       return { ...state, index: clamp(event.index, state.count) };
   }
 }
@@ -27,7 +34,7 @@ export function mediaReducer(state: MediaState, event: MediaEvent): MediaState {
  * position is exposed as `Item N of M`, using 1-based indexing for the item.
  */
 export function mediaSemantics(state: MediaState, label?: string): Semantics {
-  return { role: 'group', label: label ?? `Item ${state.index + 1} of ${state.count}` };
+  return { role: "group", label: label ?? `Item ${state.index + 1} of ${state.count}` };
 }
 
 /**
@@ -40,38 +47,35 @@ export function selectionModeReducer(
   event: SelectionModeEvent,
 ): SelectionModeState {
   switch (event.type) {
-    case 'enter':
+    case "enter":
       return { active: true, selectedIds: state.selectedIds };
-    case 'exit':
+    case "exit":
       return { active: false, selectedIds: [] };
-    case 'toggle': {
+    case "toggle": {
       const selectedIds = state.selectedIds.includes(event.id)
         ? state.selectedIds.filter((id) => id !== event.id)
         : [...state.selectedIds, event.id];
       return { ...state, selectedIds };
     }
-    case 'clear':
+    case "clear":
       return { ...state, selectedIds: [] };
   }
 }
 
 /** Portable definition of `PhotoViewer`: initial state, reducer, and role mapping. */
 export const mediaContract: PortableComponent<MediaState, MediaEvent> = {
-  name: 'PhotoViewer',
-  swiftUI: 'TabView with page style',
+  name: "PhotoViewer",
+  swiftUI: "TabView with page style",
   initial: () => ({ index: 0, count: 0 }),
   reduce: mediaReducer,
   semantics: (state) => mediaSemantics(state),
 };
 
 /** Portable definition of selection mode: the `selected` role flag tracks `active`. */
-export const selectionModeContract: PortableComponent<
-  SelectionModeState,
-  SelectionModeEvent
-> = {
-  name: 'SelectionMode',
-  swiftUI: 'EditMode / selection',
+export const selectionModeContract: PortableComponent<SelectionModeState, SelectionModeEvent> = {
+  name: "SelectionMode",
+  swiftUI: "EditMode / selection",
   initial: () => ({ active: false, selectedIds: [] }),
   reduce: selectionModeReducer,
-  semantics: (state) => ({ role: 'group', selected: state.active }),
+  semantics: (state) => ({ role: "group", selected: state.active }),
 };

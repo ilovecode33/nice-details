@@ -1,5 +1,5 @@
-import { objectiveQuarters, quarterOrder } from './period';
-import type { KeyResult, Objective, ObjectiveSort } from './types';
+import { objectiveQuarters, quarterOrder } from "./period";
+import type { KeyResult, Objective, ObjectiveSort } from "./types";
 
 const formatterCache = new Map<string, Intl.NumberFormat>();
 
@@ -15,7 +15,7 @@ function numberFormatter(locale: string): Intl.NumberFormat {
 /** Creates a unique id using crypto.randomUUID when available, with a safe fallback. */
 export function newId(): string {
   const cryptoApi = globalThis.crypto;
-  if (cryptoApi && typeof cryptoApi.randomUUID === 'function') {
+  if (cryptoApi && typeof cryptoApi.randomUUID === "function") {
     return cryptoApi.randomUUID();
   }
   return `okr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -57,7 +57,7 @@ export function overallProgress(objectives: Objective[]): number {
 }
 
 /** Formats a plain numeric value with locale-aware grouping. */
-export function formatValue(value: number, locale = 'en-US'): string {
+export function formatValue(value: number, locale = "en-US"): string {
   const safe = Number.isFinite(value) ? value : 0;
   return numberFormatter(locale).format(safe);
 }
@@ -66,11 +66,11 @@ export function formatValue(value: number, locale = 'en-US'): string {
 export function sortObjectives(objectives: Objective[], sort: ObjectiveSort): Objective[] {
   const copy = objectives.slice();
   switch (sort) {
-    case 'progress':
+    case "progress":
       return copy.sort((a, b) => objectiveProgress(b) - objectiveProgress(a));
-    case 'title':
+    case "title":
       return copy.sort((a, b) => a.title.localeCompare(b.title));
-    case 'updated':
+    case "updated":
       return copy.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 }

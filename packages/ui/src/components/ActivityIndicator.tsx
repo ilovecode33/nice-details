@@ -1,4 +1,4 @@
-import styles from './ActivityIndicator.module.css';
+import styles from "./ActivityIndicator.module.css";
 
 /**
  * Renders an indeterminate loading spinner for waits of unknown duration.
@@ -6,10 +6,10 @@ import styles from './ActivityIndicator.module.css';
  * assistive tech. `label` supplies that name and defaults to "Loading".
  */
 
-export function ActivityIndicator({ label = 'Loading' }: { label?: string }) {
+export function ActivityIndicator({ label = "Loading" }: { label?: string }) {
   return (
-    <div className={styles['ui-spinner']} role="status" aria-label={label}>
-      <span className={styles['ui-spinner__ring']} aria-hidden="true" />
+    <div className={styles["ui-spinner"]} role="status" aria-label={label}>
+      <span className={styles["ui-spinner__ring"]} aria-hidden="true" />
     </div>
   );
 }

@@ -1,7 +1,7 @@
-import { createSampleState } from './sample';
-import { parseState } from './schema';
-import { STORAGE_KEY } from './types';
-import type { OKRState, StoredOKRState } from './types';
+import { createSampleState } from "./sample";
+import { parseState } from "./schema";
+import { STORAGE_KEY } from "./types";
+import type { OKRState, StoredOKRState } from "./types";
 
 /**
  * Loads and validates state from the legacy localStorage store, normalizes it,
@@ -16,7 +16,7 @@ export function loadState(storage?: Storage): OKRState {
     if (!raw) return createSampleState();
     const parsed: unknown = JSON.parse(raw);
     const result = parseState(parsed);
-    return result.status === 'ok' ? result.state : createSampleState();
+    return result.status === "ok" ? result.state : createSampleState();
   } catch {
     return createSampleState();
   }

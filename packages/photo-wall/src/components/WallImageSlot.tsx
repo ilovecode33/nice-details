@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import styles from './WallImageSlot.module.css';
+import { useEffect, useRef, useState } from "react";
+import styles from "./WallImageSlot.module.css";
 
 export interface WallImageSlotProps {
   /** Source of the photo to paint. An empty string renders a blank slot. */
@@ -12,7 +12,7 @@ export interface WallImageSlotProps {
  * Crossfading image slot for one framed print. The previous bitmap stays
  * painted until the new one decodes, so a photo rotation never flashes empty.
  */
-export function WallImageSlot({ src, className = '' }: WallImageSlotProps) {
+export function WallImageSlot({ src, className = "" }: WallImageSlotProps) {
   const [displayed, setDisplayed] = useState(src);
   const [pending, setPending] = useState<string | null>(null);
   const fadeTimer = useRef<number | undefined>(undefined);

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 export interface SelectionOption<T extends string = string> {
   value: T;
@@ -13,11 +13,11 @@ export interface SelectionState<T extends string = string> {
 }
 
 export type SelectionEvent<T extends string = string> =
-  | { type: 'open' }
-  | { type: 'close' }
-  | { type: 'move'; delta: 1 | -1 }
-  | { type: 'setActive'; index: number }
-  | { type: 'select'; value: T };
+  | { type: "open" }
+  | { type: "close" }
+  | { type: "move"; delta: 1 | -1 }
+  | { type: "setActive"; index: number }
+  | { type: "select"; value: T };
 
 export interface SelectOption<T extends string = string> {
   value: T;
@@ -44,7 +44,7 @@ export interface SelectProps<T extends string = string> {
   placeholder?: string;
   /** Alias for aria-label */
   label?: string;
-  'aria-label'?: string;
+  "aria-label"?: string;
   disabled?: boolean;
   className?: string;
   id?: string;

@@ -3,15 +3,15 @@ import {
   deformReducer,
   type GestureContext,
   type GestureEvent,
-} from '@ilovecode33/ui-core';
+} from "@ilovecode33/ui-core";
 import type {
   DeformOptions,
   DeformResult,
   DeformState,
   GesturePhase,
   GestureSnapshot,
-} from '@ilovecode33/ui-types';
-import { MOTION } from '@ilovecode33/ui-tokens';
+} from "@ilovecode33/ui-types";
+import { MOTION } from "@ilovecode33/ui-tokens";
 import {
   useEffect,
   useMemo,
@@ -20,8 +20,8 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
-} from 'react';
-import { usePrefersReducedMotion } from './usePrefersReducedMotion';
+} from "react";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 const num = (value: string) => Number.parseFloat(value);
 const DEFAULT_MAX = num(MOTION.deformShift);
@@ -32,8 +32,14 @@ const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
 /** Create the resting deform state: inactive, with zero offsets and intensities. */
 function initialState(): DeformState {
   return {
-    active: false, dx: 0, dy: 0, rawX: 0, rawY: 0,
-    intensityX: 0, intensityY: 0, progress: 0,
+    active: false,
+    dx: 0,
+    dy: 0,
+    rawX: 0,
+    rawY: 0,
+    intensityX: 0,
+    intensityY: 0,
+    progress: 0,
   };
 }
 
@@ -56,7 +62,7 @@ function initialState(): DeformState {
  */
 export function useDeform({
   max = DEFAULT_MAX,
-  axis = 'both',
+  axis = "both",
   enabled = true,
   touchAction,
   longPressMs = 0,
@@ -70,7 +76,7 @@ export function useDeform({
     context: machine.createContext(),
   });
   const element = useRef<HTMLElement | null>(null);
-  const pointerType = useRef('');
+  const pointerType = useRef("");
   const size = useRef({ width: 0, height: 0 });
   const captured = useRef<number | null>(null);
   const cleanupTouch = useRef<(() => void) | null>(null);
@@ -118,25 +124,24 @@ export function useDeform({
 
   const startTouchGuard = () => {
     const node = element.current;
-    if (!node || pointerType.current !== 'touch') return;
+    if (!node || pointerType.current !== "touch") return;
     stopTouchGuard();
     const preventScroll = (touchEvent: TouchEvent) => {
       const phase = gesture.current.phase;
-      if (phase === 'armed' || phase === 'dragging') touchEvent.preventDefault();
+      if (phase === "armed" || phase === "dragging") touchEvent.preventDefault();
     };
-    node.addEventListener('touchmove', preventScroll, { passive: false });
-    cleanupTouch.current = () =>
-      node.removeEventListener('touchmove', preventScroll);
+    node.addEventListener("touchmove", preventScroll, { passive: false });
+    cleanupTouch.current = () => node.removeEventListener("touchmove", preventScroll);
   };
 
   /** Applies the side effects of a phase change exactly once. */
   const applyPhase = (previous: GesturePhase, next: GesturePhase) => {
-    if (next === 'armed' && previous !== 'armed') {
+    if (next === "armed" && previous !== "armed") {
       startTouchGuard();
-      if (feedback) dispatch({ type: 'start' });
+      if (feedback) dispatch({ type: "start" });
       return;
     }
-    if (next === 'dragging' && previous !== 'dragging') {
+    if (next === "dragging" && previous !== "dragging") {
       const node = element.current;
       const pointerId = gesture.current.context.pointerId;
       if (node && pointerId !== null) {
@@ -149,11 +154,11 @@ export function useDeform({
       }
       return;
     }
-    if (next === 'idle' && previous !== 'idle') {
+    if (next === "idle" && previous !== "idle") {
       clearLongPress();
       stopTouchGuard();
       releaseCapture();
-      if (feedback) dispatch({ type: 'end' });
+      if (feedback) dispatch({ type: "end" });
     }
   };
 
@@ -163,23 +168,20 @@ export function useDeform({
     gesture.current = { phase: next.state, context: next.context };
 
     const origin =
-      event.type === 'down'
+      event.type === "down"
         ? next.context.origin
-        : previous.context.origin ?? next.context.origin;
-    const point = 'point' in event ? event.point : next.context.point;
+        : (previous.context.origin ?? next.context.origin);
+    const point = "point" in event ? event.point : next.context.point;
     const snapshot: GestureSnapshot = {
       phase: next.state,
       previous: previous.phase,
       pointerId: next.context.pointerId ?? previous.context.pointerId,
       origin,
       point,
-      delta:
-        origin && point
-          ? { x: point.x - origin.x, y: point.y - origin.y }
-          : { x: 0, y: 0 },
-      committed: previous.phase === 'dragging' && event.type === 'up',
-      pointerType: pointerType.current || 'mouse',
-      cancelled: event.type === 'cancel',
+      delta: origin && point ? { x: point.x - origin.x, y: point.y - origin.y } : { x: 0, y: 0 },
+      committed: previous.phase === "dragging" && event.type === "up",
+      pointerType: pointerType.current || "mouse",
+      cancelled: event.type === "cancel",
     };
 
     if (previous.phase !== next.state) applyPhase(previous.phase, next.state);
@@ -187,7 +189,7 @@ export function useDeform({
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
     const node = event.currentTarget;
     element.current = node;
     pointerType.current = event.pointerType;
@@ -205,31 +207,31 @@ export function useDeform({
     }
 
     send({
-      type: 'down',
+      type: "down",
       pointerId: event.pointerId,
       point: { x: event.clientX, y: event.clientY },
-      instant: event.pointerType !== 'touch' || longPressMs <= 0,
+      instant: event.pointerType !== "touch" || longPressMs <= 0,
     });
 
-    if (gesture.current.phase === 'pressing') {
+    if (gesture.current.phase === "pressing") {
       clearLongPress();
       longPressTimer.current = setTimeout(() => {
         longPressTimer.current = null;
-        send({ type: 'hold' });
+        send({ type: "hold" });
       }, longPressMs);
     }
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
-    if (gesture.current.phase === 'idle') return;
+    if (gesture.current.phase === "idle") return;
     const point = { x: event.clientX, y: event.clientY };
-    send({ type: 'move', point });
+    send({ type: "move", point });
 
-    if (!feedback || gesture.current.phase !== 'dragging') return;
+    if (!feedback || gesture.current.phase !== "dragging") return;
     const origin = gesture.current.context.origin;
     if (!origin) return;
     dispatch({
-      type: 'move',
+      type: "move",
       dx: point.x - origin.x,
       dy: point.y - origin.y,
       max,
@@ -242,26 +244,23 @@ export function useDeform({
       clickEvent.preventDefault();
       clickEvent.stopPropagation();
     };
-    document.addEventListener('click', block, { capture: true, once: true });
-    window.setTimeout(
-      () => document.removeEventListener('click', block, { capture: true }),
-      0,
-    );
+    document.addEventListener("click", block, { capture: true, once: true });
+    window.setTimeout(() => document.removeEventListener("click", block, { capture: true }), 0);
   };
 
   const end = (event: ReactPointerEvent<HTMLElement>) => {
-    if (gesture.current.phase === 'idle') return;
+    if (gesture.current.phase === "idle") return;
     const point = { x: event.clientX, y: event.clientY };
-    const wasDragging = gesture.current.phase === 'dragging';
+    const wasDragging = gesture.current.phase === "dragging";
     const node = element.current;
     const hit = document.elementFromPoint?.(point.x, point.y);
     const outside = Boolean(node && hit && !node.contains(hit));
 
-    send({ type: event.type === 'pointerup' ? 'up' : 'cancel', point });
+    send({ type: event.type === "pointerup" ? "up" : "cancel", point });
 
     // A drag is not a click. Suppress the synthetic click that follows pointerup,
     // especially when the pointer ended outside the control.
-    if (event.type === 'pointerup' && (wasDragging || outside)) {
+    if (event.type === "pointerup" && (wasDragging || outside)) {
       suppressNextClick();
     }
   };
@@ -279,32 +278,32 @@ export function useDeform({
   const scaleY = Math.max(0.5, 1 + (stretchY - squashY) / height);
 
   const resolvedTouchAction =
-    touchAction ?? (axis === 'x' ? 'pan-y' : axis === 'y' ? 'pan-x' : 'none');
+    touchAction ?? (axis === "x" ? "pan-y" : axis === "y" ? "pan-x" : "none");
   // Only create a transform (and therefore a stacking context) while dragging.
   // At rest the element must stay in the normal flow so overlays such as a
   // Select menu can escape their wrapper and stack above sibling controls.
   // Anchor the stretch on the edge opposite the pull: dragging right grows
   // only the right side, so the left edge stays put (and vice versa).
-  const originX = state.dx > 0 ? '0%' : state.dx < 0 ? '100%' : '50%';
-  const originY = state.dy > 0 ? '0%' : state.dy < 0 ? '100%' : '50%';
+  const originX = state.dx > 0 ? "0%" : state.dx < 0 ? "100%" : "50%";
+  const originY = state.dy > 0 ? "0%" : state.dy < 0 ? "100%" : "50%";
 
   const motionStyle: CSSProperties = state.active
     ? {
         transform: `translate3d(${state.dx}px, ${state.dy}px, 0) scale(${scaleX}, ${scaleY})`,
         transformOrigin: `${originX} ${originY}`,
-        transition: 'none',
-        willChange: 'transform',
+        transition: "none",
+        willChange: "transform",
       }
     : {
-        transformOrigin: '50% 50%',
+        transformOrigin: "50% 50%",
         transition:
-          'transform var(--spring-dur) var(--spring-ease), box-shadow var(--glow-dur) var(--glow-ease)',
+          "transform var(--spring-dur) var(--spring-ease), box-shadow var(--glow-dur) var(--glow-ease)",
       };
   const style = {
     ...motionStyle,
     touchAction: resolvedTouchAction,
-    '--glow-x': `${glow.x}%`,
-    '--glow-y': `${glow.y}%`,
+    "--glow-x": `${glow.x}%`,
+    "--glow-y": `${glow.y}%`,
   } as CSSProperties;
 
   return {

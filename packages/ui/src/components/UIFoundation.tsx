@@ -1,17 +1,17 @@
 // UIFoundation owns the global design-system layer: tokens, base resets and
 // the stable `data-ui` utilities. Consumers wrap their app in UIFoundation
 // instead of importing this stylesheet themselves.
-import '../styles.css';
-import type { UIFoundationProps } from '@ilovecode33/ui-types';
-import styles from './UIFoundation.module.css';
-import { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_THEME } from '../hooks/useTheme';
+import "../styles.css";
+import type { UIFoundationProps } from "@ilovecode33/ui-types";
+import styles from "./UIFoundation.module.css";
+import { useEffect, useMemo, useState } from "react";
+import { DEFAULT_THEME } from "../hooks/useTheme";
 
-import { DEFAULT_ACCENT } from '@ilovecode33/ui-tokens';
-import { LocaleContext, readSavedLocale } from '../hooks/useLocale';
-import type { LocaleValue } from '@ilovecode33/ui-types';
-import { ThemeProvider } from './ThemeProvider';
-import { AccentProvider } from './AccentProvider';
+import { DEFAULT_ACCENT } from "@ilovecode33/ui-tokens";
+import { LocaleContext, readSavedLocale } from "../hooks/useLocale";
+import type { LocaleValue } from "@ilovecode33/ui-types";
+import { ThemeProvider } from "./ThemeProvider";
+import { AccentProvider } from "./AccentProvider";
 
 /**
  * Single entry point composing theme, accent, and locale context providers,
@@ -34,12 +34,12 @@ export function UIFoundation({
   defaultTheme = DEFAULT_THEME,
   defaultAccent = DEFAULT_ACCENT,
   locale: controlledLocale,
-  defaultLocale = 'en',
+  defaultLocale = "en",
   onLocaleChange,
   dictionary,
   dictionaries,
-  localeStorageKey = 'ui.locale',
-  className = '',
+  localeStorageKey = "ui.locale",
+  className = "",
 }: UIFoundationProps) {
   const [internalLocale, setInternalLocale] = useState(() =>
     readSavedLocale(localeStorageKey, defaultLocale),
@@ -48,7 +48,7 @@ export function UIFoundation({
   const activeDictionary = dictionary ?? dictionaries?.[locale] ?? {};
 
   useEffect(() => {
-    if (typeof document !== 'undefined') document.documentElement.lang = locale;
+    if (typeof document !== "undefined") document.documentElement.lang = locale;
     if (!localeStorageKey || controlledLocale !== undefined) return;
     try {
       window.localStorage.setItem(localeStorageKey, locale);
@@ -77,7 +77,9 @@ export function UIFoundation({
     <ThemeProvider defaultTheme={defaultTheme}>
       <AccentProvider defaultAccent={defaultAccent}>
         <LocaleContext.Provider value={value}>
-          <div className={[styles['ui-foundation'], className].filter(Boolean).join(' ')}>{children}</div>
+          <div className={[styles["ui-foundation"], className].filter(Boolean).join(" ")}>
+            {children}
+          </div>
         </LocaleContext.Provider>
       </AccentProvider>
     </ThemeProvider>

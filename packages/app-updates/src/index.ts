@@ -4,22 +4,16 @@ export {
   VERSION_CHECK_PARAM,
   fetchDeployedBuild,
   parseDeployedBuild,
-} from './deployedBuild';
-export type {
-  DeployedBuild,
-  FetchDeployedBuildOptions,
-} from './deployedBuild';
-export { UPDATE_MARKER, clearUpdateMarker, updateNavigationUrl } from './navigation';
+} from "./deployedBuild";
+export type { DeployedBuild, FetchDeployedBuildOptions } from "./deployedBuild";
+export { UPDATE_MARKER, clearUpdateMarker, updateNavigationUrl } from "./navigation";
 export {
   SERVICE_WORKER_URL,
   registerServiceWorker,
   requestServiceWorkerUpdate,
   watchServiceWorkerUpdates,
-} from './serviceWorker';
-export type { RegisterServiceWorkerOptions } from './serviceWorker';
-export { isNewerVersion, isSemanticVersion } from './version';
-export {
-  DEFAULT_CHECK_INTERVAL_MS,
-  useAppUpdate,
-} from './useAppUpdate';
-export type { AppUpdateOptions, AppUpdateState } from './useAppUpdate';
+} from "./serviceWorker";
+export type { RegisterServiceWorkerOptions } from "./serviceWorker";
+export { isNewerVersion, isSemanticVersion } from "./version";
+export { DEFAULT_CHECK_INTERVAL_MS, useAppUpdate } from "./useAppUpdate";
+export type { AppUpdateOptions, AppUpdateState } from "./useAppUpdate";

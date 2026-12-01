@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
-import { solveFrameGeometry } from '../geometry';
-import { frameVars } from '../frame-vars';
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { solveFrameGeometry } from "../geometry";
+import { frameVars } from "../frame-vars";
 import {
   computeFrameLightingMulti,
   computeWallGlows,
@@ -9,16 +9,11 @@ import {
   formatWallGlow,
   DEFAULT_LIGHT,
   type VirtualLight,
-} from '../light';
-import {
-  createWallTiles,
-  wrapImages,
-  type FrameKind,
-  type WallTile,
-} from '../tiles';
-import { DEFAULT_WALL_PARAMS, type WallParams } from '../params';
-import styles from './PhotoWall.module.css';
-import { WallImageSlot } from './WallImageSlot';
+} from "../light";
+import { createWallTiles, wrapImages, type FrameKind, type WallTile } from "../tiles";
+import { DEFAULT_WALL_PARAMS, type WallParams } from "../params";
+import styles from "./PhotoWall.module.css";
+import { WallImageSlot } from "./WallImageSlot";
 
 /** Fallback frames per tile for malformed tile data. */
 const DEFAULT_FRAMES_PER_TILE = 4;
@@ -94,10 +89,10 @@ export function PhotoWall({
     measure();
     const observer = new ResizeObserver(measure);
     if (rootRef.current) observer.observe(rootRef.current);
-    window.addEventListener('resize', measure);
+    window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', measure);
+      window.removeEventListener("resize", measure);
     };
   }, []);
 
@@ -118,12 +113,12 @@ export function PhotoWall({
   } as CSSProperties;
 
   const rootStyle = {
-    '--pass-count': passCount,
-    '--pass-w': `${100 / passCount}%`,
+    "--pass-count": passCount,
+    "--pass-w": `${100 / passCount}%`,
     // Pan duration scales with strip length so the per-tile glide speed stays
     // constant, and is inversely proportional to the playback speed.
-    '--pan-duration': `${((180 * (tiles.length / 2)) / (speed > 0 ? speed : 1)).toFixed(2)}s`,
-    '--pan-play-state': playing ? 'running' : 'paused',
+    "--pan-duration": `${((180 * (tiles.length / 2)) / (speed > 0 ? speed : 1)).toFixed(2)}s`,
+    "--pan-play-state": playing ? "running" : "paused",
   } as CSSProperties;
 
   return (
@@ -137,10 +132,7 @@ export function PhotoWall({
           {Array.from({ length: passCount }, (_, pass) => {
             const tileIndex = pass % tiles.length;
             const tile = tiles[tileIndex];
-            const picked = photos.slice(
-              tileIndex * framesPerTile,
-              (tileIndex + 1) * framesPerTile,
-            );
+            const picked = photos.slice(tileIndex * framesPerTile, (tileIndex + 1) * framesPerTile);
             return (
               <div
                 key={pass}
@@ -150,10 +142,8 @@ export function PhotoWall({
                 {tile.frames.map((frame, position) => {
                   const image = picked[position];
                   const storedRatio =
-                    image && image.width && image.height
-                      ? image.width / image.height
-                      : undefined;
-                  const imageRatio = storedRatio ?? imageRatios?.get(image?.src ?? '');
+                    image && image.width && image.height ? image.width / image.height : undefined;
+                  const imageRatio = storedRatio ?? imageRatios?.get(image?.src ?? "");
                   const geo = solveFrameGeometry({
                     columnWidthPct: frame.w,
                     imageRatio,
@@ -192,7 +182,7 @@ export function PhotoWall({
                       <span className={`${styles.rail} ${styles.railBottom}`} aria-hidden="true" />
                       <span className={`${styles.rail} ${styles.railLeft}`} aria-hidden="true" />
                       <div className={styles.mat}>
-                        <WallImageSlot src={image?.src ?? ''} className={styles.photo} />
+                        <WallImageSlot src={image?.src ?? ""} className={styles.photo} />
                       </div>
                     </div>
                   );

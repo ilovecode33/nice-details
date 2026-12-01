@@ -232,7 +232,7 @@ section.settingsCard {
 }
 
 .settingsSelect,
-.settingsControl [data-ui~='inline-select'] [data-ui~='select'] {
+.settingsControl [data-ui~="inline-select"] [data-ui~="select"] {
   width: auto;
   min-width: 140px;
   max-width: 100%;
@@ -251,7 +251,7 @@ section.settingsCard {
   }
 
   .settingsSelect,
-  .settingsControl [data-ui~='inline-select'] [data-ui~='select'] {
+  .settingsControl [data-ui~="inline-select"] [data-ui~="select"] {
     min-width: 180px;
   }
 }
@@ -272,9 +272,7 @@ section.settingsCard {
   bottom: calc(var(--safe-bottom) + var(--space-3));
   display: flex;
   justify-content: center;
-  padding-inline:
-    calc(var(--safe-left) + var(--space-3))
-    calc(var(--safe-right) + var(--space-3));
+  padding-inline: calc(var(--safe-left) + var(--space-3)) calc(var(--safe-right) + var(--space-3));
   pointer-events: none;
 }
 
@@ -283,7 +281,7 @@ section.settingsCard {
 }
 
 /* Shrink-to-fit centered floating dock, matching okr-web's compact bar. */
-[data-ui='floating-bar'].dock {
+[data-ui="floating-bar"].dock {
   position: static;
   left: auto;
   right: auto;

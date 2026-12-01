@@ -7,17 +7,17 @@
     "bindings": [
       {
         "name": "SYNC_ROOM",
-        "class_name": "SyncRoom"
-      }
-    ]
+        "class_name": "SyncRoom",
+      },
+    ],
   },
   "exports": {
     "SyncRoom": {
       "type": "durable-object",
-      "storage": "sqlite"
-    }
+      "storage": "sqlite",
+    },
   },
   "observability": {
-    "enabled": true
-  }
+    "enabled": true,
+  },
 }

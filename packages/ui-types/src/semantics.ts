@@ -1,23 +1,23 @@
 export type UiRole =
-  | 'button'
-  | 'switch'
-  | 'checkbox'
-  | 'radio'
-  | 'combobox'
-  | 'option'
-  | 'listbox'
-  | 'list'
-  | 'listitem'
-  | 'dialog'
-  | 'group'
-  | 'navigation'
-  | 'toolbar'
-  | 'textbox'
-  | 'progressbar'
-  | 'alert'
-  | 'status'
-  | 'tablist'
-  | 'tab';
+  | "button"
+  | "switch"
+  | "checkbox"
+  | "radio"
+  | "combobox"
+  | "option"
+  | "listbox"
+  | "list"
+  | "listitem"
+  | "dialog"
+  | "group"
+  | "navigation"
+  | "toolbar"
+  | "textbox"
+  | "progressbar"
+  | "alert"
+  | "status"
+  | "tablist"
+  | "tab";
 
 export interface Semantics {
   role: UiRole;
@@ -32,15 +32,15 @@ export interface Semantics {
 }
 
 export type UiEvent =
-  | { type: 'toggle' }
-  | { type: 'open' }
-  | { type: 'close' }
-  | { type: 'dismiss' }
-  | { type: 'move'; delta: 1 | -1 }
-  | { type: 'setActive'; index: number }
-  | { type: 'select'; value: string }
-  | { type: 'change'; value: string }
-  | { type: 'submit' };
+  | { type: "toggle" }
+  | { type: "open" }
+  | { type: "close" }
+  | { type: "dismiss" }
+  | { type: "move"; delta: 1 | -1 }
+  | { type: "setActive"; index: number }
+  | { type: "select"; value: string }
+  | { type: "change"; value: string }
+  | { type: "submit" };
 
 /**
  * A complete platform-neutral definition of one component. The React renderer

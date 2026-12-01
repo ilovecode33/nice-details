@@ -1,15 +1,15 @@
-import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
-import { ActivityIndicator, Badge, Button, Sheet, TextArea, TextInput } from '@ilovecode33/ui';
+import { Suspense, lazy, useEffect, useId, useRef, useState } from "react";
+import { ActivityIndicator, Badge, Button, Sheet, TextArea, TextInput } from "@ilovecode33/ui";
 import {
   canonicalJson,
   createSampleState,
   mergeStates,
   parseState,
   type OKRState,
-} from '@ilovecode33/okr-shared';
-import { randomDeviceName } from '../deviceName';
-import { createRoomKey } from '../crypto';
-import { useOkrI18n } from '../i18n';
+} from "@ilovecode33/okr-shared";
+import { randomDeviceName } from "../deviceName";
+import { createRoomKey } from "../crypto";
+import { useOkrI18n } from "../i18n";
 import {
   buildSyncUrl,
   createRealtimeSession,
@@ -20,20 +20,18 @@ import {
   type RealtimeStateMeta,
   type RealtimeStatus,
   type SyncTarget,
-} from '../realtime';
-import { SYNC_URL } from '../syncConfig';
-import type { StoredSyncRoom } from '../storage';
-import styles from './SyncPanel.module.css';
+} from "../realtime";
+import { SYNC_URL } from "../syncConfig";
+import type { StoredSyncRoom } from "../storage";
+import styles from "./SyncPanel.module.css";
 
-const QrCode = lazy(() =>
-  import('./QrCode').then((module) => ({ default: module.QrCode })),
-);
+const QrCode = lazy(() => import("./QrCode").then((module) => ({ default: module.QrCode })));
 const QrScanner = lazy(() =>
-  import('./QrScanner').then((module) => ({ default: module.QrScanner })),
+  import("./QrScanner").then((module) => ({ default: module.QrScanner })),
 );
 
-type SyncMode = 'host' | 'join';
-type PanelStatus = RealtimeStatus | 'idle';
+type SyncMode = "host" | "join";
+type PanelStatus = RealtimeStatus | "idle";
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -50,7 +48,7 @@ export interface SyncPanelProps {
   open: boolean;
   onClose: () => void;
   onDisconnect?: () => void;
-  onStatusChange?: (status: RealtimeStatus | 'idle') => void;
+  onStatusChange?: (status: RealtimeStatus | "idle") => void;
   state: OKRState;
   onRemoteState: (state: OKRState) => void;
   initialRoom?: string;
@@ -71,7 +69,7 @@ export function SyncPanel({
   onStatusChange,
   state,
   onRemoteState,
-  initialRoom = '',
+  initialRoom = "",
   createRealtime = createRealtimeSession,
   syncUrl = SYNC_URL,
   loadStoredRoom,
@@ -82,19 +80,19 @@ export function SyncPanel({
 }: SyncPanelProps) {
   const { t, intlLocale } = useOkrI18n();
   const deviceNameId = useId();
-  const [mode, setMode] = useState<SyncMode>('host');
+  const [mode, setMode] = useState<SyncMode>("host");
   const [started, setStarted] = useState(false);
   const [booted, setBooted] = useState(false);
   const [pendingRoom, setPendingRoom] = useState<SyncTarget | null>(null);
   const [deviceName, setDeviceName] = useState(() => randomDeviceName());
   const [nameDraft, setNameDraft] = useState(deviceName);
-  const [status, setStatus] = useState<PanelStatus>('idle');
-  const [room, setRoom] = useState('');
-  const [roomUrl, setRoomUrl] = useState('');
+  const [status, setStatus] = useState<PanelStatus>("idle");
+  const [room, setRoom] = useState("");
+  const [roomUrl, setRoomUrl] = useState("");
   const [revision, setRevision] = useState(0);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
-  const [joinInput, setJoinInput] = useState('');
-  const [error, setError] = useState('');
+  const [joinInput, setJoinInput] = useState("");
+  const [error, setError] = useState("");
   const [peers, setPeers] = useState<RealtimePeer[]>([]);
   const [showScanner, setShowScanner] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -135,7 +133,7 @@ export function SyncPanel({
       }
       const linkRoom = parseSyncLink(initialRoom);
       if (linkRoom) {
-        setMode('join');
+        setMode("join");
         setPendingRoom(linkRoom);
         setStarted(true);
       } else if (savedRoom) {
@@ -158,12 +156,12 @@ export function SyncPanel({
     setRevision(meta.revision);
     setUpdatedAt(meta.updatedAt);
     const parsed = parseState(value);
-    if (parsed.status === 'newer') {
-      setError(t('sync.newerVersion'));
+    if (parsed.status === "newer") {
+      setError(t("sync.newerVersion"));
       return;
     }
-    if (parsed.status === 'invalid') {
-      setError(t('sync.invalidState'));
+    if (parsed.status === "invalid") {
+      setError(t("sync.invalidState"));
       return;
     }
     const remoteState = parsed.state;
@@ -173,17 +171,14 @@ export function SyncPanel({
     // empty.
     const localState = stateRef.current;
     const pristineSample =
-      canonicalJson(withoutProfile(localState)) ===
-      canonicalJson(createSampleState());
+      canonicalJson(withoutProfile(localState)) === canonicalJson(createSampleState());
     const adopt = firstStateRef.current && pristineSample;
     firstStateRef.current = false;
     // Adopting takes the room's objectives, then merges the display name so a
     // name set on this device still reaches the room.
     const next = adopt
       ? mergeStates(
-          localState.profile
-            ? { ...remoteState, profile: localState.profile }
-            : remoteState,
+          localState.profile ? { ...remoteState, profile: localState.profile } : remoteState,
           remoteState,
         )
       : mergeStates(localState, remoteState);
@@ -191,22 +186,17 @@ export function SyncPanel({
     stateRef.current = next;
     // Only talk back when merging produced something the sender lacks; a
     // deterministic merge stops after both sides agree.
-    skipSendRef.current =
-      canonicalJson(next) === canonicalJson(remoteState);
+    skipSendRef.current = canonicalJson(next) === canonicalJson(remoteState);
     readyToSendRef.current = true;
     onRemoteStateRef.current(next);
   }
 
   function handleStatus(next: RealtimeStatus) {
     setStatus(next);
-    if (next === 'connected') readyToSendRef.current = true;
+    if (next === "connected") readyToSendRef.current = true;
   }
 
-  function connectRoom(
-    nextRoom: string,
-    role: SyncMode,
-    nextKey: string,
-  ) {
+  function connectRoom(nextRoom: string, role: SyncMode, nextKey: string) {
     sessionRef.current?.close();
     firstStateRef.current = true;
     setRevision(0);
@@ -216,7 +206,7 @@ export function SyncPanel({
       room: nextRoom,
       key: nextKey,
       device: deviceName,
-      ...(role === 'host' ? { initialState: stateRef.current } : {}),
+      ...(role === "host" ? { initialState: stateRef.current } : {}),
       onState: applyRemoteState,
       onVersion: (meta) => {
         setRevision(meta.revision);
@@ -230,14 +220,10 @@ export function SyncPanel({
     void saveStoredRoom?.({ room: nextRoom, role, key: nextKey });
     setRoom(nextRoom);
     setRoomUrl(
-      buildSyncUrl(
-        `${window.location.origin}${window.location.pathname}`,
-        nextRoom,
-        nextKey,
-      ),
+      buildSyncUrl(`${window.location.origin}${window.location.pathname}`, nextRoom, nextKey),
     );
     setStatus(session.status);
-    setError('');
+    setError("");
   }
 
   useEffect(() => {
@@ -245,20 +231,20 @@ export function SyncPanel({
     readyToSendRef.current = false;
     skipSendRef.current = false;
     setPeers([]);
-    setError('');
+    setError("");
     setCopied(false);
     setShowScanner(false);
     setRevision(0);
     setUpdatedAt(null);
 
-    if (mode === 'host' && pendingRoom) {
-      connectRoom(pendingRoom.room, 'host', pendingRoom.key);
-    } else if (mode === 'join' && pendingRoom) {
-      connectRoom(pendingRoom.room, 'join', pendingRoom.key);
+    if (mode === "host" && pendingRoom) {
+      connectRoom(pendingRoom.room, "host", pendingRoom.key);
+    } else if (mode === "join" && pendingRoom) {
+      connectRoom(pendingRoom.room, "join", pendingRoom.key);
     } else {
-      setStatus('idle');
-      setRoom('');
-      setRoomUrl('');
+      setStatus("idle");
+      setRoom("");
+      setRoomUrl("");
     }
 
     return () => {
@@ -287,38 +273,38 @@ export function SyncPanel({
   }
 
   function selectHost() {
-    setMode('host');
+    setMode("host");
     setPendingRoom({ room: createRoomId(), key: createRoomKey() });
     setStarted(true);
   }
 
   function selectJoin() {
-    setMode('join');
+    setMode("join");
     setPendingRoom(null);
     setStarted(true);
   }
 
   function backToChoice() {
     setStarted(false);
-    setMode('host');
+    setMode("host");
     setPendingRoom(null);
-    setStatus('idle');
-    setRoom('');
-    setRoomUrl('');
+    setStatus("idle");
+    setRoom("");
+    setRoomUrl("");
     setPeers([]);
-    setError('');
+    setError("");
     setShowScanner(false);
   }
 
   function joinWith(value: string) {
-    if (mode !== 'join' || !value.trim()) return;
+    if (mode !== "join" || !value.trim()) return;
     const target = parseSyncLink(value);
     if (!target) {
-      setError(t('sync.invalidLink'));
+      setError(t("sync.invalidLink"));
       return;
     }
-    connectRoom(target.room, 'join', target.key);
-    setJoinInput('');
+    connectRoom(target.room, "join", target.key);
+    setJoinInput("");
     setShowScanner(false);
   }
 
@@ -339,13 +325,13 @@ export function SyncPanel({
   function disconnect() {
     void clearStoredRoom?.();
     setStarted(false);
-    setMode('host');
+    setMode("host");
     setPendingRoom(null);
-    setStatus('idle');
-    setRoom('');
-    setRoomUrl('');
+    setStatus("idle");
+    setRoom("");
+    setRoomUrl("");
     setPeers([]);
-    setError('');
+    setError("");
     setShowScanner(false);
     setRevision(0);
     setUpdatedAt(null);
@@ -354,34 +340,29 @@ export function SyncPanel({
   }
 
   const statusText =
-    status === 'connecting'
-      ? t('sync.connecting')
-      : status === 'connected'
-        ? t('sync.realtimeConnected')
-        : status === 'reconnecting'
-          ? t('sync.reconnecting')
-          : status === 'failed'
-            ? t('sync.failed')
-            : '';
-  const isConnected = status === 'connected';
+    status === "connecting"
+      ? t("sync.connecting")
+      : status === "connected"
+        ? t("sync.realtimeConnected")
+        : status === "reconnecting"
+          ? t("sync.reconnecting")
+          : status === "failed"
+            ? t("sync.failed")
+            : "";
+  const isConnected = status === "connected";
 
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={t('sync.title')}
-      closeLabel={t('common.close')}
-    >
+    <Sheet open={open} onClose={onClose} title={t("sync.title")} closeLabel={t("common.close")}>
       <div className={styles.panel}>
         <div className={styles.field}>
           <label className={styles.fieldLabel} htmlFor={deviceNameId}>
-            {t('sync.deviceName')}
+            {t("sync.deviceName")}
           </label>
           <div className={styles.row}>
             <TextInput
               id={deviceNameId}
               className={styles.nameInput}
-              aria-label={t('sync.deviceName')}
+              aria-label={t("sync.deviceName")}
               value={nameDraft}
               maxLength={40}
               disabled={isConnected}
@@ -391,30 +372,26 @@ export function SyncPanel({
               size="compact"
               variant="secondary"
               onClick={applyDeviceName}
-              disabled={
-                isConnected ||
-                nameDraft.trim() === '' ||
-                nameDraft.trim() === deviceName
-              }
+              disabled={isConnected || nameDraft.trim() === "" || nameDraft.trim() === deviceName}
             >
-              {t('sync.saveName')}
+              {t("sync.saveName")}
             </Button>
           </div>
         </div>
 
         {!booted ? (
           <p className={styles.status} role="status">
-            {t('sync.loadingRoom')}
+            {t("sync.loadingRoom")}
           </p>
         ) : !started ? (
           <div className={styles.choice}>
-            <p className={styles.hint}>{t('sync.chooseHint')}</p>
+            <p className={styles.hint}>{t("sync.chooseHint")}</p>
             <div className={styles.actions}>
               <Button variant="primary" onClick={selectHost}>
-                {t('sync.host')}
+                {t("sync.host")}
               </Button>
               <Button variant="secondary" onClick={selectJoin}>
-                {t('sync.join')}
+                {t("sync.join")}
               </Button>
             </div>
           </div>
@@ -427,22 +404,19 @@ export function SyncPanel({
             )}
             {error && (
               <p className={styles.error} role="alert">
-                {t('sync.error', { error })}
+                {t("sync.error", { error })}
               </p>
             )}
 
             {room && (
               <div className={styles.roomMeta}>
                 <p className={styles.status}>
-                  {t('sync.roomId')}:{' '}
-                  <code className={styles.roomId}>{room}</code>
+                  {t("sync.roomId")}: <code className={styles.roomId}>{room}</code>
                 </p>
-                <p className={styles.status}>
-                  {t('sync.dataVersion', { version: revision })}
-                </p>
+                <p className={styles.status}>{t("sync.dataVersion", { version: revision })}</p>
                 {updatedAt && (
                   <p className={styles.status}>
-                    {t('sync.lastUpdated', {
+                    {t("sync.lastUpdated", {
                       time: new Date(updatedAt).toLocaleTimeString(intlLocale),
                     })}
                   </p>
@@ -453,57 +427,51 @@ export function SyncPanel({
             {roomUrl && (
               <div className={styles.qr}>
                 <Suspense fallback={null}>
-                  <QrCode
-                    value={roomUrl}
-                    size={280}
-                    label={t('sync.offerQr')}
-                  />
+                  <QrCode value={roomUrl} size={280} label={t("sync.offerQr")} />
                 </Suspense>
-                <p className={styles.hint}>{t('sync.hostHint')}</p>
+                <p className={styles.hint}>{t("sync.hostHint")}</p>
                 <div className={styles.row}>
                   <Button size="compact" onClick={() => void copyLink()}>
-                    {t('sync.copy')}
+                    {t("sync.copy")}
                   </Button>
                   {copied && (
                     <span className={styles.status} role="status">
-                      {t('sync.copied')}
+                      {t("sync.copied")}
                     </span>
                   )}
                 </div>
                 <label className={styles.field}>
-                  <span className={styles.fieldLabel}>
-                    {t('sync.roomLink')}
-                  </span>
+                  <span className={styles.fieldLabel}>{t("sync.roomLink")}</span>
                   <TextArea
                     className={styles.code}
                     readOnly
                     rows={2}
                     value={roomUrl}
-                    aria-label={t('sync.roomLink')}
+                    aria-label={t("sync.roomLink")}
                   />
                 </label>
-                <p className={styles.hint}>{t('sync.roomLinkHint')}</p>
+                <p className={styles.hint}>{t("sync.roomLinkHint")}</p>
               </div>
             )}
 
-            {mode === 'join' && !roomUrl && status === 'idle' && (
+            {mode === "join" && !roomUrl && status === "idle" && (
               <>
                 {showScanner ? (
                   <div className={styles.scanner}>
-                    <Suspense fallback={<ActivityIndicator label={t('loading')} />}>
+                    <Suspense fallback={<ActivityIndicator label={t("loading")} />}>
                       <QrScanner
                         onScan={(value) => {
                           setShowScanner(false);
                           joinWith(value);
                         }}
                         labels={{
-                          scanning: t('sync.scanHint'),
-                          camera: t('sync.camera'),
-                          unavailable: t('sync.cameraUnavailable'),
-                          insecure: t('sync.cameraInsecure'),
-                          permission: t('sync.cameraPermission'),
-                          error: t('sync.cameraError'),
-                          success: t('sync.scanSuccess'),
+                          scanning: t("sync.scanHint"),
+                          camera: t("sync.camera"),
+                          unavailable: t("sync.cameraUnavailable"),
+                          insecure: t("sync.cameraInsecure"),
+                          permission: t("sync.cameraPermission"),
+                          error: t("sync.cameraError"),
+                          success: t("sync.scanSuccess"),
                         }}
                       />
                     </Suspense>
@@ -512,61 +480,50 @@ export function SyncPanel({
                       variant="secondary"
                       onClick={() => setShowScanner(false)}
                     >
-                      {t('sync.stopScan')}
+                      {t("sync.stopScan")}
                     </Button>
                   </div>
                 ) : (
-                  <Button
-                    variant="secondary"
-                    onClick={() => setShowScanner(true)}
-                  >
-                    {t('sync.scan')}
+                  <Button variant="secondary" onClick={() => setShowScanner(true)}>
+                    {t("sync.scan")}
                   </Button>
                 )}
 
                 <label className={styles.field}>
-                  <span className={styles.fieldLabel}>
-                    {t('sync.roomLink')}
-                  </span>
+                  <span className={styles.fieldLabel}>{t("sync.roomLink")}</span>
                   <TextArea
                     className={styles.code}
                     rows={2}
                     value={joinInput}
                     onChange={(event) => setJoinInput(event.target.value)}
-                    placeholder={t('sync.joinPlaceholder')}
+                    placeholder={t("sync.joinPlaceholder")}
                   />
                 </label>
                 <Button
                   variant="primary"
                   onClick={() => joinWith(joinInput)}
-                  disabled={joinInput.trim() === ''}
+                  disabled={joinInput.trim() === ""}
                 >
-                  {t('sync.connect')}
+                  {t("sync.connect")}
                 </Button>
-                <Button
-                  variant="plain"
-                  size="compact"
-                  onClick={backToChoice}
-                >
-                  {t('sync.back')}
+                <Button variant="plain" size="compact" onClick={backToChoice}>
+                  {t("sync.back")}
                 </Button>
               </>
             )}
 
             {roomUrl && (
               <div className={styles.row}>
-                {isConnected && (
-                  <Badge tone="success">{t('sync.realtimeBadge')}</Badge>
-                )}
+                {isConnected && <Badge tone="success">{t("sync.realtimeBadge")}</Badge>}
                 <Button variant="plain" size="compact" onClick={disconnect}>
-                  {t('sync.disconnect')}
+                  {t("sync.disconnect")}
                 </Button>
               </div>
             )}
 
             {peers.length > 0 && (
               <div>
-                <p className={styles.section}>{t('sync.connectedDevices')}</p>
+                <p className={styles.section}>{t("sync.connectedDevices")}</p>
                 <ul className={styles.peers}>
                   {peers.map((peer) => (
                     <li className={styles.peer} key={peer.id}>

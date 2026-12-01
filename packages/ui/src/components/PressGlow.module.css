@@ -14,7 +14,7 @@
 }
 
 .ui-glow::before {
-  content: '';
+  content: "";
   position: absolute;
   left: var(--glow-x, 50%);
   top: var(--glow-y, 50%);
@@ -41,7 +41,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-glow { display: none; }
+  .ui-glow {
+    display: none;
+  }
 }
 
 @keyframes ui-glow-bloom {

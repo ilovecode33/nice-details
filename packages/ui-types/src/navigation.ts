@@ -1,10 +1,10 @@
-import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
+import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 
 export interface NavigationState<T extends string = string> {
   active: T;
 }
 
-export type NavigationEvent<T extends string = string> = { type: 'navigate'; value: T };
+export type NavigationEvent<T extends string = string> = { type: "navigate"; value: T };
 
 export interface DockItem {
   id: string;

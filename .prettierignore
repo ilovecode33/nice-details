@@ -1,3 +1,4 @@
+# Files Bun's formatter skips. Bun reads `.prettierignore` by default.
 node_modules/
 **/node_modules/
 dist/
@@ -6,3 +7,8 @@ dist/
 **/.turbo/
 .wrangler/
 **/.wrangler/
+
+# Generated files keep their generator's exact output; formatting them would
+# make the "generated files are committed" CI check fail after every build.
+apps/ui-landing/src/generated-library-reference.ts
+packages/ui-tokens/generated/tokens.json

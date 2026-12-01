@@ -1,9 +1,9 @@
-import { SURFACES } from '@ilovecode33/ui-tokens';
+import { SURFACES } from "@ilovecode33/ui-tokens";
 
 /** `localStorage` key every app in this repo stores the theme under. */
-export const THEME_STORAGE_KEY = 'gallery.theme';
+export const THEME_STORAGE_KEY = "gallery.theme";
 
-export type ResolvedTheme = 'light' | 'dark';
+export type ResolvedTheme = "light" | "dark";
 
 export interface ThemeBootstrapOptions {
   /** `localStorage` key holding the saved theme; defaults to the library key. */
@@ -15,7 +15,7 @@ export interface ThemeBootstrapOptions {
 }
 
 /** Attribute the token stylesheet reads for the light/dark palette. */
-export const THEME_ATTRIBUTE = 'data-theme';
+export const THEME_ATTRIBUTE = "data-theme";
 
 /**
  * Paints the browser chrome for a resolved theme: the page background (so the
@@ -24,15 +24,13 @@ export const THEME_ATTRIBUTE = 'data-theme';
  * show through the status bar; light mode keeps the default dark-on-light bar.
  */
 export function applyThemeChrome(resolved: ResolvedTheme): void {
-  if (typeof document === 'undefined') return;
+  if (typeof document === "undefined") return;
   const background = SURFACES[resolved].bg;
   document.documentElement.style.backgroundColor = background;
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', background);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
   document
     .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
-    ?.setAttribute('content', resolved === 'dark' ? 'black-translucent' : 'default');
+    ?.setAttribute("content", resolved === "dark" ? "black-translucent" : "default");
 }
 
 /**

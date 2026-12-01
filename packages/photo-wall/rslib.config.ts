@@ -1,10 +1,10 @@
-import { pluginReact } from '@rsbuild/plugin-react';
-import { defineConfig } from '@rslib/core';
+import { pluginReact } from "@rsbuild/plugin-react";
+import { defineConfig } from "@rslib/core";
 
 export default defineConfig({
   lib: [
     {
-      format: 'esm',
+      format: "esm",
       dts: true,
       // Transform each module instead of bundling: component CSS Module
       // imports stay in the output, so the consumer bundles only what it uses.
@@ -14,11 +14,11 @@ export default defineConfig({
   plugins: [pluginReact()],
   source: {
     entry: {
-      index: ['./src/**', '!src/**/*.spec.*'],
+      index: ["./src/**", "!src/**/*.spec.*"],
     },
   },
   output: {
-    target: 'web',
+    target: "web",
     cleanDistPath: true,
   },
 });

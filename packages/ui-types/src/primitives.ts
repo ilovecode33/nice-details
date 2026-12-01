@@ -1,8 +1,8 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'destructive' | 'plain';
-  size?: 'default' | 'compact';
+  variant?: "primary" | "secondary" | "destructive" | "plain";
+  size?: "default" | "compact";
   icon?: ReactNode;
   block?: boolean;
   /** Directional press/drag deformation. Disabled automatically under reduced motion. */
@@ -16,7 +16,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   haloPortal?: boolean;
 }
 
-export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   title?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;

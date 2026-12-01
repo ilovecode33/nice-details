@@ -3,6 +3,4 @@ export interface ToggleState {
   disabled?: boolean;
 }
 
-export type ToggleEvent =
-  | { type: 'toggle' }
-  | { type: 'set'; checked: boolean };
+export type ToggleEvent = { type: "toggle" } | { type: "set"; checked: boolean };

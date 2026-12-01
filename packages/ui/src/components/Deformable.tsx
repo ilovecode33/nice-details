@@ -1,9 +1,9 @@
-import styles from './Deformable.module.css';
+import styles from "./Deformable.module.css";
 
-import type { DeformAxis, DeformState, GestureSnapshot } from '@ilovecode33/ui-types';
-import { useEffect, type CSSProperties, type HTMLAttributes } from 'react';
-import { PressGlow } from './PressGlow';
-import { useDeform } from '../hooks/useDeform';
+import type { DeformAxis, DeformState, GestureSnapshot } from "@ilovecode33/ui-types";
+import { useEffect, type CSSProperties, type HTMLAttributes } from "react";
+import { PressGlow } from "./PressGlow";
+import { useDeform } from "../hooks/useDeform";
 
 /**
  * Wraps children in a div with drag-driven deformation and a press glow.
@@ -13,7 +13,7 @@ import { useDeform } from '../hooks/useDeform';
  */
 export function Deformable({
   children,
-  className = '',
+  className = "",
   max,
   axis,
   enabled,
@@ -27,7 +27,7 @@ export function Deformable({
   max?: number;
   axis?: DeformAxis;
   enabled?: boolean;
-  touchAction?: CSSProperties['touchAction'];
+  touchAction?: CSSProperties["touchAction"];
   longPressMs?: number;
   onGesture?: (snapshot: GestureSnapshot) => void;
   onDragStateChange?: (state: DeformState) => void;
@@ -38,7 +38,7 @@ export function Deformable({
   }, [deform.state, onDragStateChange]);
   return (
     <div
-      className={[styles['ui-deform'], className].filter(Boolean).join(' ')}
+      className={[styles["ui-deform"], className].filter(Boolean).join(" ")}
       style={{ ...deform.style, ...style }}
       {...rest}
       {...deform.handlers}

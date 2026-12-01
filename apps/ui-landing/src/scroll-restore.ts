@@ -7,11 +7,11 @@
  * sessionStorage and restores the position once the real section is mounted.
  */
 
-const SCROLL_Y_KEY = 'ui-landing.scrollY';
-const DETAILS_HEIGHT_KEY = 'ui-landing.detailsHeight';
+const SCROLL_Y_KEY = "ui-landing.scrollY";
+const DETAILS_HEIGHT_KEY = "ui-landing.detailsHeight";
 
 function getStorage(): Storage | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === "undefined") return null;
   try {
     return window.sessionStorage;
   } catch {
@@ -36,8 +36,8 @@ function writeNumber(key: string, value: number): void {
  * document height. Safe to call repeatedly and when no spacer was injected.
  */
 export function removeScrollSpacer(): void {
-  if (typeof document === 'undefined') return;
-  document.getElementById('restore-scroll-spacer')?.remove();
+  if (typeof document === "undefined") return;
+  document.getElementById("restore-scroll-spacer")?.remove();
 }
 
 /**
@@ -57,11 +57,11 @@ let pendingY = 0;
 
 /** Persist scrollY at most once per animation frame. */
 export function scheduleScrollSave(y: number): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   pendingY = y;
   if (pendingFrame !== null) return;
 
-  if (typeof window.requestAnimationFrame !== 'function') {
+  if (typeof window.requestAnimationFrame !== "function") {
     writeNumber(SCROLL_Y_KEY, pendingY);
     return;
   }
@@ -74,8 +74,8 @@ export function scheduleScrollSave(y: number): void {
 
 /** Flush a pending frame and write the live position synchronously. */
 export function flushScrollSave(): void {
-  if (typeof window === 'undefined') return;
-  if (pendingFrame !== null && typeof window.cancelAnimationFrame === 'function') {
+  if (typeof window === "undefined") return;
+  if (pendingFrame !== null && typeof window.cancelAnimationFrame === "function") {
     window.cancelAnimationFrame(pendingFrame);
     pendingFrame = null;
   }
@@ -87,15 +87,15 @@ export function flushScrollSave(): void {
  * in sync with the live scroll position. Returns a cleanup function.
  */
 export function installScrollPersistence(): () => void {
-  if (typeof window === 'undefined') return () => undefined;
+  if (typeof window === "undefined") return () => undefined;
 
   const onScroll = () => scheduleScrollSave(window.scrollY);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('pagehide', flushScrollSave);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("pagehide", flushScrollSave);
 
   return () => {
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('pagehide', flushScrollSave);
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("pagehide", flushScrollSave);
   };
 }
 
@@ -105,15 +105,15 @@ export function installScrollPersistence(): () => void {
  * and the synthetic scroll event lets App recompute its active group/dock.
  */
 export function restoreScrollPosition(y: number): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
 
   const apply = () => {
     window.scrollTo(0, y);
     removeScrollSpacer();
-    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event("scroll"));
   };
 
-  if (typeof window.requestAnimationFrame !== 'function') {
+  if (typeof window.requestAnimationFrame !== "function") {
     apply();
     return;
   }

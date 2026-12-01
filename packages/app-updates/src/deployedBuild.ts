@@ -1,13 +1,13 @@
-import { isSemanticVersion } from './version';
+import { isSemanticVersion } from "./version";
 
 /** Meta tag the running bundle reads for the deployed app version. */
-export const APP_VERSION_META = 'app-version';
+export const APP_VERSION_META = "app-version";
 
 /** Meta tag the running bundle reads for the deployed build id. */
-export const APP_BUILD_META = 'app-build';
+export const APP_BUILD_META = "app-build";
 
 /** Query marker that keeps the version check out of any HTTP or worker cache. */
-export const VERSION_CHECK_PARAM = '__version_check';
+export const VERSION_CHECK_PARAM = "__version_check";
 
 /** Version and build identifiers of the deployed app. */
 export interface DeployedBuild {
@@ -17,19 +17,17 @@ export interface DeployedBuild {
 
 /** Extracts deployed version and build identifiers from HTML `<meta>` tags. */
 export function parseDeployedBuild(html: string): DeployedBuild {
-  const document = new DOMParser().parseFromString(html, 'text/html');
+  const document = new DOMParser().parseFromString(html, "text/html");
   const version = document
     .querySelector(`meta[name="${APP_VERSION_META}"]`)
-    ?.getAttribute('content')
+    ?.getAttribute("content")
     ?.trim();
   if (!version || !isSemanticVersion(version)) {
-    throw new Error('Latest app version is unavailable');
+    throw new Error("Latest app version is unavailable");
   }
   const build =
-    document
-      .querySelector(`meta[name="${APP_BUILD_META}"]`)
-      ?.getAttribute('content')
-      ?.trim() || null;
+    document.querySelector(`meta[name="${APP_BUILD_META}"]`)?.getAttribute("content")?.trim() ||
+    null;
   return { version, build };
 }
 
@@ -52,11 +50,11 @@ export async function fetchDeployedBuild({
   fetchImpl = globalThis.fetch,
 }: FetchDeployedBuildOptions = {}): Promise<DeployedBuild> {
   const base = href ?? globalThis.location?.href;
-  if (!base) throw new Error('Version check needs a page URL');
+  if (!base) throw new Error("Version check needs a page URL");
   const url = new URL(base);
-  url.hash = '';
+  url.hash = "";
   url.searchParams.set(VERSION_CHECK_PARAM, String(now));
-  const response = await fetchImpl(url, { cache: 'no-store' });
-  if (!response.ok) throw new Error('Version check failed');
+  const response = await fetchImpl(url, { cache: "no-store" });
+  if (!response.ok) throw new Error("Version check failed");
   return parseDeployedBuild(await response.text());
 }

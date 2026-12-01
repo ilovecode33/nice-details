@@ -1,5 +1,5 @@
-import { useReducer } from 'react';
-import { selectionModeReducer } from '@ilovecode33/ui-core';
+import { useReducer } from "react";
+import { selectionModeReducer } from "@ilovecode33/ui-core";
 
 /**
  * Manage multi-selection mode with `selectionModeReducer`. `initial` seeds the
@@ -30,9 +30,9 @@ export function useSelectionMode(initial: readonly string[] = []) {
   return {
     active: state.active,
     selectedIds: state.selectedIds,
-    toggle: (id: string) => dispatch({ type: 'toggle', id }),
-    enter: () => dispatch({ type: 'enter' }),
-    exit: () => dispatch({ type: 'exit' }),
-    clear: () => dispatch({ type: 'clear' }),
+    toggle: (id: string) => dispatch({ type: "toggle", id }),
+    enter: () => dispatch({ type: "enter" }),
+    exit: () => dispatch({ type: "exit" }),
+    clear: () => dispatch({ type: "clear" }),
   };
 }

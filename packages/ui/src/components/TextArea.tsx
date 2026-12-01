@@ -1,6 +1,6 @@
-import styles from './TextArea.module.css';
+import styles from "./TextArea.module.css";
 
-import { type TextareaHTMLAttributes } from 'react';
+import { type TextareaHTMLAttributes } from "react";
 
 /**
  * Native multi-line text input with field-state styling. Forwards all textarea
@@ -15,9 +15,8 @@ import { type TextareaHTMLAttributes } from 'react';
  * </FormField>
  * ```
  */
-export function TextArea({
-  className = '',
-  ...rest
-}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={[styles['ui-textarea'], className].filter(Boolean).join(' ')} {...rest} />;
+export function TextArea({ className = "", ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea className={[styles["ui-textarea"], className].filter(Boolean).join(" ")} {...rest} />
+  );
 }

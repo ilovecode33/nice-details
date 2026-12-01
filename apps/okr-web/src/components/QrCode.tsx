@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
-import styles from './QrCode.module.css';
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+import styles from "./QrCode.module.css";
 
 export interface QrCodeProps {
   value: string;
@@ -10,37 +10,32 @@ export interface QrCodeProps {
 }
 
 /** Renders a QR code as an inline SVG with fixed black-on-white contrast. */
-export function QrCode({
-  value,
-  size = 280,
-  label,
-  className = '',
-}: QrCodeProps) {
-  const [svg, setSvg] = useState('');
-  const [error, setError] = useState('');
+export function QrCode({ value, size = 280, label, className = "" }: QrCodeProps) {
+  const [svg, setSvg] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!value) {
-      setSvg('');
-      setError('');
+      setSvg("");
+      setError("");
       return;
     }
     let cancelled = false;
     QRCode.toString(value, {
-      type: 'svg',
+      type: "svg",
       margin: 1,
       width: size,
-      errorCorrectionLevel: 'L',
-      color: { dark: '#000000', light: '#ffffff' },
+      errorCorrectionLevel: "L",
+      color: { dark: "#000000", light: "#ffffff" },
     })
       .then((next) => {
         if (cancelled) return;
         setSvg(next);
-        setError('');
+        setError("");
       })
       .catch((reason: unknown) => {
         if (cancelled) return;
-        setSvg('');
+        setSvg("");
         setError(reason instanceof Error ? reason.message : String(reason));
       });
     return () => {
@@ -58,17 +53,15 @@ export function QrCode({
 
   return (
     <div
-      className={[styles.qr, className].filter(Boolean).join(' ')}
+      className={[styles.qr, className].filter(Boolean).join(" ")}
       role="img"
       aria-label={label}
       aria-busy={!svg || undefined}
-      style={{ width: size, maxWidth: '100%' }}
+      style={{ width: size, maxWidth: "100%" }}
       {...(svg
         ? { dangerouslySetInnerHTML: { __html: svg } }
         : {
-            children: (
-              <span className={styles.placeholder} aria-hidden="true" />
-            ),
+            children: <span className={styles.placeholder} aria-hidden="true" />,
           })}
     />
   );

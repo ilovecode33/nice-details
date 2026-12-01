@@ -1,4 +1,4 @@
-import styles from './SliderRow.module.css';
+import styles from "./SliderRow.module.css";
 
 /**
  * Labelled native range input with a live formatted value output.
@@ -23,10 +23,10 @@ export function SliderRow({
   onChange: (v: number) => void;
 }) {
   return (
-    <label className={styles['ui-slider']}>
-      <span className={styles['ui-slider__top']}>
-        <span className={styles['ui-slider__label']}>{label}</span>
-        <output className={styles['ui-slider__value']}>{fmt(value)}</output>
+    <label className={styles["ui-slider"]}>
+      <span className={styles["ui-slider__top"]}>
+        <span className={styles["ui-slider__label"]}>{label}</span>
+        <output className={styles["ui-slider__value"]}>{fmt(value)}</output>
       </span>
       <input
         type="range"

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /** Versioned onboarding record, stored under its own key (never blocks data). */
 export const ONBOARDING_VERSION = 1;
@@ -19,23 +19,23 @@ export type StoredOnboarding = z.infer<typeof StoredOnboardingSchema>;
 /** Discriminated read result; unreadable values never overwrite stored data. */
 export type OnboardingRead =
   /** No record yet, or the record is unreadable; a safe fallback. */
-  | { status: 'none' }
+  | { status: "none" }
   /** A valid current-version record. */
-  | { status: 'ok'; value: StoredOnboarding }
+  | { status: "ok"; value: StoredOnboarding }
   /** Written by a newer app version; do not read or rewrite. */
-  | { status: 'newer'; version: number };
+  | { status: "newer"; version: number };
 
 /** Reads a raw stored value without throwing; corrupt input maps to `none`. */
 export function parseOnboarding(raw: unknown): OnboardingRead {
-  if (raw === undefined || raw === null) return { status: 'none' };
-  if (typeof raw === 'object' && !Array.isArray(raw)) {
+  if (raw === undefined || raw === null) return { status: "none" };
+  if (typeof raw === "object" && !Array.isArray(raw)) {
     const version = (raw as { version?: unknown }).version;
-    if (typeof version === 'number' && Number.isInteger(version) && version > ONBOARDING_VERSION) {
-      return { status: 'newer', version };
+    if (typeof version === "number" && Number.isInteger(version) && version > ONBOARDING_VERSION) {
+      return { status: "newer", version };
     }
   }
   const parsed = StoredOnboardingSchema.safeParse(raw);
-  return parsed.success ? { status: 'ok', value: parsed.data } : { status: 'none' };
+  return parsed.success ? { status: "ok", value: parsed.data } : { status: "none" };
 }
 
 /**
@@ -47,8 +47,8 @@ export function needsWelcome(
   read: OnboardingRead,
   privacyVersion: number = PRIVACY_POLICY_VERSION,
 ): boolean {
-  if (read.status === 'newer') return false;
-  if (read.status !== 'ok') return true;
+  if (read.status === "newer") return false;
+  if (read.status !== "ok") return true;
   return read.value.privacyVersion < privacyVersion;
 }
 

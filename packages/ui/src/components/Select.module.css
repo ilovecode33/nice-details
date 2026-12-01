@@ -1,4 +1,5 @@
-.ui-select, .ui-input {
+.ui-select,
+.ui-input {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -11,15 +12,28 @@
   font-size: var(--text-base);
 }
 
-.ui-select { appearance: none; padding-right: var(--space-8);
+.ui-select {
+  appearance: none;
+  padding-right: var(--space-8);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%239aa1b0' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 14px center;
+  background-repeat: no-repeat;
+  background-position: right 14px center;
 }
 
-.ui-input:focus, .ui-select:focus { outline: none; border-color: var(--accent); }
+.ui-input:focus,
+.ui-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
 
 /* ── Custom Select dropdown ─────────────────────────────────────────────── */
-.ui-select__wrap { position: relative; display: inline-block; width: 100%; min-width: 0; max-width: 100%; }
+.ui-select__wrap {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
 
 .ui-select--trigger {
   display: flex;
@@ -32,9 +46,15 @@
   cursor: pointer;
 }
 
-.ui-select--trigger:disabled { opacity: 0.45; cursor: not-allowed; }
+.ui-select--trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
-.ui-select--trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-select--trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 .ui-select__value {
   display: flex;
@@ -50,7 +70,9 @@
   white-space: nowrap;
 }
 
-.ui-select__placeholder { color: var(--text-faint); }
+.ui-select__placeholder {
+  color: var(--text-faint);
+}
 
 .ui-select__chevron {
   flex-shrink: 0;
@@ -59,7 +81,9 @@
   transition: transform var(--dur) var(--ease);
 }
 
-.ui-select--trigger.is-open .ui-select__chevron { transform: rotate(180deg); }
+.ui-select--trigger.is-open .ui-select__chevron {
+  transform: rotate(180deg);
+}
 
 .ui-select__menu {
   position: absolute;
@@ -100,11 +124,19 @@
 }
 
 .ui-select__option:hover,
-.ui-select__option.is-active { background: var(--accent-soft); }
+.ui-select__option.is-active {
+  background: var(--accent-soft);
+}
 
-.ui-select__option[aria-selected='true'] { color: var(--accent); font-weight: 650; }
+.ui-select__option[aria-selected="true"] {
+  color: var(--accent);
+  font-weight: 650;
+}
 
-.ui-select__option[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+.ui-select__option[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
 .ui-select__option-label {
   min-width: 0;
@@ -119,7 +151,10 @@
   flex-shrink: 0;
 }
 
-.ui-select__check { margin-left: auto; color: var(--accent); }
+.ui-select__check {
+  margin-left: auto;
+  color: var(--accent);
+}
 
 .ui-select__empty {
   padding: var(--space-3);
@@ -128,6 +163,7 @@
 }
 
 @media (min-width: 768px) {
-  .ui-select__menu { max-width: 360px; }
+  .ui-select__menu {
+    max-width: 360px;
+  }
 }
-

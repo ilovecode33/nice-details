@@ -7,20 +7,24 @@
       // reload never flashes the top while the lazy details chunk loads.
       try {
         var isReference =
-          window.location.pathname.indexOf('/reference') === 0 ||
-          new URLSearchParams(window.location.search).has('reference');
-        var savedY = isReference ? 0 : Number(sessionStorage.getItem('ui-landing.scrollY')) || 0;
+          window.location.pathname.indexOf("/reference") === 0 ||
+          new URLSearchParams(window.location.search).has("reference");
+        var savedY = isReference ? 0 : Number(sessionStorage.getItem("ui-landing.scrollY")) || 0;
         if (savedY > 0) {
-          var savedHeight = Number(sessionStorage.getItem('ui-landing.detailsHeight')) || 0;
+          var savedHeight = Number(sessionStorage.getItem("ui-landing.detailsHeight")) || 0;
           var height = Math.max(savedHeight, savedY + window.innerHeight, window.innerHeight);
-          var spacer = document.createElement('style');
-          spacer.id = 'restore-scroll-spacer';
-          spacer.textContent = 'html { min-height: ' + height + 'px }';
+          var spacer = document.createElement("style");
+          spacer.id = "restore-scroll-spacer";
+          spacer.textContent = "html { min-height: " + height + "px }";
           document.head.appendChild(spacer);
           window.scrollTo(0, savedY);
-          document.addEventListener('DOMContentLoaded', function () {
-            window.scrollTo(0, savedY);
-          }, { once: true });
+          document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+              window.scrollTo(0, savedY);
+            },
+            { once: true },
+          );
         }
       } catch (e) {}
     </script>

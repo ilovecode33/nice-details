@@ -50,11 +50,7 @@ export interface FrameGeometry {
 }
 
 /** Height in vh of a frame `widthPct` of a tile, given ratio + viewport aspect. */
-export function frameHeightVh(
-  widthPct: number,
-  ratio: number,
-  viewportAspect: number,
-): number {
+export function frameHeightVh(widthPct: number, ratio: number, viewportAspect: number): number {
   return (widthPct * TILE_VW * viewportAspect) / ratio;
 }
 
@@ -73,8 +69,7 @@ export function vhToStageY(vh: number): number {
  * safeBottom, preserving the alternating arrangement that fills the screen.
  */
 export function solveFrameGeometry(input: FrameGeometryInput): FrameGeometry {
-  const ratio =
-    input.imageRatio && input.imageRatio > 0 ? input.imageRatio : input.layoutRatio;
+  const ratio = input.imageRatio && input.imageRatio > 0 ? input.imageRatio : input.layoutRatio;
   const aspect = input.viewportAspect > 0 ? input.viewportAspect : 16 / 9;
 
   const band = Math.max(1, input.safeBottom - input.safeTop - input.jitter);

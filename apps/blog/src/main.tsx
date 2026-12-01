@@ -1,23 +1,19 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { UIFoundation } from '@ilovecode33/ui';
-import { App } from './App';
-import { DICTIONARIES } from './i18n';
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import { UIFoundation } from "@ilovecode33/ui";
+import { App } from "./App";
+import { DICTIONARIES } from "./i18n";
 
-const container = document.getElementById('root');
+const container = document.getElementById("root");
 
 if (!container) {
-  throw new Error('Root container not found');
+  throw new Error("Root container not found");
 }
 
 createRoot(container).render(
   <StrictMode>
-    <UIFoundation
-      defaultTheme="system"
-      dictionaries={DICTIONARIES}
-      localeStorageKey="blog.locale"
-    >
+    <UIFoundation defaultTheme="system" dictionaries={DICTIONARIES} localeStorageKey="blog.locale">
       <BrowserRouter>
         <App />
       </BrowserRouter>

@@ -1,6 +1,6 @@
-import { PersistenceError } from './errors';
-import { createWriteRequest, readStore, requestAsPromise } from './idb';
-import type { KVStore } from './types';
+import { PersistenceError } from "./errors";
+import { createWriteRequest, readStore, requestAsPromise } from "./idb";
+import type { KVStore } from "./types";
 
 /** IndexedDB-backed key-value store using out-of-line keys. */
 export class KVStoreImpl<T> implements KVStore<T> {
@@ -57,7 +57,7 @@ export class KVStoreImpl<T> implements KVStore<T> {
       };
       request.onerror = () =>
         reject(
-          new PersistenceError('Reading key-value entries failed', {
+          new PersistenceError("Reading key-value entries failed", {
             cause: request.error,
           }),
         );

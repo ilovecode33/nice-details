@@ -75,7 +75,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<AccentSwitcher labels={{\n        group: t('accent.group'),\n        warmth: t('accent.warmth'),\n        serenity: t('accent.serenity'),\n        growth: t('accent.growth'),\n        gentle: t('accent.gentle'),\n        vitality: t('accent.vitality'),\n    }}/>"
+    "example": "<AccentSwitcher labels={{\n        group: t(\"accent.group\"),\n        warmth: t(\"accent.warmth\"),\n        serenity: t(\"accent.serenity\"),\n        growth: t(\"accent.growth\"),\n        gentle: t(\"accent.gentle\"),\n        vitality: t(\"accent.vitality\"),\n    }}/>"
   },
   {
     "name": "ActionSheet",
@@ -154,7 +154,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ActionSheet open={actionOpen} onClose={() => setActionOpen(false)} title={t('progress.actionSheet')} actions={[\n        { label: t('progress.action1'), onSelect: () => undefined },\n        { label: t('progress.action2'), onSelect: () => undefined, destructive: true },\n    ]}/>"
+    "example": "<ActionSheet open={actionOpen} onClose={() => setActionOpen(false)} title={t(\"progress.actionSheet\")} actions={[\n        { label: t(\"progress.action1\"), onSelect: () => undefined },\n        { label: t(\"progress.action2\"), onSelect: () => undefined, destructive: true },\n    ]}/>"
   },
   {
     "name": "ActivityIndicator",
@@ -185,7 +185,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ActivityIndicator label={t('progress.loading')}/>"
+    "example": "<ActivityIndicator label={t(\"progress.loading\")}/>"
   },
   {
     "name": "AlertDialog",
@@ -300,7 +300,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<AlertDialog open={alertOpen} onClose={() => setAlertOpen(false)} title={t('confirm.title')} message={t('confirm.body')} cancelLabel={t('confirm.cancel')} confirmLabel={t('confirm.confirm')} destructive onConfirm={() => setAlertOpen(false)}/>"
+    "example": "<AlertDialog open={alertOpen} onClose={() => setAlertOpen(false)} title={t(\"confirm.title\")} message={t(\"confirm.body\")} cancelLabel={t(\"confirm.cancel\")} confirmLabel={t(\"confirm.confirm\")} destructive onConfirm={() => setAlertOpen(false)}/>"
   },
   {
     "name": "AspectImage",
@@ -568,7 +568,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Banner tone=\"info\" message={t('progress.banner')} onDismiss={() => setBannerVisible(false)}/>"
+    "example": "<Banner tone=\"info\" message={t(\"progress.banner\")} onDismiss={() => setBannerVisible(false)}/>"
   },
   {
     "name": "Button",
@@ -660,7 +660,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "nativeElement": "button",
-    "example": "<Button variant=\"secondary\" onClick={() => onOpenReference('TextInput')}>\n  {/* content */}\n</Button>"
+    "example": "<Button variant=\"secondary\" onClick={() => onOpenReference(\"TextInput\")}>\n  {/* content */}\n</Button>"
   },
   {
     "name": "Card",
@@ -727,7 +727,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Card id=\"group-button\" title={t(group('button').title)} subtitle={t(group('button').subtitle)}>\n  {/* content */}\n</Card>"
+    "example": "<Card id=\"group-button\" title={t(group(\"button\").title)} subtitle={t(group(\"button\").subtitle)}>\n  {/* content */}\n</Card>"
   },
   {
     "name": "Carousel",
@@ -806,7 +806,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Carousel items={photoItems.slice(0, 3)} label={t('gallery.carouselLabel')} index={carouselIndex} onIndexChange={setCarouselIndex}/>"
+    "example": "<Carousel items={photoItems.slice(0, 3)} label={t(\"gallery.carouselLabel\")} index={carouselIndex} onIndexChange={setCarouselIndex}/>"
   },
   {
     "name": "Checkbox",
@@ -873,7 +873,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Checkbox checked={checked} onChange={setChecked} label={t('create.originals')}/>"
+    "example": "<Checkbox checked={checked} onChange={setChecked} label={t(\"create.originals\")}/>"
   },
   {
     "name": "Chip",
@@ -1140,7 +1140,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Disclosure title={t('library.details')} defaultOpen>\n  {/* content */}\n</Disclosure>"
+    "example": "<Disclosure title={t(\"library.details\")} defaultOpen>\n  {/* content */}\n</Disclosure>"
   },
   {
     "name": "Divider",
@@ -1321,7 +1321,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<DockNavigation ref={dockRef} label={t('floating.footer')} items={COMPONENT_GROUPS.map((item) => ({\n        id: item.id,\n        label: t(item.title),\n    }))} activeId={activeGroup} onSelect={goToGroup} collapsed={dockCollapsed} onCollapsedChange={setDockCollapsed} collapseLabel={t('floating.hideDemo')} expandLabel={t('floating.openDemo')}/>"
+    "example": "<DockNavigation ref={dockRef} label={t(\"floating.footer\")} items={COMPONENT_GROUPS.map((item) => ({\n        id: item.id,\n        label: t(item.title),\n    }))} activeId={activeGroup} onSelect={goToGroup} collapsed={dockCollapsed} onCollapsedChange={setDockCollapsed} collapseLabel={t(\"floating.hideDemo\")} expandLabel={t(\"floating.openDemo\")}/>"
   },
   {
     "name": "EmptyState",
@@ -1376,7 +1376,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<EmptyState icon={<Search />} title={t('search.emptyTitle')} detail={t('search.emptyDetail')}/>"
+    "example": "<EmptyState icon={<Search />} title={t(\"search.emptyTitle\")} detail={t(\"search.emptyDetail\")}/>"
   },
   {
     "name": "Field",
@@ -1431,7 +1431,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Field label={t('settings.sort')}>\n  {/* content */}\n</Field>"
+    "example": "<Field label={t(\"settings.sort\")}>\n  {/* content */}\n</Field>"
   },
   {
     "name": "FloatingBar",
@@ -1685,7 +1685,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<FormField label={t('create.name')} hint={t('create.nameHint')} error={draftError}>\n  {/* content */}\n</FormField>"
+    "example": "<FormField label={t(\"create.name\")} hint={t(\"create.nameHint\")} error={draftError}>\n  {/* content */}\n</FormField>"
   },
   {
     "name": "GlassSurface",
@@ -1819,7 +1819,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<List label={t('library.listLabel')} items={albums} selectedId={listState.selectedId} expandedIds={listState.expandedIds} onSelect={(id) => dispatchList({ type: 'select', value: id })} onToggleExpanded={(id) => dispatchList({ type: 'toggleExpanded', value: id })}/>"
+    "example": "<List label={t(\"library.listLabel\")} items={albums} selectedId={listState.selectedId} expandedIds={listState.expandedIds} onSelect={(id) => dispatchList({ type: \"select\", value: id })} onToggleExpanded={(id) => dispatchList({ type: \"toggleExpanded\", value: id })}/>"
   },
   {
     "name": "ListRow",
@@ -1977,7 +1977,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<NavBar title={t('library.navTitle')} subtitle={t('library.navSubtitle')} backLabel={t('library.back')} onBack={() => setLibraryTab('albums')} actions={<Badge tone=\"accent\">{t('library.plan')}</Badge>}/>"
+    "example": "<NavBar title={t(\"library.navTitle\")} subtitle={t(\"library.navSubtitle\")} backLabel={t(\"library.back\")} onBack={() => setLibraryTab(\"albums\")} actions={<Badge tone=\"accent\">{t(\"library.plan\")}</Badge>}/>"
   },
   {
     "name": "NumberField",
@@ -2086,7 +2086,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<PhotoGrid items={photoItems} label={t('gallery.gridLabel')} selectionMode={selection.active} selectedIds={selection.selectedIds} onToggle={(id) => dispatchSelection({ type: 'toggle', id })} onOpen={setViewerIndex}/>"
+    "example": "<PhotoGrid items={photoItems} label={t(\"gallery.gridLabel\")} selectionMode={selection.active} selectedIds={selection.selectedIds} onToggle={(id) => dispatchSelection({ type: \"toggle\", id })} onOpen={setViewerIndex}/>"
   },
   {
     "name": "PhotoViewer",
@@ -2177,7 +2177,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<PhotoViewer items={photoItems} index={viewerIndex} onIndexChange={setViewerIndex} onClose={() => setViewerIndex(null)} title={t('gallery.viewerLabel')}/>"
+    "example": "<PhotoViewer items={photoItems} index={viewerIndex} onIndexChange={setViewerIndex} onClose={() => setViewerIndex(null)} title={t(\"gallery.viewerLabel\")}/>"
   },
   {
     "name": "Popover",
@@ -2244,7 +2244,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Popover open label={t('progress.popover')} onClose={() => setPopoverOpen(false)}>\n  {/* content */}\n</Popover>"
+    "example": "<Popover open label={t(\"progress.popover\")} onClose={() => setPopoverOpen(false)}>\n  {/* content */}\n</Popover>"
   },
   {
     "name": "PressGlow",
@@ -2342,7 +2342,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ProgressBar value={quality} label={t('progress.loading')}/>"
+    "example": "<ProgressBar value={quality} label={t(\"progress.loading\")}/>"
   },
   {
     "name": "RadioGroup",
@@ -2409,7 +2409,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<RadioGroup label={t('create.visibility')} value={visibility} onChange={setVisibility} options={[\n        { value: 'private', label: t('create.private') },\n        { value: 'shared', label: t('create.shared') },\n    ]}/>"
+    "example": "<RadioGroup label={t(\"create.visibility\")} value={visibility} onChange={setVisibility} options={[\n        { value: \"private\", label: t(\"create.private\") },\n        { value: \"shared\", label: t(\"create.shared\") },\n    ]}/>"
   },
   {
     "name": "Row",
@@ -2518,7 +2518,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<SearchBar value={searchText} onChange={setSearchText} label={t('create.search')} placeholder={t('create.searchPlaceholder')}/>"
+    "example": "<SearchBar value={searchText} onChange={setSearchText} label={t(\"create.search\")} placeholder={t(\"create.searchPlaceholder\")}/>"
   },
   {
     "name": "Segmented",
@@ -2597,7 +2597,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Segmented label={t('settings.filter')} value={filter} onChange={setFilter} options={[\n        { value: 'all', label: t('settings.all') },\n        { value: 'active', label: t('settings.active') },\n        { value: 'archived', label: t('settings.archived') },\n    ]}/>"
+    "example": "<Segmented label={t(\"settings.filter\")} value={filter} onChange={setFilter} options={[\n        { value: \"all\", label: t(\"settings.all\") },\n        { value: \"active\", label: t(\"settings.active\") },\n        { value: \"archived\", label: t(\"settings.archived\") },\n    ]}/>"
   },
   {
     "name": "Select",
@@ -2772,7 +2772,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": "Backward compatibility: <option> children"
       }
     ],
-    "example": "<Select value={selectValue} onChange={(event) => setSelectValue(event.target.value)} options={[\n        { value: 'newest', label: t('settings.newest') },\n        { value: 'oldest', label: t('settings.oldest') },\n        { value: 'name', label: t('settings.byName') },\n    ]}/>"
+    "example": "<Select value={selectValue} onChange={(event) => setSelectValue(event.target.value)} options={[\n        { value: \"newest\", label: t(\"settings.newest\") },\n        { value: \"oldest\", label: t(\"settings.oldest\") },\n        { value: \"name\", label: t(\"settings.byName\") },\n    ]}/>"
   },
   {
     "name": "Sheet",
@@ -2863,7 +2863,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t('intro.title')}>\n  {/* content */}\n</Sheet>"
+    "example": "<Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t(\"intro.title\")}>\n  {/* content */}\n</Sheet>"
   },
   {
     "name": "Skeleton",
@@ -3009,7 +3009,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<SliderRow label={t('settings.quality')} min={10} max={100} step={5} value={quality} fmt={(v) => `${v}%`} onChange={setQuality}/>"
+    "example": "<SliderRow label={t(\"settings.quality\")} min={10} max={100} step={5} value={quality} fmt={(v) => `${v}%`} onChange={setQuality}/>"
   },
   {
     "name": "Stack",
@@ -3095,7 +3095,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Stat label={t('upload.albums')} value={12} tone=\"accent\"/>"
+    "example": "<Stat label={t(\"upload.albums\")} value={12} tone=\"accent\"/>"
   },
   {
     "name": "StatusStat",
@@ -3150,7 +3150,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<StatusStat label={t('upload.success')} value={24} status=\"success\"/>"
+    "example": "<StatusStat label={t(\"upload.success\")} value={24} status=\"success\"/>"
   },
   {
     "name": "Stepper",
@@ -3265,7 +3265,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Stepper label={t('create.copies')} value={copies} min={1} max={5} onChange={setCopies}/>"
+    "example": "<Stepper label={t(\"create.copies\")} value={copies} min={1} max={5} onChange={setCopies}/>"
   },
   {
     "name": "Switch",
@@ -3332,7 +3332,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Switch checked={backup} onChange={setBackup} label={t('settings.backup')}/>"
+    "example": "<Switch checked={backup} onChange={setBackup} label={t(\"settings.backup\")}/>"
   },
   {
     "name": "TabBar",
@@ -3411,7 +3411,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<TabBar variant=\"inline\" label={t('library.tabsLabel')} value={libraryTab} onChange={setLibraryTab} items={[\n        { value: 'albums', label: t('library.tabAlbums'), icon: <LayoutGrid /> },\n        { value: 'shared', label: t('library.tabShared'), icon: <CircleDot /> },\n        { value: 'archive', label: t('library.tabArchive'), icon: <Clock />, badge: '3' },\n    ]}/>"
+    "example": "<TabBar variant=\"inline\" label={t(\"library.tabsLabel\")} value={libraryTab} onChange={setLibraryTab} items={[\n        { value: \"albums\", label: t(\"library.tabAlbums\"), icon: <LayoutGrid /> },\n        { value: \"shared\", label: t(\"library.tabShared\"), icon: <CircleDot /> },\n        { value: \"archive\", label: t(\"library.tabArchive\"), icon: <Clock />, badge: \"3\" },\n    ]}/>"
   },
   {
     "name": "TextArea",
@@ -3521,7 +3521,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ThemeSwitcher labels={{\n        group: t('theme.group'),\n        system: t('theme.system'),\n        light: t('theme.light'),\n        dark: t('theme.dark'),\n    }}/>"
+    "example": "<ThemeSwitcher labels={{\n        group: t(\"theme.group\"),\n        system: t(\"theme.system\"),\n        light: t(\"theme.light\"),\n        dark: t(\"theme.dark\"),\n    }}/>"
   },
   {
     "name": "Thumbnail",
@@ -3691,7 +3691,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Toast tone=\"success\" message={t('progress.toast')} visible={toastVisible} actionLabel={t('progress.undo')} onAction={() => setToastVisible(false)} onDismiss={() => setToastVisible(false)}/>"
+    "example": "<Toast tone=\"success\" message={t(\"progress.toast\")} visible={toastVisible} actionLabel={t(\"progress.undo\")} onAction={() => setToastVisible(false)} onDismiss={() => setToastVisible(false)}/>"
   },
   {
     "name": "UIFoundation",
@@ -3977,7 +3977,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": "const pill = useSegmentPillDrag({\n    values: items.map((item) => item.id),\n    value: activeId ?? items[0]?.id ?? '',\n    onChange: (id) => onSelect?.(id),\n    deform,\n    gestureOwner: 'external',\n    layoutKey: collapsed,\n});"
+    "example": "const pill = useSegmentPillDrag({\n    values: items.map((item) => item.id),\n    value: activeId ?? items[0]?.id ?? \"\",\n    onChange: (id) => onSelect?.(id),\n    deform,\n    gestureOwner: \"external\",\n    layoutKey: collapsed,\n});"
   },
   {
     "name": "useSelectionMode",

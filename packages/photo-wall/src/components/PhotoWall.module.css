@@ -28,7 +28,7 @@
 }
 
 .room::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   z-index: 6;
@@ -73,17 +73,15 @@
   box-shadow:
     0 0.12cqw 0.3cqw rgba(36, 26, 15, var(--shadow-a, 0.16)),
     calc(var(--shadow-x, 0.5) * 1cqw) calc(var(--shadow-y, 2) * 1cqw)
-      calc(var(--shadow-blur, 6) * 1cqw)
-      calc(var(--shadow-spread, 0) * 1cqw)
+      calc(var(--shadow-blur, 6) * 1cqw) calc(var(--shadow-spread, 0) * 1cqw)
       rgba(38, 27, 16, var(--shadow-a, 0.16)),
     calc(var(--shadow-x, 0.5) * 2.1cqw) calc(var(--shadow-y, 2) * 2.3cqw)
-      calc(var(--shadow-blur, 6) * 2.1cqw)
-      calc(var(--shadow-spread, 0) * 1.7cqw)
+      calc(var(--shadow-blur, 6) * 2.1cqw) calc(var(--shadow-spread, 0) * 1.7cqw)
       rgba(38, 27, 16, var(--shadow-a-soft, 0.06));
 }
 
 .frame::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -111,7 +109,10 @@
       transparent 1px 8px
     ),
     var(--grain);
-  background-size: auto, auto, 100% 100%;
+  background-size:
+    auto,
+    auto,
+    100% 100%;
   background-blend-mode: soft-light, multiply, overlay;
 }
 
@@ -132,12 +133,7 @@
   right: 0;
   left: 0;
   height: var(--rail);
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    calc(100% - var(--rail)) 100%,
-    var(--rail) 100%
-  );
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--rail)) 100%, var(--rail) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -2px 3px rgba(0, 0, 0, 0.4);
@@ -148,12 +144,7 @@
   right: 0;
   bottom: 0;
   width: var(--rail);
-  clip-path: polygon(
-    0 var(--rail),
-    100% 0,
-    100% 100%,
-    0 calc(100% - var(--rail))
-  );
+  clip-path: polygon(0 var(--rail), 100% 0, 100% 100%, 0 calc(100% - var(--rail)));
   box-shadow:
     inset -1px 0 0 rgba(255, 255, 255, 0.1),
     inset 2px 0 3px rgba(0, 0, 0, 0.45);
@@ -164,12 +155,7 @@
   bottom: 0;
   left: 0;
   height: var(--rail);
-  clip-path: polygon(
-    var(--rail) 0,
-    calc(100% - var(--rail)) 0,
-    100% 100%,
-    0 100%
-  );
+  clip-path: polygon(var(--rail) 0, calc(100% - var(--rail)) 0, 100% 100%, 0 100%);
   box-shadow:
     inset 0 1px 3px rgba(0, 0, 0, 0.45),
     inset 0 -1px 0 rgba(255, 255, 255, 0.12);
@@ -180,12 +166,7 @@
   bottom: 0;
   left: 0;
   width: var(--rail);
-  clip-path: polygon(
-    100% 0,
-    100% 100%,
-    0 calc(100% - var(--rail)),
-    0 var(--rail)
-  );
+  clip-path: polygon(100% 0, 100% 100%, 0 calc(100% - var(--rail)), 0 var(--rail));
   box-shadow:
     inset 2px 0 0 rgba(255, 255, 255, 0.18),
     inset -2px 0 3px rgba(0, 0, 0, 0.4);
@@ -195,11 +176,7 @@
   position: relative;
   padding: clamp(5px, 0.65cqw, 12px);
   background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.16),
-      transparent 18%
-    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 18%),
     linear-gradient(145deg, var(--mat-a, #fbf8f0), var(--mat-b, #efe9dc));
   box-shadow:
     inset 0 0 14px rgba(0, 0, 0, 0.12),
@@ -207,7 +184,7 @@
 }
 
 .mat::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -254,21 +231,12 @@
      gentle ambient falloff toward the lower corners. */
   background:
     radial-gradient(
-      var(--glow-size, 115cqw) var(--glow-size, 115cqw) at
-        var(--glow-x, 50%) var(--glow-y, -48vh),
+      var(--glow-size, 115cqw) var(--glow-size, 115cqw) at var(--glow-x, 50%) var(--glow-y, -48vh),
       rgba(255, 250, 236, var(--glow-alpha, 0.42)),
       transparent 72%
     ),
-    radial-gradient(
-      96% 64% at 50% 0%,
-      rgba(255, 255, 255, 0.1),
-      transparent 70%
-    ),
-    radial-gradient(
-      62% 62% at 88% 98%,
-      rgba(84, 66, 43, 0.15),
-      transparent 72%
-    );
+    radial-gradient(96% 64% at 50% 0%, rgba(255, 255, 255, 0.1), transparent 70%),
+    radial-gradient(62% 62% at 88% 98%, rgba(84, 66, 43, 0.15), transparent 72%);
   mix-blend-mode: soft-light;
   pointer-events: none;
 }

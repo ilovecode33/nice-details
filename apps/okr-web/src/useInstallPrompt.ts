@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import { isIOSSafari, isStandalone } from './pwa';
+import { useCallback, useEffect, useState } from "react";
+import { isIOSSafari, isStandalone } from "./pwa";
 
 /** Event Chromium fires when the app meets the install criteria. */
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
 export interface InstallPromptState {
@@ -36,16 +36,16 @@ export function useInstallPrompt(): InstallPromptState {
       setInstalled(true);
       setDeferred(null);
     };
-    const media = window.matchMedia?.('(display-mode: standalone)');
+    const media = window.matchMedia?.("(display-mode: standalone)");
     const onModeChange = () => setInstalled(isStandalone());
 
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    media?.addEventListener?.('change', onModeChange);
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    media?.addEventListener?.("change", onModeChange);
     return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-      media?.removeEventListener?.('change', onModeChange);
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+      media?.removeEventListener?.("change", onModeChange);
     };
   }, []);
 

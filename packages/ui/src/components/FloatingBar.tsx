@@ -1,15 +1,11 @@
-import glassSurfaceClasses from './GlassSurface.module.css';
-import styles from './FloatingBar.module.css';
-import { floatingReducer, floatingSemantics } from '@ilovecode33/ui-core';
-import type {
-  DeformAxis,
-  FloatingState,
-  GestureSnapshot,
-} from '@ilovecode33/ui-types';
-import { useReducer, type CSSProperties, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
-import { PressGlow } from './PressGlow';
-import { useDeform } from '../hooks/useDeform';
+import glassSurfaceClasses from "./GlassSurface.module.css";
+import styles from "./FloatingBar.module.css";
+import { floatingReducer, floatingSemantics } from "@ilovecode33/ui-core";
+import type { DeformAxis, FloatingState, GestureSnapshot } from "@ilovecode33/ui-types";
+import { useReducer, type CSSProperties, type ReactNode } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { PressGlow } from "./PressGlow";
+import { useDeform } from "../hooks/useDeform";
 
 /**
  * Floating glass surface hosting top/bottom/leading chrome above content (the
@@ -22,21 +18,21 @@ import { useDeform } from '../hooks/useDeform';
  */
 
 export function FloatingBar({
-  position = 'bottom',
+  position = "bottom",
   label,
-  className = '',
+  className = "",
   collapsible = false,
   collapsed: controlledCollapsed,
   onCollapsedChange,
-  collapseLabel = 'Collapse',
-  expandLabel = 'Expand',
+  collapseLabel = "Collapse",
+  expandLabel = "Expand",
   deform = true,
   axis,
   touchAction,
   onGesture,
   children,
 }: {
-  position?: 'top' | 'bottom' | 'leading';
+  position?: "top" | "bottom" | "leading";
   label?: string;
   className?: string;
   collapsible?: boolean;
@@ -48,7 +44,7 @@ export function FloatingBar({
   /** Deform axis; defaults to both. Bars that slide horizontally use `x`. */
   axis?: DeformAxis;
   /** Overrides the axis-derived touch action, e.g. `pan-y` for a horizontal bar. */
-  touchAction?: CSSProperties['touchAction'];
+  touchAction?: CSSProperties["touchAction"];
   /** Receives each gesture snapshot so another surface can share this gesture. */
   onGesture?: (snapshot: GestureSnapshot) => void;
   children: ReactNode;
@@ -66,28 +62,41 @@ export function FloatingBar({
 
   const toggle = () => {
     const next = !current.collapsed;
-    if (controlledCollapsed === undefined) dispatch({ type: 'toggleCollapse' });
+    if (controlledCollapsed === undefined) dispatch({ type: "toggleCollapse" });
     onCollapsedChange?.(next);
   };
 
   return (
     <div
       data-ui="floating-bar"
-      className={[styles['ui-floating'], styles[`ui-floating--${position}`], styles[current.collapsed ? 'is-collapsed' : ''] || '', className].filter(Boolean).join(' ')}
+      className={[
+        styles["ui-floating"],
+        styles[`ui-floating--${position}`],
+        styles[current.collapsed ? "is-collapsed" : ""] || "",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <div
-        className={[glassSurfaceClasses['ui-glass'], styles['ui-floating__surface'], styles[current.collapsed ? 'is-collapsed' : ''] || ''].filter(Boolean).join(' ')}
+        className={[
+          glassSurfaceClasses["ui-glass"],
+          styles["ui-floating__surface"],
+          styles[current.collapsed ? "is-collapsed" : ""] || "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         role={semantics.role}
         aria-label={semantics.label}
         style={motion.style}
         {...(deform ? motion.handlers : {})}
       >
         {deform && <PressGlow pulse={motion.pulse} />}
-        <div className={styles['ui-floating__content']}>{children}</div>
+        <div className={styles["ui-floating__content"]}>{children}</div>
         {collapsible && (
           <button
             type="button"
-            className={styles['ui-floating__toggle']}
+            className={styles["ui-floating__toggle"]}
             aria-expanded={semantics.expanded}
             aria-label={current.collapsed ? expandLabel : collapseLabel}
             // The toggle is a control, not part of the drag surface: letting the

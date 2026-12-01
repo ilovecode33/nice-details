@@ -1,24 +1,26 @@
-import type { FloatingState, FloatingEvent, Semantics, PortableComponent } from '@ilovecode33/ui-types';
+import type {
+  FloatingState,
+  FloatingEvent,
+  Semantics,
+  PortableComponent,
+} from "@ilovecode33/ui-types";
 
 /**
  * Floating-bar state machine over two independent flags: collapse/expand (with
  * `toggleCollapse`) changes `collapsed`, hide/show changes `hidden`. Hiding does
  * not implicitly change the collapsed state, or vice versa.
  */
-export function floatingReducer(
-  state: FloatingState,
-  event: FloatingEvent,
-): FloatingState {
+export function floatingReducer(state: FloatingState, event: FloatingEvent): FloatingState {
   switch (event.type) {
-    case 'collapse':
+    case "collapse":
       return { ...state, collapsed: true };
-    case 'expand':
+    case "expand":
       return { ...state, collapsed: false };
-    case 'toggleCollapse':
+    case "toggleCollapse":
       return { ...state, collapsed: !state.collapsed };
-    case 'hide':
+    case "hide":
       return { ...state, hidden: true };
-    case 'show':
+    case "show":
       return { ...state, hidden: false };
   }
 }
@@ -29,7 +31,7 @@ export function floatingReducer(
  */
 export function floatingSemantics(state: FloatingState, label?: string): Semantics {
   return {
-    role: 'toolbar',
+    role: "toolbar",
     label,
     expanded: !state.collapsed && !state.hidden,
   };
@@ -37,8 +39,8 @@ export function floatingSemantics(state: FloatingState, label?: string): Semanti
 
 /** Portable definition of `FloatingBar`: initial state, reducer, and role mapping. */
 export const floatingContract: PortableComponent<FloatingState, FloatingEvent> = {
-  name: 'FloatingBar',
-  swiftUI: '.safeAreaInset with .ultraThinMaterial',
+  name: "FloatingBar",
+  swiftUI: ".safeAreaInset with .ultraThinMaterial",
   initial: () => ({ collapsed: false, hidden: false }),
   reduce: floatingReducer,
   semantics: (state) => floatingSemantics(state),

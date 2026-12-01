@@ -8,12 +8,12 @@ export interface IndexSchema {
 
 /** A key-value object store: out-of-line keys, one value per key. */
 export interface KVStoreSchema {
-  type: 'kv';
+  type: "kv";
 }
 
 /** A table object store: records with a primary key and optional indexes. */
 export interface TableStoreSchema {
-  type: 'table';
+  type: "table";
   keyPath?: string | string[];
   autoIncrement?: boolean;
   indexes?: IndexSchema[];
@@ -39,11 +39,7 @@ export interface PersistenceOptions {
   /** Called when another connection blocks an upgrade or deletion. */
   onBlocked?: () => void;
   /** Runs after the built-in schema application during an upgrade. */
-  onUpgrade?: (
-    db: IDBDatabase,
-    transaction: IDBTransaction,
-    oldVersion: number,
-  ) => void;
+  onUpgrade?: (db: IDBDatabase, transaction: IDBTransaction, oldVersion: number) => void;
 }
 
 /** Typed key-value view over one IndexedDB object store. */
@@ -82,9 +78,7 @@ export interface Persistence {
   readonly name: string;
   readonly version: number;
   kv<T = unknown>(storeName: string): KVStore<T>;
-  table<T = unknown, K extends IDBValidKey = IDBValidKey>(
-    storeName: string,
-  ): TableStore<T, K>;
+  table<T = unknown, K extends IDBValidKey = IDBValidKey>(storeName: string): TableStore<T, K>;
   close(): void;
   destroy(): Promise<void>;
 }

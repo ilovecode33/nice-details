@@ -1,11 +1,11 @@
-import { z } from 'zod';
-import type { AccentValue } from '@ilovecode33/ui-types';
-import { createContext, useContext } from 'react';
-import { ACCENTS, type Accent } from '@ilovecode33/ui-tokens';
+import { z } from "zod";
+import type { AccentValue } from "@ilovecode33/ui-types";
+import { createContext, useContext } from "react";
+import { ACCENTS, type Accent } from "@ilovecode33/ui-tokens";
 
 export const AccentSchema = z.enum(ACCENTS);
 
-export const STORAGE_KEY = 'gallery.accent';
+export const STORAGE_KEY = "gallery.accent";
 
 /**
  * Read the persisted accent from `localStorage` (`gallery.accent`). A stored value
@@ -39,6 +39,6 @@ export const AccentContext = createContext<AccentValue | null>(null);
  */
 export function useAccent(): AccentValue {
   const ctx = useContext(AccentContext);
-  if (!ctx) throw new Error('useAccent must be used within <AccentProvider>');
+  if (!ctx) throw new Error("useAccent must be used within <AccentProvider>");
   return ctx;
 }

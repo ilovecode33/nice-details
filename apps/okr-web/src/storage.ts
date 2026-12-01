@@ -1,43 +1,48 @@
-import { z } from 'zod';
-import { openPersistence, type Persistence } from '@ilovecode33/persistence';
+import { z } from "zod";
+import { openPersistence, type Persistence } from "@ilovecode33/persistence";
 import {
   ObjectiveSortSchema,
   createSampleState,
   parseState,
   STORAGE_KEY,
   type OKRState,
-} from '@ilovecode33/okr-shared';
-import { RoomKeySchema } from './crypto';
-import { ONBOARDING_VERSION, parseOnboarding, type OnboardingRead, type StoredOnboarding } from './onboarding';
+} from "@ilovecode33/okr-shared";
+import { RoomKeySchema } from "./crypto";
+import {
+  ONBOARDING_VERSION,
+  parseOnboarding,
+  type OnboardingRead,
+  type StoredOnboarding,
+} from "./onboarding";
 
-export const OKR_DATABASE = 'okr-web';
+export const OKR_DATABASE = "okr-web";
 export const OKR_DATABASE_VERSION = 1;
-export const OKR_STORE = 'state';
-const OKR_KEY = 'current';
+export const OKR_STORE = "state";
+const OKR_KEY = "current";
 /** Copy of a state that failed validation, kept for manual recovery. */
-const OKR_BACKUP_KEY = 'current.corrupt';
-const SYNC_ROOM_KEY = 'sync-room';
+const OKR_BACKUP_KEY = "current.corrupt";
+const SYNC_ROOM_KEY = "sync-room";
 const SYNC_ROOM_VERSION = 1;
-const VIEW_KEY = 'view';
+const VIEW_KEY = "view";
 const VIEW_VERSION = 1;
-const DEVICE_NAME_KEY = 'device-name';
+const DEVICE_NAME_KEY = "device-name";
 /** First-run onboarding + privacy consent, stored separately from user data. */
-const ONBOARDING_KEY = 'onboarding';
+const ONBOARDING_KEY = "onboarding";
 /** Corrupt onboarding values are copied here before falling back. */
-const ONBOARDING_BACKUP_KEY = 'onboarding.corrupt';
+const ONBOARDING_BACKUP_KEY = "onboarding.corrupt";
 /**
  * Display name from the release that stored it only on this device.
  * The next successful load copies it into the document profile, then
  * removes the key. A non-string value is left in place.
  */
-const LEGACY_USER_NAME_KEY = 'user-name';
+const LEGACY_USER_NAME_KEY = "user-name";
 const SYNC_ROOM_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 const VIEW_PERIOD_PATTERN = /^(all|\d{4} Q[1-4])$/;
 
 /** Last room used by realtime sync, stored in IndexedDB. */
 export const StoredSyncRoomSchema = z.object({
   room: z.string().regex(SYNC_ROOM_PATTERN),
-  role: z.enum(['host', 'join']),
+  role: z.enum(["host", "join"]),
   key: RoomKeySchema,
 });
 export type StoredSyncRoom = z.infer<typeof StoredSyncRoomSchema>;
@@ -77,7 +82,7 @@ export interface OkrStorage {
   /** Reads first-run onboarding + privacy consent; never throws, never rewrites. */
   loadOnboarding(): Promise<OnboardingRead>;
   /** Persists explicit privacy acceptance; refuses to overwrite a newer record. */
-  saveOnboarding(onboarding: Omit<StoredOnboarding, 'version'>): Promise<void>;
+  saveOnboarding(onboarding: Omit<StoredOnboarding, "version">): Promise<void>;
   close(): void;
   destroy(): Promise<void>;
 }
@@ -92,7 +97,7 @@ function migrateLegacyState(): OKRState | null {
     const raw = storage?.getItem(STORAGE_KEY);
     if (raw === null || raw === undefined) return null;
     const result = parseState(JSON.parse(raw));
-    if (result.status !== 'ok') return null;
+    if (result.status !== "ok") return null;
     storage.removeItem(STORAGE_KEY);
     return result.state;
   } catch {
@@ -101,21 +106,19 @@ function migrateLegacyState(): OKRState | null {
 }
 
 /** Opens the IndexedDB database used by the personal OKR app. */
-export async function openOkrStorage(
-  name = OKR_DATABASE,
-): Promise<OkrStorage> {
+export async function openOkrStorage(name = OKR_DATABASE): Promise<OkrStorage> {
   const db: Persistence = await openPersistence({
     name,
     version: OKR_DATABASE_VERSION,
     stores: {
-      [OKR_STORE]: { type: 'kv' },
+      [OKR_STORE]: { type: "kv" },
     },
   });
   const kv = db.kv<unknown>(OKR_STORE);
 
   async function foldLegacyUserName(state: OKRState): Promise<OKRState> {
     const raw = await kv.get(LEGACY_USER_NAME_KEY);
-    if (typeof raw !== 'string') return state;
+    if (typeof raw !== "string") return state;
     const name = raw.trim().slice(0, 40);
     if (!name || state.profile) {
       await kv.delete(LEGACY_USER_NAME_KEY);
@@ -135,11 +138,11 @@ export async function openOkrStorage(
       const raw = await kv.get(OKR_KEY);
       if (raw !== undefined) {
         const parsed = parseState(raw);
-        if (parsed.status === 'ok') {
+        if (parsed.status === "ok") {
           if (parsed.migrated) await kv.set(OKR_KEY, parsed.state);
           return foldLegacyUserName(parsed.state);
         }
-        if (parsed.status === 'newer') {
+        if (parsed.status === "newer") {
           // Never overwrite data written by a newer app version.
           throw new Error(
             `Your saved OKRs use a newer format (version ${parsed.version}). Update the app to open them.`,
@@ -170,9 +173,7 @@ export async function openOkrStorage(
     },
     saveView: (view) => kv.set(VIEW_KEY, { version: VIEW_VERSION, ...view }),
     async loadSyncRoom() {
-      const parsed = StoredSyncRoomRecordSchema.safeParse(
-        await kv.get(SYNC_ROOM_KEY),
-      );
+      const parsed = StoredSyncRoomRecordSchema.safeParse(await kv.get(SYNC_ROOM_KEY));
       if (!parsed.success) return null;
       return {
         room: parsed.data.room,
@@ -180,8 +181,7 @@ export async function openOkrStorage(
         key: parsed.data.key,
       };
     },
-    saveSyncRoom: (room) =>
-      kv.set(SYNC_ROOM_KEY, { version: SYNC_ROOM_VERSION, ...room }),
+    saveSyncRoom: (room) => kv.set(SYNC_ROOM_KEY, { version: SYNC_ROOM_VERSION, ...room }),
     clearSyncRoom: () => kv.delete(SYNC_ROOM_KEY),
     async loadDeviceName() {
       const parsed = DeviceNameSchema.safeParse(await kv.get(DEVICE_NAME_KEY));
@@ -191,7 +191,7 @@ export async function openOkrStorage(
     async loadOnboarding() {
       const raw = await kv.get(ONBOARDING_KEY);
       const result = parseOnboarding(raw);
-      if (result.status === 'none' && raw !== undefined && raw !== null) {
+      if (result.status === "none" && raw !== undefined && raw !== null) {
         // Keep the unreadable value for recovery; never silently reset it.
         await kv.set(ONBOARDING_BACKUP_KEY, raw);
       }
@@ -199,7 +199,7 @@ export async function openOkrStorage(
     },
     async saveOnboarding(onboarding) {
       const current = parseOnboarding(await kv.get(ONBOARDING_KEY));
-      if (current.status === 'newer') return; // never overwrite newer-format data
+      if (current.status === "newer") return; // never overwrite newer-format data
       await kv.set(ONBOARDING_KEY, { version: ONBOARDING_VERSION, ...onboarding });
     },
     close: () => db.close(),

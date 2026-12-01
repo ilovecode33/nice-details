@@ -1,6 +1,6 @@
-import styles from './Field.module.css';
+import styles from "./Field.module.css";
 
-import { type MouseEvent, type ReactNode } from 'react';
+import { type MouseEvent, type ReactNode } from "react";
 
 /**
  * Inline `label` wrapper for compact form rows: a label, the control and an
@@ -19,9 +19,7 @@ export function Field({
   children: ReactNode;
 }) {
   const onLabelClick = (event: MouseEvent<HTMLLabelElement>) => {
-    const control = event.currentTarget.querySelector(
-      '[role="combobox"], [role="switch"]',
-    );
+    const control = event.currentTarget.querySelector('[role="combobox"], [role="switch"]');
     // Let clicks on the control itself through; only the surrounding caption
     // and hint stop the native label activation.
     if (!control || control.contains(event.target as Node)) return;
@@ -29,10 +27,10 @@ export function Field({
   };
 
   return (
-    <label className={styles['ui-field']} onClick={onLabelClick}>
-      <span className={styles['ui-field__label']}>{label}</span>
+    <label className={styles["ui-field"]} onClick={onLabelClick}>
+      <span className={styles["ui-field__label"]}>{label}</span>
       {children}
-      {hint && <span className={styles['ui-field__hint']}>{hint}</span>}
+      {hint && <span className={styles["ui-field__hint"]}>{hint}</span>}
     </label>
   );
 }

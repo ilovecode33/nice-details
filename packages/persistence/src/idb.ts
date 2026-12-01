@@ -1,9 +1,9 @@
-import { PersistenceError } from './errors';
+import { PersistenceError } from "./errors";
 
 /** Default IndexedDB factory, or a clear error when the environment lacks it. */
 export function getDefaultFactory(): IDBFactory {
-  if (typeof indexedDB === 'undefined') {
-    throw new PersistenceError('IndexedDB is not available in this environment');
+  if (typeof indexedDB === "undefined") {
+    throw new PersistenceError("IndexedDB is not available in this environment");
   }
   return indexedDB;
 }
@@ -13,7 +13,7 @@ export function requestAsPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () =>
-      reject(new PersistenceError('IndexedDB request failed', { cause: request.error }));
+      reject(new PersistenceError("IndexedDB request failed", { cause: request.error }));
   });
 }
 
@@ -22,16 +22,16 @@ export function transactionAsPromise(transaction: IDBTransaction): Promise<void>
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () =>
-      reject(new PersistenceError('IndexedDB transaction failed', { cause: transaction.error }));
+      reject(new PersistenceError("IndexedDB transaction failed", { cause: transaction.error }));
     transaction.onabort = () =>
-      reject(new PersistenceError('IndexedDB transaction aborted', { cause: transaction.error }));
+      reject(new PersistenceError("IndexedDB transaction aborted", { cause: transaction.error }));
   });
 }
 
 /** Opens a read-only transaction and returns its object store. */
 export function readStore(db: IDBDatabase, name: string): IDBObjectStore {
   try {
-    return db.transaction(name, 'readonly').objectStore(name);
+    return db.transaction(name, "readonly").objectStore(name);
   } catch (error) {
     throw new PersistenceError(`Object store "${name}" is not available`, { cause: error });
   }
@@ -43,7 +43,7 @@ export function writeStore(
   name: string,
 ): { transaction: IDBTransaction; store: IDBObjectStore } {
   try {
-    const transaction = db.transaction(name, 'readwrite');
+    const transaction = db.transaction(name, "readwrite");
     return { transaction, store: transaction.objectStore(name) };
   } catch (error) {
     throw new PersistenceError(`Object store "${name}" is not available`, { cause: error });

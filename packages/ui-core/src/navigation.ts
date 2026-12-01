@@ -1,4 +1,9 @@
-import type { NavigationState, NavigationEvent, Semantics, PortableComponent } from '@ilovecode33/ui-types';
+import type {
+  NavigationState,
+  NavigationEvent,
+  Semantics,
+  PortableComponent,
+} from "@ilovecode33/ui-types";
 
 /**
  * Set the active tab to `event.value`. Re-navigating to the current value
@@ -20,17 +25,14 @@ export function navigationSemantics<T extends string>(
   state: NavigationState<T>,
   label?: string,
 ): Semantics {
-  return { role: 'navigation', label, selected: Boolean(state.active) };
+  return { role: "navigation", label, selected: Boolean(state.active) };
 }
 
 /** Portable definition of `TabBar`: initial state, reducer, and role mapping. */
-export const navigationContract: PortableComponent<
-  NavigationState,
-  NavigationEvent
-> = {
-  name: 'TabBar',
-  swiftUI: 'TabView',
-  initial: () => ({ active: '' }),
+export const navigationContract: PortableComponent<NavigationState, NavigationEvent> = {
+  name: "TabBar",
+  swiftUI: "TabView",
+  initial: () => ({ active: "" }),
   reduce: navigationReducer,
   semantics: (state) => navigationSemantics(state),
 };

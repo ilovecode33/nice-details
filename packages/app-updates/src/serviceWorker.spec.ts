@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, rs, test } from '@rstest/core';
+import { afterEach, describe, expect, rs, test } from "@rstest/core";
 import {
   SERVICE_WORKER_URL,
   registerServiceWorker,
   requestServiceWorkerUpdate,
   watchServiceWorkerUpdates,
-} from './serviceWorker';
+} from "./serviceWorker";
 
 type Listener = () => void;
 
@@ -22,7 +22,7 @@ interface FakeWorker {
   setState: (state: string) => void;
 }
 
-function fakeWorker(state = 'installing'): FakeWorker {
+function fakeWorker(state = "installing"): FakeWorker {
   const listeners: Listener[] = [];
   const worker: FakeWorker = {
     state,
@@ -51,7 +51,7 @@ function fakeRegistration(): FakeRegistration {
 }
 
 function stubServiceWorker(container: unknown): void {
-  Object.defineProperty(navigator, 'serviceWorker', {
+  Object.defineProperty(navigator, "serviceWorker", {
     configurable: true,
     value: container,
   });
@@ -63,14 +63,14 @@ const flush = async () => {
 };
 
 afterEach(() => {
-  Object.defineProperty(navigator, 'serviceWorker', {
+  Object.defineProperty(navigator, "serviceWorker", {
     configurable: true,
     value: undefined,
   });
 });
 
-describe('registerServiceWorker', () => {
-  test('does nothing when disabled or unsupported', () => {
+describe("registerServiceWorker", () => {
+  test("does nothing when disabled or unsupported", () => {
     const register = rs.fn(async () => {});
     stubServiceWorker({ register });
 
@@ -82,7 +82,7 @@ describe('registerServiceWorker', () => {
     expect(register).not.toHaveBeenCalled();
   });
 
-  test('registers the app-root worker right away when the page is ready', () => {
+  test("registers the app-root worker right away when the page is ready", () => {
     const register = rs.fn(async () => {});
     stubServiceWorker({ register });
 
@@ -91,32 +91,32 @@ describe('registerServiceWorker', () => {
     expect(register).toHaveBeenCalledWith(SERVICE_WORKER_URL);
   });
 
-  test('waits for the load event on a document that is still loading', () => {
+  test("waits for the load event on a document that is still loading", () => {
     const register = rs.fn(async () => {});
     stubServiceWorker({ register });
-    const original = Object.getOwnPropertyDescriptor(document, 'readyState');
-    Object.defineProperty(document, 'readyState', {
+    const original = Object.getOwnPropertyDescriptor(document, "readyState");
+    Object.defineProperty(document, "readyState", {
       configurable: true,
-      value: 'loading',
+      value: "loading",
     });
 
     try {
-      registerServiceWorker({ url: '/custom-sw.js' });
+      registerServiceWorker({ url: "/custom-sw.js" });
       expect(register).not.toHaveBeenCalled();
 
-      window.dispatchEvent(new Event('load'));
+      window.dispatchEvent(new Event("load"));
 
-      expect(register).toHaveBeenCalledWith('/custom-sw.js');
+      expect(register).toHaveBeenCalledWith("/custom-sw.js");
     } finally {
-      if (original) Object.defineProperty(document, 'readyState', original);
+      if (original) Object.defineProperty(document, "readyState", original);
     }
   });
 });
 
-describe('requestServiceWorkerUpdate', () => {
-  test('asks the registration to refetch the worker script', async () => {
+describe("requestServiceWorkerUpdate", () => {
+  test("asks the registration to refetch the worker script", async () => {
     const registration = fakeRegistration();
-    const update = rs.spyOn(registration, 'update');
+    const update = rs.spyOn(registration, "update");
     stubServiceWorker({ getRegistration: async () => registration });
 
     requestServiceWorkerUpdate();
@@ -125,16 +125,16 @@ describe('requestServiceWorkerUpdate', () => {
     expect(update).toHaveBeenCalledTimes(1);
   });
 
-  test('is a no-op without a worker container', () => {
+  test("is a no-op without a worker container", () => {
     stubServiceWorker(undefined);
     expect(() => requestServiceWorkerUpdate()).not.toThrow();
   });
 });
 
-describe('watchServiceWorkerUpdates', () => {
-  test('reports a waiting worker immediately', async () => {
+describe("watchServiceWorkerUpdates", () => {
+  test("reports a waiting worker immediately", async () => {
     const registration = fakeRegistration();
-    registration.waiting = fakeWorker('installed');
+    registration.waiting = fakeWorker("installed");
     stubServiceWorker({
       controller: {},
       getRegistration: async () => registration,
@@ -147,7 +147,7 @@ describe('watchServiceWorkerUpdates', () => {
     expect(onUpdateReady).toHaveBeenCalledTimes(1);
   });
 
-  test('reports an installing worker that reaches installed', async () => {
+  test("reports an installing worker that reaches installed", async () => {
     const registration = fakeRegistration();
     const worker = fakeWorker();
     registration.installing = worker;
@@ -159,13 +159,13 @@ describe('watchServiceWorkerUpdates', () => {
 
     watchServiceWorkerUpdates(onUpdateReady);
     await flush();
-    registration.emit('updatefound');
-    worker.setState('installed');
+    registration.emit("updatefound");
+    worker.setState("installed");
 
     expect(onUpdateReady).toHaveBeenCalledTimes(1);
   });
 
-  test('ignores the initial registration without an active controller', async () => {
+  test("ignores the initial registration without an active controller", async () => {
     const registration = fakeRegistration();
     const worker = fakeWorker();
     registration.installing = worker;
@@ -177,15 +177,15 @@ describe('watchServiceWorkerUpdates', () => {
 
     watchServiceWorkerUpdates(onUpdateReady);
     await flush();
-    registration.emit('updatefound');
-    worker.setState('installed');
+    registration.emit("updatefound");
+    worker.setState("installed");
 
     expect(onUpdateReady).not.toHaveBeenCalled();
   });
 
-  test('stops reporting after cleanup', async () => {
+  test("stops reporting after cleanup", async () => {
     const registration = fakeRegistration();
-    registration.waiting = fakeWorker('installed');
+    registration.waiting = fakeWorker("installed");
     stubServiceWorker({
       controller: {},
       getRegistration: async () => registration,
@@ -199,7 +199,7 @@ describe('watchServiceWorkerUpdates', () => {
     expect(onUpdateReady).not.toHaveBeenCalled();
   });
 
-  test('returns a no-op cleanup without a worker container', () => {
+  test("returns a no-op cleanup without a worker container", () => {
     stubServiceWorker(undefined);
     expect(() => watchServiceWorkerUpdates(() => {})()).not.toThrow();
   });

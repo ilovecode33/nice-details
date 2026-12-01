@@ -1,5 +1,5 @@
-import styles from './Stat.module.css';
-import { type ReactNode } from 'react';
+import styles from "./Stat.module.css";
+import { type ReactNode } from "react";
 
 /**
  * Compact stat displaying a value above its label, with an optional tone
@@ -12,14 +12,20 @@ export function Stat({
 }: {
   label: string;
   value: ReactNode;
-  tone?: 'accent' | 'success' | 'danger';
+  tone?: "accent" | "success" | "danger";
 }) {
   return (
-    <div className={styles['ui-stat']}>
-      <strong className={(tone ? [styles['ui-stat__value'], styles[`is-${tone}`]].filter(Boolean).join(' ') : styles['ui-stat__value'])}>
+    <div className={styles["ui-stat"]}>
+      <strong
+        className={
+          tone
+            ? [styles["ui-stat__value"], styles[`is-${tone}`]].filter(Boolean).join(" ")
+            : styles["ui-stat__value"]
+        }
+      >
         {value}
       </strong>
-      <span className={styles['ui-stat__label']}>{label}</span>
+      <span className={styles["ui-stat__label"]}>{label}</span>
     </div>
   );
 }

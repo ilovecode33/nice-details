@@ -5,10 +5,10 @@
  * from a seed means a saved seed reproduces the exact same wall forever; no
  * layout is stored, only the seed and the tunable parameters.
  */
-import { DEFAULT_WALL_PARAMS, type WallParams } from './params';
+import { DEFAULT_WALL_PARAMS, type WallParams } from "./params";
 
 /** Frame finishes, used to key the CSS frame classes. */
-export type FrameKind = 'black' | 'walnut' | 'oak' | 'gold' | 'cherry' | 'ash';
+export type FrameKind = "black" | "walnut" | "oak" | "gold" | "cherry" | "ash";
 
 /** One frame's procedural layout: tile position/size, ratio, finish, depth, tilt. */
 export interface WallFrame {
@@ -41,14 +41,7 @@ export interface WallTile {
   styles: WallStyle[];
 }
 
-const FRAME_KINDS: FrameKind[] = [
-  'black',
-  'walnut',
-  'oak',
-  'gold',
-  'cherry',
-  'ash',
-];
+const FRAME_KINDS: FrameKind[] = ["black", "walnut", "oak", "gold", "cherry", "ash"];
 
 /**
  * Mulberry32 PRNG seeded by `seed`; the returned function yields values in
@@ -72,18 +65,14 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
  * height in vh. The stage keeps the viewport's 16:9 shape, which makes this
  * a single, tidy conversion.
  */
-const heightInVh = (width: number, ratio: number) =>
-  (width * 1.64 * (16 / 9)) / ratio;
+const heightInVh = (width: number, ratio: number) => (width * 1.64 * (16 / 9)) / ratio;
 
 /**
  * Draw one frame's wood, mat and rail/sheen values from `random` using the
  * ranges in `params`. Lighting is solved later from the virtual light, so only
  * stable per-frame jitter is baked in here.
  */
-export function createWallStyle(
-  random: () => number,
-  params: WallParams,
-): WallStyle {
+export function createWallStyle(random: () => number, params: WallParams): WallStyle {
   const roll = random();
   let wood: string;
   if (roll < 0.26) {
@@ -100,10 +89,8 @@ export function createWallStyle(
   }
 
   const matRoll = random();
-  const matTop =
-    matRoll < 0.25 ? '#f8f3e7' : matRoll < 0.6 ? '#fbf8f0' : '#f1ead9';
-  const matBottom =
-    matRoll < 0.25 ? '#e7dfcd' : matRoll < 0.6 ? '#efe9dc' : '#e4dac6';
+  const matTop = matRoll < 0.25 ? "#f8f3e7" : matRoll < 0.6 ? "#fbf8f0" : "#f1ead9";
+  const matBottom = matRoll < 0.25 ? "#e7dfcd" : matRoll < 0.6 ? "#efe9dc" : "#e4dac6";
 
   // Lighting is no longer baked here: shadow direction, throw, penumbra and
   // highlight are solved per frame from the virtual light at render time, so
@@ -133,10 +120,7 @@ export function createWallStyle(
  * All numeric knobs come from `params`, so a control panel can retune the wall
  * without touching layout constants.
  */
-export function createWallTile(
-  random: () => number,
-  params: WallParams,
-): WallTile {
+export function createWallTile(random: () => number, params: WallParams): WallTile {
   const count = params.count;
   const marginLeft = params.marginMin + random() * (params.marginMax - params.marginMin);
   const marginRight = params.marginMin + random() * (params.marginMax - params.marginMin);
@@ -186,10 +170,7 @@ export function createWallTile(
 
     let kind = FRAME_KINDS[Math.floor(random() * FRAME_KINDS.length)];
     if (kind === previousKind) {
-      kind =
-        FRAME_KINDS[
-          (FRAME_KINDS.indexOf(kind) + 1) % FRAME_KINDS.length
-        ];
+      kind = FRAME_KINDS[(FRAME_KINDS.indexOf(kind) + 1) % FRAME_KINDS.length];
     }
     previousKind = kind;
 
@@ -228,8 +209,5 @@ export function createWallTiles(seed: number, params?: WallParams): WallTile[] {
  */
 export function wrapImages<T>(items: T[], offset: number, count: number): T[] {
   if (!items.length) return [];
-  return Array.from(
-    { length: count },
-    (_, index) => items[(offset + index) % items.length],
-  );
+  return Array.from({ length: count }, (_, index) => items[(offset + index) % items.length]);
 }

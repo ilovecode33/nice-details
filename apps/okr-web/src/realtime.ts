@@ -1,19 +1,19 @@
-import { z } from 'zod';
-import type { OKRState } from '@ilovecode33/okr-shared';
+import { z } from "zod";
+import type { OKRState } from "@ilovecode33/okr-shared";
 import {
   EncryptedPayloadSchema,
   RoomKeySchema,
   decryptState,
   encryptState,
   importRoomKey,
-} from './crypto';
+} from "./crypto";
 
 export const RealtimeStatusSchema = z.enum([
-  'connecting',
-  'connected',
-  'reconnecting',
-  'closed',
-  'failed',
+  "connecting",
+  "connected",
+  "reconnecting",
+  "closed",
+  "failed",
 ]);
 export type RealtimeStatus = z.infer<typeof RealtimeStatusSchema>;
 
@@ -71,33 +71,33 @@ const TolerantPeersSchema = z
     }),
   );
 
-const ServerMessageSchema = z.discriminatedUnion('type', [
+const ServerMessageSchema = z.discriminatedUnion("type", [
   z.object({
-    type: z.literal('welcome'),
-    room: z.string().catch(''),
+    type: z.literal("welcome"),
+    room: z.string().catch(""),
     peers: TolerantPeersSchema,
     revision: z.number().catch(0),
     updatedAt: z.string().nullable().catch(null),
   }),
   z.object({
-    type: z.literal('peers'),
+    type: z.literal("peers"),
     peers: TolerantPeersSchema,
   }),
   z.object({
-    type: z.literal('state'),
+    type: z.literal("state"),
     payload: EncryptedPayloadSchema,
     revision: z.number().catch(0),
-    updatedAt: z.string().catch(''),
+    updatedAt: z.string().catch(""),
   }),
   z.object({
-    type: z.literal('ack'),
+    type: z.literal("ack"),
     revision: z.number().catch(0),
-    updatedAt: z.string().catch(''),
+    updatedAt: z.string().catch(""),
   }),
-  z.object({ type: z.literal('pong') }),
+  z.object({ type: z.literal("pong") }),
   z.object({
-    type: z.literal('error'),
-    message: z.string().catch('Realtime error'),
+    type: z.literal("error"),
+    message: z.string().catch("Realtime error"),
   }),
 ]);
 type ServerMessage = z.infer<typeof ServerMessageSchema>;
@@ -113,12 +113,9 @@ function serializedSize(value: unknown): number {
 function randomRoom(): string {
   const bytes = new Uint8Array(18);
   crypto.getRandomValues(bytes);
-  let binary = '';
+  let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary)
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 /** Creates a URL-safe room id. */
@@ -127,11 +124,7 @@ export function createRoomId(): string {
 }
 
 /** Builds the link encoded in the host QR; the key stays in the fragment. */
-export function buildSyncUrl(
-  appUrl: string,
-  room: string,
-  key: string,
-): string {
+export function buildSyncUrl(appUrl: string, room: string, key: string): string {
   const url = new URL(appUrl);
   url.hash = new URLSearchParams({ sync: room, key }).toString();
   return url.toString();
@@ -143,10 +136,10 @@ export function parseSyncLink(value: string): SyncTarget | null {
   if (!text) return null;
   try {
     const url = new URL(text);
-    const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
+    const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
     const parsed = SyncTargetSchema.safeParse({
-      room: hash.get('sync') ?? url.searchParams.get('sync'),
-      key: hash.get('key') ?? url.searchParams.get('key'),
+      room: hash.get("sync") ?? url.searchParams.get("sync"),
+      key: hash.get("key") ?? url.searchParams.get("key"),
     });
     return parsed.success ? parsed.data : null;
   } catch {
@@ -156,14 +149,14 @@ export function parseSyncLink(value: string): SyncTarget | null {
 
 /** Converts the Worker base URL to its WebSocket endpoint. */
 export function syncSocketUrl(baseUrl: string, room: string): string {
-  const url = new URL('/ws', baseUrl);
-  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-  url.searchParams.set('room', room);
+  const url = new URL("/ws", baseUrl);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  url.searchParams.set("room", room);
   return url.toString();
 }
 
 function parseServerMessage(raw: unknown): ServerMessage | null {
-  if (typeof raw !== 'string') return null;
+  if (typeof raw !== "string") return null;
   let value: unknown;
   try {
     value = JSON.parse(raw);
@@ -179,7 +172,7 @@ class RealtimeClient implements RealtimeSession {
 
   private readonly options: RealtimeOptions;
   private socket: WebSocket | null = null;
-  private currentStatus: RealtimeStatus = 'connecting';
+  private currentStatus: RealtimeStatus = "connecting";
   private closed = false;
   private initialSent = false;
   private pendingState: OKRState | null = null;
@@ -190,7 +183,7 @@ class RealtimeClient implements RealtimeSession {
 
   constructor(options: RealtimeOptions) {
     if (!ROOM_PATTERN.test(options.room)) {
-      throw new Error('Invalid sync room');
+      throw new Error("Invalid sync room");
     }
     this.options = options;
     this.room = options.room;
@@ -210,59 +203,53 @@ class RealtimeClient implements RealtimeSession {
     if (this.closed) return;
     this.closed = true;
     this.clearReconnect();
-    this.setStatus('closed');
+    this.setStatus("closed");
     this.closeSocket();
   }
 
   private connect(): void {
     if (this.closed) return;
     this.clearReconnect();
-    this.setStatus(this.attempts === 0 ? 'connecting' : 'reconnecting');
+    this.setStatus(this.attempts === 0 ? "connecting" : "reconnecting");
     const socket = this.options.socketFactory
       ? this.options.socketFactory(syncSocketUrl(this.options.url, this.room))
       : new WebSocket(syncSocketUrl(this.options.url, this.room));
     this.socket = socket;
 
-    socket.addEventListener('open', () => {
+    socket.addEventListener("open", () => {
       if (this.closed) return;
       this.attempts = 0;
-      this.setStatus('connected');
-      this.sendRaw({ type: 'hello', device: this.options.device });
+      this.setStatus("connected");
+      this.sendRaw({ type: "hello", device: this.options.device });
       if (this.pendingState) this.flushState();
     });
-    socket.addEventListener('message', (event) => {
-      const message = parseServerMessage(
-        typeof event.data === 'string' ? event.data : null,
-      );
+    socket.addEventListener("message", (event) => {
+      const message = parseServerMessage(typeof event.data === "string" ? event.data : null);
       if (!message) return;
-      if (message.type === 'welcome' || message.type === 'peers') {
+      if (message.type === "welcome" || message.type === "peers") {
         this.options.onPeers?.(message.peers);
-        if (message.type === 'welcome') {
+        if (message.type === "welcome") {
           this.options.onVersion?.({
             revision: message.revision,
             updatedAt: message.updatedAt,
           });
-          if (
-            !this.initialSent &&
-            this.options.initialState &&
-            message.revision === 0
-          ) {
+          if (!this.initialSent && this.options.initialState && message.revision === 0) {
             this.initialSent = true;
             this.pendingState = this.options.initialState;
             this.flushState();
           }
         }
-      } else if (message.type === 'state') {
+      } else if (message.type === "state") {
         void this.handleStateMessage(message);
-      } else if (message.type === 'ack') {
+      } else if (message.type === "ack") {
         this.options.onVersion?.({
           revision: message.revision,
           updatedAt: message.updatedAt,
         });
       }
     });
-    socket.addEventListener('close', () => this.scheduleReconnect(socket));
-    socket.addEventListener('error', () => this.scheduleReconnect(socket));
+    socket.addEventListener("close", () => this.scheduleReconnect(socket));
+    socket.addEventListener("error", () => this.scheduleReconnect(socket));
   }
 
   private getKey(): Promise<CryptoKey> {
@@ -271,7 +258,7 @@ class RealtimeClient implements RealtimeSession {
   }
 
   private async handleStateMessage(
-    message: Extract<ServerMessage, { type: 'state' }>,
+    message: Extract<ServerMessage, { type: "state" }>,
   ): Promise<void> {
     const meta = {
       revision: message.revision,
@@ -283,9 +270,7 @@ class RealtimeClient implements RealtimeSession {
       const state = await decryptState(key, message.payload);
       this.options.onState?.(state, meta);
     } catch (error) {
-      this.options.onError?.(
-        error instanceof Error ? error : new Error(String(error)),
-      );
+      this.options.onError?.(error instanceof Error ? error : new Error(String(error)));
     }
   }
 
@@ -302,11 +287,11 @@ class RealtimeClient implements RealtimeSession {
           this.pendingState ??= state;
           return;
         }
-        const message = { type: 'state', payload } as const;
+        const message = { type: "state", payload } as const;
         if (serializedSize(message) > MAX_SYNC_MESSAGE_BYTES) {
           this.options.onError?.(
             new Error(
-              'This room holds too much data for one sync message (64 KB). Delete old objectives or use a new room.',
+              "This room holds too much data for one sync message (64 KB). Delete old objectives or use a new room.",
             ),
           );
           return;
@@ -314,9 +299,7 @@ class RealtimeClient implements RealtimeSession {
         this.sendRaw(message);
       })
       .catch((error: unknown) => {
-        this.options.onError?.(
-          error instanceof Error ? error : new Error(String(error)),
-        );
+        this.options.onError?.(error instanceof Error ? error : new Error(String(error)));
       })
       .then(() => {
         if (this.pendingState) this.flushState();
@@ -338,7 +321,7 @@ class RealtimeClient implements RealtimeSession {
     }
     this.attempts += 1;
     const delay = Math.min(1000 * 2 ** (this.attempts - 1), 10_000);
-    this.setStatus('reconnecting');
+    this.setStatus("reconnecting");
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
       this.connect();
@@ -372,9 +355,7 @@ class RealtimeClient implements RealtimeSession {
 }
 
 /** Opens a realtime room; reconnects automatically until closed. */
-export function createRealtimeSession(
-  options: RealtimeOptions,
-): RealtimeSession {
+export function createRealtimeSession(options: RealtimeOptions): RealtimeSession {
   return new RealtimeClient(options);
 }
 
