@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- 34628fe: Turn the blog home page into a post list and add a second Markdown article, "Moving 567
+  tests from Rstest to Bun's test runner". Posts are discovered from `src/posts/*.md` (newest
+  first), take their title from the document's first level-one heading, show a word-trimmed excerpt
+  and the computed reading time, and open at a `/posts/<slug>` route that renders the sanitized
+  Markdown; unknown slugs redirect to the list and the dock keeps Posts active on both routes.
+
+### Patch Changes
+
+- 450e723: Format every workspace with `bun fmt` instead of Prettier: `bunfig.toml` holds the
+  formatter settings (100 columns, wrapped prose), `.prettierignore` lists generated files,
+  `bun run format` / `check:format` replace `format:md`, and `check:md` runs the format check plus
+  markdownlint. No runtime behavior changes; each workspace is bumped because its sources were
+  reformatted.
+- Updated dependencies [450e723]
+  - @ilovecode33/ui@0.13.1
+
 ## 0.3.0
 
 ### Minor Changes
