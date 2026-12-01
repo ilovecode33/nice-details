@@ -45,6 +45,7 @@ jobs:
         uses: ./.github/actions/turbo-cache
         with:
           scope: lint
+          remote: ${{ env.TURBO_TOKEN != '' }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -76,6 +77,7 @@ jobs:
         uses: ./.github/actions/turbo-cache
         with:
           scope: test
+          remote: ${{ env.TURBO_TOKEN != '' }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile

@@ -127,11 +127,12 @@ never be replayed into the coverage job.
 ### GitHub Actions fallback
 
 [`.github/actions/turbo-cache`](.github/actions/turbo-cache/action.yml) runs after `setup-bun` in
-every workflow. It caches `~/.bun/install/cache` by `bun.lock` and, only when `TURBO_TOKEN` is
-empty, `.turbo/cache` keyed by `runner.os`, a per-job `scope`, `bun.lock` + `turbo.json`, and the
-commit SHA, with `restore-keys` falling back to broader prefixes. Each job saves its own entry, so a
-push only re-runs the tasks whose inputs changed, and a pull request warms the cache that the
-`deploy-*` workflows reuse after merge.
+every workflow. It caches `~/.bun/install/cache` by `bun.lock` and, unless the caller passes
+`remote: true` (job-level `env` is not visible inside a composite action, so each job forwards
+`${{ env.TURBO_TOKEN != '' }}`), `.turbo/cache` keyed by `runner.os`, a per-job `scope`,
+`bun.lock` + `turbo.json`, and the commit SHA, with `restore-keys` falling back to broader prefixes.
+Each job saves its own entry, so a push only re-runs the tasks whose inputs changed, and a pull
+request warms the cache that the `deploy-*` workflows reuse after merge.
 
 ## Workspaces, versions and READMEs
 

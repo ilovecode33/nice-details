@@ -38,6 +38,7 @@ jobs:
         uses: ./.github/actions/turbo-cache
         with:
           scope: markdown
+          remote: ${{ env.TURBO_TOKEN != '' }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile

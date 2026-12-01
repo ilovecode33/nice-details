@@ -17,6 +17,11 @@ inputs:
     description: Key segment that keeps the caches of different jobs apart.
     required: false
     default: workspace
+  remote:
+    # Job-level `env` is not visible inside a composite action, so the caller passes this.
+    description: '"true" when TURBO_TOKEN is configured and the remote cache is in use.'
+    required: false
+    default: "false"
 
 runs:
   using: composite
@@ -30,7 +35,7 @@ runs:
           bun-${{ runner.os }}-
 
     - name: Cache Turborepo tasks
-      if: env.TURBO_TOKEN == ''
+      if: inputs.remote != 'true'
       uses: actions/cache@v4
       with:
         path: .turbo/cache
