@@ -8,7 +8,7 @@ Scope: every source file tracked in this repository, and every Markdown document
   in [`.prettierignore`](../../../.prettierignore) (Bun reads that file by default).
 - Format everything with `bun run format`; check everything with `bun run check:format`.
 - `bun run check:md` runs `bun run check:format` and then `markdownlint-cli2`, so a single command
-  covers formatting and Markdown rules. The CI `verify` job runs it.
+  covers formatting and Markdown rules. The Markdown workflow and the CI lint job run it.
 - Run `bun run check:md` before opening or updating a pull request.
 - Generated files keep their generator's exact output and are listed in `.prettierignore`
   (`apps/ui-landing/src/generated-library-reference.ts`,

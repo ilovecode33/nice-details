@@ -15,13 +15,14 @@
     "dist"
   ],
   "scripts": {
-    "build": "bun ../../scripts/bun-build-lib.ts",
-    "dev": "bun ../../scripts/bun-build-lib.ts --watch --no-dts",
+    "build": "rslib build --no-clean",
+    "dev": "rslib build --watch --no-dts --no-clean",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
     "test": "bun test --preload ../../scripts/bun-test-preload.ts"
   },
   "devDependencies": {
+    "@rslib/core": "^1.1.0",
     "typescript": "^7.0.2"
   },
   "dependencies": {

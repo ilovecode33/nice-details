@@ -3,5 +3,5 @@
   "compilerOptions": {
     "jsx": "react-jsx"
   },
-  "include": ["src", "bun.app.ts", "../../types/bun-test.d.ts"]
+  "include": ["src", "rsbuild.config.ts", "../../types/bun-test.d.ts"]
 }
