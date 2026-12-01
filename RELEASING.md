@@ -23,7 +23,9 @@ Changesets and must not be hand-edited once changesets are in use.
 
 - `bun run changeset` — author a changeset interactively.
 - `bun run version:packages` — consume all pending changesets: bump `package.json` versions, rewrite
-  the `CHANGELOG.md` files and delete the consumed `.changeset/*.md` files.
+  the `CHANGELOG.md` files, delete the consumed `.changeset/*.md` files, and run `bun fmt` so the
+  generated changelogs match the repository formatting (the release workflow calls the same script;
+  changesets/action runs `version` without a shell, so it must stay a single command).
 - `bun run check:changesets` — run `changeset status --since=origin/main`; this must be green before
   a branch is merged. Changesets also considers uncommitted edits, so run it on a clean working
   tree.
