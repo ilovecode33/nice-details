@@ -16,9 +16,9 @@
     },
     "apps/blog": {
       "name": "@ilovecode33/blog",
-      "version": "0.2.7",
+      "version": "0.2.11",
       "dependencies": {
-        "@ilovecode33/editor-core": "workspace:*",
+        "@ilovecode33/md-render": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -55,7 +55,7 @@
     },
     "apps/okr-web": {
       "name": "@ilovecode33/okr-web",
-      "version": "0.10.1",
+      "version": "0.10.10",
       "dependencies": {
         "@ilovecode33/app-updates": "workspace:*",
         "@ilovecode33/editor-core": "workspace:*",
@@ -87,7 +87,7 @@
     },
     "apps/ui-landing": {
       "name": "@ilovecode33/ui-landing",
-      "version": "0.1.14",
+      "version": "0.1.18",
       "dependencies": {
         "@ilovecode33/photo-wall": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
@@ -108,11 +108,11 @@
     },
     "packages/ai-rules": {
       "name": "@ilovecode33/ai-rules",
-      "version": "0.1.11",
+      "version": "0.1.12",
     },
     "packages/app-updates": {
       "name": "@ilovecode33/app-updates",
-      "version": "0.0.0",
+      "version": "0.1.1",
       "devDependencies": {
         "@rslib/core": "^1.1.0",
         "@rstest/core": "^0.12.6",
@@ -138,6 +138,19 @@
         "@lexical/rich-text": "^0.53.0",
         "@lexical/selection": "^0.53.0",
         "lexical": "^0.53.0",
+      },
+      "devDependencies": {
+        "@rslib/core": "^1.1.0",
+        "@rstest/core": "^0.12.6",
+        "happy-dom": "^21.0.4",
+        "typescript": "^7.0.2",
+      },
+    },
+    "packages/md-render": {
+      "name": "@ilovecode33/md-render",
+      "version": "0.0.0",
+      "dependencies": {
+        "marked": "^16.4.1",
       },
       "devDependencies": {
         "@rslib/core": "^1.1.0",
@@ -202,7 +215,7 @@
     },
     "packages/ui": {
       "name": "@ilovecode33/ui",
-      "version": "0.8.0",
+      "version": "0.12.0",
       "dependencies": {
         "@ilovecode33/ui-core": "workspace:*",
         "@ilovecode33/ui-tokens": "workspace:*",
@@ -232,7 +245,7 @@
     },
     "packages/ui-core": {
       "name": "@ilovecode33/ui-core",
-      "version": "0.8.0",
+      "version": "0.12.0",
       "dependencies": {
         "@ilovecode33/state-machine": "workspace:*",
         "@ilovecode33/ui-types": "workspace:*",
@@ -245,7 +258,7 @@
     },
     "packages/ui-tokens": {
       "name": "@ilovecode33/ui-tokens",
-      "version": "0.8.0",
+      "version": "0.12.0",
       "devDependencies": {
         "@rslib/core": "^1.1.0",
         "@types/node": "^26.6.11",
@@ -254,7 +267,7 @@
     },
     "packages/ui-types": {
       "name": "@ilovecode33/ui-types",
-      "version": "0.8.0",
+      "version": "0.12.0",
       "dependencies": {
         "@ilovecode33/ui-tokens": "workspace:*",
       },
@@ -395,6 +408,8 @@
     "@ilovecode33/editor-app": ["@ilovecode33/editor-app@workspace:apps/editor"],
 
     "@ilovecode33/editor-core": ["@ilovecode33/editor-core@workspace:packages/editor-core"],
+
+    "@ilovecode33/md-render": ["@ilovecode33/md-render@workspace:packages/md-render"],
 
     "@ilovecode33/okr-realtime": ["@ilovecode33/okr-realtime@workspace:apps/okr-realtime"],
 
@@ -931,6 +946,8 @@
     "markdownlint-cli2": ["markdownlint-cli2@0.24.2", "", { "dependencies": { "globby": "16.2.4", "js-yaml": "5.5.0", "jsonc-parser": "3.3.1", "jsonpointer": "5.0.1", "markdown-it": "15.0.3", "markdownlint": "0.42.2", "markdownlint-cli2-formatter-default": "0.0.6", "micromatch": "4.0.8", "smol-toml": "1.9.1" }, "bin": { "markdownlint-cli2": "markdownlint-cli2-bin.mjs" } }, "sha512-bgxzhJkgR7t2puRgePHZYVqKzC90etPzxOC+9ZNATjAVJB2zs7EAolfF1inVsrkgYN+ykVIHIxk0WypG2VVLZA=="],
 
     "markdownlint-cli2-formatter-default": ["markdownlint-cli2-formatter-default@0.0.6", "", { "peerDependencies": { "markdownlint-cli2": ">=0.0.4" } }, "sha512-VVDGKsq9sgzu378swJ0fcHfSicUnMxnL8gnLm/Q4J/xsNJ4e5bA6lvAz7PCzIl0/No0lHyaWdqVD2jotxOSFMQ=="],
+
+    "marked": ["marked@16.4.2", "", { "bin": { "marked": "bin/marked.js" } }, "sha512-TI3V8YYWvkVf3KJe1dRkpnjs68JUPyEa5vjKrp1XEEJUAOaQc+Qj+L1qWbPd0SJuAdQkFU0h73sXXqwDYxsiDA=="],
 
     "math-intrinsics": ["math-intrinsics@1.1.0", "", {}, "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="],
 

@@ -15,8 +15,9 @@ commands live in each package's own `README.md`.
 - **Type ownership.** Design-system renderer packages (`@ilovecode33/ui` and `@ilovecode33/ui-core`)
   place shared types in `@ilovecode33/ui-types` grouped by domain rather than re-exporting them.
   Standalone libraries and SDKs (such as `@ilovecode33/editor-core`, `@ilovecode33/photo-wall`,
-  `@ilovecode33/okr-shared`, `@ilovecode33/persistence`, `@ilovecode33/app-updates`, and
-  `@ilovecode33/state-machine`) own their types locally and export them from `src/index.ts`.
+  `@ilovecode33/okr-shared`, `@ilovecode33/persistence`, `@ilovecode33/app-updates`,
+  `@ilovecode33/md-render`, and `@ilovecode33/state-machine`) own their types locally and export
+  them from `src/index.ts`.
 
 ## 2. File granularity and styles
 

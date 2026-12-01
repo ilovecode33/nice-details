@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AccentSwitcher, Badge, Card, DockNavigation, Select, ThemeSwitcher, useLocale } from '@ilovecode33/ui';
-import { createEditor } from '@ilovecode33/editor-core';
+import { renderMarkdownDocument } from '@ilovecode33/md-render';
 import { LOCALES, LOCALE_NAMES } from './i18n';
+import articleSource from './posts/bun-today.md';
 import { resolveServices } from './services';
 import styles from './app.module.css';
 
@@ -23,8 +24,9 @@ const LINKS: Array<{ id: RouteId; labelKey: string }> = [
   { id: 'about', labelKey: 'nav.about' },
 ];
 
-const ARTICLE_HTML = '<h1>Hallo world!</h1>';
-const ARTICLE_DATE = new Date('2026-11-21T00:00:00');
+/** The published article; its Markdown lives in `src/posts/`. */
+const ARTICLE = renderMarkdownDocument(articleSource);
+const ARTICLE_DATE = new Date('2026-12-01T00:00:00');
 
 function routeIdFromPath(path: string): RouteId {
   return ROUTE_IDS.find((id) => ROUTES[id] === path) ?? 'posts';
@@ -58,7 +60,6 @@ function SiteNavigation() {
 }
 
 function Article() {
-  const contentRef = useRef<HTMLDivElement>(null);
   const { locale, t } = useLocale();
   const formattedDate = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
@@ -66,30 +67,23 @@ function Article() {
     day: 'numeric',
   }).format(ARTICLE_DATE);
 
-  useEffect(() => {
-    const element = contentRef.current;
-    if (!element) return;
-    const editor = createEditor({
-      element,
-      readonly: true,
-      initialHTML: ARTICLE_HTML,
-    });
-    if (editor.isReadonly() && editor.getText().trim() !== 'Hallo world!') {
-      throw new Error('Article content was not loaded correctly');
-    }
-    return () => editor.destroy();
-  }, []);
-
   return (
     <article>
       <div className={styles.blogPostMeta}>
-        <time dateTime="2026-11-21">{formattedDate}</time>
-        <Badge tone="accent">{t('article.readonly')}</Badge>
+        <time dateTime="2026-12-01">{formattedDate}</time>
+        <Badge tone="accent">{t('article.formatBadge')}</Badge>
+        <span className={styles.blogPostReadingTime}>
+          {t('article.readTime').replace(
+            '{minutes}',
+            String(ARTICLE.readingMinutes),
+          )}
+        </span>
       </div>
       <div
-        ref={contentRef}
         className={styles.blogPostContent}
         aria-label={t('article.contentLabel')}
+        // md-render escapes raw HTML and unsafe URLs before this is injected.
+        dangerouslySetInnerHTML={{ __html: ARTICLE.html }}
       />
     </article>
   );

@@ -19,6 +19,16 @@ export default defineConfig({
         : {}),
     },
   },
+  tools: {
+    rspack: {
+      module: {
+        rules: [
+          // Article sources are Markdown; import them as strings for md-render.
+          { test: /\.md$/, type: 'asset/source' },
+        ],
+      },
+    },
+  },
   html: {
     template: './src/index.html',
     title: 'ilovecode33 · blog',
