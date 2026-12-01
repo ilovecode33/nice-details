@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { act, fireEvent, renderHook, screen, waitFor } from "@testing-library/react";
 import { UIFoundation, useLocale } from "@ilovecode33/ui";
 import type { ReactNode } from "react";

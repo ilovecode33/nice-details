@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
 import {
   SERVICE_WORKER_URL,
   registerServiceWorker,
@@ -71,7 +71,7 @@ afterEach(() => {
 
 describe("registerServiceWorker", () => {
   test("does nothing when disabled or unsupported", () => {
-    const register = rs.fn(async () => {});
+    const register = mock(async () => {});
     stubServiceWorker({ register });
 
     registerServiceWorker({ enabled: false });
@@ -83,7 +83,7 @@ describe("registerServiceWorker", () => {
   });
 
   test("registers the app-root worker right away when the page is ready", () => {
-    const register = rs.fn(async () => {});
+    const register = mock(async () => {});
     stubServiceWorker({ register });
 
     registerServiceWorker();
@@ -92,7 +92,7 @@ describe("registerServiceWorker", () => {
   });
 
   test("waits for the load event on a document that is still loading", () => {
-    const register = rs.fn(async () => {});
+    const register = mock(async () => {});
     stubServiceWorker({ register });
     const original = Object.getOwnPropertyDescriptor(document, "readyState");
     Object.defineProperty(document, "readyState", {
@@ -116,7 +116,7 @@ describe("registerServiceWorker", () => {
 describe("requestServiceWorkerUpdate", () => {
   test("asks the registration to refetch the worker script", async () => {
     const registration = fakeRegistration();
-    const update = rs.spyOn(registration, "update");
+    const update = spyOn(registration, "update");
     stubServiceWorker({ getRegistration: async () => registration });
 
     requestServiceWorkerUpdate();
@@ -139,7 +139,7 @@ describe("watchServiceWorkerUpdates", () => {
       controller: {},
       getRegistration: async () => registration,
     });
-    const onUpdateReady = rs.fn();
+    const onUpdateReady = mock(() => undefined);
 
     watchServiceWorkerUpdates(onUpdateReady);
     await flush();
@@ -155,7 +155,7 @@ describe("watchServiceWorkerUpdates", () => {
       controller: {},
       getRegistration: async () => registration,
     });
-    const onUpdateReady = rs.fn();
+    const onUpdateReady = mock(() => undefined);
 
     watchServiceWorkerUpdates(onUpdateReady);
     await flush();
@@ -173,7 +173,7 @@ describe("watchServiceWorkerUpdates", () => {
       controller: null,
       getRegistration: async () => registration,
     });
-    const onUpdateReady = rs.fn();
+    const onUpdateReady = mock(() => undefined);
 
     watchServiceWorkerUpdates(onUpdateReady);
     await flush();
@@ -190,7 +190,7 @@ describe("watchServiceWorkerUpdates", () => {
       controller: {},
       getRegistration: async () => registration,
     });
-    const onUpdateReady = rs.fn();
+    const onUpdateReady = mock(() => undefined);
 
     const stop = watchServiceWorkerUpdates(onUpdateReady);
     stop();

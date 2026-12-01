@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@rstest/core";
+import { describe, expect, it } from "bun:test";
 import { createSeededRandom, createWallTiles, wrapImages, type WallTile } from "./tiles";
 import { DEFAULT_WALL_PARAMS } from "./params";
 

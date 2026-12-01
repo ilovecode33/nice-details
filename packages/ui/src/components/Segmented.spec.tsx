@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "@rstest/core";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { Segmented } from "./Segmented";

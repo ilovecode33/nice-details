@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, jest, mock, spyOn, test } from "bun:test";
 import {
   clamp,
   collectPeriods,
@@ -39,9 +39,9 @@ function objective(id: string, overrides: Partial<Objective> = {}): Objective {
 }
 
 afterEach(() => {
-  rs.unstubAllGlobals();
-  rs.useRealTimers();
-  rs.restoreAllMocks();
+  unstubAllGlobals();
+  jest.useRealTimers();
+  jest.restoreAllMocks();
 });
 
 describe("clamp", () => {
@@ -203,17 +203,17 @@ describe("collectPeriods", () => {
 
 describe("newId", () => {
   test("prefers crypto.randomUUID", () => {
-    const randomUUID = rs.fn().mockReturnValue("uuid-1");
-    rs.stubGlobal("crypto", { randomUUID });
+    const randomUUID = mock((): string => "uuid-1");
+    stubGlobal("crypto", { randomUUID });
     expect(newId()).toBe("uuid-1");
     expect(randomUUID).toHaveBeenCalledTimes(1);
   });
 
   test("falls back when crypto has no randomUUID", () => {
-    rs.useFakeTimers();
-    rs.setSystemTime(new Date("2026-11-29T00:00:00.000Z"));
-    rs.stubGlobal("crypto", {});
-    const random = rs.spyOn(Math, "random").mockReturnValue(0.123456789);
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date("2026-11-29T00:00:00.000Z"));
+    stubGlobal("crypto", {});
+    const random = spyOn(Math, "random").mockReturnValue(0.123456789);
 
     const id = newId();
     expect(id).toMatch(/^okr-[0-9a-z]+-[0-9a-z]{8}$/);
@@ -222,10 +222,10 @@ describe("newId", () => {
   });
 
   test("falls back when crypto is unavailable", () => {
-    rs.useFakeTimers();
-    rs.setSystemTime(new Date("2026-11-29T00:00:00.000Z"));
-    rs.stubGlobal("crypto", undefined);
-    rs.spyOn(Math, "random").mockReturnValue(0.25);
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date("2026-11-29T00:00:00.000Z"));
+    stubGlobal("crypto", undefined);
+    spyOn(Math, "random").mockReturnValue(0.25);
 
     expect(newId()).toBe(`okr-${Date.now().toString(36)}-${(0.25).toString(36).slice(2, 10)}`);
   });

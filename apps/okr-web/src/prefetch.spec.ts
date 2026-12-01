@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { prefetchLazyViews } from "./prefetch";
 
 describe("prefetchLazyViews", () => {

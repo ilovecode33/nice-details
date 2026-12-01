@@ -1,32 +1,3 @@
-// Rstest Snapshot v1
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`SearchBar > matches its structural snapshot 1`] = `
-<body>
-  <div>
-    <div
-      class="src-components-SearchBar-module__ui-searchbar-_v9azG"
-    >
-      <span
-        aria-hidden="true"
-        class="src-components-SearchBar-module__ui-searchbar__icon-yIHtxE"
-      >
-        ⌕
-      </span>
-      <input
-        aria-label="Search"
-        class="src-components-SearchBar-module__ui-searchbar__input-V1XbbP"
-        placeholder="Search..."
-        type="search"
-        value="cat"
-      />
-      <button
-        aria-label="Clear search"
-        class="src-components-SearchBar-module__ui-searchbar__clear-_1kznP"
-        type="button"
-      >
-        ✕
-      </button>
-    </div>
-  </div>
-</body>
-`;
+exports[`SearchBar matches its structural snapshot 1`] = `"<body><div><div class="ui-searchbar"><span class="ui-searchbar__icon" aria-hidden="true">⌕</span><input class="ui-searchbar__input" placeholder="Search..." aria-label="Search" type="search" value="cat"><button type="button" class="ui-searchbar__clear" aria-label="Clear search">✕</button></div></div></body>"`;

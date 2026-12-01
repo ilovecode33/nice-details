@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { createSampleState } from "./sample";
 import { loadState, saveState } from "./storage";
 import { STORAGE_KEY } from "./types";
@@ -23,12 +23,12 @@ function memoryStorage(entries: Record<string, string> = {}): Storage {
 }
 
 afterEach(() => {
-  rs.unstubAllGlobals();
+  unstubAllGlobals();
 });
 
 describe("loadState", () => {
   test("returns sample data when no storage is available", () => {
-    rs.stubGlobal("localStorage", undefined);
+    stubGlobal("localStorage", undefined);
     expect(loadState()).toEqual(createSampleState());
   });
 
@@ -72,13 +72,15 @@ describe("loadState", () => {
 
   test("falls back to sample data when reading throws", () => {
     const storage = memoryStorage();
-    rs.spyOn(storage, "getItem").mockThrow(new Error("denied"));
+    spyOn(storage, "getItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
     expect(loadState(storage)).toEqual(createSampleState());
   });
 
   test("uses the ambient localStorage when no argument is given", () => {
     const stored: OKRState = createSampleState();
-    rs.stubGlobal("localStorage", memoryStorage({ [STORAGE_KEY]: JSON.stringify(stored) }));
+    stubGlobal("localStorage", memoryStorage({ [STORAGE_KEY]: JSON.stringify(stored) }));
     expect(loadState()).toEqual(stored);
   });
 });
@@ -98,17 +100,19 @@ describe("saveState", () => {
 
   test("uses the ambient localStorage when no argument is given", () => {
     const storage = memoryStorage();
-    rs.stubGlobal("localStorage", storage);
+    stubGlobal("localStorage", storage);
     saveState(createSampleState());
     expect(storage.getItem(STORAGE_KEY)).not.toBeNull();
   });
 
   test("silently ignores unavailable or failing storage", () => {
-    rs.stubGlobal("localStorage", undefined);
+    stubGlobal("localStorage", undefined);
     expect(() => saveState(createSampleState())).not.toThrow();
 
     const storage = memoryStorage();
-    rs.spyOn(storage, "setItem").mockThrow(new Error("quota exceeded"));
+    spyOn(storage, "setItem").mockImplementation(() => {
+      throw new Error("quota exceeded");
+    });
     expect(() => saveState(createSampleState(), storage)).not.toThrow();
   });
 

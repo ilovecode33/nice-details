@@ -1,4 +1,4 @@
-import { describe, expect, rs, test } from "@rstest/core";
+import { describe, expect, mock, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { Objective } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
@@ -60,9 +60,9 @@ describe("ObjectiveCard", () => {
   });
 
   test("wires the objective actions and the key-result save", () => {
-    const onEdit = rs.fn();
-    const onDelete = rs.fn();
-    const onUpdateKr = rs.fn();
+    const onEdit = mock(() => undefined);
+    const onDelete = mock(() => undefined);
+    const onUpdateKr = mock(() => undefined);
 
     renderCard({ onEdit, onDelete, onUpdateKr });
 

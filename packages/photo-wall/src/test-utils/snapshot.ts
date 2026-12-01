@@ -1,4 +1,4 @@
-import { expect } from "@rstest/core";
+import { expect } from "bun:test";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 
@@ -28,5 +28,7 @@ export function expectComponentSnapshot(element: ReactElement): void {
       if (normalized !== attribute.value) node.setAttribute(attribute.name, normalized);
     }
   }
-  expect(clone).toMatchSnapshot();
+  // Bun snapshots strings reliably; the class attributes and ARIA are what the
+  // structural assertions care about.
+  expect(clone.outerHTML).toMatchSnapshot();
 }

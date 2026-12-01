@@ -21,9 +21,10 @@ Scope: Project-wide: every app and package before release or merge.
 ## Unit-test coverage baseline
 
 Coverage is a regression gate, not a target to game. `bun run test:coverage` runs every workspace
-test task with the Rstest V8 provider, writes JSON reports to each workspace's `coverage/`, and then
-runs [`scripts/check-coverage.ts`](../../../scripts/check-coverage.ts). The check compares
-statement, branch, function, and line percentages with the floored values in
+test task with lcov output (`--coverage --coverage-reporter=lcov`), reads each workspace's
+`coverage/lcov.info`, and then runs
+[`scripts/check-coverage.ts`](../../../scripts/check-coverage.ts). The check compares statement,
+branch, function, and line percentages with the floored values in
 [`coverage-baseline.json`](../../../coverage-baseline.json), per workspace and for the system total.
 CI runs the two halves of that command as separate steps in the required `test` job
 (`Build and run workspace tests with coverage` and `Enforce coverage baseline`), so a drop below any

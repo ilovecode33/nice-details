@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AccentProvider } from "../components/AccentProvider";
 import { ThemeProvider } from "../components/ThemeProvider";

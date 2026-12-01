@@ -55,8 +55,9 @@ bun run version:packages                               # consume changesets, bum
 ```
 
 `bun run typecheck`, `bun run build`, `bun run test` and `bun run clean` are top-level Turbo
-aliases; see [`turbo.json`](turbo.json) for task wiring. `bun run test:coverage` adds V8 coverage
-collection and checks every workspace and the system total against the floors in
+aliases; see [`turbo.json`](turbo.json) for task wiring. Every package runs its specs with
+`bun test` through the shared `scripts/bun-test-preload.ts`. `bun run test:coverage` adds lcov
+coverage and checks every workspace and the system total against the floors in
 [`coverage-baseline.json`](coverage-baseline.json); CI runs the same gate. Versioning and changelogs
 are managed with Changesets, as described in [`RELEASING.md`](RELEASING.md).
 

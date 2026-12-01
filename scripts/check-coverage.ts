@@ -1,26 +1,22 @@
 /**
  * Unit-test coverage baseline gate.
  *
- * `bun run test:coverage` collects JSON coverage reports from every workspace
- * that defines a test task, then this script compares them with
+ * `bun run test:coverage` collects an lcov report from every workspace that
+ * defines a test task, then this script compares it with
  * `coverage-baseline.json`. Any workspace (or the system total) that drops
  * below its recorded floor fails the run. Raise a floor deliberately with
  * `bun run coverage:update` after improving coverage.
+ *
+ * Bun's test runner reports lcov rather than Istanbul JSON: lines double as the
+ * statement metric, functions come from `FNH/FNF`, and there is no branch count.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-type Metric = "statements" | "branches" | "functions" | "lines";
+type Metric = "statements" | "functions" | "lines";
 type Counts = Record<Metric, [covered: number, total: number]>;
 type Thresholds = Record<Metric, number>;
-
-interface IstanbulFile {
-  s?: Record<string, number>;
-  f?: Record<string, number>;
-  b?: Record<string, number[]>;
-  statementMap?: Record<string, { start: { line: number } }>;
-}
 
 interface Baseline {
   version: 1;
@@ -29,39 +25,55 @@ interface Baseline {
   workspaces: Record<string, Thresholds>;
 }
 
-const METRICS: Metric[] = ["statements", "branches", "functions", "lines"];
+/** Bun's lcov reports lines (statements), functions, and no branch metric. */
+const METRICS: Metric[] = ["statements", "functions", "lines"];
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BASELINE_PATH = join(ROOT, "coverage-baseline.json");
-const COVERAGE_FILE = "coverage/coverage-final.json";
+const LCOV_FILE = join("coverage", "lcov.info");
 
 function emptyCounts(): Counts {
   return {
     statements: [0, 0],
-    branches: [0, 0],
     functions: [0, 0],
     lines: [0, 0],
   };
 }
 
-function add(counts: Counts, metric: Metric, values: number[]): void {
-  counts[metric][0] += values.filter((value) => value > 0).length;
-  counts[metric][1] += values.length;
-}
+/** Reads lcov `LH/LF`, `FNH/FNF`, and `BRH/BRF` pairs into one record. */
+function addLcovFile(counts: Counts, record: string): void {
+  const lines = record.split("\n").map((line) => line.trim());
+  const source = lines.find((line) => line.startsWith("SF:"))?.slice(3) ?? "";
+  // Bun's lcov also lists the preload script and anything else the test file
+  // imports; keep only files inside this workspace.
+  if (!source || source.startsWith("..") || source.includes("/node_modules/")) return;
 
-/** Adds one Istanbul file record; lines are counted as covered when any statement on them ran. */
-function addFile(counts: Counts, file: IstanbulFile): void {
-  add(counts, "statements", Object.values(file.s ?? {}));
-  add(counts, "functions", Object.values(file.f ?? {}));
-  add(counts, "branches", Object.values(file.b ?? {}).flat());
+  let lineTotal = 0;
+  let lineHit = 0;
+  let functionTotal = 0;
+  let functionHit = 0;
 
-  const lines = new Map<number, number>();
-  for (const [id, count] of Object.entries(file.s ?? {})) {
-    const line = file.statementMap?.[id]?.start.line;
-    if (typeof line === "number") {
-      lines.set(line, Math.max(lines.get(line) ?? 0, count));
+  for (const line of lines) {
+    if (line.startsWith("DA:")) {
+      const [, taken] = line.slice(3).split(",");
+      lineTotal += 1;
+      if (Number(taken) > 0) lineHit += 1;
+    } else if (line.startsWith("FNDA:")) {
+      const [taken] = line.slice(5).split(",");
+      functionTotal += 1;
+      if (Number(taken) > 0) functionHit += 1;
+    } else if (line.startsWith("FNF:")) {
+      functionTotal = Math.max(functionTotal, Number(line.slice(4)) || 0);
+    } else if (line.startsWith("FNH:")) {
+      functionHit = Math.max(functionHit, Number(line.slice(4)) || 0);
     }
   }
-  add(counts, "lines", [...lines.values()]);
+
+  counts.lines[0] += lineHit;
+  counts.lines[1] += lineTotal;
+  counts.statements[0] += lineHit;
+  counts.statements[1] += lineTotal;
+  counts.functions[0] += functionHit;
+  counts.functions[1] += functionTotal;
 }
 
 function percent(counts: Counts, metric: Metric): number {
@@ -81,11 +93,12 @@ function discoverReports(): Map<string, Counts> {
     for (const entry of readdirSync(join(ROOT, area), { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       const workspace = `${area}/${entry.name}`;
-      const path = join(ROOT, workspace, COVERAGE_FILE);
+      const path = join(ROOT, workspace, LCOV_FILE);
       if (!existsSync(path)) continue;
-      const files = JSON.parse(readFileSync(path, "utf8")) as Record<string, IstanbulFile>;
       const counts = emptyCounts();
-      for (const file of Object.values(files)) addFile(counts, file);
+      for (const record of readFileSync(path, "utf8").split("end_of_record")) {
+        if (record.includes("SF:")) addLcovFile(counts, record);
+      }
       reports.set(workspace, counts);
     }
   }

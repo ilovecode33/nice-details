@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { RadioGroup } from "./RadioGroup";
 import { expectComponentSnapshot } from "../test-utils/snapshot";

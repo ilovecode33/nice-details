@@ -1,18 +1,3 @@
-// Rstest Snapshot v1
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`ActivityIndicator > matches its structural snapshot 1`] = `
-<body>
-  <div>
-    <div
-      aria-label="Loading photos"
-      class="src-components-ActivityIndicator-module__ui-spinner-y15RiD"
-      role="status"
-    >
-      <span
-        aria-hidden="true"
-        class="src-components-ActivityIndicator-module__ui-spinner__ring-_IbqeI"
-      />
-    </div>
-  </div>
-</body>
-`;
+exports[`ActivityIndicator matches its structural snapshot 1`] = `"<body><div><div class="ui-spinner" role="status" aria-label="Loading photos"><span class="ui-spinner__ring" aria-hidden="true"></span></div></div></body>"`;

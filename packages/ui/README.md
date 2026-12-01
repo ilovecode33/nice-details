@@ -68,7 +68,8 @@ the enter and leave states without knowing implementation class names.
 ## Tests
 
 Every component has a colocated `*.spec.tsx` and exactly one structural snapshot in
-`src/components/__snapshots__/`. Rstest runs the suite in `happy-dom`.
+`src/components/__snapshots__/`. `bun test` runs the suite in `happy-dom`, preloaded by
+`scripts/bun-test-preload.ts`.
 
 ## Development
 

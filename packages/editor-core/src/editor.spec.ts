@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "@rstest/core";
+import { afterEach, describe, expect, test } from "bun:test";
 import { createEditor } from "./editor";
 import type { EditorController, EditorOptions, EditorSnapshot } from "./types";
 

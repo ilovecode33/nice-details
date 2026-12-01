@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { fireEvent, render } from "@testing-library/react";
 import { useDeform } from "./useDeform";
 

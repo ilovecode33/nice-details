@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import { normalizeObjective, normalizeState } from "./normalize";
 import { todayIso } from "./period";
 import { createSampleState } from "./sample";
 import type { StoredObjective, StoredOKRState } from "./types";
 
 afterEach(() => {
-  rs.useRealTimers();
+  jest.useRealTimers();
 });
 
 function legacy(overrides: Partial<StoredObjective> = {}): StoredObjective {
@@ -152,8 +152,8 @@ describe("normalizeObjective", () => {
   });
 
   test("falls back to today when the creation date is unusable", () => {
-    rs.useFakeTimers();
-    rs.setSystemTime(new Date(2026, 10, 29, 12));
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 10, 29, 12));
     const normalized = normalizeObjective(legacy({ period: "Autumn", createdAt: "bad" }));
     expect(normalized.startDate).toBe(todayIso());
     expect(normalized.endDate).toBe("2027-01-29");

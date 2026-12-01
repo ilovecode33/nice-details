@@ -1,4 +1,4 @@
-import { describe, test } from "@rstest/core";
+import { describe, test } from "bun:test";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
 import { WallImageSlot } from "./WallImageSlot";
 

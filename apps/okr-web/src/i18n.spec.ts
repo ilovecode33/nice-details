@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { DICTIONARIES, INTL_LOCALES, LOCALES, LOCALE_NAMES, interpolate } from "./i18n";
 
 describe("i18n", () => {

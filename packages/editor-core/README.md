@@ -64,12 +64,12 @@ readonly.isReadonly(); // true
 
 ## Development
 
-| Command             | Description                                                                    |
-| ------------------- | ------------------------------------------------------------------------------ |
-| `bun run build`     | ESM bundle and declarations into `dist/`                                       |
-| `bun run dev`       | Watch build                                                                    |
-| `bun run typecheck` | `tsc --noEmit`                                                                 |
-| `bun run test`      | Rstest contract tests (happy-dom); repo-wide: `bunx turbo run typecheck build` |
+| Command             | Description                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `bun run build`     | ESM bundle and declarations into `dist/`                                           |
+| `bun run dev`       | Watch build                                                                        |
+| `bun run typecheck` | `tsc --noEmit`                                                                     |
+| `bun run test`      | `bun test` contract tests (happy-dom); repo-wide: `bunx turbo run typecheck build` |
 
 ## Links
 

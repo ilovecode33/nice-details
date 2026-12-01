@@ -1,4 +1,4 @@
-import { describe, expect, rs, test } from "@rstest/core";
+import { describe, expect, mock, test } from "bun:test";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Sheet } from "./Sheet";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
@@ -70,7 +70,7 @@ describe("Sheet", () => {
 
   test("drags down on the header to dismiss without re-entering opening", () => {
     mockMobileViewport();
-    const onClose = rs.fn();
+    const onClose = mock(() => undefined);
     render(
       <Sheet open title="Details" onClose={onClose}>
         <p>Body</p>
@@ -104,7 +104,7 @@ describe("Sheet", () => {
 
   test("snaps back via settling -> open when header drag does not reach the close threshold", () => {
     mockMobileViewport();
-    const onClose = rs.fn();
+    const onClose = mock(() => undefined);
     render(
       <Sheet open title="Details" onClose={onClose}>
         <p>Body</p>
@@ -133,7 +133,7 @@ describe("Sheet", () => {
 
   test("swiping down on the body at scrollTop 0 drags the sheet and prevents background pass-through", () => {
     mockMobileViewport();
-    const onClose = rs.fn();
+    const onClose = mock(() => undefined);
     render(
       <Sheet open title="Details" onClose={onClose}>
         <p>Body</p>
@@ -170,7 +170,7 @@ describe("Sheet", () => {
 
   test("swiping down on a scrolled body does not hijack scrolling", () => {
     mockMobileViewport();
-    const onClose = rs.fn();
+    const onClose = mock(() => undefined);
     render(
       <Sheet open title="Details" onClose={onClose}>
         <p>Body</p>
@@ -196,7 +196,7 @@ describe("Sheet", () => {
 
   test("resets to opening phase when reopened", () => {
     mockMobileViewport();
-    const onClose = rs.fn();
+    const onClose = mock(() => undefined);
     const { rerender } = render(
       <Sheet open title="Details" onClose={onClose}>
         <p>Body</p>

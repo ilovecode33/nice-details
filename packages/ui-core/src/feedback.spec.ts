@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import type { ToastContext, ToastEvent, ToastPhase } from "@ilovecode33/ui-types";
 import { toastMachine } from "./feedback";
 

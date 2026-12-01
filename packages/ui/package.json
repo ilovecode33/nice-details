@@ -26,7 +26,7 @@
     "build": "rslib build --no-clean",
     "dev": "rslib build --watch --no-dts --no-clean",
     "typecheck": "tsc --noEmit",
-    "test": "rstest run",
+    "test": "bun test --preload ../../scripts/bun-test-preload.ts",
     "clean": "rm -rf dist"
   },
   "dependencies": {
@@ -44,8 +44,6 @@
     "@rsbuild/core": "^2.3.5",
     "@rsbuild/plugin-react": "^2.1.1",
     "@rslib/core": "^1.1.0",
-    "@rstest/adapter-rslib": "^0.12.6",
-    "@rstest/core": "^0.12.6",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",

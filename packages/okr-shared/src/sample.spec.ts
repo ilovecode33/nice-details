@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { collectPeriods, objectiveProgress } from "./math";
 import { quarterRange } from "./period";
 import { createSampleState } from "./sample";
@@ -15,8 +15,8 @@ describe("createSampleState", () => {
     expect(state.objectives.map((item) => item.period)).toEqual(["2026 Q4", "2026 Q4", "2026 Q3"]);
     expect(collectPeriods(state.objectives)).toEqual(["2026 Q4", "2026 Q3"]);
     for (const objective of state.objectives) {
-      expect(objective.startDate).toBe(quarterRange(objective.period)?.startDate);
-      expect(objective.endDate).toBe(quarterRange(objective.period)?.endDate);
+      expect(quarterRange(objective.period)?.startDate).toBe(objective.startDate);
+      expect(quarterRange(objective.period)?.endDate).toBe(objective.endDate);
       expect(objective.keyResults.length).toBeGreaterThan(0);
       expect(objectiveProgress(objective)).toBeGreaterThan(0);
       expect(objectiveProgress(objective)).toBeLessThanOrEqual(1);

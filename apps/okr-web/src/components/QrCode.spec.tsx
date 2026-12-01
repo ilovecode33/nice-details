@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QrCode } from "./QrCode";
 

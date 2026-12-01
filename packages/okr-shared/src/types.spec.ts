@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, test } from "bun:test";
 import {
   DeletedItemsSchema,
   KeyResultSchema,
@@ -88,7 +88,7 @@ describe("domain schemas", () => {
     expect(
       UserProfileSchema.parse({ name: "Ada", updatedAt: "2026-11-28", extra: 1 }),
     ).toMatchObject({ extra: 1 });
-    for (const sort of ["updated", "progress", "title"]) {
+    for (const sort of ["updated", "progress", "title"] as const) {
       expect(ObjectiveSortSchema.parse(sort)).toBe(sort);
     }
     expect(ObjectiveSortSchema.safeParse("recent").success).toBe(false);

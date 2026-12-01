@@ -1,4 +1,4 @@
-import { describe, expect, rs, test } from "@rstest/core";
+import { describe, expect, mock, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { KeyResult } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
@@ -35,7 +35,7 @@ describe("KeyResultRow", () => {
   });
 
   test("commits the edited value from the save action", () => {
-    const onUpdate = rs.fn();
+    const onUpdate = mock(() => undefined);
     renderRow(numericKr, onUpdate);
 
     fireEvent.click(screen.getByRole("button", { name: "Increase Train value" }));
@@ -59,7 +59,7 @@ describe("KeyResultRow", () => {
   });
 
   test("uses the key result step for the progress controls", () => {
-    const onUpdate = rs.fn();
+    const onUpdate = mock(() => undefined);
     renderRow({ ...numericKr, step: 10 }, onUpdate);
 
     fireEvent.click(screen.getByRole("button", { name: "Increase Train value" }));
