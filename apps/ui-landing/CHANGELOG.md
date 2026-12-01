@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.20
+
+### Patch Changes
+
+- 450e723: Format every workspace with `bun fmt` instead of Prettier: `bunfig.toml` holds the
+  formatter settings (100 columns, wrapped prose), `.prettierignore` lists generated files,
+  `bun run format` / `check:format` replace `format:md`, and `check:md` runs the format check plus
+  markdownlint. No runtime behavior changes; each workspace is bumped because its sources were
+  reformatted.
+- Updated dependencies [450e723]
+  - @ilovecode33/photo-wall@0.3.2
+  - @ilovecode33/ui@0.13.1
+  - @ilovecode33/ui-types@0.13.1
+
 ## 0.1.19
 
 ### Patch Changes
