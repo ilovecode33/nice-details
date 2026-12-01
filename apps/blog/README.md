@@ -7,11 +7,12 @@ A small React Router single-page app that renders a blog using the shared UI and
 The app is a three-route SPA (Posts at `/`, Services at `/services`, About at `/about`) wrapped in
 `UIFoundation`, so surfaces, controls and motion all come from the shared design tokens. It renders:
 
-- **Posts** — the home page lists every Markdown post (`src/posts/*.md`, imported as raw strings by
-  Rsbuild) newest first, with its date, reading time, and a word-trimmed excerpt. Each card opens
-  `/posts/<slug>`, which renders the article with `@ilovecode33/md-render`: date, **Markdown**
-  badge, computed reading time, and sanitized HTML with heading anchors and tables. Unknown slugs
-  redirect to the list, and the dock keeps **Posts** active on both routes.
+- **Posts** — the home page lists every Markdown post (`src/posts/*.md`, imported as raw strings via
+  `loader: { ".md": "text" }` in `bun.app.ts`) newest first, with its date, reading time, and a
+  word-trimmed excerpt. Each card opens `/posts/<slug>`, which renders the article with
+  `@ilovecode33/md-render`: date, **Markdown** badge, computed reading time, and sanitized HTML with
+  heading anchors and tables. Unknown slugs redirect to the list, and the dock keeps **Posts**
+  active on both routes.
 - **Services** — a navigation hub that links out to shipped services (`blog` points to `/` on
   itself, `localhost` shows all four local dev apps, PR previews link to matching
   `pr-<N>.*.pages.dev` previews, and production omits apps without a production deployment). Cards
@@ -35,7 +36,7 @@ bun install
 bunx turbo run dev --filter=@ilovecode33/blog...
 ```
 
-The dev server listens on **port 3100** (see [`rsbuild.config.ts`](rsbuild.config.ts)).
+The dev server listens on **port 3100** (see [`bun.app.ts`](bun.app.ts)).
 
 Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `clean`.
 
@@ -43,7 +44,7 @@ Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `cle
 
 - Runtime: `@ilovecode33/ui`, `@ilovecode33/md-render`, `react`, `react-dom`, `react-router-dom`
   (v7). Articles no longer load `@ilovecode33/editor-core`; the Markdown path needs far less code.
-- Dev: `@rsbuild/core`, `@rsbuild/plugin-react`, TypeScript and React types.
+- Dev: TypeScript and React types (built and served with Bun via `scripts/bun-build-app.ts`).
 
 All `@ilovecode33/*` packages are workspace dependencies. Use the dependency-aware dev command
 above; Turbo builds the libraries once and keeps their `build --watch` tasks running while this app

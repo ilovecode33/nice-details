@@ -28,11 +28,12 @@ packages/
   ui-swift/      # SwiftUI skeleton mirroring the UI contracts — a Swift package, NOT an npm workspace
 ```
 
-Every npm package uses the `@ilovecode33/` scope. Apps build with Rsbuild (Rspack + HMR); libraries
-build with Rslib in bundleless mode (ESM + `.d.ts` + per-module assets). App `tsconfig.json` files
-map paths to library `src` for typechecking, while runtime imports use the libraries' built `dist`.
-Run an app with the dependency-aware filter (`--filter=<app>...`) so Turbo builds the libraries once
-and keeps their `build --watch` tasks running.
+Every npm package uses the `@ilovecode33/` scope. Apps and libraries both build with Bun:
+`scripts/bun-build-app.ts` bundles apps (`build`, `dev`, `preview`), and `scripts/bun-build-lib.ts`
+builds libraries in bundleless mode (ESM + `.d.ts` + per-module assets). App `tsconfig.json` files
+map paths to library `src` where needed, while runtime imports use the libraries' built `dist`. Run
+an app with the dependency-aware filter (`--filter=<app>...`) so Turbo builds the libraries once and
+keeps their watch builds running.
 
 ## Common commands
 

@@ -27,8 +27,9 @@ commands live in each package's own `README.md`.
 - **Colocated UI components.** React components inside libraries live in `src/components/` as a
   same-name trio (`<Component>.tsx`, `<Component>.module.css`, `<Component>.spec.tsx`).
   Subcomponents must not live inside another component's file.
-- **Bundleless output.** UI libraries build in bundleless mode (`bundle: false`) so component CSS
-  Module imports stay attached to each component and consumers bundle only what they import.
+- **Bundleless output.** UI libraries build in bundleless mode (`--no-bundle` via
+  `scripts/bun-build-lib.ts`) so component CSS Module imports stay attached to each component and
+  consumers bundle only what they import.
 
 ## 3. Deterministic tests and snapshots
 

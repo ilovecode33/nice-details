@@ -31,7 +31,7 @@ bun install
 bunx turbo run dev --filter=@ilovecode33/ui-landing...
 ```
 
-The dev server listens on **port 3200** (see [`rsbuild.config.ts`](rsbuild.config.ts)).
+The dev server listens on **port 3200** (see [`bun.app.ts`](bun.app.ts)).
 
 Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `clean`.
 
@@ -39,7 +39,7 @@ Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `cle
 
 - Runtime: `@ilovecode33/ui`, `@ilovecode33/photo-wall`, `@ilovecode33/ui-types`, `lucide-react`,
   `react`, `react-dom`.
-- Dev: `@rsbuild/core`, `@rsbuild/plugin-react`, TypeScript and React types.
+- Dev: TypeScript and React types (built and served with Bun via `scripts/bun-build-app.ts`).
 
 The dependency-aware dev command above lets Turbo build the workspace libraries once and keep their
 `build --watch` tasks running; this app consumes every workspace library from its bundleless `dist`.
