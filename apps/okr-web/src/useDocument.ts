@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { loadDocument, type DocumentKind } from './documents';
-import { useOkrI18n, type Locale } from './i18n';
+import { useCallback, useEffect, useState } from "react";
+import { loadDocument, type DocumentKind } from "./documents";
+import { useOkrI18n, type Locale } from "./i18n";
 
 export interface DocumentState {
   /** Localized HTML, or `null` while the chunk is loading. */
@@ -38,9 +38,6 @@ export function useDocument(kind: DocumentKind): DocumentState {
   }, [attempt, kind, locale]);
 
   const reload = useCallback(() => setAttempt((value) => value + 1), []);
-  const text =
-    loaded && loaded.kind === kind && loaded.locale === locale
-      ? loaded.text
-      : null;
+  const text = loaded && loaded.kind === kind && loaded.locale === locale ? loaded.text : null;
   return { text, failed, reload };
 }

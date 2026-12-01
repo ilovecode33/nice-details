@@ -1,8 +1,8 @@
-import styles from './List.module.css';
-import { listSemantics } from '@ilovecode33/ui-core';
+import styles from "./List.module.css";
+import { listSemantics } from "@ilovecode33/ui-core";
 
-import { ListRow } from './ListRow';
-import type { ListItem } from '@ilovecode33/ui-types';
+import { ListRow } from "./ListRow";
+import type { ListItem } from "@ilovecode33/ui-types";
 
 /**
  * Accessible list that maps items to selectable/expandable rows using shared
@@ -30,7 +30,7 @@ export function List<T extends string = string>({
     label,
   );
   return (
-    <ul className={styles['ui-list']} role={semantics.role} aria-label={semantics.label}>
+    <ul className={styles["ui-list"]} role={semantics.role} aria-label={semantics.label}>
       {items.map((item) => (
         <ListRow
           key={item.id}

@@ -1,4 +1,4 @@
-import styles from './PressGlow.module.css';
+import styles from "./PressGlow.module.css";
 
 /**
  * Dedicated elastic-drag component and hook. Resistance, stretch, squash and
@@ -15,6 +15,10 @@ import styles from './PressGlow.module.css';
 export function PressGlow({ pulse, held = false }: { pulse: number; held?: boolean }) {
   if (pulse === 0) return null;
   return (
-    <span key={pulse} className={[styles['ui-glow'], styles[held ? 'is-held' : ''] || ''].filter(Boolean).join(' ')} aria-hidden="true" />
+    <span
+      key={pulse}
+      className={[styles["ui-glow"], styles[held ? "is-held" : ""] || ""].filter(Boolean).join(" ")}
+      aria-hidden="true"
+    />
   );
 }

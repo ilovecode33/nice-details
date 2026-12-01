@@ -5,11 +5,8 @@
   width: min(100%, 640px);
   min-width: 0;
   margin-inline: auto;
-  padding:
-    calc(var(--safe-top) + var(--space-6))
-    calc(var(--safe-right) + var(--space-4))
-    calc(var(--safe-bottom) + var(--space-6))
-    calc(var(--safe-left) + var(--space-4));
+  padding: calc(var(--safe-top) + var(--space-6)) calc(var(--safe-right) + var(--space-4))
+    calc(var(--safe-bottom) + var(--space-6)) calc(var(--safe-left) + var(--space-4));
 }
 
 .header {

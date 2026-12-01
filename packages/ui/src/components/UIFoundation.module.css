@@ -6,7 +6,7 @@
 
 .ui-foundation input,
 .ui-foundation textarea,
-.ui-foundation [contenteditable='true'] {
+.ui-foundation [contenteditable="true"] {
   -webkit-user-select: text;
   user-select: text;
 }

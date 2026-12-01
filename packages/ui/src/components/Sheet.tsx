@@ -1,12 +1,12 @@
-import buttonClasses from './Button.module.css';
-import styles from './Sheet.module.css';
+import buttonClasses from "./Button.module.css";
+import styles from "./Sheet.module.css";
 import {
   createSheetMachine,
   sheetSemantics,
   type SheetMachineContext,
   type SheetMachineEvent,
-} from '@ilovecode33/ui-core';
-import type { SheetPhase } from '@ilovecode33/ui-types';
+} from "@ilovecode33/ui-core";
+import type { SheetPhase } from "@ilovecode33/ui-types";
 import {
   useCallback,
   useEffect,
@@ -17,9 +17,9 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type TransitionEvent as ReactTransitionEvent,
-} from 'react';
-import { X } from 'lucide-react';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+} from "react";
+import { X } from "lucide-react";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 const BODY_DRAG_SLOP = 6;
 const PHASE_FALLBACK_MS = 300;
@@ -27,9 +27,9 @@ const sheetMachine = createSheetMachine();
 
 function isDesktopViewport(): boolean {
   return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(min-width: 768px)').matches
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(min-width: 768px)").matches
   );
 }
 
@@ -56,7 +56,7 @@ export function Sheet({
   title,
   children,
   style,
-  closeLabel = 'Close',
+  closeLabel = "Close",
 }: {
   open: boolean;
   onClose: () => void;
@@ -89,14 +89,14 @@ export function Sheet({
   if (machineRef.current === null) {
     const initialContext = sheetMachine.createContext();
     machineRef.current = open
-      ? sheetMachine.transition('closed', initialContext, { type: 'open', reducedMotion })
-      : { state: 'closed', context: initialContext };
+      ? sheetMachine.transition("closed", initialContext, { type: "open", reducedMotion })
+      : { state: "closed", context: initialContext };
   }
   const [phase, setPhase] = useState<SheetPhase>(machineRef.current.state);
 
   const clearDragStyles = useCallback(() => {
-    panelRef.current?.style.removeProperty('--sheet-drag-y');
-    sheetRef.current?.style.removeProperty('--sheet-scrim-opacity');
+    panelRef.current?.style.removeProperty("--sheet-drag-y");
+    sheetRef.current?.style.removeProperty("--sheet-scrim-opacity");
   }, []);
 
   const dispatch = useCallback((event: SheetMachineEvent) => {
@@ -111,29 +111,29 @@ export function Sheet({
 
   useEffect(() => {
     const current = machineRef.current!.state;
-    if (open && current === 'closed') {
-      dispatch({ type: 'open', reducedMotion: reducedMotionRef.current });
-    } else if (!open && current !== 'closed') {
-      dispatch({ type: 'close' });
+    if (open && current === "closed") {
+      dispatch({ type: "open", reducedMotion: reducedMotionRef.current });
+    } else if (!open && current !== "closed") {
+      dispatch({ type: "close" });
       clearDragStyles();
     }
   }, [open, dispatch, clearDragStyles]);
 
   useEffect(() => {
-    if (phase === 'open' || phase === 'closed') {
+    if (phase === "open" || phase === "closed") {
       clearDragStyles();
     }
   }, [phase, clearDragStyles]);
 
   useEffect(() => {
-    if (phase !== 'opening' && phase !== 'settling' && phase !== 'closing') return;
+    if (phase !== "opening" && phase !== "settling" && phase !== "closing") return;
     const timer = window.setTimeout(() => {
-      if (phase === 'opening') {
-        dispatch({ type: 'entered' });
-      } else if (phase === 'settling') {
-        dispatch({ type: 'settled' });
-      } else if (phase === 'closing') {
-        dispatch({ type: 'exited' });
+      if (phase === "opening") {
+        dispatch({ type: "entered" });
+      } else if (phase === "settling") {
+        dispatch({ type: "settled" });
+      } else if (phase === "closing") {
+        dispatch({ type: "exited" });
         onCloseRef.current();
       }
     }, PHASE_FALLBACK_MS);
@@ -160,13 +160,13 @@ export function Sheet({
       root.clientWidth > 0 ? Math.max(0, window.innerWidth - root.clientWidth) : 0;
     const bodyPaddingRight = Number.parseFloat(window.getComputedStyle(body).paddingRight) || 0;
 
-    root.style.overflow = 'hidden';
-    body.style.position = 'fixed';
+    root.style.overflow = "hidden";
+    body.style.position = "fixed";
     body.style.top = `-${scrollY}px`;
-    body.style.left = '0';
-    body.style.right = '0';
-    body.style.width = '100%';
-    body.style.overflow = 'hidden';
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
     if (scrollbarWidth > 0) {
       body.style.paddingRight = `${bodyPaddingRight + scrollbarWidth}px`;
     }
@@ -189,11 +189,11 @@ export function Sheet({
     restoreRef.current = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current();
+      if (event.key === "Escape") onCloseRef.current();
     };
-    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener("keydown", onKeyDown);
       restoreRef.current?.focus();
     };
   }, [open]);
@@ -202,23 +202,23 @@ export function Sheet({
     const sheet = sheetRef.current;
     const panel = panelRef.current;
     if (!panel) return;
-    panel.style.setProperty('--sheet-drag-y', `${offset}px`);
+    panel.style.setProperty("--sheet-drag-y", `${offset}px`);
     if (sheet) {
       const opacity = Math.max(0.25, 1 - (offset / Math.max(1, panelHeight)) * 0.75);
-      sheet.style.setProperty('--sheet-scrim-opacity', String(opacity));
+      sheet.style.setProperty("--sheet-scrim-opacity", String(opacity));
     }
   }, []);
 
   const finishDrag = useCallback(
     (y: number, time: number, cancelled: boolean) => {
       const next = cancelled
-        ? dispatch({ type: 'dragCancel', reducedMotion: reducedMotionRef.current })
-        : dispatch({ type: 'dragEnd', y, time, reducedMotion: reducedMotionRef.current });
+        ? dispatch({ type: "dragCancel", reducedMotion: reducedMotionRef.current })
+        : dispatch({ type: "dragEnd", y, time, reducedMotion: reducedMotionRef.current });
 
-      if (next.state === 'closed') {
+      if (next.state === "closed") {
         clearDragStyles();
         onCloseRef.current();
-      } else if (next.state === 'open') {
+      } else if (next.state === "open") {
         clearDragStyles();
       }
     },
@@ -233,8 +233,8 @@ export function Sheet({
       const currentPhase = machineRef.current!.state;
       if (
         event.touches.length !== 1 ||
-        currentPhase === 'closing' ||
-        currentPhase === 'closed' ||
+        currentPhase === "closing" ||
+        currentPhase === "closed" ||
         isDesktopViewport() ||
         body.scrollTop > 0 ||
         hasScrollableAncestor(event.target, body)
@@ -274,12 +274,12 @@ export function Sheet({
           return;
         }
         const entered = dispatch({
-          type: 'dragStart',
+          type: "dragStart",
           startY: state.startY,
           startTime: state.startTime,
           panelHeight: state.panelHeight,
         });
-        if (entered.state !== 'dragging') {
+        if (entered.state !== "dragging") {
           bodyTouchRef.current = null;
           return;
         }
@@ -287,7 +287,7 @@ export function Sheet({
       }
 
       event.preventDefault();
-      const moved = dispatch({ type: 'dragMove', y: touch.clientY });
+      const moved = dispatch({ type: "dragMove", y: touch.clientY });
       applyDragStyles(moved.context.offset, moved.context.panelHeight);
     };
 
@@ -301,20 +301,20 @@ export function Sheet({
       bodyTouchRef.current = null;
       if (!state.active) return;
 
-      finishDrag(touch.clientY, event.timeStamp, event.type === 'touchcancel');
+      finishDrag(touch.clientY, event.timeStamp, event.type === "touchcancel");
     };
 
-    body.addEventListener('touchstart', onTouchStart, { passive: true });
-    body.addEventListener('touchmove', onTouchMove, { passive: false });
-    body.addEventListener('touchend', onTouchEnd, { passive: true });
-    body.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    body.addEventListener("touchstart", onTouchStart, { passive: true });
+    body.addEventListener("touchmove", onTouchMove, { passive: false });
+    body.addEventListener("touchend", onTouchEnd, { passive: true });
+    body.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     return () => {
       bodyTouchRef.current = null;
-      body.removeEventListener('touchstart', onTouchStart);
-      body.removeEventListener('touchmove', onTouchMove);
-      body.removeEventListener('touchend', onTouchEnd);
-      body.removeEventListener('touchcancel', onTouchEnd);
+      body.removeEventListener("touchstart", onTouchStart);
+      body.removeEventListener("touchmove", onTouchMove);
+      body.removeEventListener("touchend", onTouchEnd);
+      body.removeEventListener("touchcancel", onTouchEnd);
     };
   }, [open, dispatch, applyDragStyles, finishDrag]);
 
@@ -323,10 +323,10 @@ export function Sheet({
     if (
       !event.isPrimary ||
       event.button !== 0 ||
-      currentPhase === 'closing' ||
-      currentPhase === 'closed' ||
+      currentPhase === "closing" ||
+      currentPhase === "closed" ||
       isDesktopViewport() ||
-      (event.target as HTMLElement).closest('button')
+      (event.target as HTMLElement).closest("button")
     ) {
       return;
     }
@@ -336,12 +336,12 @@ export function Sheet({
 
     const panelHeight = panel.getBoundingClientRect().height;
     const next = dispatch({
-      type: 'dragStart',
+      type: "dragStart",
       startY: event.clientY,
       startTime: event.timeStamp,
       panelHeight,
     });
-    if (next.state !== 'dragging') return;
+    if (next.state !== "dragging") return;
 
     activePointerIdRef.current = event.pointerId;
     applyDragStyles(0, panelHeight);
@@ -351,16 +351,13 @@ export function Sheet({
 
   const onHandlePointerMove = (event: ReactPointerEvent<HTMLElement>) => {
     if (activePointerIdRef.current !== event.pointerId) return;
-    if (machineRef.current!.state !== 'dragging') return;
+    if (machineRef.current!.state !== "dragging") return;
 
-    const next = dispatch({ type: 'dragMove', y: event.clientY });
+    const next = dispatch({ type: "dragMove", y: event.clientY });
     applyDragStyles(next.context.offset, next.context.panelHeight);
   };
 
-  const onHandlePointerEnd = (
-    event: ReactPointerEvent<HTMLElement>,
-    cancelled = false,
-  ) => {
+  const onHandlePointerEnd = (event: ReactPointerEvent<HTMLElement>, cancelled = false) => {
     if (activePointerIdRef.current !== event.pointerId) return;
 
     activePointerIdRef.current = null;
@@ -372,43 +369,46 @@ export function Sheet({
   };
 
   const onPanelAnimationEnd = (event: ReactAnimationEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget && machineRef.current!.state === 'opening') {
-      dispatch({ type: 'entered' });
+    if (event.target === event.currentTarget && machineRef.current!.state === "opening") {
+      dispatch({ type: "entered" });
     }
   };
 
   const onPanelTransitionEnd = (event: ReactTransitionEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || event.propertyName !== 'transform') return;
+    if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
     const currentPhase = machineRef.current!.state;
-    if (currentPhase === 'closing') {
-      dispatch({ type: 'exited' });
+    if (currentPhase === "closing") {
+      dispatch({ type: "exited" });
       onCloseRef.current();
-    } else if (currentPhase === 'settling') {
-      dispatch({ type: 'settled' });
+    } else if (currentPhase === "settling") {
+      dispatch({ type: "settled" });
     }
   };
 
   if (!open) return null;
-  const semantics = sheetSemantics({ presented: open }, typeof title === 'string' ? title : undefined);
+  const semantics = sheetSemantics(
+    { presented: open },
+    typeof title === "string" ? title : undefined,
+  );
   return (
     <div
       ref={sheetRef}
-      className={styles['ui-sheet']}
+      className={styles["ui-sheet"]}
       data-phase={phase}
       role={semantics.role}
       aria-modal={semantics.modal}
       aria-label={semantics.label}
     >
-      <div className={styles['ui-sheet__scrim']} onClick={() => onCloseRef.current()} />
+      <div className={styles["ui-sheet__scrim"]} onClick={() => onCloseRef.current()} />
       <div
         ref={panelRef}
-        className={styles['ui-sheet__panel']}
+        className={styles["ui-sheet__panel"]}
         style={style}
         onAnimationEnd={onPanelAnimationEnd}
         onTransitionEnd={onPanelTransitionEnd}
       >
         <div
-          className={styles['ui-sheet__grabber']}
+          className={styles["ui-sheet__grabber"]}
           aria-hidden="true"
           onPointerDown={onHandlePointerDown}
           onPointerMove={onHandlePointerMove}
@@ -416,7 +416,7 @@ export function Sheet({
           onPointerCancel={(event) => onHandlePointerEnd(event, true)}
         />
         <header
-          className={styles['ui-sheet__head']}
+          className={styles["ui-sheet__head"]}
           onPointerDown={onHandlePointerDown}
           onPointerMove={onHandlePointerMove}
           onPointerUp={onHandlePointerEnd}
@@ -426,16 +426,24 @@ export function Sheet({
           <button
             ref={closeRef}
             type="button"
-            className={[buttonClasses['ui-btn'], buttonClasses['ui-btn--plain'], buttonClasses['ui-btn--compact']].filter(Boolean).join(' ')}
+            className={[
+              buttonClasses["ui-btn"],
+              buttonClasses["ui-btn--plain"],
+              buttonClasses["ui-btn--compact"],
+            ]
+              .filter(Boolean)
+              .join(" ")}
             aria-label={closeLabel}
             onClick={onClose}
           >
-            <span className={buttonClasses['ui-btn__icon']} aria-hidden="true">
+            <span className={buttonClasses["ui-btn__icon"]} aria-hidden="true">
               <X />
             </span>
           </button>
         </header>
-        <div ref={bodyRef} className={styles['ui-sheet__body']}>{children}</div>
+        <div ref={bodyRef} className={styles["ui-sheet__body"]}>
+          {children}
+        </div>
       </div>
     </div>
   );

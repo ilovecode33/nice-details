@@ -4,11 +4,11 @@
  */
 export function downloadBlob(fileName: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
+  const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = fileName;
-  anchor.rel = 'noopener';
-  anchor.style.display = 'none';
+  anchor.rel = "noopener";
+  anchor.style.display = "none";
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 import {
   useEffect,
   useLayoutEffect,
@@ -6,13 +6,12 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
-} from 'react';
-import { useDeform } from './useDeform';
-import { usePrefersReducedMotion } from './usePrefersReducedMotion';
+} from "react";
+import { useDeform } from "./useDeform";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 /** Clamps a value to a closed range. */
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const clampPercent = (value: number) => clamp(value, 0, 100);
 
 // Drag feel constants. `SLOT_RADIUS` is the px band around a slot centre where
@@ -157,7 +156,7 @@ export interface UseSegmentPillDragOptions<T extends string> {
    * `FloatingBar`) and exposes `gesture.start/move/end` so that surface can also
    * drive the pill from any press on it.
    */
-  gestureOwner?: 'internal' | 'external';
+  gestureOwner?: "internal" | "external";
   /** Overrides the drag-feel constants (snap radius, dead zone, breakaway, magnet). */
   feel?: SegmentPillFeel;
 }
@@ -180,7 +179,7 @@ export function useSegmentPillDrag<T extends string>({
   onChange,
   isDisabled,
   deform = true,
-  gestureOwner = 'internal',
+  gestureOwner = "internal",
   feel,
 }: UseSegmentPillDragOptions<T>) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -208,13 +207,13 @@ export function useSegmentPillDrag<T extends string>({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [glow, setGlow] = useState({ x: 50, y: 50, held: false });
   const reduced = usePrefersReducedMotion();
-  const external = gestureOwner === 'external';
+  const external = gestureOwner === "external";
   // An external owner already runs `useDeform` on its surface; a second capture
   // here would fight it, so the pill keeps only its own seat/shift styling.
   const motion = useDeform({
     enabled: deform && !external,
-    axis: 'x',
-    touchAction: 'pan-y',
+    axis: "x",
+    touchAction: "pan-y",
   });
   const activeIndex = Math.max(0, values.indexOf(value));
   const pendingActive =
@@ -229,7 +228,7 @@ export function useSegmentPillDrag<T extends string>({
     const track = trackRef.current;
     if (!track) return;
     const measure = () => {
-      const buttons = [...track.querySelectorAll<HTMLElement>('[data-index]')];
+      const buttons = [...track.querySelectorAll<HTMLElement>("[data-index]")];
       if (!buttons.length) return;
       const trackRect = track.getBoundingClientRect();
       const nextSlots = buttons.map((button) => {
@@ -261,21 +260,20 @@ export function useSegmentPillDrag<T extends string>({
       });
     };
     measure();
-    track.addEventListener('scroll', measure, { passive: true });
-    const observer =
-      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    track.addEventListener("scroll", measure, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(track);
     track
-      .querySelectorAll<HTMLElement>('[data-index]')
+      .querySelectorAll<HTMLElement>("[data-index]")
       .forEach((button) => observer?.observe(button));
     return () => {
       observer?.disconnect();
-      track.removeEventListener('scroll', measure);
+      track.removeEventListener("scroll", measure);
     };
   }, [layoutKey, value, values.length]);
 
   const pressedIndex = (event: ReactPointerEvent<HTMLElement>) => {
-    const hit = (event.target as HTMLElement).closest<HTMLElement>('[data-index]');
+    const hit = (event.target as HTMLElement).closest<HTMLElement>("[data-index]");
     return hit ? Number(hit.dataset.index) : -1;
   };
 
@@ -367,7 +365,8 @@ export function useSegmentPillDrag<T extends string>({
       ? clamp(raw, minLeft - drag.current.baseLeft, maxLeft - drag.current.baseLeft)
       : weightedOffset(
           raw,
-          clientX - (trackRef.current?.getBoundingClientRect().left ?? 0) +
+          clientX -
+            (trackRef.current?.getBoundingClientRect().left ?? 0) +
             (trackRef.current?.scrollLeft ?? 0),
           drag.current.baseLeft,
           slots,
@@ -414,7 +413,7 @@ export function useSegmentPillDrag<T extends string>({
     // The pill snapped under the pointer; keep it highlighted on release for
     // fine pointers, and clear hover on touch so no sticky glow remains.
     if (!cancelled) {
-      setHoveredIndex(pointerType === 'touch' ? null : nearest);
+      setHoveredIndex(pointerType === "touch" ? null : nearest);
     }
     drag.current = null;
     setDragIndex(null);
@@ -489,7 +488,7 @@ export function useSegmentPillDrag<T extends string>({
     if (!deform) return;
     motion.handlers.onPointerUp(event);
     endDrag(event.clientX, event.clientY, {
-      cancelled: event.type === 'pointercancel',
+      cancelled: event.type === "pointercancel",
       pointerType: event.pointerType,
     });
   };
@@ -514,17 +513,17 @@ export function useSegmentPillDrag<T extends string>({
     // the two never double-animate into an overshoot.
     // No seat animation while the gesture owns the pill: an external owner grabs
     // it at the press, so it must land under the finger immediately.
-    transition: motion.state.active || dragging || reduced || settling
-      ? 'none'
-      : `left var(--dur) var(--ease), width var(--dur) var(--ease), transform var(--dur) var(--ease)`,
+    transition:
+      motion.state.active || dragging || reduced || settling
+        ? "none"
+        : `left var(--dur) var(--ease), width var(--dur) var(--ease), transform var(--dur) var(--ease)`,
   } as CSSProperties;
   const shiftStyle = {
     transform: `translate3d(${shift}px, 0, 0)`,
     // The transition exists only on the second settle pass (`run`). The first
     // pass paints the re-based start with `transition: none`, then the layout
     // effect flips this on so the browser interpolates instead of snapping.
-    transition:
-      settle?.run && !reduced ? 'transform var(--spring-dur) var(--ease)' : 'none',
+    transition: settle?.run && !reduced ? "transform var(--spring-dur) var(--ease)" : "none",
   } as CSSProperties;
 
   return {

@@ -1,6 +1,6 @@
-import styles from './Disclosure.module.css';
-import { disclosureReducer, disclosureSemantics } from '@ilovecode33/ui-core';
-import { useId, useState, type ReactNode } from 'react';
+import styles from "./Disclosure.module.css";
+import { disclosureReducer, disclosureSemantics } from "@ilovecode33/ui-core";
+import { useId, useState, type ReactNode } from "react";
 
 /**
  * Renders a disclosure that toggles its content, backed by `DisclosureState`.
@@ -32,27 +32,32 @@ export function Disclosure({
    * when uncontrolled, while `onOpenChange` receives the next value in every mode.
    */
   const toggle = () => {
-    const next = disclosureReducer({ open: current }, { type: 'toggle' }).open;
+    const next = disclosureReducer({ open: current }, { type: "toggle" }).open;
     if (open === undefined) setInternal(next);
     onOpenChange?.(next);
   };
 
   return (
-    <div className={styles['ui-disclosure']}>
+    <div className={styles["ui-disclosure"]}>
       <button
         type="button"
-        className={styles['ui-disclosure__trigger']}
+        className={styles["ui-disclosure__trigger"]}
         aria-expanded={semantics.expanded}
         aria-controls={bodyId}
         onClick={toggle}
       >
         <span>{title}</span>
-        <span className={[styles['ui-disclosure__chevron'], styles[current ? 'is-open' : ''] || ''].filter(Boolean).join(' ')} aria-hidden="true">
+        <span
+          className={[styles["ui-disclosure__chevron"], styles[current ? "is-open" : ""] || ""]
+            .filter(Boolean)
+            .join(" ")}
+          aria-hidden="true"
+        >
           ⌄
         </span>
       </button>
       {current && (
-        <div id={bodyId} className={styles['ui-disclosure__body']}>
+        <div id={bodyId} className={styles["ui-disclosure__body"]}>
           {children}
         </div>
       )}

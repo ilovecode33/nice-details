@@ -1,5 +1,5 @@
-import { prefetchDocuments } from './documents';
-import type { Locale } from './i18n';
+import { prefetchDocuments } from "./documents";
+import type { Locale } from "./i18n";
 
 /**
  * Imports the views behind `React.lazy` during idle time. Dynamic imports are
@@ -8,11 +8,11 @@ import type { Locale } from './i18n';
  * the active locale are warmed too, so they open offline after the first visit.
  */
 export function prefetchLazyViews(locale: Locale): void {
-  void import('@ilovecode33/editor-core');
-  void import('./components/ObjectiveCard');
-  void import('./components/ObjectiveEditor');
-  void import('./components/SyncPanel');
-  void import('./components/QrCode');
-  void import('./components/QrScanner');
+  void import("@ilovecode33/editor-core");
+  void import("./components/ObjectiveCard");
+  void import("./components/ObjectiveEditor");
+  void import("./components/SyncPanel");
+  void import("./components/QrCode");
+  void import("./components/QrScanner");
   prefetchDocuments(locale);
 }

@@ -1,4 +1,4 @@
-import styles from './Avatar.module.css';
+import styles from "./Avatar.module.css";
 
 /**
  * Renders a circular avatar with an image or an initials fallback.
@@ -10,20 +10,24 @@ import styles from './Avatar.module.css';
 export function Avatar({
   name,
   src,
-  size = 'default',
+  size = "default",
 }: {
   name: string;
   src?: string;
-  size?: 'small' | 'default';
+  size?: "small" | "default";
 }) {
   const initials = name
-    .split(' ')
+    .split(" ")
     .map((part) => part[0])
-    .join('')
+    .join("")
     .slice(0, 2)
     .toUpperCase();
   return (
-    <span className={[styles['ui-avatar'], styles[`ui-avatar--${size}`]].filter(Boolean).join(' ')} role="img" aria-label={name}>
+    <span
+      className={[styles["ui-avatar"], styles[`ui-avatar--${size}`]].filter(Boolean).join(" ")}
+      role="img"
+      aria-label={name}
+    >
       {src ? <img src={src} alt="" /> : initials}
     </span>
   );

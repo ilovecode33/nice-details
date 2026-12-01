@@ -2,16 +2,22 @@
 .ui-glass {
   background: var(--glass-fill);
   border: 1px solid var(--glass-stroke);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
   color: var(--text);
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
 }
 
 .ui-glass--raised {
-  box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight);
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ui-glass { background: var(--bg-elevated); }
+  .ui-glass {
+    background: var(--bg-elevated);
+  }
 }

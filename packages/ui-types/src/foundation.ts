@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import type { Accent } from '@ilovecode33/ui-tokens';
-import type { Theme } from './appearance';
+import type { ReactNode } from "react";
+import type { Accent } from "@ilovecode33/ui-tokens";
+import type { Theme } from "./appearance";
 
 export interface LocaleValue {
   locale: string;

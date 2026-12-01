@@ -4,15 +4,15 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
-} from 'react';
+} from "react";
 import {
   DEFAULT_LIGHT,
   DEFAULT_WALL_PARAMS,
   PhotoWall,
   type VirtualLight,
   type WallParams,
-} from '@ilovecode33/photo-wall';
-import { Button, Segmented, SliderRow, useLocale } from '@ilovecode33/ui';
+} from "@ilovecode33/photo-wall";
+import { Button, Segmented, SliderRow, useLocale } from "@ilovecode33/ui";
 
 /** A square stage gives a taller canvas: lights above, framed prints below. */
 const STAGE_ASPECT = 1;
@@ -33,26 +33,26 @@ interface DemoLight extends VirtualLight {
 }
 
 const INITIAL_LIGHTS: DemoLight[] = [
-  { ...DEFAULT_LIGHT, id: 'l1', x: 30, y: 10, glowColor: '255, 244, 214' },
+  { ...DEFAULT_LIGHT, id: "l1", x: 30, y: 10, glowColor: "255, 244, 214" },
   {
     ...DEFAULT_LIGHT,
-    id: 'l2',
+    id: "l2",
     x: 50,
     y: 8,
     z: 480,
     radius: 38,
     intensity: 0.65,
-    glowColor: '214, 232, 255',
+    glowColor: "214, 232, 255",
   },
   {
     ...DEFAULT_LIGHT,
-    id: 'l3',
+    id: "l3",
     x: 70,
     y: 12,
     z: 420,
     radius: 30,
     intensity: 0.5,
-    glowColor: '255, 224, 196',
+    glowColor: "255, 224, 196",
   },
 ];
 
@@ -62,16 +62,15 @@ function artwork(from: string, to: string, accent: string) {
 }
 
 const PHOTOS = [
-  artwork('#2b5876', '#4e4376', '#f7d08a'),
-  artwork('#b23a0a', '#ff9a76', '#ffe6b0'),
-  artwork('#1d6b4f', '#8fd694', '#f3e6b3'),
-  artwork('#6a1b9a', '#c4a8f0', '#ffe0e0'),
-  artwork('#8a6a00', '#d7ff5f', '#fff4c2'),
-  artwork('#16324f', '#5a7d00', '#e8f0a0'),
+  artwork("#2b5876", "#4e4376", "#f7d08a"),
+  artwork("#b23a0a", "#ff9a76", "#ffe6b0"),
+  artwork("#1d6b4f", "#8fd694", "#f3e6b3"),
+  artwork("#6a1b9a", "#c4a8f0", "#ffe0e0"),
+  artwork("#8a6a00", "#d7ff5f", "#fff4c2"),
+  artwork("#16324f", "#5a7d00", "#e8f0a0"),
 ].map((src, index) => ({ id: `p${index}`, src, width: 640, height: 460 }));
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** Light x is tile-percent; a tile is 1.64× the stage and starts at -32%. */
 const lightToStageX = (x: number) => 1.64 * x - 32;
@@ -161,7 +160,7 @@ export function PhotoWallDemo() {
   return (
     <div className="pw-demo">
       <p className="pw-demo__hint" id="pw-demo-hint">
-        {t('photoWall.hint')}
+        {t("photoWall.hint")}
       </p>
 
       <div
@@ -169,30 +168,23 @@ export function PhotoWallDemo() {
         ref={stageRef}
         style={{ aspectRatio: STAGE_ASPECT } as CSSProperties}
       >
-        <PhotoWall
-          images={PHOTOS}
-          params={params}
-          seed={7}
-          lights={lights}
-          speed={2}
-          playing
-        />
+        <PhotoWall images={PHOTOS} params={params} seed={7} lights={lights} speed={2} playing />
 
         {lights.map((item, index) => {
-          const color = item.glowColor ?? '255, 250, 236';
+          const color = item.glowColor ?? "255, 250, 236";
           return (
             <button
               key={item.id}
               type="button"
-              className={`pw-demo__handle pw-demo__light ${item.id === selectedLight.id ? 'is-selected' : ''}`}
+              className={`pw-demo__handle pw-demo__light ${item.id === selectedLight.id ? "is-selected" : ""}`}
               style={
                 {
                   left: `${clamp(lightToStageX(item.x), 2, 98)}%`,
                   top: `${item.y}%`,
-                  '--pw-light-color': color,
+                  "--pw-light-color": color,
                 } as CSSProperties
               }
-              aria-label={`${t('photoWall.lightHandle')} ${index + 1}`}
+              aria-label={`${t("photoWall.lightHandle")} ${index + 1}`}
               aria-describedby="pw-demo-hint"
               onPointerDown={onPointerDown(item.id)}
               onPointerMove={onPointerMove(item.id)}
@@ -208,16 +200,16 @@ export function PhotoWallDemo() {
 
       <div className="pw-demo__controls">
         <Segmented
-          label={t('photoWall.selectedLight')}
+          label={t("photoWall.selectedLight")}
           value={selectedLightId}
           onChange={setSelectedLightId}
           options={lights.map((item, index) => ({
             value: item.id,
-            label: `${t('photoWall.light')} ${index + 1}`,
+            label: `${t("photoWall.light")} ${index + 1}`,
           }))}
         />
         <SliderRow
-          label={t('photoWall.frameDepth')}
+          label={t("photoWall.frameDepth")}
           min={8}
           max={120}
           step={4}
@@ -226,7 +218,7 @@ export function PhotoWallDemo() {
           onChange={(zMax) => setParams((current) => ({ ...current, zMax }))}
         />
         <SliderRow
-          label={t('photoWall.lightHeight')}
+          label={t("photoWall.lightHeight")}
           min={200}
           max={1200}
           step={50}
@@ -235,7 +227,7 @@ export function PhotoWallDemo() {
           onChange={(z) => updateSelectedLight({ z })}
         />
         <SliderRow
-          label={t('photoWall.lightSize')}
+          label={t("photoWall.lightSize")}
           min={12}
           max={96}
           step={4}
@@ -244,7 +236,9 @@ export function PhotoWallDemo() {
           onChange={(radius) => updateSelectedLight({ radius })}
         />
         <div className="pw-demo__footer">
-          <span className="pw-demo__readout">{t('photoWall.readout')}: {lights.length}</span>
+          <span className="pw-demo__readout">
+            {t("photoWall.readout")}: {lights.length}
+          </span>
           <Button
             variant="secondary"
             onClick={() => {
@@ -253,7 +247,7 @@ export function PhotoWallDemo() {
               setSelectedLightId(INITIAL_LIGHTS[0].id);
             }}
           >
-            {t('photoWall.reset')}
+            {t("photoWall.reset")}
           </Button>
         </div>
       </div>

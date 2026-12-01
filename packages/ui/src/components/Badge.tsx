@@ -1,6 +1,6 @@
-import styles from './Badge.module.css';
+import styles from "./Badge.module.css";
 
-import { type ReactNode } from 'react';
+import { type ReactNode } from "react";
 
 /**
  * Renders a small inline badge for status or categorization.
@@ -10,10 +10,14 @@ import { type ReactNode } from 'react';
 
 export function Badge({
   children,
-  tone = 'neutral',
+  tone = "neutral",
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'accent' | 'success' | 'danger';
+  tone?: "neutral" | "accent" | "success" | "danger";
 }) {
-  return <span className={[styles['ui-badge'], styles[`is-${tone}`]].filter(Boolean).join(' ')}>{children}</span>;
+  return (
+    <span className={[styles["ui-badge"], styles[`is-${tone}`]].filter(Boolean).join(" ")}>
+      {children}
+    </span>
+  );
 }

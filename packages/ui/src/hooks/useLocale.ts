@@ -1,6 +1,6 @@
-import { z } from 'zod';
-import type { LocaleValue } from '@ilovecode33/ui-types';
-import { createContext, useContext } from 'react';
+import { z } from "zod";
+import type { LocaleValue } from "@ilovecode33/ui-types";
+import { createContext, useContext } from "react";
 
 export const StoredLocaleSchema = z.string();
 
@@ -12,7 +12,7 @@ const LocaleContext = createContext<LocaleValue | null>(null);
  * values are returned as-is without locale validation.
  */
 function readSavedLocale(key: string, fallback: string): string {
-  if (!key || typeof window === 'undefined') return fallback;
+  if (!key || typeof window === "undefined") return fallback;
   try {
     const parsed = StoredLocaleSchema.safeParse(window.localStorage.getItem(key));
     return parsed.success ? parsed.data : fallback;
@@ -35,7 +35,7 @@ function readSavedLocale(key: string, fallback: string): string {
  */
 export function useLocale(): LocaleValue {
   const value = useContext(LocaleContext);
-  if (!value) throw new Error('useLocale must be used within <UIFoundation>');
+  if (!value) throw new Error("useLocale must be used within <UIFoundation>");
   return value;
 }
 

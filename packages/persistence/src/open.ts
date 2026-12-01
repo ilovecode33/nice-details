@@ -1,12 +1,8 @@
-import { PersistenceError } from './errors';
-import { getDefaultFactory } from './idb';
-import { KVStoreImpl } from './kv';
-import { TableStoreImpl } from './table';
-import type {
-  Persistence,
-  PersistenceOptions,
-  StoreSchema,
-} from './types';
+import { PersistenceError } from "./errors";
+import { getDefaultFactory } from "./idb";
+import { KVStoreImpl } from "./kv";
+import { TableStoreImpl } from "./table";
+import type { Persistence, PersistenceOptions, StoreSchema } from "./types";
 
 class PersistenceImpl implements Persistence {
   constructor(
@@ -51,13 +47,11 @@ function applySchema(
 
     if (db.objectStoreNames.contains(name)) {
       store = transaction.objectStore(name);
-    } else if (schema.type === 'kv') {
+    } else if (schema.type === "kv") {
       store = db.createObjectStore(name);
     } else {
       if (!schema.keyPath && !schema.autoIncrement) {
-        throw new PersistenceError(
-          `Table store "${name}" needs a keyPath or autoIncrement`,
-        );
+        throw new PersistenceError(`Table store "${name}" needs a keyPath or autoIncrement`);
       }
       store = db.createObjectStore(name, {
         keyPath: schema.keyPath,
@@ -65,7 +59,7 @@ function applySchema(
       });
     }
 
-    if (schema.type === 'table') {
+    if (schema.type === "table") {
       for (const index of schema.indexes ?? []) {
         if (!store.indexNames.contains(index.name)) {
           store.createIndex(index.name, index.keyPath, {
@@ -82,9 +76,7 @@ function applySchema(
  * Opens an IndexedDB database and applies the supplied store schema.
  * New stores and indexes are added on upgrade; existing data is preserved.
  */
-export async function openPersistence(
-  options: PersistenceOptions,
-): Promise<Persistence> {
+export async function openPersistence(options: PersistenceOptions): Promise<Persistence> {
   const factory = options.factory ?? getDefaultFactory();
   const request =
     options.version === undefined
@@ -111,9 +103,7 @@ export async function openPersistence(
       blocked = true;
       options.onBlocked?.();
       reject(
-        new PersistenceError(
-          `Opening database "${options.name}" is blocked by another connection`,
-        ),
+        new PersistenceError(`Opening database "${options.name}" is blocked by another connection`),
       );
     };
 
@@ -138,20 +128,13 @@ export async function openPersistence(
 }
 
 /** Deletes an IndexedDB database by name. */
-export async function deletePersistence(
-  name: string,
-  factory?: IDBFactory,
-): Promise<void> {
+export async function deletePersistence(name: string, factory?: IDBFactory): Promise<void> {
   const actualFactory = factory ?? getDefaultFactory();
   return new Promise((resolve, reject) => {
     const request = actualFactory.deleteDatabase(name);
     request.onsuccess = () => resolve();
     request.onblocked = () =>
-      reject(
-        new PersistenceError(
-          `Deleting database "${name}" is blocked by another connection`,
-        ),
-      );
+      reject(new PersistenceError(`Deleting database "${name}" is blocked by another connection`));
     request.onerror = () =>
       reject(
         new PersistenceError(`Deleting database "${name}" failed`, {

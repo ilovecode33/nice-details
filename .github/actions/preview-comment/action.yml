@@ -1,7 +1,7 @@
 name: Comment preview URL and Lighthouse summary
 description: >
-  Creates or updates a per-project PR comment containing the workspace and
-  Cloudflare Pages project names, preview URL, and optional Lighthouse summary.
+  Creates or updates a per-project PR comment containing the workspace and Cloudflare Pages project
+  names, preview URL, and optional Lighthouse summary.
 
 inputs:
   project-label:
@@ -16,7 +16,7 @@ inputs:
   lighthouse-summary:
     description: Markdown summary produced by the lighthouse action
     required: false
-    default: ''
+    default: ""
 
 runs:
   using: composite

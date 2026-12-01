@@ -1,6 +1,6 @@
-import styles from './Divider.module.css';
+import styles from "./Divider.module.css";
 
-import { type HTMLAttributes } from 'react';
+import { type HTMLAttributes } from "react";
 
 /**
  * Renders a thin horizontal rule separating content sections.
@@ -8,6 +8,6 @@ import { type HTMLAttributes } from 'react';
  * the component's own class. It carries no text or built-in labels.
  */
 
-export function Divider({ className = '', ...rest }: HTMLAttributes<HTMLHRElement>) {
-  return <hr className={[styles['ui-divider'], className].filter(Boolean).join(' ')} {...rest} />;
+export function Divider({ className = "", ...rest }: HTMLAttributes<HTMLHRElement>) {
+  return <hr className={[styles["ui-divider"], className].filter(Boolean).join(" ")} {...rest} />;
 }

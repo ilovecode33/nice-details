@@ -1,10 +1,4 @@
-import type {
-  DeletedItems,
-  KeyResult,
-  Objective,
-  OKRState,
-  UserProfile,
-} from './types';
+import type { DeletedItems, KeyResult, Objective, OKRState, UserProfile } from "./types";
 
 type DeletedKind = keyof DeletedItems;
 
@@ -23,7 +17,7 @@ export function canonicalJson(value: unknown): string {
 
 function sortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeys);
-  if (value !== null && typeof value === 'object') {
+  if (value !== null && typeof value === "object") {
     const record = value as Record<string, unknown>;
     return Object.fromEntries(
       Object.keys(record)
@@ -73,30 +67,26 @@ function keyResultStamp(keyResult: KeyResult, objective: Objective): string {
   return keyResult.updatedAt ?? objective.updatedAt;
 }
 
-function metadataWinner(local: Objective, remote: Objective): 'local' | 'remote' {
+function metadataWinner(local: Objective, remote: Objective): "local" | "remote" {
   if (local.updatedAt !== remote.updatedAt) {
-    return remote.updatedAt > local.updatedAt ? 'remote' : 'local';
+    return remote.updatedAt > local.updatedAt ? "remote" : "local";
   }
-  return stableCompare(remote, local) > 0 ? 'remote' : 'local';
+  return stableCompare(remote, local) > 0 ? "remote" : "local";
 }
 
 function mergeKeyResults(
   local: Objective,
   remote: Objective,
-  winner: 'local' | 'remote',
+  winner: "local" | "remote",
   deleted: DeletedItems | undefined,
 ): KeyResult[] {
-  const preferred = winner === 'local' ? local : remote;
-  const other = winner === 'local' ? remote : local;
+  const preferred = winner === "local" ? local : remote;
+  const other = winner === "local" ? remote : local;
   const rivals = new Map(other.keyResults.map((item) => [item.id, item]));
   const merged: KeyResult[] = [];
   const seen = new Set<string>();
 
-  function consider(
-    keyResult: KeyResult,
-    owner: Objective,
-    rival: KeyResult | undefined,
-  ): void {
+  function consider(keyResult: KeyResult, owner: Objective, rival: KeyResult | undefined): void {
     if (seen.has(keyResult.id)) return;
     seen.add(keyResult.id);
 
@@ -114,11 +104,7 @@ function mergeKeyResults(
       }
     }
 
-    const tombstone = tombstoneTime(
-      deleted,
-      'keyResults',
-      `${chosenOwner.id}/${chosen.id}`,
-    );
+    const tombstone = tombstoneTime(deleted, "keyResults", `${chosenOwner.id}/${chosen.id}`);
     if (tombstone && tombstone >= keyResultStamp(chosen, chosenOwner)) return;
     merged.push(chosen);
   }
@@ -140,17 +126,15 @@ function mergeObjective(
   deleted: DeletedItems | undefined,
 ): Objective | null {
   const winner = metadataWinner(local, remote);
-  const chosen = winner === 'remote' ? remote : local;
-  const updatedAt =
-    local.updatedAt > remote.updatedAt ? local.updatedAt : remote.updatedAt;
+  const chosen = winner === "remote" ? remote : local;
+  const updatedAt = local.updatedAt > remote.updatedAt ? local.updatedAt : remote.updatedAt;
 
-  const tombstone = tombstoneTime(deleted, 'objectives', chosen.id);
+  const tombstone = tombstoneTime(deleted, "objectives", chosen.id);
   if (tombstone && tombstone >= updatedAt) return null;
 
   return {
     ...chosen,
-    createdAt:
-      local.createdAt < remote.createdAt ? local.createdAt : remote.createdAt,
+    createdAt: local.createdAt < remote.createdAt ? local.createdAt : remote.createdAt,
     updatedAt,
     keyResults: mergeKeyResults(local, remote, winner, deleted),
   };
@@ -160,15 +144,11 @@ function mergeSingleObjective(
   objective: Objective,
   deleted: DeletedItems | undefined,
 ): Objective | null {
-  const tombstone = tombstoneTime(deleted, 'objectives', objective.id);
+  const tombstone = tombstoneTime(deleted, "objectives", objective.id);
   if (tombstone && tombstone >= objective.updatedAt) return null;
 
   const keyResults = objective.keyResults.filter((keyResult) => {
-    const krTombstone = tombstoneTime(
-      deleted,
-      'keyResults',
-      `${objective.id}/${keyResult.id}`,
-    );
+    const krTombstone = tombstoneTime(deleted, "keyResults", `${objective.id}/${keyResult.id}`);
     return !(krTombstone && krTombstone >= keyResultStamp(keyResult, objective));
   });
   return { ...objective, keyResults };
@@ -267,9 +247,7 @@ export function deleteKeyResult(
         ? {
             ...objective,
             updatedAt: at,
-            keyResults: objective.keyResults.filter(
-              (item) => item.id !== keyResultId,
-            ),
+            keyResults: objective.keyResults.filter((item) => item.id !== keyResultId),
           }
         : objective,
     ),

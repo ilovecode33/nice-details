@@ -42,7 +42,9 @@ body {
   gap: 8px;
 }
 
-.landing__locale { width: 104px; }
+.landing__locale {
+  width: 104px;
+}
 
 main.landing__container {
   padding-top: 0;
@@ -133,7 +135,7 @@ main.landing__container {
 }
 
 .landing__eyebrow::before {
-  content: '';
+  content: "";
   width: 6px;
   height: 6px;
   border-radius: var(--radius-pill);
@@ -181,22 +183,13 @@ main.landing__container {
   font-size: var(--text-sm);
 }
 
-
-
-
-
-
-
-
 .component-anchor {
   display: block;
   height: 0;
   scroll-margin-top: 24px;
 }
 
-
-
-.landing__section [data-ui='card'][id] {
+.landing__section [data-ui="card"][id] {
   scroll-margin-top: 96px;
 }
 
@@ -209,7 +202,7 @@ main.landing__container {
   font-size: var(--text-sm);
 }
 
-.landing__section [data-ui='card'] + [data-ui='card'] {
+.landing__section [data-ui="card"] + [data-ui="card"] {
   margin-top: 16px;
 }
 
@@ -330,5 +323,4 @@ main.landing__container {
   .component-anchor {
     scroll-margin-top: 24px;
   }
-
 }

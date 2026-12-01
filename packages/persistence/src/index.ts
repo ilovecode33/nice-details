@@ -7,6 +7,6 @@ export type {
   StoreSchema,
   TableStore,
   TableStoreSchema,
-} from './types';
-export { PersistenceError } from './errors';
-export { deletePersistence, openPersistence } from './open';
+} from "./types";
+export { PersistenceError } from "./errors";
+export { deletePersistence, openPersistence } from "./open";

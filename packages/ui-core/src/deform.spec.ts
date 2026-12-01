@@ -1,13 +1,13 @@
-import { describe, expect, test } from '@rstest/core';
-import { deformReducer, resist } from './deform';
+import { describe, expect, test } from "@rstest/core";
+import { deformReducer, resist } from "./deform";
 
-describe('resist', () => {
-  test('never exceeds the resistance limit', () => {
+describe("resist", () => {
+  test("never exceeds the resistance limit", () => {
     expect(resist(10_000, 8)).toBeLessThan(8);
     expect(resist(-10_000, 8)).toBeGreaterThan(-8);
   });
 
-  test('gets harder the farther the pointer travels', () => {
+  test("gets harder the farther the pointer travels", () => {
     const near = Math.abs(resist(40, 18));
     const far = Math.abs(resist(400, 18));
     const farther = Math.abs(resist(4000, 18));
@@ -17,19 +17,19 @@ describe('resist', () => {
     expect(far / near).toBeLessThan(10);
   });
 
-  test('is symmetric and collapses to zero at the origin', () => {
+  test("is symmetric and collapses to zero at the origin", () => {
     expect(resist(0, 8)).toBe(0);
     expect(resist(-120, 8)).toBe(-resist(120, 8));
   });
 
-  test('a non-positive limit disables movement', () => {
+  test("a non-positive limit disables movement", () => {
     expect(resist(500, 0)).toBe(0);
     expect(resist(500, -4)).toBe(0);
   });
 });
 
-describe('deformReducer', () => {
-  test('starts from rest and reports an active drag', () => {
+describe("deformReducer", () => {
+  test("starts from rest and reports an active drag", () => {
     const state = deformReducer(
       {
         active: false,
@@ -41,15 +41,15 @@ describe('deformReducer', () => {
         intensityY: 0,
         progress: 0,
       },
-      { type: 'start' },
+      { type: "start" },
     );
     expect(state.active).toBe(true);
   });
 
-  test('resists the raw pointer delta on the drag axis', () => {
+  test("resists the raw pointer delta on the drag axis", () => {
     const state = deformReducer(
       { active: true, dx: 0, dy: 0, rawX: 0, rawY: 0, intensityX: 0, intensityY: 0, progress: 0 },
-      { type: 'move', dx: 300, dy: 0, max: 18, axis: 'x' },
+      { type: "move", dx: 300, dy: 0, max: 18, axis: "x" },
     );
     expect(state.rawX).toBe(300);
     expect(state.dx).toBeCloseTo(resist(300, 18));
@@ -59,10 +59,10 @@ describe('deformReducer', () => {
     expect(state.intensityX).toBeLessThan(1);
   });
 
-  test('locks the perpendicular axis', () => {
+  test("locks the perpendicular axis", () => {
     const state = deformReducer(
       { active: true, dx: 0, dy: 0, rawX: 0, rawY: 0, intensityX: 0, intensityY: 0, progress: 0 },
-      { type: 'move', dx: 40, dy: 90, max: 18, axis: 'y' },
+      { type: "move", dx: 40, dy: 90, max: 18, axis: "y" },
     );
     expect(state.rawX).toBe(0);
     expect(state.dx).toBe(0);
@@ -70,18 +70,27 @@ describe('deformReducer', () => {
     expect(state.dy).not.toBe(0);
   });
 
-  test('progress saturates at 1', () => {
+  test("progress saturates at 1", () => {
     const state = deformReducer(
       { active: true, dx: 0, dy: 0, rawX: 0, rawY: 0, intensityX: 0, intensityY: 0, progress: 0 },
-      { type: 'move', dx: 10_000, dy: 10_000, max: 18 },
+      { type: "move", dx: 10_000, dy: 10_000, max: 18 },
     );
     expect(state.progress).toBe(1);
   });
 
-  test('end returns every field to rest', () => {
+  test("end returns every field to rest", () => {
     const state = deformReducer(
-      { active: true, dx: 4, dy: 5, rawX: 40, rawY: 50, intensityX: 0.2, intensityY: 0.3, progress: 0.4 },
-      { type: 'end' },
+      {
+        active: true,
+        dx: 4,
+        dy: 5,
+        rawX: 40,
+        rawY: 50,
+        intensityX: 0.2,
+        intensityY: 0.3,
+        progress: 0.4,
+      },
+      { type: "end" },
     );
     expect(state).toEqual({
       active: false,

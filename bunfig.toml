@@ -1,0 +1,8 @@
+# Bun runtime and formatter configuration.
+#
+# `bun fmt` replaces Prettier in this repository: it formats TypeScript, TSX,
+# CSS, HTML, JSON, YAML, and Markdown with the same 100-column, wrapped-prose
+# style. Ignores live in `.prettierignore` (Bun reads it by default).
+[fmt]
+printWidth = 100
+proseWrap = "always"

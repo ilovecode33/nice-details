@@ -1,7 +1,7 @@
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
-import type { GestureSnapshot } from './gesture';
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import type { GestureSnapshot } from "./gesture";
 
-export type DeformAxis = 'x' | 'y' | 'both';
+export type DeformAxis = "x" | "y" | "both";
 
 export interface DeformState {
   active: boolean;
@@ -19,15 +19,15 @@ export interface DeformState {
 }
 
 export type DeformEvent =
-  | { type: 'start' }
+  | { type: "start" }
   | {
-      type: 'move';
+      type: "move";
       dx: number;
       dy: number;
       max?: number;
       axis?: DeformAxis;
     }
-  | { type: 'end' };
+  | { type: "end" };
 
 export interface DeformOptions {
   /** Resistance limit in px. Farther drags approach it asymptotically. */
@@ -37,7 +37,7 @@ export interface DeformOptions {
   /** Set false to disable gesture feedback. */
   enabled?: boolean;
   /** Override `touch-action`; by axis: x → pan-y, y → pan-x, both → none. */
-  touchAction?: CSSProperties['touchAction'];
+  touchAction?: CSSProperties["touchAction"];
   /**
    * Touch press (ms) that arms drag feedback. Until it elapses, movement
    * scrolls the page and never deforms the control. Mouse input is immediate.

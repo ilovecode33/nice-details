@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import { useTheme } from './useTheme';
-import { applyThemeChrome } from '../theme';
+import { useEffect } from "react";
+import { useTheme } from "./useTheme";
+import { applyThemeChrome } from "../theme";
 
 /**
  * Keeps the page background and the browser chrome (status bar, browser UI) in

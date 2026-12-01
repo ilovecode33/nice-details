@@ -5,7 +5,7 @@
     "statements": 78,
     "branches": 71,
     "functions": 76,
-    "lines": 81
+    "lines": 80
   },
   "workspaces": {
     "apps/okr-realtime": {
@@ -24,7 +24,7 @@
       "statements": 96,
       "branches": 92,
       "functions": 85,
-      "lines": 97
+      "lines": 98
     },
     "packages/editor-core": {
       "statements": 53,

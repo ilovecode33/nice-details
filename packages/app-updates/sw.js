@@ -17,13 +17,13 @@
  * order, so a shell left behind by an earlier worker (a different cache name
  * from an older release) would shadow the fresh copy forever.
  */
-const CACHE = 'app-updates-shell-v1';
-const CACHE_PREFIX = 'app-updates-';
-const SHELL = ['/', '/index.html'];
+const CACHE = "app-updates-shell-v1";
+const CACHE_PREFIX = "app-updates-";
+const SHELL = ["/", "/index.html"];
 
 const openCache = () => caches.open(CACHE);
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
     openCache()
       .then((cache) =>
@@ -31,7 +31,7 @@ self.addEventListener('install', (event) => {
           SHELL.map((url) =>
             // Bypass the HTTP cache so a fresh worker cache cannot be seeded
             // with old markup.
-            fetch(url, { cache: 'reload' })
+            fetch(url, { cache: "reload" })
               .then((response) => (response.ok ? cache.put(url, response) : undefined))
               .catch(() => undefined),
           ),
@@ -42,7 +42,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
@@ -57,16 +57,16 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) {
+  if (request.method !== "GET" || url.origin !== self.location.origin) {
     return;
   }
 
   // Version checks must fail offline instead of reporting a cached app shell
   // as the latest deployed version.
-  if (url.searchParams.has('__version_check')) {
+  if (url.searchParams.has("__version_check")) {
     event.respondWith(fetch(request));
     return;
   }
@@ -74,26 +74,26 @@ self.addEventListener('fetch', (event) => {
   const cacheHtml = (cache, response, targetUrl) => {
     if (!response.ok) return undefined;
     const ops = [cache.put(request, response.clone())];
-    if (targetUrl.pathname === '/') {
-      ops.push(cache.put('/', response.clone()));
-      ops.push(cache.put('/index.html', response.clone()));
+    if (targetUrl.pathname === "/") {
+      ops.push(cache.put("/", response.clone()));
+      ops.push(cache.put("/index.html", response.clone()));
     }
     return Promise.all(ops).catch(() => undefined);
   };
 
   // Update navigation: answer with network markup and refresh the cached shell
   // before the response settles, so the next open is never stale.
-  if (url.searchParams.has('__refresh')) {
+  if (url.searchParams.has("__refresh")) {
     event.respondWith(
       (async () => {
         try {
-          const response = await fetch('/', { cache: 'no-store' });
+          const response = await fetch("/", { cache: "no-store" });
           if (response.ok) {
             try {
               const cache = await openCache();
               await Promise.all([
-                cache.put('/', response.clone()),
-                cache.put('/index.html', response.clone()),
+                cache.put("/", response.clone()),
+                cache.put("/index.html", response.clone()),
               ]);
             } catch {
               // Serving the fresh markup still beats failing the update.
@@ -104,9 +104,7 @@ self.addEventListener('fetch', (event) => {
           // Offline: keep the last good shell instead of an error page.
           const cache = await openCache().catch(() => undefined);
           return (
-            (await cache?.match('/')) ??
-            (await cache?.match('/index.html')) ??
-            Response.error()
+            (await cache?.match("/")) ?? (await cache?.match("/index.html")) ?? Response.error()
           );
         }
       })(),
@@ -115,12 +113,12 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Markup navigation: serve the cached shell immediately, revalidate after.
-  if (request.mode === 'navigate') {
+  if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
         const cache = await openCache();
         const revalidate = () =>
-          fetch(request, { cache: 'no-cache' })
+          fetch(request, { cache: "no-cache" })
             .then((response) => cacheHtml(cache, response, url))
             .catch(() => undefined);
 
@@ -129,8 +127,7 @@ self.addEventListener('fetch', (event) => {
           event.waitUntil(revalidate());
           return cached;
         }
-        const shell =
-          (await cache.match('/')) ?? (await cache.match('/index.html'));
+        const shell = (await cache.match("/")) ?? (await cache.match("/index.html"));
         if (shell) {
           event.waitUntil(revalidate());
           return shell;

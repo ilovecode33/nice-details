@@ -46,10 +46,7 @@ function dosTimestamp(date: Date): { time: number; date: number } {
 }
 
 /** Builds a stored (uncompressed) ZIP archive for the given entries. */
-export function createZip(
-  entries: readonly ZipEntry[],
-  now: Date = new Date(),
-): Blob {
+export function createZip(entries: readonly ZipEntry[], now: Date = new Date()): Blob {
   const encoder = new TextEncoder();
   const { time, date } = dosTimestamp(now);
   const chunks: Uint8Array[] = [];
@@ -111,13 +108,11 @@ export function createZip(
   end.setUint16(20, 0, true);
 
   const parts = [...chunks, ...central, new Uint8Array(end.buffer)];
-  const bytes = new Uint8Array(
-    parts.reduce((total, part) => total + part.length, 0),
-  );
+  const bytes = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
   let cursor = 0;
   for (const part of parts) {
     bytes.set(part, cursor);
     cursor += part.length;
   }
-  return new Blob([bytes], { type: 'application/zip' });
+  return new Blob([bytes], { type: "application/zip" });
 }

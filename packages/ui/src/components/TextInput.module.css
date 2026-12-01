@@ -11,6 +11,10 @@
   font-size: var(--text-lg);
 }
 
-.ui-input:focus { border-color: var(--accent); }
+.ui-input:focus {
+  border-color: var(--accent);
+}
 
-.ui-input[aria-invalid='true'] { border-color: var(--danger); }
+.ui-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}

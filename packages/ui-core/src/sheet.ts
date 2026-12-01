@@ -1,18 +1,18 @@
-import { createMachine, type Machine } from '@ilovecode33/state-machine';
+import { createMachine, type Machine } from "@ilovecode33/state-machine";
 import type {
   PortableComponent,
   Semantics,
   SheetEvent,
   SheetPhase,
   SheetState,
-} from '@ilovecode33/ui-types';
+} from "@ilovecode33/ui-types";
 
 /** Set `presented` from `open` or `dismiss`; the state holds only that flag. */
 export function sheetReducer(state: SheetState, event: SheetEvent): SheetState {
   switch (event.type) {
-    case 'open':
+    case "open":
       return { presented: true };
-    case 'dismiss':
+    case "dismiss":
       return { presented: false };
   }
 }
@@ -22,13 +22,13 @@ export function sheetReducer(state: SheetState, event: SheetEvent): SheetState {
  * attribute mirrors whether the sheet is presented.
  */
 export function sheetSemantics(state: SheetState, label?: string): Semantics {
-  return { role: 'dialog', label, modal: state.presented };
+  return { role: "dialog", label, modal: state.presented };
 }
 
 /** Portable definition of `Sheet`: initial state, reducer, and role mapping. */
 export const sheetContract: PortableComponent<SheetState, SheetEvent> = {
-  name: 'Sheet',
-  swiftUI: '.sheet with detents',
+  name: "Sheet",
+  swiftUI: ".sheet with detents",
   initial: () => ({ presented: false }),
   reduce: sheetReducer,
   semantics: (state) => sheetSemantics(state),
@@ -42,16 +42,16 @@ export interface SheetMachineContext {
 }
 
 export type SheetMachineEvent =
-  | { type: 'open'; reducedMotion?: boolean }
-  | { type: 'entered' }
-  | { type: 'dragStart'; startY: number; startTime: number; panelHeight: number }
-  | { type: 'dragMove'; y: number }
-  | { type: 'dragEnd'; y: number; time: number; reducedMotion?: boolean }
-  | { type: 'dragCancel'; reducedMotion?: boolean }
-  | { type: 'settled' }
-  | { type: 'dismiss'; reducedMotion?: boolean }
-  | { type: 'exited' }
-  | { type: 'close' };
+  | { type: "open"; reducedMotion?: boolean }
+  | { type: "entered" }
+  | { type: "dragStart"; startY: number; startTime: number; panelHeight: number }
+  | { type: "dragMove"; y: number }
+  | { type: "dragEnd"; y: number; time: number; reducedMotion?: boolean }
+  | { type: "dragCancel"; reducedMotion?: boolean }
+  | { type: "settled" }
+  | { type: "dismiss"; reducedMotion?: boolean }
+  | { type: "exited" }
+  | { type: "close" };
 
 export interface SheetMachineOptions {
   closeDistanceMin?: number;
@@ -98,7 +98,7 @@ export function createSheetMachine({
 }: SheetMachineOptions = {}): SheetMachine {
   const startDrag = (
     _: SheetMachineContext,
-    event: Extract<SheetMachineEvent, { type: 'dragStart' }>,
+    event: Extract<SheetMachineEvent, { type: "dragStart" }>,
   ): SheetMachineContext => ({
     panelHeight: event.panelHeight,
     startY: event.startY,
@@ -114,14 +114,11 @@ export function createSheetMachine({
       closeDistanceMax,
       Math.max(closeDistanceMin, context.panelHeight * closeDistanceRatio),
     );
-    return (
-      distance >= closeDistance ||
-      (distance >= flickDistanceMin && velocity >= flickVelocity)
-    );
+    return distance >= closeDistance || (distance >= flickDistanceMin && velocity >= flickVelocity);
   };
 
   return createMachine<SheetPhase, SheetMachineContext, SheetMachineEvent>({
-    initial: 'closed',
+    initial: "closed",
     context: IDLE_CONTEXT,
     states: {
       closed: {
@@ -129,40 +126,40 @@ export function createSheetMachine({
           open: [
             {
               guard: (_, event) => Boolean(event.reducedMotion),
-              target: 'open',
+              target: "open",
               action: () => IDLE_CONTEXT,
             },
-            { target: 'opening', action: () => IDLE_CONTEXT },
+            { target: "opening", action: () => IDLE_CONTEXT },
           ],
         },
       },
       opening: {
         on: {
-          entered: { target: 'open' },
-          dragStart: { target: 'dragging', action: startDrag },
+          entered: { target: "open" },
+          dragStart: { target: "dragging", action: startDrag },
           dismiss: [
             {
               guard: (_, event) => Boolean(event.reducedMotion),
-              target: 'closed',
+              target: "closed",
               action: () => IDLE_CONTEXT,
             },
-            { target: 'closing' },
+            { target: "closing" },
           ],
-          close: { target: 'closed', action: () => IDLE_CONTEXT },
+          close: { target: "closed", action: () => IDLE_CONTEXT },
         },
       },
       open: {
         on: {
-          dragStart: { target: 'dragging', action: startDrag },
+          dragStart: { target: "dragging", action: startDrag },
           dismiss: [
             {
               guard: (_, event) => Boolean(event.reducedMotion),
-              target: 'closed',
+              target: "closed",
               action: () => IDLE_CONTEXT,
             },
-            { target: 'closing' },
+            { target: "closing" },
           ],
-          close: { target: 'closed', action: () => IDLE_CONTEXT },
+          close: { target: "closed", action: () => IDLE_CONTEXT },
         },
       },
       dragging: {
@@ -181,12 +178,12 @@ export function createSheetMachine({
                   (context.panelHeight > 0 &&
                     clampOffset(event.y - context.startY, context.panelHeight) >=
                       context.panelHeight)),
-              target: 'closed',
+              target: "closed",
               action: () => IDLE_CONTEXT,
             },
             {
               guard: (context, event) => shouldDismiss(context, event.y, event.time),
-              target: 'closing',
+              target: "closing",
               action: (context, event) => ({
                 ...context,
                 offset: clampOffset(event.y - context.startY, context.panelHeight),
@@ -196,41 +193,41 @@ export function createSheetMachine({
               guard: (context, event) =>
                 Boolean(event.reducedMotion) ||
                 clampOffset(event.y - context.startY, context.panelHeight) <= 0,
-              target: 'open',
+              target: "open",
               action: () => IDLE_CONTEXT,
             },
-            { target: 'settling', action: () => IDLE_CONTEXT },
+            { target: "settling", action: () => IDLE_CONTEXT },
           ],
           dragCancel: [
             {
               guard: (context, event) => Boolean(event.reducedMotion) || context.offset <= 0,
-              target: 'open',
+              target: "open",
               action: () => IDLE_CONTEXT,
             },
-            { target: 'settling', action: () => IDLE_CONTEXT },
+            { target: "settling", action: () => IDLE_CONTEXT },
           ],
-          close: { target: 'closed', action: () => IDLE_CONTEXT },
+          close: { target: "closed", action: () => IDLE_CONTEXT },
         },
       },
       settling: {
         on: {
-          settled: { target: 'open', action: () => IDLE_CONTEXT },
-          dragStart: { target: 'dragging', action: startDrag },
+          settled: { target: "open", action: () => IDLE_CONTEXT },
+          dragStart: { target: "dragging", action: startDrag },
           dismiss: [
             {
               guard: (_, event) => Boolean(event.reducedMotion),
-              target: 'closed',
+              target: "closed",
               action: () => IDLE_CONTEXT,
             },
-            { target: 'closing' },
+            { target: "closing" },
           ],
-          close: { target: 'closed', action: () => IDLE_CONTEXT },
+          close: { target: "closed", action: () => IDLE_CONTEXT },
         },
       },
       closing: {
         on: {
-          exited: { target: 'closed', action: () => IDLE_CONTEXT },
-          close: { target: 'closed', action: () => IDLE_CONTEXT },
+          exited: { target: "closed", action: () => IDLE_CONTEXT },
+          close: { target: "closed", action: () => IDLE_CONTEXT },
         },
       },
     },

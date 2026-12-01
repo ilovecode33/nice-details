@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, rs, test } from '@rstest/core';
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { Select } from './Select';
-import { expectComponentSnapshot } from '../test-utils/snapshot';
+import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { Select } from "./Select";
+import { expectComponentSnapshot } from "../test-utils/snapshot";
 
 const snapNoop = () => {};
 
@@ -10,28 +10,28 @@ afterEach(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
 });
 
-describe('Select', () => {
-  test('opens the list and chooses an option', () => {
-    let chosen = '';
+describe("Select", () => {
+  test("opens the list and chooses an option", () => {
+    let chosen = "";
     render(
       <Select
         aria-label="Fruit"
         value=""
-        options={[{ value: 'apple', label: 'Apple' }]}
+        options={[{ value: "apple", label: "Apple" }]}
         onChange={(e) => (chosen = e.target.value)}
       />,
     );
-    fireEvent.click(screen.getByRole('combobox', { name: 'Fruit' }));
-    fireEvent.click(screen.getByRole('option', { name: 'Apple' }));
-    expect(chosen).toBe('apple');
+    fireEvent.click(screen.getByRole("combobox", { name: "Fruit" }));
+    fireEvent.click(screen.getByRole("option", { name: "Apple" }));
+    expect(chosen).toBe("apple");
   });
 
-  test('matches its structural snapshot', () => {
+  test("matches its structural snapshot", () => {
     expectComponentSnapshot(
       <Select
         aria-label="Fruit"
         value="apple"
-        options={[{ value: 'apple', label: 'Apple' }]}
+        options={[{ value: "apple", label: "Apple" }]}
         onChange={snapNoop}
       />,
     );
@@ -42,7 +42,7 @@ describe('Select', () => {
       <Select
         aria-label="Fruit"
         value=""
-        options={[{ value: 'apple', label: 'Apple' }]}
+        options={[{ value: "apple", label: "Apple" }]}
         onChange={snapNoop}
       />,
     );
@@ -50,13 +50,13 @@ describe('Select', () => {
   /** The component listens for move/up on document, outside the React tree. */
   const pointer = {
     pointerId: 1,
-    pointerType: 'mouse',
+    pointerType: "mouse",
     button: 0,
   } as const;
 
   const touch = {
     pointerId: 2,
-    pointerType: 'touch',
+    pointerType: "touch",
     isPrimary: true,
     button: 0,
   } as const;
@@ -70,23 +70,23 @@ describe('Select', () => {
     };
   };
 
-  test('a touch swipe scrolls the page instead of opening the list', () => {
+  test("a touch swipe scrolls the page instead of opening the list", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...touch, clientY: 150 });
     fireEvent.pointerMove(trigger, { ...touch, clientY: 220 });
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
 
     fireEvent.pointerUp(trigger, { ...touch, clientY: 220 });
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
-  test('a held touch then drag opens the list', () => {
+  test("a held touch then drag opens the list", () => {
     rs.useFakeTimers();
     try {
       renderSelect();
-      const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+      const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
       fireEvent.pointerDown(trigger, { ...touch, clientY: 150 });
       act(() => {
@@ -94,10 +94,7 @@ describe('Select', () => {
       });
       fireEvent.pointerMove(trigger, { ...touch, clientY: 220 });
 
-      expect(screen.getByRole('listbox')).toHaveAttribute(
-        'data-ui',
-        'select__menu',
-      );
+      expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu");
       act(() => {
         rs.advanceTimersByTime(0);
       });
@@ -106,77 +103,74 @@ describe('Select', () => {
     }
   });
 
-  test('a touch tap still opens the list', () => {
+  test("a touch tap still opens the list", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...touch, clientY: 150 });
     fireEvent.pointerUp(trigger, { ...touch, clientY: 150 });
     fireEvent.click(trigger);
 
-    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(screen.getByRole("listbox")).toBeTruthy();
   });
 
-  test('opens upward when dragged above the trigger', () => {
+  test("opens upward when dragged above the trigger", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...pointer, clientY: 200 });
     fireEvent.pointerMove(trigger, { ...pointer, clientY: 150 });
     fireEvent.pointerUp(trigger, { ...pointer, clientY: 150 });
 
-    expect(screen.getByRole('listbox')).toHaveAttribute(
-      'data-ui',
-      'select__menu select__menu--up',
-    );
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu select__menu--up");
   });
 
-  test('opens downward when dragged below the trigger', () => {
+  test("opens downward when dragged below the trigger", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...pointer, clientY: 150 });
     fireEvent.pointerMove(trigger, { ...pointer, clientY: 200 });
     fireEvent.pointerUp(trigger, { ...pointer, clientY: 200 });
 
-    const menu = screen.getByRole('listbox');
-    expect(menu).toHaveAttribute('data-ui', 'select__menu');
-    expect(menu.getAttribute('data-ui')).not.toContain('select__menu--up');
+    const menu = screen.getByRole("listbox");
+    expect(menu).toHaveAttribute("data-ui", "select__menu");
+    expect(menu.getAttribute("data-ui")).not.toContain("select__menu--up");
   });
 
-  test('the synthetic click after a drag does not close the menu', () => {
+  test("the synthetic click after a drag does not close the menu", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...pointer, clientY: 200 });
     fireEvent.pointerMove(trigger, { ...pointer, clientY: 150 });
     fireEvent.pointerUp(trigger, { ...pointer, clientY: 150 });
     fireEvent.click(trigger);
 
-    expect(screen.getByRole('listbox')).not.toBeNull();
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole("listbox")).not.toBeNull();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
-  test('a sub-threshold movement still behaves like a plain click', () => {
+  test("a sub-threshold movement still behaves like a plain click", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...pointer, clientY: 150 });
     fireEvent.pointerMove(trigger, { ...pointer, clientY: 154 });
     fireEvent.pointerUp(trigger, { ...pointer, clientY: 154 });
 
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
 
     fireEvent.click(trigger);
-    expect(screen.getByRole('listbox')).toHaveAttribute('data-ui', 'select__menu');
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu");
 
     fireEvent.click(trigger);
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
-  test('a click near the bottom of the viewport opens upward', () => {
+  test("a click near the bottom of the viewport opens upward", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
     const original = trigger.getBoundingClientRect;
     trigger.getBoundingClientRect = () =>
       ({
@@ -192,134 +186,119 @@ describe('Select', () => {
       }) as DOMRect;
 
     fireEvent.click(trigger);
-    expect(screen.getByRole('listbox')).toHaveAttribute(
-      'data-ui',
-      'select__menu select__menu--up',
-    );
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu select__menu--up");
     trigger.getBoundingClientRect = original;
   });
 
-  test('ArrowUp opens upward and ArrowDown opens downward', () => {
+  test("ArrowUp opens upward and ArrowDown opens downward", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
-    fireEvent.keyDown(trigger, { key: 'ArrowUp' });
-    expect(screen.getByRole('listbox')).toHaveAttribute(
-      'data-ui',
-      'select__menu select__menu--up',
-    );
+    fireEvent.keyDown(trigger, { key: "ArrowUp" });
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu select__menu--up");
 
-    fireEvent.keyDown(trigger, { key: 'Escape' });
-    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
 
-    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
-    expect(screen.getByRole('listbox')).toHaveAttribute('data-ui', 'select__menu');
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu");
   });
 
-  test('a horizontal drag does not open the list', () => {
+  test("a horizontal drag does not open the list", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...pointer, clientX: 100, clientY: 150 });
     fireEvent.pointerMove(trigger, { ...pointer, clientX: 260, clientY: 150 });
     fireEvent.pointerUp(trigger, { ...pointer, clientX: 260, clientY: 150 });
 
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
-  test('a mostly-horizontal diagonal drag does not open the list', () => {
+  test("a mostly-horizontal diagonal drag does not open the list", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...pointer, clientX: 100, clientY: 200 });
     fireEvent.pointerMove(trigger, { ...pointer, clientX: 220, clientY: 160 });
     fireEvent.pointerUp(trigger, { ...pointer, clientX: 220, clientY: 160 });
 
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
-  test('a mostly-vertical diagonal drag opens upward', () => {
+  test("a mostly-vertical diagonal drag opens upward", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...pointer, clientX: 100, clientY: 200 });
     fireEvent.pointerMove(trigger, { ...pointer, clientX: 130, clientY: 120 });
     fireEvent.pointerUp(trigger, { ...pointer, clientX: 130, clientY: 120 });
 
-    expect(screen.getByRole('listbox')).toHaveAttribute(
-      'data-ui',
-      'select__menu select__menu--up',
-    );
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu select__menu--up");
   });
 
-  test('a horizontal drag does not flip an already-open downward menu', () => {
+  test("a horizontal drag does not flip an already-open downward menu", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.click(trigger);
-    expect(screen.getByRole('listbox')).toHaveAttribute('data-ui', 'select__menu');
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu");
 
     fireEvent.pointerDown(trigger, { ...pointer, clientX: 100, clientY: 150 });
     fireEvent.pointerMove(trigger, { ...pointer, clientX: 260, clientY: 150 });
     fireEvent.pointerUp(trigger, { ...pointer, clientX: 260, clientY: 150 });
 
-    expect(screen.getByRole('listbox')).toHaveAttribute('data-ui', 'select__menu');
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu");
   });
 
-  test('a vertical drag does not flip an already-open downward menu', () => {
+  test("a vertical drag does not flip an already-open downward menu", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.click(trigger);
-    expect(screen.getByRole('listbox')).toHaveAttribute('data-ui', 'select__menu');
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu");
 
     fireEvent.pointerDown(trigger, { ...pointer, clientY: 200 });
     fireEvent.pointerMove(trigger, { ...pointer, clientY: 120 });
     fireEvent.pointerUp(trigger, { ...pointer, clientY: 120 });
 
-    const menu = screen.getByRole('listbox');
-    expect(menu).toHaveAttribute('data-ui', 'select__menu');
-    expect(menu.getAttribute('data-ui')).not.toContain('--up');
+    const menu = screen.getByRole("listbox");
+    expect(menu).toHaveAttribute("data-ui", "select__menu");
+    expect(menu.getAttribute("data-ui")).not.toContain("--up");
   });
 
-  test('a vertical drag does not flip an already-open upward menu', () => {
+  test("a vertical drag does not flip an already-open upward menu", () => {
     renderSelect();
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
-    fireEvent.keyDown(trigger, { key: 'ArrowUp' });
-    expect(screen.getByRole('listbox')).toHaveAttribute(
-      'data-ui',
-      'select__menu select__menu--up',
-    );
+    fireEvent.keyDown(trigger, { key: "ArrowUp" });
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu select__menu--up");
 
     fireEvent.pointerDown(trigger, { ...pointer, clientY: 100 });
     fireEvent.pointerMove(trigger, { ...pointer, clientY: 180 });
     fireEvent.pointerUp(trigger, { ...pointer, clientY: 180 });
 
-    expect(screen.getByRole('listbox')).toHaveAttribute(
-      'data-ui',
-      'select__menu select__menu--up',
-    );
+    expect(screen.getByRole("listbox")).toHaveAttribute("data-ui", "select__menu select__menu--up");
   });
 
-  test('dragging from the trigger onto an option selects it and closes', () => {
-    let chosen = '';
+  test("dragging from the trigger onto an option selects it and closes", () => {
+    let chosen = "";
     render(
       <Select
         aria-label="Fruit"
         value=""
         options={[
-          { value: 'apple', label: 'Apple' },
-          { value: 'banana', label: 'Banana' },
+          { value: "apple", label: "Apple" },
+          { value: "banana", label: "Banana" },
         ]}
         onChange={(e) => (chosen = e.target.value)}
       />,
     );
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
 
     fireEvent.pointerDown(trigger, { ...pointer, clientY: 100 });
     fireEvent.pointerMove(trigger, { ...pointer, clientY: 160 });
-    const banana = screen.getByRole('option', { name: 'Banana' });
+    const banana = screen.getByRole("option", { name: "Banana" });
     const restore = stubElementFromPoint(banana);
     try {
       fireEvent.pointerMove(trigger, { ...pointer, clientY: 220 });
@@ -328,28 +307,28 @@ describe('Select', () => {
       restore();
     }
 
-    expect(chosen).toBe('banana');
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(chosen).toBe("banana");
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
-  test('sliding inside an open menu selects the option under the pointer', () => {
-    let chosen = '';
+  test("sliding inside an open menu selects the option under the pointer", () => {
+    let chosen = "";
     render(
       <Select
         aria-label="Fruit"
         value=""
         options={[
-          { value: 'apple', label: 'Apple' },
-          { value: 'banana', label: 'Banana' },
+          { value: "apple", label: "Apple" },
+          { value: "banana", label: "Banana" },
         ]}
         onChange={(e) => (chosen = e.target.value)}
       />,
     );
-    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
     fireEvent.click(trigger);
 
-    const apple = screen.getByRole('option', { name: 'Apple' });
-    const banana = screen.getByRole('option', { name: 'Banana' });
+    const apple = screen.getByRole("option", { name: "Apple" });
+    const banana = screen.getByRole("option", { name: "Banana" });
     fireEvent.pointerDown(apple, { ...pointer, clientX: 100, clientY: 200 });
     const restore = stubElementFromPoint(banana);
     try {
@@ -359,7 +338,7 @@ describe('Select', () => {
       restore();
     }
 
-    expect(chosen).toBe('banana');
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(chosen).toBe("banana");
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 });

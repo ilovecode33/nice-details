@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import jsQR from 'jsqr';
-import styles from './QrScanner.module.css';
+import { useEffect, useRef, useState } from "react";
+import jsQR from "jsqr";
+import styles from "./QrScanner.module.css";
 
 export interface QrScannerLabels {
   scanning: string;
@@ -23,15 +23,10 @@ export interface QrScannerProps {
  * Camera QR scanner for the room link. Stops the camera after the first
  * successful decode and releases all tracks on unmount.
  */
-export function QrScanner({
-  onScan,
-  onError,
-  labels,
-  className = '',
-}: QrScannerProps) {
+export function QrScanner({ onScan, onError, labels, className = "" }: QrScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [status, setStatus] = useState<'starting' | 'scanning' | 'scanned' | 'error'>('starting');
-  const [error, setError] = useState('');
+  const [status, setStatus] = useState<"starting" | "scanning" | "scanned" | "error">("starting");
+  const [error, setError] = useState("");
   const onScanRef = useRef(onScan);
   const onErrorRef = useRef(onError);
   onScanRef.current = onScan;
@@ -47,15 +42,15 @@ export function QrScanner({
 
     const fail = (message: string) => {
       if (cancelled) return;
-      setStatus('error');
+      setStatus("error");
       setError(message);
       onErrorRef.current?.(new Error(message));
     };
 
-    setStatus('starting');
-    setError('');
+    setStatus("starting");
+    setError("");
 
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     if (!window.isSecureContext) {
       fail(labels.insecure);
       return;
@@ -65,8 +60,8 @@ export function QrScanner({
       return;
     }
 
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) {
       fail(labels.error);
       return;
@@ -79,10 +74,7 @@ export function QrScanner({
         if (now - lastScan >= 180) {
           lastScan = now;
           const max = 640;
-          const scale = Math.min(
-            1,
-            max / Math.max(video.videoWidth, video.videoHeight),
-          );
+          const scale = Math.min(1, max / Math.max(video.videoWidth, video.videoHeight));
           const width = Math.max(1, Math.round(video.videoWidth * scale));
           const height = Math.max(1, Math.round(video.videoHeight * scale));
           if (width > 1 && height > 1) {
@@ -91,10 +83,10 @@ export function QrScanner({
             context.drawImage(video, 0, 0, width, height);
             const image = context.getImageData(0, 0, width, height);
             const result = jsQR(image.data, width, height, {
-              inversionAttempts: 'dontInvert',
+              inversionAttempts: "dontInvert",
             });
             if (result?.data) {
-              setStatus('scanned');
+              setStatus("scanned");
               onScanRef.current(result.data);
               if (stream) {
                 for (const track of stream.getTracks()) track.stop();
@@ -110,7 +102,7 @@ export function QrScanner({
     navigator.mediaDevices
       .getUserMedia({
         video: {
-          facingMode: 'environment',
+          facingMode: "environment",
           width: { ideal: 1280 },
           height: { ideal: 720 },
         },
@@ -129,18 +121,16 @@ export function QrScanner({
           /* Autoplay can be blocked; frames still arrive once playing. */
         }
         if (cancelled) return;
-        setStatus('scanning');
+        setStatus("scanning");
         frame = requestAnimationFrame(scan);
       })
       .catch((reason: unknown) => {
         const name =
           reason instanceof DOMException
             ? reason.name
-            : (reason as { name?: string } | null)?.name ?? '';
+            : ((reason as { name?: string } | null)?.name ?? "");
         fail(
-          name === 'NotAllowedError' || name === 'SecurityError'
-            ? labels.permission
-            : labels.error,
+          name === "NotAllowedError" || name === "SecurityError" ? labels.permission : labels.error,
         );
       });
 
@@ -152,16 +142,10 @@ export function QrScanner({
       }
       if (video) video.srcObject = null;
     };
-  }, [
-    labels.camera,
-    labels.error,
-    labels.insecure,
-    labels.permission,
-    labels.unavailable,
-  ]);
+  }, [labels.camera, labels.error, labels.insecure, labels.permission, labels.unavailable]);
 
   return (
-    <div className={[styles.scanner, className].filter(Boolean).join(' ')}>
+    <div className={[styles.scanner, className].filter(Boolean).join(" ")}>
       <video
         ref={videoRef}
         className={styles.video}
@@ -176,7 +160,7 @@ export function QrScanner({
         </p>
       ) : (
         <p className={styles.status} role="status">
-          {status === 'scanned' ? labels.success : labels.scanning}
+          {status === "scanned" ? labels.success : labels.scanning}
         </p>
       )}
     </div>

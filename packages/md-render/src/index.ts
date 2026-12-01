@@ -1,4 +1,4 @@
-import { Marked, type Tokens } from 'marked';
+import { Marked, type Tokens } from "marked";
 
 export interface MarkdownHeading {
   /** Heading level, 2–6 (the document title is level 1). */
@@ -31,50 +31,50 @@ const SAFE_SCHEME = /^(https?:|mailto:|tel:)/i;
 const SAFE_RELATIVE = /^(\/|\.{1,2}\/|#|\?)/;
 
 function safeUrl(url: string | null | undefined): string {
-  const value = (url ?? '').trim();
-  if (!value) return '#';
+  const value = (url ?? "").trim();
+  if (!value) return "#";
   if (SAFE_RELATIVE.test(value)) return value;
-  return SAFE_SCHEME.test(value) ? value : '#';
+  return SAFE_SCHEME.test(value) ? value : "#";
 }
 
 function escapeHtml(value: string): string {
   return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 /** Lowercase, hyphenated, ASCII-only slug used for heading anchors. */
 export function slugify(text: string): string {
   return text
     .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^\w\s-]/g, '')
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, "")
     .trim()
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
 }
 
 /** Plain text of an inline token list, used for headings and excerpts. */
 function inlineText(tokens: Tokens.Generic[] | undefined): string {
-  if (!tokens) return '';
+  if (!tokens) return "";
   return tokens
     .map((token) => {
-      if ('tokens' in token && Array.isArray(token.tokens)) {
+      if ("tokens" in token && Array.isArray(token.tokens)) {
         return inlineText(token.tokens as Tokens.Generic[]);
       }
-      return 'text' in token && typeof token.text === 'string' ? token.text : '';
+      return "text" in token && typeof token.text === "string" ? token.text : "";
     })
-    .join('');
+    .join("");
 }
 
 /** Counts words in the rendered text, ignoring markup noise. */
 export function countWords(markdown: string): number {
   return markdown
-    .replace(/`{1,3}[^`]*`{1,3}/g, ' ')
-    .replace(/[#>*_~[\]()!-]/g, ' ')
+    .replace(/`{1,3}[^`]*`{1,3}/g, " ")
+    .replace(/[#>*_~[\]()!-]/g, " ")
     .split(/\s+/)
     .filter(Boolean).length;
 }
@@ -107,12 +107,12 @@ export function renderMarkdown(
       link({ href, title, tokens }: Tokens.Link) {
         const safe = escapeHtml(safeUrl(href));
         const label = this.parser.parseInline(tokens);
-        const titleAttribute = title ? ` title="${escapeHtml(title)}"` : '';
+        const titleAttribute = title ? ` title="${escapeHtml(title)}"` : "";
         return `<a href="${safe}"${titleAttribute}>${label}</a>`;
       },
       image({ href, title, text }: Tokens.Image) {
         const safe = escapeHtml(safeUrl(href));
-        const titleAttribute = title ? ` title="${escapeHtml(title)}"` : '';
+        const titleAttribute = title ? ` title="${escapeHtml(title)}"` : "";
         return `<img src="${safe}" alt="${escapeHtml(text)}"${titleAttribute}>`;
       },
       html({ text }: Tokens.HTML | Tokens.Tag) {
@@ -135,24 +135,26 @@ export function renderMarkdownDocument(
 ): MarkdownDocument {
   const html = renderMarkdown(source, options);
   const plain = source
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]*)]\([^)]*\)/g, '$1')
-    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
-    .replace(/[*_`~]/g, '');
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+    .replace(/[*_`~]/g, "");
 
   const firstParagraph =
     source
       .split(/\n{2,}/)
       .map((block) => block.trim())
-      .find((block) => block && !block.startsWith('#') && !block.startsWith('```')) ??
-    '';
+      .find((block) => block && !block.startsWith("#") && !block.startsWith("```")) ?? "";
 
   return {
     html,
     headings: collectHeadings(source),
     readingMinutes: Math.max(1, Math.ceil(countWords(plain) / 200)),
-    excerpt: firstParagraph.replace(/[*_`#>[\]]/g, '').slice(0, 240).trim(),
+    excerpt: firstParagraph
+      .replace(/[*_`#>[\]]/g, "")
+      .slice(0, 240)
+      .trim(),
   };
 }
 
@@ -162,7 +164,7 @@ function collectHeadings(source: string): MarkdownHeading[] {
   const pattern = /^(#{2,6})\s+(.+?)\s*#*\s*$/gm;
   for (const match of source.matchAll(pattern)) {
     const level = match[1].length;
-    const text = match[2].replace(/[*_`]/g, '').trim();
+    const text = match[2].replace(/[*_`]/g, "").trim();
     const base = slugify(text) || `section-${headings.length + 1}`;
     const seen = used.get(base) ?? 0;
     used.set(base, seen + 1);

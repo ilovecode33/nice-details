@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * End-to-end encryption for realtime OKR state. The room key travels only in
@@ -20,20 +20,14 @@ export const EncryptedPayloadSchema = z.object({
 export type EncryptedPayload = z.infer<typeof EncryptedPayloadSchema>;
 
 export function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = '';
+  let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary)
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 export function base64UrlToBytes(value: string): Uint8Array {
-  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = base64.padEnd(
-    base64.length + ((4 - (base64.length % 4)) % 4),
-    '=',
-  );
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
   const binary = atob(padded);
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
@@ -56,26 +50,23 @@ function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
 }
 
 export async function importRoomKey(key: string): Promise<CryptoKey> {
-  if (typeof crypto === 'undefined' || !crypto.subtle) {
-    throw new Error('Web Crypto is not available in this browser');
+  if (typeof crypto === "undefined" || !crypto.subtle) {
+    throw new Error("Web Crypto is not available in this browser");
   }
-  if (!isRoomKey(key)) throw new Error('Invalid room key');
+  if (!isRoomKey(key)) throw new Error("Invalid room key");
   return crypto.subtle.importKey(
-    'raw',
+    "raw",
     toArrayBuffer(base64UrlToBytes(key)),
-    { name: 'AES-GCM' },
+    { name: "AES-GCM" },
     false,
-    ['encrypt', 'decrypt'],
+    ["encrypt", "decrypt"],
   );
 }
 
-export async function encryptState(
-  key: CryptoKey,
-  state: unknown,
-): Promise<EncryptedPayload> {
+export async function encryptState(key: CryptoKey, state: unknown): Promise<EncryptedPayload> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv: toArrayBuffer(iv) },
+    { name: "AES-GCM", iv: toArrayBuffer(iv) },
     key,
     toArrayBuffer(new TextEncoder().encode(JSON.stringify(state))),
   );
@@ -85,13 +76,10 @@ export async function encryptState(
   };
 }
 
-export async function decryptState(
-  key: CryptoKey,
-  payload: EncryptedPayload,
-): Promise<unknown> {
+export async function decryptState(key: CryptoKey, payload: EncryptedPayload): Promise<unknown> {
   const data = await crypto.subtle.decrypt(
     {
-      name: 'AES-GCM',
+      name: "AES-GCM",
       iv: toArrayBuffer(base64UrlToBytes(payload.iv)),
     },
     key,

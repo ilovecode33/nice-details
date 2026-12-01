@@ -1,5 +1,5 @@
 /** Lifecycle of a pointer press, shared by gesture consumers and deform feedback. */
-export type GesturePhase = 'idle' | 'pressing' | 'armed' | 'dragging';
+export type GesturePhase = "idle" | "pressing" | "armed" | "dragging";
 
 export interface GesturePoint {
   x: number;

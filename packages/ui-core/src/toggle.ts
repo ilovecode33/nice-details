@@ -1,4 +1,4 @@
-import type { ToggleState, ToggleEvent, Semantics, PortableComponent } from '@ilovecode33/ui-types';
+import type { ToggleState, ToggleEvent, Semantics, PortableComponent } from "@ilovecode33/ui-types";
 
 /**
  * Toggle or explicitly set `checked`. When `disabled` is true every event
@@ -7,9 +7,9 @@ import type { ToggleState, ToggleEvent, Semantics, PortableComponent } from '@il
 export function toggleReducer(state: ToggleState, event: ToggleEvent): ToggleState {
   if (state.disabled) return state;
   switch (event.type) {
-    case 'toggle':
+    case "toggle":
       return { ...state, checked: !state.checked };
-    case 'set':
+    case "set":
       return { ...state, checked: event.checked };
   }
 }
@@ -20,7 +20,7 @@ export function toggleReducer(state: ToggleState, event: ToggleEvent): ToggleSta
  */
 export function toggleSemantics(state: ToggleState, label?: string): Semantics {
   return {
-    role: 'switch',
+    role: "switch",
     label,
     checked: state.checked,
     disabled: state.disabled,
@@ -29,8 +29,8 @@ export function toggleSemantics(state: ToggleState, label?: string): Semantics {
 
 /** Portable definition of `Switch`: initial state, reducer, and role mapping. */
 export const toggleContract: PortableComponent<ToggleState, ToggleEvent> = {
-  name: 'Switch',
-  swiftUI: 'Toggle',
+  name: "Switch",
+  swiftUI: "Toggle",
   initial: () => ({ checked: false }),
   reduce: toggleReducer,
   semantics: (state) => toggleSemantics(state),

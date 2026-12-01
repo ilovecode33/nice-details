@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState } from "react";
 import {
   Badge,
   Button,
@@ -8,7 +8,7 @@ import {
   Stepper,
   TextArea,
   TextInput,
-} from '@ilovecode33/ui';
+} from "@ilovecode33/ui";
 import {
   addMonths,
   clamp,
@@ -21,10 +21,10 @@ import {
   todayIso,
   type KeyResult,
   type Objective,
-} from '@ilovecode33/okr-shared';
-import { Calendar, ChevronDown, Plus, Trash2 } from 'lucide-react';
-import { useOkrI18n } from '../i18n';
-import styles from './ObjectiveEditor.module.css';
+} from "@ilovecode33/okr-shared";
+import { Calendar, ChevronDown, Plus, Trash2 } from "lucide-react";
+import { useOkrI18n } from "../i18n";
+import styles from "./ObjectiveEditor.module.css";
 
 const LENGTH_VALUES = [1, 2, 3, 6, 12] as const;
 const DEFAULT_STEP = 5;
@@ -53,11 +53,11 @@ interface Draft {
 function blankKr(): DraftKR {
   return {
     id: newId(),
-    title: '',
-    description: '',
-    start: '0',
-    target: '100',
-    current: '0',
+    title: "",
+    description: "",
+    start: "0",
+    target: "100",
+    current: "0",
     weight: 5,
     step: DEFAULT_STEP,
   };
@@ -68,8 +68,8 @@ function toDraft(objective: Objective | null): Draft {
     const startDate = todayIso();
     return {
       id: newId(),
-      title: '',
-      note: '',
+      title: "",
+      note: "",
       startDate,
       endDate: addMonths(startDate, 2),
       createdAt: new Date().toISOString(),
@@ -87,7 +87,7 @@ function toDraft(objective: Objective | null): Draft {
       ? objective.keyResults.map((kr) => ({
           id: kr.id,
           title: kr.title,
-          description: kr.description ?? '',
+          description: kr.description ?? "",
           start: String(kr.start),
           target: String(kr.target),
           current: String(kr.current),
@@ -100,7 +100,7 @@ function toDraft(objective: Objective | null): Draft {
 
 function numeric(value: string, fallback: number): number {
   const parsed = Number(value);
-  return value.trim() !== '' && Number.isFinite(parsed) ? parsed : fallback;
+  return value.trim() !== "" && Number.isFinite(parsed) ? parsed : fallback;
 }
 
 /** Returns the quick-length option matching the current dates, if any. */
@@ -154,24 +154,19 @@ export function ObjectiveEditor({
     }
     return new Set();
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const lengthOptions: Array<{ value: string; label: string }> = [
-    { value: 'custom', label: t('editor.length.custom') },
+    { value: "custom", label: t("editor.length.custom") },
     ...LENGTH_VALUES.map((months) => ({
       value: String(months),
-      label: t(
-        months === 1 ? 'editor.length.month' : 'editor.length.months',
-        { count: months },
-      ),
+      label: t(months === 1 ? "editor.length.month" : "editor.length.months", { count: months }),
     })),
   ];
 
-  const quarterLabelText = formatQuarterSpan(
-    quarterSpan(draft.startDate, draft.endDate),
-  );
+  const quarterLabelText = formatQuarterSpan(quarterSpan(draft.startDate, draft.endDate));
   const quickLength = matchedLength(draft.startDate, draft.endDate);
-  const quickLengthValue = quickLength ? String(quickLength) : 'custom';
+  const quickLengthValue = quickLength ? String(quickLength) : "custom";
 
   function patchKr(id: string, patch: Partial<DraftKR>) {
     setDraft((prev) => ({
@@ -211,19 +206,19 @@ export function ObjectiveEditor({
   function save() {
     const title = draft.title.trim();
     if (!title) {
-      setError(t('editor.error.title'));
+      setError(t("editor.error.title"));
       return;
     }
     if (!draft.startDate || !draft.endDate) {
-      setError(t('editor.error.dates'));
+      setError(t("editor.error.dates"));
       return;
     }
     if (draft.endDate < draft.startDate) {
-      setError(t('editor.error.order'));
+      setError(t("editor.error.order"));
       return;
     }
     const keyResults: KeyResult[] = draft.keyResults
-      .filter((kr) => kr.title.trim() !== '')
+      .filter((kr) => kr.title.trim() !== "")
       .map((kr) => {
         const description = kr.description.trim();
         return {
@@ -254,22 +249,20 @@ export function ObjectiveEditor({
     <Sheet
       open
       onClose={onClose}
-      title={
-        objective ? t('editor.title.edit') : t('editor.title.new')
-      }
-      closeLabel={t('common.close')}
+      title={objective ? t("editor.title.edit") : t("editor.title.new")}
+      closeLabel={t("common.close")}
     >
       <div className={styles.fields}>
         <label className={styles.field}>
-          <span className={styles.fieldLabel}>{t('editor.title')}</span>
+          <span className={styles.fieldLabel}>{t("editor.title")}</span>
           <TextInput
             className={styles.input}
             value={draft.title}
             onChange={(event) => {
               setDraft((prev) => ({ ...prev, title: event.target.value }));
-              if (error) setError('');
+              if (error) setError("");
             }}
-            placeholder={t('editor.titlePlaceholder')}
+            placeholder={t("editor.titlePlaceholder")}
           />
         </label>
         {error && (
@@ -278,12 +271,12 @@ export function ObjectiveEditor({
           </p>
         )}
         <label className={styles.field}>
-          <span className={styles.fieldLabel}>{t('editor.note')}</span>
+          <span className={styles.fieldLabel}>{t("editor.note")}</span>
           <TextArea
             className={`${styles.input} ${styles.textarea}`}
             value={draft.note}
             onChange={(event) => setDraft((prev) => ({ ...prev, note: event.target.value }))}
-            placeholder={t('editor.notePlaceholder')}
+            placeholder={t("editor.notePlaceholder")}
             rows={3}
           />
         </label>
@@ -291,7 +284,7 @@ export function ObjectiveEditor({
         <div className={styles.scheduleCard}>
           <div className={styles.datePair}>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>{t('editor.startDate')}</span>
+              <span className={styles.fieldLabel}>{t("editor.startDate")}</span>
               <TextInput
                 className={`${styles.input} ${styles.dateInput}`}
                 type="date"
@@ -306,53 +299,53 @@ export function ObjectiveEditor({
                       endDate: keepLength ? addMonths(startDate, keepLength) : prev.endDate,
                     };
                   });
-                  if (error) setError('');
+                  if (error) setError("");
                 }}
               />
             </label>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>{t('editor.endDate')}</span>
+              <span className={styles.fieldLabel}>{t("editor.endDate")}</span>
               <TextInput
                 className={`${styles.input} ${styles.dateInput}`}
                 type="date"
                 value={draft.endDate}
                 onChange={(event) => {
                   setDraft((prev) => ({ ...prev, endDate: event.target.value }));
-                  if (error) setError('');
+                  if (error) setError("");
                 }}
               />
             </label>
           </div>
           <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('editor.quickLength')}</span>
+            <span className={styles.fieldLabel}>{t("editor.quickLength")}</span>
             <Select
-              aria-label={t('editor.quickLengthAria')}
+              aria-label={t("editor.quickLengthAria")}
               value={quickLengthValue}
               options={lengthOptions}
               onChange={(event) => {
                 const value = event.target.value;
-                if (value === 'custom') return;
+                if (value === "custom") return;
                 const months = Number(value);
                 if (!Number.isFinite(months)) return;
                 setDraft((prev) => ({
                   ...prev,
                   endDate: addMonths(prev.startDate, months),
                 }));
-                if (error) setError('');
+                if (error) setError("");
               }}
             />
           </div>
           {quarterLabelText && (
             <p className={styles.periodHint}>
               <Calendar className={styles.periodIcon} aria-hidden="true" />
-              <span>{t('editor.periodHint', { period: quarterLabelText })}</span>
+              <span>{t("editor.periodHint", { period: quarterLabelText })}</span>
             </p>
           )}
         </div>
 
         <div className={styles.krSection}>
           <div className={styles.sectionHeader}>
-            <p className={styles.section}>{t('editor.keyResults')}</p>
+            <p className={styles.section}>{t("editor.keyResults")}</p>
             <Badge>{draft.keyResults.length}</Badge>
           </div>
           <ul className={styles.krList}>
@@ -364,16 +357,12 @@ export function ObjectiveEditor({
 
               return (
                 <li
-                  className={
-                    isExpanded ? styles.kr : `${styles.kr} ${styles.krCollapsed}`
-                  }
+                  className={isExpanded ? styles.kr : `${styles.kr} ${styles.krCollapsed}`}
                   key={kr.id}
                 >
                   <div
                     className={
-                      isExpanded
-                        ? `${styles.krHeader} ${styles.krHeaderExpanded}`
-                        : styles.krHeader
+                      isExpanded ? `${styles.krHeader} ${styles.krHeaderExpanded}` : styles.krHeader
                     }
                   >
                     <button
@@ -382,9 +371,7 @@ export function ObjectiveEditor({
                       aria-expanded={isExpanded}
                       aria-controls={panelId}
                       aria-label={t(
-                        isExpanded
-                          ? 'editor.collapseKeyResultAria'
-                          : 'editor.expandKeyResultAria',
+                        isExpanded ? "editor.collapseKeyResultAria" : "editor.expandKeyResultAria",
                         { index: index + 1 },
                       )}
                       onClick={() => toggleKr(kr.id)}
@@ -399,7 +386,7 @@ export function ObjectiveEditor({
                       />
                       <span className={styles.krHeadingText}>
                         <span className={styles.krHeaderTitle}>
-                          {t('editor.keyResult', { index: index + 1 })}
+                          {t("editor.keyResult", { index: index + 1 })}
                         </span>
                         {!isExpanded && (
                           <span
@@ -409,7 +396,7 @@ export function ObjectiveEditor({
                                 : `${styles.krSummaryTitle} ${styles.krSummaryUntitled}`
                             }
                           >
-                            {titleText || t('editor.untitledKeyResult')}
+                            {titleText || t("editor.untitledKeyResult")}
                           </span>
                         )}
                       </span>
@@ -420,11 +407,11 @@ export function ObjectiveEditor({
                       className={styles.removeBtn}
                       icon={<Trash2 />}
                       onClick={() => removeKr(kr.id)}
-                      aria-label={t('editor.removeKeyResultAria', {
+                      aria-label={t("editor.removeKeyResultAria", {
                         index: index + 1,
                       })}
                     >
-                      {t('common.remove')}
+                      {t("common.remove")}
                     </Button>
                   </div>
 
@@ -432,29 +419,25 @@ export function ObjectiveEditor({
                     <div id={panelId} className={styles.krGrid}>
                       <div className={`${styles.field} ${styles.krTitleField}`}>
                         <TextInput
-                          aria-label={t('editor.keyResult', { index: index + 1 })}
+                          aria-label={t("editor.keyResult", { index: index + 1 })}
                           className={styles.input}
                           value={kr.title}
                           onChange={(event) => patchKr(kr.id, { title: event.target.value })}
-                          placeholder={t('editor.keyResultPlaceholder')}
+                          placeholder={t("editor.keyResultPlaceholder")}
                         />
                       </div>
                       <label className={`${styles.field} ${styles.krTitleField}`}>
-                        <span className={styles.fieldLabel}>
-                          {t('editor.description')}
-                        </span>
+                        <span className={styles.fieldLabel}>{t("editor.description")}</span>
                         <TextArea
                           className={styles.input}
                           rows={2}
                           value={kr.description}
-                          onChange={(event) =>
-                            patchKr(kr.id, { description: event.target.value })
-                          }
-                          placeholder={t('editor.descriptionPlaceholder')}
+                          onChange={(event) => patchKr(kr.id, { description: event.target.value })}
+                          placeholder={t("editor.descriptionPlaceholder")}
                         />
                       </label>
                       <label className={styles.field}>
-                        <span className={styles.fieldLabel}>{t('editor.start')}</span>
+                        <span className={styles.fieldLabel}>{t("editor.start")}</span>
                         <NumberField
                           className={styles.input}
                           value={kr.start}
@@ -462,7 +445,7 @@ export function ObjectiveEditor({
                         />
                       </label>
                       <label className={styles.field}>
-                        <span className={styles.fieldLabel}>{t('editor.target')}</span>
+                        <span className={styles.fieldLabel}>{t("editor.target")}</span>
                         <NumberField
                           className={styles.input}
                           value={kr.target}
@@ -470,7 +453,7 @@ export function ObjectiveEditor({
                         />
                       </label>
                       <label className={styles.field}>
-                        <span className={styles.fieldLabel}>{t('editor.current')}</span>
+                        <span className={styles.fieldLabel}>{t("editor.current")}</span>
                         <NumberField
                           className={styles.input}
                           value={kr.current}
@@ -478,29 +461,29 @@ export function ObjectiveEditor({
                         />
                       </label>
                       <div className={styles.weightRow}>
-                        <span className={styles.fieldLabel}>{t('editor.weight')}</span>
+                        <span className={styles.fieldLabel}>{t("editor.weight")}</span>
                         <Stepper
                           value={kr.weight}
                           onChange={(weight) => patchKr(kr.id, { weight })}
                           min={1}
                           max={10}
                           step={1}
-                          label={t('editor.weightAria', { index: index + 1 })}
-                          decreaseLabel={t('common.decrease')}
-                          increaseLabel={t('common.increase')}
+                          label={t("editor.weightAria", { index: index + 1 })}
+                          decreaseLabel={t("common.decrease")}
+                          increaseLabel={t("common.increase")}
                         />
                       </div>
                       <div className={styles.stepRow}>
-                        <span className={styles.fieldLabel}>{t('editor.step')}</span>
+                        <span className={styles.fieldLabel}>{t("editor.step")}</span>
                         <Stepper
                           value={kr.step}
                           onChange={(step) => patchKr(kr.id, { step })}
                           min={1}
                           max={100}
                           step={1}
-                          label={t('editor.stepAria', { index: index + 1 })}
-                          decreaseLabel={t('common.decrease')}
-                          increaseLabel={t('common.increase')}
+                          label={t("editor.stepAria", { index: index + 1 })}
+                          decreaseLabel={t("common.decrease")}
+                          increaseLabel={t("common.increase")}
                         />
                       </div>
                     </div>
@@ -510,29 +493,27 @@ export function ObjectiveEditor({
                         <div className={styles.krProgressTrack} data-ui="progress-track">
                           <div style={{ width: `${summary.percent}%` }} />
                         </div>
-                        <span className={styles.krProgressPercent}>
-                          {summary.percent}%
-                        </span>
+                        <span className={styles.krProgressPercent}>{summary.percent}%</span>
                       </div>
                       <dl className={styles.krSummaryMetrics}>
                         <div className={styles.krMetric}>
-                          <dt>{t('editor.start')}</dt>
+                          <dt>{t("editor.start")}</dt>
                           <dd>{summary.startText}</dd>
                         </div>
                         <div className={styles.krMetric}>
-                          <dt>{t('editor.current')}</dt>
+                          <dt>{t("editor.current")}</dt>
                           <dd>{summary.currentText}</dd>
                         </div>
                         <div className={styles.krMetric}>
-                          <dt>{t('editor.target')}</dt>
+                          <dt>{t("editor.target")}</dt>
                           <dd>{summary.targetText}</dd>
                         </div>
                         <div className={styles.krMetric}>
-                          <dt>{t('editor.weight')}</dt>
+                          <dt>{t("editor.weight")}</dt>
                           <dd>{summary.weight}/10</dd>
                         </div>
                         <div className={styles.krMetric}>
-                          <dt>{t('editor.step')}</dt>
+                          <dt>{t("editor.step")}</dt>
                           <dd>{summary.step}</dd>
                         </div>
                       </dl>
@@ -542,22 +523,17 @@ export function ObjectiveEditor({
               );
             })}
           </ul>
-          <Button
-            variant="secondary"
-            icon={<Plus />}
-            block
-            onClick={addKr}
-          >
-            {t('editor.addKeyResult')}
+          <Button variant="secondary" icon={<Plus />} block onClick={addKr}>
+            {t("editor.addKeyResult")}
           </Button>
         </div>
 
         <div className={styles.actions}>
           <Button variant="secondary" onClick={onClose}>
-            {t('common.cancel')}
+            {t("common.cancel")}
           </Button>
           <Button variant="primary" onClick={save}>
-            {t('editor.saveObjective')}
+            {t("editor.saveObjective")}
           </Button>
         </div>
       </div>

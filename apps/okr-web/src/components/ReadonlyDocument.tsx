@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
-import type { EditorController } from '@ilovecode33/editor-core';
-import styles from './ReadonlyDocument.module.css';
+import { useEffect, useRef } from "react";
+import type { EditorController } from "@ilovecode33/editor-core";
+import styles from "./ReadonlyDocument.module.css";
 
 export interface ReadonlyDocumentProps {
   /** Localized HTML text authored in the i18n dictionaries. */
@@ -19,9 +19,9 @@ export function ReadonlyDocument({ text, label }: ReadonlyDocumentProps) {
     let disposed = false;
     let editor: EditorController | undefined;
 
-    void import('@ilovecode33/editor-core').then(({ createEditor }) => {
+    void import("@ilovecode33/editor-core").then(({ createEditor }) => {
       if (disposed) return;
-      element.innerHTML = '';
+      element.innerHTML = "";
       editor = createEditor({ element, readonly: true, initialHTML: text });
     });
 
@@ -31,7 +31,5 @@ export function ReadonlyDocument({ text, label }: ReadonlyDocumentProps) {
     };
   }, [text]);
 
-  return (
-    <div ref={elementRef} className={styles.root} aria-label={label} aria-readonly="true" />
-  );
+  return <div ref={elementRef} className={styles.root} aria-label={label} aria-readonly="true" />;
 }

@@ -3,12 +3,7 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "fixed": [
-    [
-      "@ilovecode33/ui",
-      "@ilovecode33/ui-core",
-      "@ilovecode33/ui-tokens",
-      "@ilovecode33/ui-types"
-    ]
+    ["@ilovecode33/ui", "@ilovecode33/ui-core", "@ilovecode33/ui-tokens", "@ilovecode33/ui-types"]
   ],
   "linked": [],
   "access": "restricted",

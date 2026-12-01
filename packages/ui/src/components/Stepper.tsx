@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import styles from './Stepper.module.css';
+import { useEffect, useRef, useState } from "react";
+import styles from "./Stepper.module.css";
 
 /**
  * Numeric stepper with decrement/increment buttons and a tappable value that
@@ -15,8 +15,8 @@ export function Stepper({
   max = 99,
   step = 1,
   label,
-  decreaseLabel = 'Decrease',
-  increaseLabel = 'Increase',
+  decreaseLabel = "Decrease",
+  increaseLabel = "Increase",
 }: {
   value: number;
   onChange: (value: number) => void;
@@ -29,7 +29,7 @@ export function Stepper({
 }) {
   const clamp = (n: number) => Math.min(Math.max(n, min), max);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -46,14 +46,14 @@ export function Stepper({
   function commit() {
     const parsed = Number(draft);
     setEditing(false);
-    if (draft.trim() !== '' && Number.isFinite(parsed)) onChange(clamp(parsed));
+    if (draft.trim() !== "" && Number.isFinite(parsed)) onChange(clamp(parsed));
   }
 
   return (
-    <div className={styles['ui-stepper']} role="group" aria-label={label}>
+    <div className={styles["ui-stepper"]} role="group" aria-label={label}>
       <button
         type="button"
-        className={styles['ui-stepper__button']}
+        className={styles["ui-stepper__button"]}
         aria-label={`${decreaseLabel} ${label}`}
         disabled={value <= min}
         onClick={() => onChange(clamp(value - step))}
@@ -64,7 +64,7 @@ export function Stepper({
         <input
           ref={inputRef}
           type="number"
-          className={styles['ui-stepper__input']}
+          className={styles["ui-stepper__input"]}
           value={draft}
           min={min}
           max={max}
@@ -73,10 +73,10 @@ export function Stepper({
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') {
+            if (event.key === "Enter") {
               event.preventDefault();
               event.currentTarget.blur();
-            } else if (event.key === 'Escape') {
+            } else if (event.key === "Escape") {
               event.preventDefault();
               setEditing(false);
             }
@@ -85,7 +85,7 @@ export function Stepper({
       ) : (
         <button
           type="button"
-          className={styles['ui-stepper__value']}
+          className={styles["ui-stepper__value"]}
           aria-label={`${label}: ${value}`}
           onClick={startEditing}
         >
@@ -94,7 +94,7 @@ export function Stepper({
       )}
       <button
         type="button"
-        className={styles['ui-stepper__button']}
+        className={styles["ui-stepper__button"]}
         aria-label={`${increaseLabel} ${label}`}
         disabled={value >= max}
         onClick={() => onChange(clamp(value + step))}

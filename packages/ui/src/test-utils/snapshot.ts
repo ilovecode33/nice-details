@@ -1,6 +1,6 @@
-import { expect } from '@rstest/core';
-import { render } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { expect } from "@rstest/core";
+import { render } from "@testing-library/react";
+import type { ReactElement } from "react";
 
 /**
  * Render one component and assert its structural snapshot: tags, roles, ARIA,
@@ -13,18 +13,18 @@ export function expectComponentSnapshot(element: ReactElement): void {
   // depend on which tests ran before it in the same spec file.
   window.localStorage.clear();
   const root = document.documentElement;
-  root.removeAttribute('data-theme');
-  root.removeAttribute('data-accent');
-  root.removeAttribute('lang');
-  root.style.cssText = '';
+  root.removeAttribute("data-theme");
+  root.removeAttribute("data-accent");
+  root.removeAttribute("lang");
+  root.style.cssText = "";
 
   const { baseElement } = render(element);
   const clone = baseElement.cloneNode(true) as HTMLElement;
-  for (const node of [clone, ...Array.from(clone.querySelectorAll('*'))]) {
+  for (const node of [clone, ...Array.from(clone.querySelectorAll("*"))]) {
     for (const attribute of Array.from(node.attributes)) {
       // React 19 emits `_r_2_`; older versions (or an identifierPrefix) emit
       // `«r2»` / `r2`. Normalize all three spellings.
-      const normalized = attribute.value.replace(/_r_\d+_|«r\d+»|\br\d+\b/g, 'ID');
+      const normalized = attribute.value.replace(/_r_\d+_|«r\d+»|\br\d+\b/g, "ID");
       if (normalized !== attribute.value) node.setAttribute(attribute.name, normalized);
     }
   }

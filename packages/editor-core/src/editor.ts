@@ -1,12 +1,12 @@
-import { createEmptyHistoryState, registerHistory } from '@lexical/history';
-import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
+import { createEmptyHistoryState, registerHistory } from "@lexical/history";
+import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
 import {
   $createHeadingNode,
   $isHeadingNode,
   HeadingNode,
   registerRichText,
-} from '@lexical/rich-text';
-import { $setBlocksType } from '@lexical/selection';
+} from "@lexical/rich-text";
+import { $setBlocksType } from "@lexical/selection";
 import {
   $createParagraphNode,
   $getRoot,
@@ -18,20 +18,18 @@ import {
   type LexicalEditor,
   type LexicalNode,
   type RangeSelection,
-} from 'lexical';
+} from "lexical";
 import type {
   EditorController,
   EditorOptions,
   EditorSnapshot,
   EditorState as PublicEditorState,
   HeadingLevel,
-} from './types';
+} from "./types";
 
 /** Convert an `h1`/`h2`/`h3` tag to its numeric level; null for other tags. */
 const headingLevelFromTag = (tag: string): HeadingLevel | null =>
-  tag === 'h1' || tag === 'h2' || tag === 'h3'
-    ? (Number(tag[1]) as HeadingLevel)
-    : null;
+  tag === "h1" || tag === "h2" || tag === "h3" ? (Number(tag[1]) as HeadingLevel) : null;
 
 /**
  * Resolve the enclosing heading level for a range selection by walking from the
@@ -41,9 +39,7 @@ const headingLevelFromTag = (tag: string): HeadingLevel | null =>
 function readHeading(selection: RangeSelection): HeadingLevel | null {
   const anchor = selection.anchor.getNode();
   let node: LexicalNode | null =
-    $isParagraphNode(anchor) || $isHeadingNode(anchor)
-      ? anchor
-      : anchor.getParent();
+    $isParagraphNode(anchor) || $isHeadingNode(anchor) ? anchor : anchor.getParent();
 
   while (node) {
     if ($isHeadingNode(node)) return headingLevelFromTag(node.getTag());
@@ -62,25 +58,19 @@ function readHeading(selection: RangeSelection): HeadingLevel | null {
  * listeners and detaches the root element.
  */
 export function createEditor(options: EditorOptions): EditorController {
-  const {
-    element,
-    readonly = false,
-    initialHTML = '',
-    onChange,
-    onStateChange,
-  } = options;
+  const { element, readonly = false, initialHTML = "", onChange, onStateChange } = options;
 
   const editor: LexicalEditor = createLexicalEditor({
-    namespace: 'ilovecode33-editor',
+    namespace: "ilovecode33-editor",
     nodes: [HeadingNode],
     onError: (error) => {
       throw error;
     },
   });
 
-  element.setAttribute('role', 'textbox');
-  element.setAttribute('aria-multiline', 'true');
-  if (readonly) element.setAttribute('aria-readonly', 'true');
+  element.setAttribute("role", "textbox");
+  element.setAttribute("aria-multiline", "true");
+  if (readonly) element.setAttribute("aria-readonly", "true");
 
   editor.setRootElement(element);
   editor.setEditable(!readonly);
@@ -118,8 +108,8 @@ export function createEditor(options: EditorOptions): EditorController {
         return { bold: false, italic: false, heading: null };
       }
       return {
-        bold: selection.hasFormat('bold'),
-        italic: selection.hasFormat('italic'),
+        bold: selection.hasFormat("bold"),
+        italic: selection.hasFormat("italic"),
         heading: readHeading(selection),
       };
     });
@@ -144,7 +134,7 @@ export function createEditor(options: EditorOptions): EditorController {
    * for the initial seed; works even in readonly mode.
    */
   function setHTML(html: string): void {
-    const dom = new DOMParser().parseFromString(html, 'text/html');
+    const dom = new DOMParser().parseFromString(html, "text/html");
     // Discrete commit: getHTML()/getText() must see the new state immediately,
     // including during creation when initialHTML is passed in.
     editor.update(
@@ -161,8 +151,8 @@ export function createEditor(options: EditorOptions): EditorController {
   if (initialHTML) setHTML(initialHTML);
 
   return {
-    bold: () => updateSelection((selection) => selection.formatText('bold')),
-    italic: () => updateSelection((selection) => selection.formatText('italic')),
+    bold: () => updateSelection((selection) => selection.formatText("bold")),
+    italic: () => updateSelection((selection) => selection.formatText("italic")),
     setHeading: (level: HeadingLevel) =>
       updateSelection((selection) => {
         if (readHeading(selection) === level) {

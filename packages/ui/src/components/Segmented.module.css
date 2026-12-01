@@ -19,7 +19,9 @@
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ui-segmented__thumb-shift { background: var(--seg-thumb-solid); }
+  .ui-segmented__thumb-shift {
+    background: var(--seg-thumb-solid);
+  }
 }
 
 /* Single, persistent layer for the damped drag offset. It is positioned so the
@@ -51,7 +53,9 @@
   box-shadow:
     0 0 calc(var(--space-1)) var(--glass-highlight),
     0 0 calc(var(--space-4)) var(--seg-thumb-halo);
-  transition: opacity var(--glow-dur) var(--glow-ease), box-shadow var(--glow-dur) var(--glow-ease);
+  transition:
+    opacity var(--glow-dur) var(--glow-ease),
+    box-shadow var(--glow-dur) var(--glow-ease);
 }
 
 /* Hovering the selected pill lifts it to the same two-layer accent glow as a
@@ -59,18 +63,19 @@
 .ui-segmented__sheen.is-hovered:not(.is-held) {
   opacity: 0.9;
   /* Declared locally so the accent halo resolves on the sheen element. */
-  --halo-shadow:
-    0 0 var(--space-2) var(--btn-glow),
-    0 0 var(--space-5) var(--btn-glow-soft);
+  --halo-shadow: 0 0 var(--space-2) var(--btn-glow), 0 0 var(--space-5) var(--btn-glow-soft);
   box-shadow: var(--halo-shadow);
 }
 
-.ui-segmented__sheen.is-held { box-shadow:
-  0 0 calc(var(--space-2)) var(--glass-highlight),
-  0 0 calc(var(--space-6)) var(--seg-thumb-halo);
+.ui-segmented__sheen.is-held {
+  box-shadow:
+    0 0 calc(var(--space-2)) var(--glass-highlight),
+    0 0 calc(var(--space-6)) var(--seg-thumb-halo);
 }
 
-.ui-segmented__sheen.is-held { opacity: 1; }
+.ui-segmented__sheen.is-held {
+  opacity: 1;
+}
 
 /* The spotlight follows the finger while held and marks a clicked target —
    it only fades after the interaction ends, never after a single frame. */
@@ -88,11 +93,15 @@
   transition: opacity var(--glow-dur) var(--glow-ease);
 }
 
-.ui-segmented__spot.is-held { opacity: 0.85; }
+.ui-segmented__spot.is-held {
+  opacity: 0.85;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ui-segmented__sheen,
-  .ui-segmented__spot { display: none; }
+  .ui-segmented__spot {
+    display: none;
+  }
 }
 
 .ui-segmented__item {

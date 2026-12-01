@@ -1,4 +1,8 @@
-.ui-progressbar { display: flex; align-items: center; gap: var(--space-3); }
+.ui-progressbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
 
 /* Glass tube: the accent-glass fill inside a hairline-highlighted track, so the
    bar reads as one glass capsule instead of two opaque rectangles. The fill uses
@@ -35,4 +39,10 @@
   }
 }
 
-.ui-progressbar__value { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; font-size: var(--text-sm); color: var(--text-dim); }
+.ui-progressbar__value {
+  min-width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}

@@ -37,4 +37,4 @@ all three locales together so users never see a stale translation.
 
 - Run the `okr-web` tests; update document assertions when the wording changes.
 - Verify the rendered page in the browser (headings present, no console errors) and re-run
-  `bun run format:md` / `bun run check:md` when documentation changed.
+  `bun run format` / `bun run check:md` when documentation changed.

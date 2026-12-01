@@ -4,8 +4,8 @@ export interface FloatingState {
 }
 
 export type FloatingEvent =
-  | { type: 'collapse' }
-  | { type: 'expand' }
-  | { type: 'toggleCollapse' }
-  | { type: 'hide' }
-  | { type: 'show' };
+  | { type: "collapse" }
+  | { type: "expand" }
+  | { type: "toggleCollapse" }
+  | { type: "hide" }
+  | { type: "show" };

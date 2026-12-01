@@ -1,10 +1,10 @@
-import styles from './Switch.module.css';
-import { toggleReducer, toggleSemantics } from '@ilovecode33/ui-core';
+import styles from "./Switch.module.css";
+import { toggleReducer, toggleSemantics } from "@ilovecode33/ui-core";
 
-import { useState } from 'react';
-import type { GestureSnapshot } from '@ilovecode33/ui-types';
-import { Deformable } from './Deformable';
-import { SWITCH_LONG_PRESS_MS } from '../press';
+import { useState } from "react";
+import type { GestureSnapshot } from "@ilovecode33/ui-types";
+import { Deformable } from "./Deformable";
+import { SWITCH_LONG_PRESS_MS } from "../press";
 
 // The knob's full left-to-right travel inside the track.
 const KNOB_TRAVEL = 20;
@@ -37,16 +37,13 @@ export function Switch({
   const [dragRaw, setDragRaw] = useState<number | null>(null);
 
   const handleGesture = (snapshot: GestureSnapshot) => {
-    if (snapshot.phase === 'dragging') {
+    if (snapshot.phase === "dragging") {
       setDragRaw(snapshot.delta.x);
       return;
     }
-    if (snapshot.phase !== 'idle') return;
-    if (snapshot.previous === 'dragging' && snapshot.committed) {
-      const clamped = Math.min(
-        Math.max(snapshot.delta.x, -base),
-        KNOB_TRAVEL - base,
-      );
+    if (snapshot.phase !== "idle") return;
+    if (snapshot.previous === "dragging" && snapshot.committed) {
+      const clamped = Math.min(Math.max(snapshot.delta.x, -base), KNOB_TRAVEL - base);
       const next = base + clamped > KNOB_TRAVEL / 2;
       if (next !== checked) onChange(next);
     }
@@ -77,14 +74,16 @@ export function Switch({
         role={semantics.role}
         aria-checked={semantics.checked}
         aria-label={semantics.label}
-        className={[styles['ui-switch'], styles[previewOn ? 'is-on' : ''] || ''].filter(Boolean).join(' ')}
-        onClick={() => onChange(toggleReducer({ checked }, { type: 'toggle' }).checked)}
+        className={[styles["ui-switch"], styles[previewOn ? "is-on" : ""] || ""]
+          .filter(Boolean)
+          .join(" ")}
+        onClick={() => onChange(toggleReducer({ checked }, { type: "toggle" }).checked)}
       >
         <span
-          className={styles['ui-switch__knob']}
+          className={styles["ui-switch__knob"]}
           style={{
             transform: `translateX(${knobTranslate}px) scaleX(${1 + stretch})`,
-            transition: dragging ? 'none' : undefined,
+            transition: dragging ? "none" : undefined,
           }}
         />
       </button>

@@ -1,6 +1,6 @@
-import type { CSSProperties } from 'react';
-import type { FrameGeometry } from './geometry';
-import type { WallFrame, WallStyle } from './tiles';
+import type { CSSProperties } from "react";
+import type { FrameGeometry } from "./geometry";
+import type { WallFrame, WallStyle } from "./tiles";
 
 /**
  * Map a solved frame, its generated style and lighting result to the CSS
@@ -15,19 +15,19 @@ export function frameVars(
   highlight: number,
 ): CSSProperties {
   return {
-    '--x': `${frame.x}%`,
-    '--y': `${geo.yPct}%`,
-    '--w': `${geo.widthPct}%`,
-    '--ratio': String(geo.ratio),
-    '--z': `${frame.z}px`,
-    '--tilt': `${frame.tilt ?? 0}deg`,
-    '--wood': style.wood,
-    '--mat-a': style.matTop,
-    '--mat-b': style.matBottom,
-    '--rail': `calc(clamp(10px, 1.5vw, 26px) * ${style.railScale.toFixed(2)})`,
-    '--sheen': style.sheen.toFixed(2),
-    '--grain-jitter': `${style.grainJitter}deg`,
+    "--x": `${frame.x}%`,
+    "--y": `${geo.yPct}%`,
+    "--w": `${geo.widthPct}%`,
+    "--ratio": String(geo.ratio),
+    "--z": `${frame.z}px`,
+    "--tilt": `${frame.tilt ?? 0}deg`,
+    "--wood": style.wood,
+    "--mat-a": style.matTop,
+    "--mat-b": style.matBottom,
+    "--rail": `calc(clamp(10px, 1.5vw, 26px) * ${style.railScale.toFixed(2)})`,
+    "--sheen": style.sheen.toFixed(2),
+    "--grain-jitter": `${style.grainJitter}deg`,
     boxShadow: shadow,
-    '--light': String(highlight),
+    "--light": String(highlight),
   } as CSSProperties;
 }

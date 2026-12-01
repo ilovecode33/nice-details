@@ -1,12 +1,12 @@
-import { ACCENT_STORAGE_KEY, THEME_STORAGE_KEY } from '@ilovecode33/ui';
-import type { OkrStorage } from './storage';
-import { createZip, type ZipEntry } from './zip';
+import { ACCENT_STORAGE_KEY, THEME_STORAGE_KEY } from "@ilovecode33/ui";
+import type { OkrStorage } from "./storage";
+import { createZip, type ZipEntry } from "./zip";
 
 /** Bumped when the archive layout changes, so a future import can migrate. */
 export const BACKUP_FORMAT_VERSION = 1;
 
 /** localStorage keys that are not part of the IndexedDB document. */
-export const LOCALE_STORAGE_KEY = 'okr-web.locale';
+export const LOCALE_STORAGE_KEY = "okr-web.locale";
 
 export interface BackupOptions {
   /** Version baked into the running app, recorded for diagnostics. */
@@ -24,17 +24,17 @@ export interface Backup {
 
 /** `okr-backup-20261130-0947.zip` in UTC, so exports sort chronologically. */
 export function backupFileName(now: Date): string {
-  const pad = (value: number) => String(value).padStart(2, '0');
+  const pad = (value: number) => String(value).padStart(2, "0");
   return [
-    'okr-backup-',
+    "okr-backup-",
     now.getUTCFullYear(),
     pad(now.getUTCMonth() + 1),
     pad(now.getUTCDate()),
-    '-',
+    "-",
     pad(now.getUTCHours()),
     pad(now.getUTCMinutes()),
-    '.zip',
-  ].join('');
+    ".zip",
+  ].join("");
 }
 
 function defaultRead(key: string): string | null {
@@ -73,11 +73,11 @@ export async function createBackup(
 
   const files: ZipEntry[] = [
     {
-      name: 'okr.json',
+      name: "okr.json",
       content: JSON.stringify(state, null, 2),
     },
     {
-      name: 'preferences.json',
+      name: "preferences.json",
       content: JSON.stringify(
         {
           view,
@@ -90,23 +90,23 @@ export async function createBackup(
       ),
     },
     {
-      name: 'sync.json',
+      name: "sync.json",
       content: JSON.stringify({ room: syncRoom, deviceName }, null, 2),
     },
     {
-      name: 'onboarding.json',
+      name: "onboarding.json",
       content: JSON.stringify(onboarding, null, 2),
     },
     {
-      name: 'manifest.json',
+      name: "manifest.json",
       content: JSON.stringify(
         {
-          app: 'My OKRs',
+          app: "My OKRs",
           formatVersion: BACKUP_FORMAT_VERSION,
           exportedAt: now.toISOString(),
           appVersion,
-          files: ['okr.json', 'preferences.json', 'sync.json', 'onboarding.json'],
-          includesSecrets: ['sync.json room key'],
+          files: ["okr.json", "preferences.json", "sync.json", "onboarding.json"],
+          includesSecrets: ["sync.json room key"],
         },
         null,
         2,

@@ -7,11 +7,11 @@
  * below its recorded floor fails the run. Raise a floor deliberately with
  * `bun run coverage:update` after improving coverage.
  */
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-type Metric = 'statements' | 'branches' | 'functions' | 'lines';
+type Metric = "statements" | "branches" | "functions" | "lines";
 type Counts = Record<Metric, [covered: number, total: number]>;
 type Thresholds = Record<Metric, number>;
 
@@ -29,10 +29,10 @@ interface Baseline {
   workspaces: Record<string, Thresholds>;
 }
 
-const METRICS: Metric[] = ['statements', 'branches', 'functions', 'lines'];
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const BASELINE_PATH = join(ROOT, 'coverage-baseline.json');
-const COVERAGE_FILE = 'coverage/coverage-final.json';
+const METRICS: Metric[] = ["statements", "branches", "functions", "lines"];
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const BASELINE_PATH = join(ROOT, "coverage-baseline.json");
+const COVERAGE_FILE = "coverage/coverage-final.json";
 
 function emptyCounts(): Counts {
   return {
@@ -50,18 +50,18 @@ function add(counts: Counts, metric: Metric, values: number[]): void {
 
 /** Adds one Istanbul file record; lines are counted as covered when any statement on them ran. */
 function addFile(counts: Counts, file: IstanbulFile): void {
-  add(counts, 'statements', Object.values(file.s ?? {}));
-  add(counts, 'functions', Object.values(file.f ?? {}));
-  add(counts, 'branches', Object.values(file.b ?? {}).flat());
+  add(counts, "statements", Object.values(file.s ?? {}));
+  add(counts, "functions", Object.values(file.f ?? {}));
+  add(counts, "branches", Object.values(file.b ?? {}).flat());
 
   const lines = new Map<number, number>();
   for (const [id, count] of Object.entries(file.s ?? {})) {
     const line = file.statementMap?.[id]?.start.line;
-    if (typeof line === 'number') {
+    if (typeof line === "number") {
       lines.set(line, Math.max(lines.get(line) ?? 0, count));
     }
   }
-  add(counts, 'lines', [...lines.values()]);
+  add(counts, "lines", [...lines.values()]);
 }
 
 function percent(counts: Counts, metric: Metric): number {
@@ -70,18 +70,20 @@ function percent(counts: Counts, metric: Metric): number {
 }
 
 function floors(counts: Counts): Thresholds {
-  return Object.fromEntries(METRICS.map((metric) => [metric, Math.floor(percent(counts, metric))])) as Thresholds;
+  return Object.fromEntries(
+    METRICS.map((metric) => [metric, Math.floor(percent(counts, metric))]),
+  ) as Thresholds;
 }
 
 function discoverReports(): Map<string, Counts> {
   const reports = new Map<string, Counts>();
-  for (const area of ['apps', 'packages']) {
+  for (const area of ["apps", "packages"]) {
     for (const entry of readdirSync(join(ROOT, area), { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       const workspace = `${area}/${entry.name}`;
       const path = join(ROOT, workspace, COVERAGE_FILE);
       if (!existsSync(path)) continue;
-      const files = JSON.parse(readFileSync(path, 'utf8')) as Record<string, IstanbulFile>;
+      const files = JSON.parse(readFileSync(path, "utf8")) as Record<string, IstanbulFile>;
       const counts = emptyCounts();
       for (const file of Object.values(files)) addFile(counts, file);
       reports.set(workspace, counts);
@@ -106,57 +108,65 @@ function printRow(label: string, actual: Counts, floor?: Thresholds): void {
     const value = percent(actual, metric).toFixed(2);
     return floor ? `${value}% / ${floor[metric]}%` : `${value}%`;
   });
-  console.log(`${label.padEnd(34)} ${cells.map((cell) => cell.padStart(12)).join(' ')}`);
+  console.log(`${label.padEnd(34)} ${cells.map((cell) => cell.padStart(12)).join(" ")}`);
 }
 
 const reports = discoverReports();
-const updating = process.argv.includes('--update');
+const updating = process.argv.includes("--update");
 
 if (reports.size === 0) {
-  console.error('No coverage reports found. Run `bun run test:coverage` first.');
+  console.error("No coverage reports found. Run `bun run test:coverage` first.");
   process.exitCode = 1;
 } else {
   const totals = systemCounts(reports);
   console.log(
-    `Coverage ${updating ? 'baseline update' : 'baseline check'} — actual% / floor% (${reports.size} workspaces)`,
+    `Coverage ${updating ? "baseline update" : "baseline check"} — actual% / floor% (${reports.size} workspaces)`,
   );
-  console.log(`${''.padEnd(34)} ${METRICS.map((metric) => metric.padStart(12)).join(' ')}`);
+  console.log(`${"".padEnd(34)} ${METRICS.map((metric) => metric.padStart(12)).join(" ")}`);
 
   if (updating) {
     const workspaces = Object.fromEntries(
-      [...reports.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, counts]) => [name, floors(counts)]),
+      [...reports.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([name, counts]) => [name, floors(counts)]),
     );
     const baseline: Baseline = {
       version: 1,
-      note: 'Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.',
+      note: "Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.",
       global: floors(totals),
       workspaces,
     };
     writeFileSync(BASELINE_PATH, `${JSON.stringify(baseline, null, 2)}\n`);
     for (const [name, counts] of reports) printRow(name, counts);
-    printRow('SYSTEM', totals);
+    printRow("SYSTEM", totals);
     console.log(`\nWrote ${BASELINE_PATH}`);
   } else {
-    const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as Baseline;
+    const baseline = JSON.parse(readFileSync(BASELINE_PATH, "utf8")) as Baseline;
     const failures: string[] = [];
     for (const [name, counts] of [...reports].sort(([a], [b]) => a.localeCompare(b))) {
       const floor = baseline.workspaces[name];
       if (!floor) {
-        failures.push(`${name}: coverage report has no baseline entry; run \`bun run coverage:update\``);
+        failures.push(
+          `${name}: coverage report has no baseline entry; run \`bun run coverage:update\``,
+        );
         printRow(name, counts);
         continue;
       }
       printRow(name, counts, floor);
       for (const metric of METRICS) {
         if (percent(counts, metric) + 0.005 < floor[metric]) {
-          failures.push(`${name} ${metric}: ${percent(counts, metric).toFixed(2)}% < ${floor[metric]}%`);
+          failures.push(
+            `${name} ${metric}: ${percent(counts, metric).toFixed(2)}% < ${floor[metric]}%`,
+          );
         }
       }
     }
-    printRow('SYSTEM', totals, baseline.global);
+    printRow("SYSTEM", totals, baseline.global);
     for (const metric of METRICS) {
       if (percent(totals, metric) + 0.005 < baseline.global[metric]) {
-        failures.push(`system ${metric}: ${percent(totals, metric).toFixed(2)}% < ${baseline.global[metric]}%`);
+        failures.push(
+          `system ${metric}: ${percent(totals, metric).toFixed(2)}% < ${baseline.global[metric]}%`,
+        );
       }
     }
     for (const name of Object.keys(baseline.workspaces)) {
@@ -164,10 +174,10 @@ if (reports.size === 0) {
     }
 
     if (failures.length > 0) {
-      console.error(`\nCoverage baseline failed:\n- ${failures.join('\n- ')}`);
+      console.error(`\nCoverage baseline failed:\n- ${failures.join("\n- ")}`);
       process.exitCode = 1;
     } else {
-      console.log('\nCoverage baseline passed.');
+      console.log("\nCoverage baseline passed.");
     }
   }
 }

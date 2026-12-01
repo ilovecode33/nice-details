@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@rstest/core';
+import { describe, expect, test } from "@rstest/core";
 import {
   DeletedItemsSchema,
   KeyResultSchema,
@@ -9,13 +9,13 @@ import {
   StoredOKRStateSchema,
   StoredObjectiveSchema,
   UserProfileSchema,
-} from './types';
-import type { KeyResult, Objective } from './types';
+} from "./types";
+import type { KeyResult, Objective } from "./types";
 
 function keyResult(overrides: Partial<KeyResult> = {}): KeyResult {
   return {
-    id: 'kr',
-    title: 'Key result',
+    id: "kr",
+    title: "Key result",
     start: 0,
     target: 100,
     current: 50,
@@ -26,88 +26,84 @@ function keyResult(overrides: Partial<KeyResult> = {}): KeyResult {
 
 function objective(overrides: Partial<Objective> = {}): Objective {
   return {
-    id: 'objective',
-    title: 'Objective',
-    note: '',
-    period: '2026 Q4',
-    startDate: '2026-10-01',
-    endDate: '2026-12-31',
+    id: "objective",
+    title: "Objective",
+    note: "",
+    period: "2026 Q4",
+    startDate: "2026-10-01",
+    endDate: "2026-12-31",
     keyResults: [keyResult()],
-    createdAt: '2026-10-01T00:00:00.000Z',
-    updatedAt: '2026-10-01T00:00:00.000Z',
+    createdAt: "2026-10-01T00:00:00.000Z",
+    updatedAt: "2026-10-01T00:00:00.000Z",
     ...overrides,
   };
 }
 
-describe('domain schemas', () => {
-  test('keeps key result values numeric without a unit field', () => {
+describe("domain schemas", () => {
+  test("keeps key result values numeric without a unit field", () => {
     expect(KeyResultSchema.safeParse(keyResult()).success).toBe(true);
-    expect(
-      KeyResultSchema.safeParse({ ...keyResult(), current: 'eight' }).success,
-    ).toBe(false);
+    expect(KeyResultSchema.safeParse({ ...keyResult(), current: "eight" }).success).toBe(false);
   });
 
-  test('validates key results but preserves unknown fields', () => {
+  test("validates key results but preserves unknown fields", () => {
     expect(KeyResultSchema.safeParse(keyResult()).success).toBe(true);
     const { current: _current, ...missing } = keyResult();
     expect(KeyResultSchema.safeParse(missing).success).toBe(false);
-    expect(KeyResultSchema.parse({ ...keyResult(), extra: 'kept' })).toMatchObject({
-      extra: 'kept',
+    expect(KeyResultSchema.parse({ ...keyResult(), extra: "kept" })).toMatchObject({
+      extra: "kept",
     });
-    expect(KeyResultSchema.safeParse(keyResult({ updatedAt: '2026-11-01' })).success).toBe(true);
-    expect(
-      KeyResultSchema.safeParse(keyResult({ current: Number.NaN })).success,
-    ).toBe(false);
+    expect(KeyResultSchema.safeParse(keyResult({ updatedAt: "2026-11-01" })).success).toBe(true);
+    expect(KeyResultSchema.safeParse(keyResult({ current: Number.NaN })).success).toBe(false);
   });
 
-  test('requires objective dates in the current shape', () => {
+  test("requires objective dates in the current shape", () => {
     expect(ObjectiveSchema.safeParse(objective()).success).toBe(true);
     const { startDate: _startDate, ...legacy } = objective();
     expect(ObjectiveSchema.safeParse(legacy).success).toBe(false);
     expect(StoredObjectiveSchema.safeParse(legacy).success).toBe(true);
-    expect(
-      ObjectiveSchema.parse({ ...objective(), extra: 'kept' }),
-    ).toMatchObject({ extra: 'kept' });
+    expect(ObjectiveSchema.parse({ ...objective(), extra: "kept" })).toMatchObject({
+      extra: "kept",
+    });
   });
 
-  test('validates deletion tombstones', () => {
+  test("validates deletion tombstones", () => {
     expect(DeletedItemsSchema.parse({})).toEqual({});
     expect(
       DeletedItemsSchema.parse({
-        objectives: { gone: '2026-11-01T00:00:00.000Z' },
-        keyResults: { 'gone/kr': '2026-11-02T00:00:00.000Z' },
+        objectives: { gone: "2026-11-01T00:00:00.000Z" },
+        keyResults: { "gone/kr": "2026-11-02T00:00:00.000Z" },
       }),
     ).toEqual({
-      objectives: { gone: '2026-11-01T00:00:00.000Z' },
-      keyResults: { 'gone/kr': '2026-11-02T00:00:00.000Z' },
+      objectives: { gone: "2026-11-01T00:00:00.000Z" },
+      keyResults: { "gone/kr": "2026-11-02T00:00:00.000Z" },
     });
     expect(DeletedItemsSchema.safeParse({ objectives: { gone: 1 } }).success).toBe(false);
   });
 
-  test('validates the shared profile and sort options', () => {
+  test("validates the shared profile and sort options", () => {
+    expect(UserProfileSchema.safeParse({ name: "Ada", updatedAt: "2026-11-28" }).success).toBe(
+      true,
+    );
+    expect(UserProfileSchema.safeParse({ name: "Ada" }).success).toBe(false);
     expect(
-      UserProfileSchema.safeParse({ name: 'Ada', updatedAt: '2026-11-28' }).success,
-    ).toBe(true);
-    expect(UserProfileSchema.safeParse({ name: 'Ada' }).success).toBe(false);
-    expect(
-      UserProfileSchema.parse({ name: 'Ada', updatedAt: '2026-11-28', extra: 1 }),
+      UserProfileSchema.parse({ name: "Ada", updatedAt: "2026-11-28", extra: 1 }),
     ).toMatchObject({ extra: 1 });
-    for (const sort of ['updated', 'progress', 'title']) {
+    for (const sort of ["updated", "progress", "title"]) {
       expect(ObjectiveSortSchema.parse(sort)).toBe(sort);
     }
-    expect(ObjectiveSortSchema.safeParse('recent').success).toBe(false);
+    expect(ObjectiveSortSchema.safeParse("recent").success).toBe(false);
   });
 
-  test('pins the storage version and legacy document shape', () => {
-    expect(STORAGE_KEY).toBe('okr-web.state.v1');
+  test("pins the storage version and legacy document shape", () => {
+    expect(STORAGE_KEY).toBe("okr-web.state.v1");
     const state = { version: 2, objectives: [objective()] };
     expect(OKRStateSchema.safeParse(state).success).toBe(true);
     expect(OKRStateSchema.safeParse({ ...state, version: 1 }).success).toBe(false);
     expect(
       OKRStateSchema.safeParse({
         ...state,
-        deleted: { objectives: { gone: '2026-11-01' } },
-        profile: { name: 'Ada', updatedAt: '2026-11-01' },
+        deleted: { objectives: { gone: "2026-11-01" } },
+        profile: { name: "Ada", updatedAt: "2026-11-01" },
       }).success,
     ).toBe(true);
     expect(StoredOKRStateSchema.safeParse(state).success).toBe(true);

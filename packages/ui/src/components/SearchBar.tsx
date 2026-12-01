@@ -1,4 +1,4 @@
-import styles from './SearchBar.module.css';
+import styles from "./SearchBar.module.css";
 
 /**
  * Controlled search input with a leading icon and a clear button that appears
@@ -9,9 +9,9 @@ import styles from './SearchBar.module.css';
 export function SearchBar({
   value,
   onChange,
-  placeholder = 'Search...',
-  label = 'Search',
-  clearLabel = 'Clear search',
+  placeholder = "Search...",
+  label = "Search",
+  clearLabel = "Clear search",
   onClear,
 }: {
   value: string;
@@ -22,13 +22,13 @@ export function SearchBar({
   onClear?: () => void;
 }) {
   return (
-    <div className={styles['ui-searchbar']}>
-      <span className={styles['ui-searchbar__icon']} aria-hidden="true">
+    <div className={styles["ui-searchbar"]}>
+      <span className={styles["ui-searchbar__icon"]} aria-hidden="true">
         ⌕
       </span>
       <input
         type="search"
-        className={styles['ui-searchbar__input']}
+        className={styles["ui-searchbar__input"]}
         value={value}
         placeholder={placeholder}
         aria-label={label}
@@ -37,10 +37,10 @@ export function SearchBar({
       {value && (
         <button
           type="button"
-          className={styles['ui-searchbar__clear']}
+          className={styles["ui-searchbar__clear"]}
           aria-label={clearLabel}
           onClick={() => {
-            onChange('');
+            onChange("");
             onClear?.();
           }}
         >

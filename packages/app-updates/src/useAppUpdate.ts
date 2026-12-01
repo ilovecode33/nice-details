@@ -1,11 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchDeployedBuild } from './deployedBuild';
-import { updateNavigationUrl } from './navigation';
-import {
-  requestServiceWorkerUpdate,
-  watchServiceWorkerUpdates,
-} from './serviceWorker';
-import { isNewerVersion } from './version';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchDeployedBuild } from "./deployedBuild";
+import { updateNavigationUrl } from "./navigation";
+import { requestServiceWorkerUpdate, watchServiceWorkerUpdates } from "./serviceWorker";
+import { isNewerVersion } from "./version";
 
 /** How often an open app re-checks the deployed version. */
 export const DEFAULT_CHECK_INTERVAL_MS = 15 * 60 * 1000;
@@ -40,11 +37,7 @@ export interface AppUpdateOptions {
 export function useAppUpdate(
   currentVersion: string,
   currentBuild?: string,
-  {
-    enabled = true,
-    checkIntervalMs = DEFAULT_CHECK_INTERVAL_MS,
-    fetchImpl,
-  }: AppUpdateOptions = {},
+  { enabled = true, checkIntervalMs = DEFAULT_CHECK_INTERVAL_MS, fetchImpl }: AppUpdateOptions = {},
 ): AppUpdateState {
   const [workerUpdateReady, setWorkerUpdateReady] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -73,22 +66,20 @@ export function useAppUpdate(
 
   useEffect(() => {
     if (!enabled) return;
-    const stopWatching = watchServiceWorkerUpdates(() =>
-      setWorkerUpdateReady(true),
-    );
+    const stopWatching = watchServiceWorkerUpdates(() => setWorkerUpdateReady(true));
 
     const checkWhenVisible = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === "visible") {
         void checkForUpdates();
       }
     };
     checkWhenVisible();
-    document.addEventListener('visibilitychange', checkWhenVisible);
+    document.addEventListener("visibilitychange", checkWhenVisible);
     const interval = window.setInterval(checkWhenVisible, checkIntervalMs);
 
     return () => {
       stopWatching();
-      document.removeEventListener('visibilitychange', checkWhenVisible);
+      document.removeEventListener("visibilitychange", checkWhenVisible);
       window.clearInterval(interval);
     };
   }, [checkForUpdates, checkIntervalMs, enabled]);
@@ -101,20 +92,14 @@ export function useAppUpdate(
     globalThis.location.replace(updateNavigationUrl(globalThis.location.href));
   }, []);
 
-  const hasNewerVersion =
-    latestVersion !== null && isNewerVersion(latestVersion, currentVersion);
-  const sameBuildId =
-    Boolean(currentBuild && latestBuild) && latestBuild === currentBuild;
+  const hasNewerVersion = latestVersion !== null && isNewerVersion(latestVersion, currentVersion);
+  const sameBuildId = Boolean(currentBuild && latestBuild) && latestBuild === currentBuild;
   const sameDeployedBuild = latestVersion === currentVersion && sameBuildId;
   const hasNewerBuild =
-    latestVersion === currentVersion &&
-    Boolean(currentBuild && latestBuild && !sameBuildId);
+    latestVersion === currentVersion && Boolean(currentBuild && latestBuild && !sameBuildId);
 
   return {
-    updateReady:
-      hasNewerVersion ||
-      hasNewerBuild ||
-      (workerUpdateReady && !sameDeployedBuild),
+    updateReady: hasNewerVersion || hasNewerBuild || (workerUpdateReady && !sameDeployedBuild),
     checking,
     latestVersion,
     checkFailed,

@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import styles from './Toast.module.css';
-import { feedbackReducer, feedbackSemantics } from '@ilovecode33/ui-core';
-import type { FeedbackTone } from '@ilovecode33/ui-types';
+import { useCallback, useEffect, useRef, useState } from "react";
+import styles from "./Toast.module.css";
+import { feedbackReducer, feedbackSemantics } from "@ilovecode33/ui-core";
+import type { FeedbackTone } from "@ilovecode33/ui-types";
 
-import { X } from 'lucide-react';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { X } from "lucide-react";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 /** Fallback when `animationend` does not fire (jsdom, interrupted animations). */
 const EXIT_FALLBACK_MS = 300;
 
 /** Enter/leave phases; `leaving` keeps the message in the DOM while it animates out. */
-type Phase = 'shown' | 'leaving' | 'hidden';
+type Phase = "shown" | "leaving" | "hidden";
 
 /**
  * Conditionally rendered transient message with tone styling and optional
@@ -23,14 +23,14 @@ type Phase = 'shown' | 'leaving' | 'hidden';
  * on the toast or an ancestor to lift it clear.
  */
 export function Toast({
-  tone = 'info',
+  tone = "info",
   message,
   visible,
   actionLabel,
   onAction,
   onDismiss,
   onExited,
-  dismissLabel = 'Dismiss',
+  dismissLabel = "Dismiss",
 }: {
   tone?: FeedbackTone;
   message: string;
@@ -42,7 +42,7 @@ export function Toast({
   onExited?: () => void;
   dismissLabel?: string;
 }) {
-  const [phase, setPhase] = useState<Phase>(visible ? 'shown' : 'hidden');
+  const [phase, setPhase] = useState<Phase>(visible ? "shown" : "hidden");
   const reducedMotion = usePrefersReducedMotion();
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -50,22 +50,22 @@ export function Toast({
   onExitedRef.current = onExited;
 
   const completeExit = useCallback(() => {
-    if (phaseRef.current !== 'leaving') return;
-    phaseRef.current = 'hidden';
-    setPhase('hidden');
+    if (phaseRef.current !== "leaving") return;
+    phaseRef.current = "hidden";
+    setPhase("hidden");
     onExitedRef.current?.();
   }, []);
 
   useEffect(() => {
     if (visible) {
-      setPhase('shown');
+      setPhase("shown");
       return;
     }
-    setPhase((prev) => (prev === 'shown' ? 'leaving' : prev));
+    setPhase((prev) => (prev === "shown" ? "leaving" : prev));
   }, [visible]);
 
   useEffect(() => {
-    if (phase !== 'leaving') return;
+    if (phase !== "leaving") return;
     if (reducedMotion) {
       completeExit();
       return;
@@ -74,35 +74,35 @@ export function Toast({
     return () => window.clearTimeout(timer);
   }, [phase, reducedMotion, completeExit]);
 
-  if (phase === 'hidden') return null;
+  if (phase === "hidden") return null;
   const semantics = feedbackSemantics(
     feedbackReducer(
       { tone, message, visible, actionLabel },
-      { type: 'show', tone, message, actionLabel },
+      { type: "show", tone, message, actionLabel },
     ),
   );
   return (
     <div
-      className={[styles['ui-toast'], styles[`is-${tone}`]].filter(Boolean).join(' ')}
+      className={[styles["ui-toast"], styles[`is-${tone}`]].filter(Boolean).join(" ")}
       role={semantics.role}
-      aria-live={tone === 'danger' ? 'assertive' : 'polite'}
+      aria-live={tone === "danger" ? "assertive" : "polite"}
       data-phase={phase}
       onAnimationEnd={(event) => {
         if (event.target !== event.currentTarget) return;
-        if (phase === 'leaving') completeExit();
+        if (phase === "leaving") completeExit();
       }}
     >
-      <span className={styles['ui-toast__dot']} aria-hidden="true" />
-      <span className={styles['ui-toast__message']}>{message}</span>
+      <span className={styles["ui-toast__dot"]} aria-hidden="true" />
+      <span className={styles["ui-toast__message"]}>{message}</span>
       {actionLabel && (
-        <button type="button" className={styles['ui-toast__action']} onClick={onAction}>
+        <button type="button" className={styles["ui-toast__action"]} onClick={onAction}>
           {actionLabel}
         </button>
       )}
       {onDismiss && (
         <button
           type="button"
-          className={styles['ui-toast__dismiss']}
+          className={styles["ui-toast__dismiss"]}
           aria-label={dismissLabel}
           onClick={onDismiss}
         >

@@ -1,8 +1,8 @@
-import type { PhotoItem } from '@ilovecode33/ui-types';
-import styles from './Carousel.module.css';
-import { mediaReducer } from '@ilovecode33/ui-core';
-import { useRef } from 'react';
-import { AspectImage } from './AspectImage';
+import type { PhotoItem } from "@ilovecode33/ui-types";
+import styles from "./Carousel.module.css";
+import { mediaReducer } from "@ilovecode33/ui-core";
+import { useRef } from "react";
+import { AspectImage } from "./AspectImage";
 
 /**
  * Renders a snap-aligned, controlled horizontal carousel of `AspectImage` slides.
@@ -15,8 +15,8 @@ export function Carousel({
   items,
   index,
   onIndexChange,
-  label = 'Carousel',
-  labels = { previous: 'Previous slide', next: 'Next slide' },
+  label = "Carousel",
+  labels = { previous: "Previous slide", next: "Next slide" },
 }: {
   items: PhotoItem[];
   index: number;
@@ -32,27 +32,33 @@ export function Carousel({
    */
   const scrollTo = (nextIndex: number) => {
     const track = trackRef.current;
-    if (track) track.scrollTo({ left: nextIndex * track.clientWidth, behavior: 'smooth' });
+    if (track) track.scrollTo({ left: nextIndex * track.clientWidth, behavior: "smooth" });
   };
   /**
    * Derives the bounded next index via `mediaReducer`, then reports it to the parent
    * and scrolls to it. Both paths always use the same derived index.
    */
-  const go = (type: 'next' | 'previous') => {
+  const go = (type: "next" | "previous") => {
     const nextIndex = mediaReducer(state, { type }).index;
     onIndexChange(nextIndex);
     scrollTo(nextIndex);
   };
 
   return (
-    <section className={'ui-carousel'} aria-roledescription="carousel" aria-label={label}>
+    <section className={"ui-carousel"} aria-roledescription="carousel" aria-label={label}>
       <div
         ref={trackRef}
-        className={styles['ui-carousel__track']}
+        className={styles["ui-carousel__track"]}
         tabIndex={0}
         onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') { event.preventDefault(); go('next'); }
-          if (event.key === 'ArrowLeft') { event.preventDefault(); go('previous'); }
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            go("next");
+          }
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            go("previous");
+          }
         }}
         onScroll={(event) => {
           const width = event.currentTarget.clientWidth;
@@ -60,37 +66,42 @@ export function Carousel({
         }}
       >
         {items.map((item) => (
-          <div className={styles['ui-carousel__slide']} key={item.id}>
+          <div className={styles["ui-carousel__slide"]} key={item.id}>
             <AspectImage src={item.src} alt={item.alt} style={item.style}>
               {item.emoji}
             </AspectImage>
           </div>
         ))}
       </div>
-      <div className={styles['ui-carousel__footer']}>
+      <div className={styles["ui-carousel__footer"]}>
         <button
           type="button"
-          className={styles['ui-carousel__nav']}
+          className={styles["ui-carousel__nav"]}
           aria-label={labels.previous}
           disabled={index === 0}
-          onClick={() => go('previous')}
+          onClick={() => go("previous")}
         >
           ‹
         </button>
-        <div className={styles['ui-carousel__dots']} aria-hidden="true">
+        <div className={styles["ui-carousel__dots"]} aria-hidden="true">
           {items.map((item, i) => (
             <span
               key={item.id}
-              className={[styles['ui-carousel__dot'], styles[i === state.index ? 'is-active' : ''] || ''].filter(Boolean).join(' ')}
+              className={[
+                styles["ui-carousel__dot"],
+                styles[i === state.index ? "is-active" : ""] || "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
             />
           ))}
         </div>
         <button
           type="button"
-          className={styles['ui-carousel__nav']}
+          className={styles["ui-carousel__nav"]}
           aria-label={labels.next}
           disabled={index === items.length - 1}
-          onClick={() => go('next')}
+          onClick={() => go("next")}
         >
           ›
         </button>

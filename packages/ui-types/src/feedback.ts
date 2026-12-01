@@ -1,4 +1,4 @@
-export type FeedbackTone = 'info' | 'success' | 'danger';
+export type FeedbackTone = "info" | "success" | "danger";
 
 export interface FeedbackState {
   tone: FeedbackTone;
@@ -8,8 +8,7 @@ export interface FeedbackState {
 }
 
 export type FeedbackEvent =
-  | { type: 'show'; tone: FeedbackTone; message: string; actionLabel?: string }
-  | { type: 'dismiss' };
+  { type: "show"; tone: FeedbackTone; message: string; actionLabel?: string } | { type: "dismiss" };
 
 /** One toast in a single-slot host. */
 export interface ToastItem {
@@ -22,7 +21,7 @@ export interface ToastItem {
 }
 
 /** `hidden` mounts nothing, `shown` is visible, `leaving` plays the exit animation. */
-export type ToastPhase = 'hidden' | 'shown' | 'leaving';
+export type ToastPhase = "hidden" | "shown" | "leaving";
 
 /** Machine context shared by `toastMachine`; `phase` is the machine state. */
 export interface ToastContext {
@@ -37,7 +36,7 @@ export interface ToastContext {
 }
 
 export type ToastEvent =
-  | { type: 'show'; message: string; tone?: FeedbackTone }
-  | { type: 'timeout' }
-  | { type: 'dismiss' }
-  | { type: 'exited' };
+  | { type: "show"; message: string; tone?: FeedbackTone }
+  | { type: "timeout" }
+  | { type: "dismiss" }
+  | { type: "exited" };

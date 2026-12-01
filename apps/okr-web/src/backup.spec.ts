@@ -1,27 +1,27 @@
-import { describe, expect, test } from '@rstest/core';
-import { createSampleState } from '@ilovecode33/okr-shared';
-import { acceptPrivacy } from './onboarding';
-import { BACKUP_FORMAT_VERSION, backupFileName, createBackup } from './backup';
-import type { OkrStorage } from './storage';
+import { describe, expect, test } from "@rstest/core";
+import { createSampleState } from "@ilovecode33/okr-shared";
+import { acceptPrivacy } from "./onboarding";
+import { BACKUP_FORMAT_VERSION, backupFileName, createBackup } from "./backup";
+import type { OkrStorage } from "./storage";
 
-const NOW = new Date('2026-11-30T09:47:12Z');
+const NOW = new Date("2026-11-30T09:47:12Z");
 
 function fakeStorage(): OkrStorage {
   return {
     load: async () => createSampleState(),
     save: async () => {},
-    loadView: async () => ({ period: 'all', sort: 'progress' }),
+    loadView: async () => ({ period: "all", sort: "progress" }),
     saveView: async () => {},
     loadSyncRoom: async () => ({
-      room: 'room-abcdefghijklmnop',
-      role: 'host',
-      key: 'A'.repeat(43),
+      room: "room-abcdefghijklmnop",
+      role: "host",
+      key: "A".repeat(43),
     }),
     saveSyncRoom: async () => {},
     clearSyncRoom: async () => {},
-    loadDeviceName: async () => 'Mac · Chrome',
+    loadDeviceName: async () => "Mac · Chrome",
     saveDeviceName: async () => {},
-    loadOnboarding: async () => ({ status: 'ok', value: acceptPrivacy() }),
+    loadOnboarding: async () => ({ status: "ok", value: acceptPrivacy() }),
     saveOnboarding: async () => {},
     close: () => {},
     destroy: async () => {},
@@ -49,67 +49,67 @@ async function unzip(blob: Blob): Promise<Map<string, string>> {
   return files;
 }
 
-describe('backupFileName', () => {
-  test('uses the UTC timestamp', () => {
-    expect(backupFileName(NOW)).toBe('okr-backup-20261130-0947.zip');
+describe("backupFileName", () => {
+  test("uses the UTC timestamp", () => {
+    expect(backupFileName(NOW)).toBe("okr-backup-20261130-0947.zip");
   });
 });
 
-describe('createBackup', () => {
-  test('collects every stored document into a zip', async () => {
+describe("createBackup", () => {
+  test("collects every stored document into a zip", async () => {
     const backup = await createBackup(fakeStorage(), {
-      appVersion: '1.2.3',
+      appVersion: "1.2.3",
       now: NOW,
       readStorage: (key) =>
         ({
-          'gallery.theme': 'dark',
-          'gallery.accent': 'warmth',
-          'okr-web.locale': 'zh-TW',
+          "gallery.theme": "dark",
+          "gallery.accent": "warmth",
+          "okr-web.locale": "zh-TW",
         })[key] ?? null,
     });
 
-    expect(backup.fileName).toBe('okr-backup-20261130-0947.zip');
-    expect(backup.blob.type).toBe('application/zip');
+    expect(backup.fileName).toBe("okr-backup-20261130-0947.zip");
+    expect(backup.blob.type).toBe("application/zip");
 
     const files = await unzip(backup.blob);
     expect([...files.keys()].sort()).toEqual([
-      'manifest.json',
-      'okr.json',
-      'onboarding.json',
-      'preferences.json',
-      'sync.json',
+      "manifest.json",
+      "okr.json",
+      "onboarding.json",
+      "preferences.json",
+      "sync.json",
     ]);
 
-    const manifest = JSON.parse(files.get('manifest.json') ?? '{}');
+    const manifest = JSON.parse(files.get("manifest.json") ?? "{}");
     expect(manifest).toMatchObject({
-      app: 'My OKRs',
+      app: "My OKRs",
       formatVersion: BACKUP_FORMAT_VERSION,
       exportedAt: NOW.toISOString(),
-      appVersion: '1.2.3',
+      appVersion: "1.2.3",
     });
 
-    const preferences = JSON.parse(files.get('preferences.json') ?? '{}');
+    const preferences = JSON.parse(files.get("preferences.json") ?? "{}");
     expect(preferences).toEqual({
-      view: { period: 'all', sort: 'progress' },
-      locale: 'zh-TW',
-      theme: 'dark',
-      accent: 'warmth',
+      view: { period: "all", sort: "progress" },
+      locale: "zh-TW",
+      theme: "dark",
+      accent: "warmth",
     });
 
-    const sync = JSON.parse(files.get('sync.json') ?? '{}');
-    expect(sync.deviceName).toBe('Mac · Chrome');
-    expect(sync.room.role).toBe('host');
+    const sync = JSON.parse(files.get("sync.json") ?? "{}");
+    expect(sync.deviceName).toBe("Mac · Chrome");
+    expect(sync.room.role).toBe("host");
 
-    expect(JSON.parse(files.get('okr.json') ?? '{}').objectives).toHaveLength(3);
-    expect(JSON.parse(files.get('onboarding.json') ?? '{}').status).toBe('ok');
+    expect(JSON.parse(files.get("okr.json") ?? "{}").objectives).toHaveLength(3);
+    expect(JSON.parse(files.get("onboarding.json") ?? "{}").status).toBe("ok");
   });
 
-  test('survives blocked localStorage', async () => {
+  test("survives blocked localStorage", async () => {
     const backup = await createBackup(fakeStorage(), {
-      appVersion: '1.2.3',
+      appVersion: "1.2.3",
       now: NOW,
       readStorage: () => {
-        throw new Error('blocked');
+        throw new Error("blocked");
       },
     });
     // The reader is guarded by the caller; the archive still builds.

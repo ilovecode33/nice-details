@@ -47,8 +47,8 @@ bunx turbo run typecheck build                          # typecheck + topologica
 bunx turbo run test                                     # all packages that define a test task
 bun run test:coverage                                   # tests with coverage + baseline gate
 bun run coverage:update                                 # regenerate floors after intentional gains
-bun run format:md                                       # format all Markdown documents
-bun run check:md                                        # check Prettier formatting and Markdown lint
+bun run format                                          # format code, styles, JSON, YAML, and Markdown
+bun run check:md                                        # check formatting (bun fmt --check) and Markdown lint
 bun run changeset                                      # author a changeset interactively
 bun run check:changesets                               # changeset status since origin/main
 bun run version:packages                               # consume changesets, bump versions, rewrite changelogs
@@ -96,7 +96,7 @@ dependents receive at least a patch bump automatically.
 | Rule index and scope table                                  | [`packages/ai-rules/README.md`](packages/ai-rules/README.md)                                                                                                                                                                                   |
 | Design principles, mobile-first, touch-first                | [`01-design-principles.md`](packages/ai-rules/01-design/01-design-principles.md), [`02-mobile-first.md`](packages/ai-rules/01-design/02-mobile-first.md), [`03-user-first.md`](packages/ai-rules/01-design/03-user-first.md)                   |
 | Frontend project conventions (CSS Modules, same-name files) | [`01-frontend-project.md`](packages/ai-rules/03-architecture/01-frontend-project.md)                                                                                                                                                           |
-| Markdown documentation and formatting                       | [`04-markdown-documentation.md`](packages/ai-rules/04-workflow/04-markdown-documentation.md), `bun run format:md`, `bun run check:md`                                                                                                          |
+| Formatting and Markdown documentation                       | [`04-markdown-documentation.md`](packages/ai-rules/04-workflow/04-markdown-documentation.md), `bun run format`, `bun run check:md`                                                                                                             |
 | Component entry / release exit / PR checklist               | [`02-component-entry.md`](packages/ai-rules/02-ui/02-component-entry.md), [`03-release-exit.md`](packages/ai-rules/02-ui/03-release-exit.md), [`05-pr-checklist.md`](packages/ai-rules/02-ui/05-pr-checklist.md)                               |
 | Floating surfaces, drag deformation, shared library rules   | [`01-floating-surfaces.md`](packages/ai-rules/02-ui/01-floating-surfaces.md), [`06-drag-deformation.md`](packages/ai-rules/02-ui/06-drag-deformation.md), [`03-library-packages.md`](packages/ai-rules/03-architecture/03-library-packages.md) |
 | Deprecation policy                                          | [`04-deprecation.md`](packages/ai-rules/02-ui/04-deprecation.md)                                                                                                                                                                               |

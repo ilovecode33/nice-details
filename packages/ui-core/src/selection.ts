@@ -1,4 +1,10 @@
-import type { SelectionOption, SelectionState, SelectionEvent, Semantics, PortableComponent } from '@ilovecode33/ui-types';
+import type {
+  SelectionOption,
+  SelectionState,
+  SelectionEvent,
+  Semantics,
+  PortableComponent,
+} from "@ilovecode33/ui-types";
 
 /**
  * Return the indexes of non-disabled options in option order. Keyboard movement
@@ -40,7 +46,7 @@ export function selectionReducer<T extends string>(
   event: SelectionEvent<T>,
 ): SelectionState<T> {
   switch (event.type) {
-    case 'open': {
+    case "open": {
       const selectedIndex = state.options.findIndex((option) => option.value === state.value);
       const enabled = enabledIndexes(state);
       return {
@@ -49,21 +55,18 @@ export function selectionReducer<T extends string>(
         activeIndex: selectedIndex >= 0 ? selectedIndex : (enabled[0] ?? 0),
       };
     }
-    case 'close':
+    case "close":
       return { ...state, open: false };
-    case 'move': {
+    case "move": {
       const enabled = enabledIndexes(state);
       if (enabled.length === 0) return state;
       const position = enabled.indexOf(state.activeIndex);
-      const next =
-        position === -1
-          ? 0
-          : (position + event.delta + enabled.length) % enabled.length;
+      const next = position === -1 ? 0 : (position + event.delta + enabled.length) % enabled.length;
       return { ...state, activeIndex: enabled[next] };
     }
-    case 'setActive':
+    case "setActive":
       return { ...state, activeIndex: event.index };
-    case 'select': {
+    case "select": {
       const option = state.options.find((item) => item.value === event.value);
       if (!option || option.disabled) return state;
       return { ...state, value: event.value, open: false };
@@ -80,7 +83,7 @@ export function comboboxSemantics<T extends string>(
   label?: string,
 ): Semantics {
   return {
-    role: 'combobox',
+    role: "combobox",
     label,
     expanded: state.open,
     disabled: state.options.every((option) => option.disabled),
@@ -97,7 +100,7 @@ export function optionSemantics<T extends string>(
   label?: string,
 ): Semantics {
   return {
-    role: 'option',
+    role: "option",
     label,
     selected: option.value === state.value,
     disabled: option.disabled,
@@ -114,7 +117,7 @@ export function tabSemantics<T extends string>(
   label?: string,
 ): Semantics {
   return {
-    role: 'tab',
+    role: "tab",
     label,
     selected: option.value === value,
     disabled: option.disabled,
@@ -122,12 +125,9 @@ export function tabSemantics<T extends string>(
 }
 
 /** Portable definition of `Select`: initial state, reducer, and role mapping. */
-export const selectionContract: PortableComponent<
-  SelectionState,
-  SelectionEvent
-> = {
-  name: 'Select',
-  swiftUI: 'Picker / Menu',
+export const selectionContract: PortableComponent<SelectionState, SelectionEvent> = {
+  name: "Select",
+  swiftUI: "Picker / Menu",
   initial: () => createSelectionState([]),
   reduce: selectionReducer,
   semantics: (state) => comboboxSemantics(state),

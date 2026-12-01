@@ -1,28 +1,28 @@
-import { describe, expect, test } from '@rstest/core';
-import { isIOSSafari, isStandalone } from './pwa';
+import { describe, expect, test } from "@rstest/core";
+import { isIOSSafari, isStandalone } from "./pwa";
 
-describe('pwa helpers', () => {
-  test('detects iPhone and iPad user agents', () => {
+describe("pwa helpers", () => {
+  test("detects iPhone and iPad user agents", () => {
     const original = navigator.userAgent;
     try {
-      Object.defineProperty(navigator, 'userAgent', {
-        value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
         configurable: true,
       });
       expect(isIOSSafari()).toBe(true);
     } finally {
-      Object.defineProperty(navigator, 'userAgent', {
+      Object.defineProperty(navigator, "userAgent", {
         value: original,
         configurable: true,
       });
     }
   });
 
-  test('treats a standalone display mode as installed', () => {
+  test("treats a standalone display mode as installed", () => {
     const original = window.matchMedia;
     try {
       window.matchMedia = ((query: string) => ({
-        matches: query === '(display-mode: standalone)',
+        matches: query === "(display-mode: standalone)",
       })) as typeof window.matchMedia;
       expect(isStandalone()).toBe(true);
     } finally {
@@ -30,7 +30,7 @@ describe('pwa helpers', () => {
     }
   });
 
-  test('a normal tab is not standalone', () => {
+  test("a normal tab is not standalone", () => {
     const original = window.matchMedia;
     try {
       window.matchMedia = ((query: string) => ({

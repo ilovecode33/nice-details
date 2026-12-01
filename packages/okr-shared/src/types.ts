@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /** A measurable result that contributes to an objective. Values are plain
  * numbers; write any unit (%, $, days) in the title. State version 2 removed
@@ -73,7 +73,7 @@ export const OKRStateSchema = z
 export type OKRState = z.infer<typeof OKRStateSchema>;
 
 /** Supported objective orderings. */
-export const ObjectiveSortSchema = z.enum(['updated', 'progress', 'title']);
+export const ObjectiveSortSchema = z.enum(["updated", "progress", "title"]);
 export type ObjectiveSort = z.infer<typeof ObjectiveSortSchema>;
 
 /** Storage shape that may predate startDate/endDate. */
@@ -95,4 +95,4 @@ export const StoredOKRStateSchema = z
 export type StoredOKRState = z.infer<typeof StoredOKRStateSchema>;
 
 /** localStorage key used by the legacy adapter. */
-export const STORAGE_KEY = 'okr-web.state.v1';
+export const STORAGE_KEY = "okr-web.state.v1";

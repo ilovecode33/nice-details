@@ -1,6 +1,6 @@
-import styles from './NumberField.module.css';
+import styles from "./NumberField.module.css";
 
-import { type InputHTMLAttributes } from 'react';
+import { type InputHTMLAttributes } from "react";
 
 /**
  * Native `type="number"` input with `inputMode="decimal"` and field-state
@@ -8,15 +8,12 @@ import { type InputHTMLAttributes } from 'react';
  * attributes; the control supplies no text or label of its own.
  */
 
-export function NumberField({
-  className = '',
-  ...rest
-}: InputHTMLAttributes<HTMLInputElement>) {
+export function NumberField({ className = "", ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       type="number"
       inputMode="decimal"
-      className={[styles['ui-input'], className].filter(Boolean).join(' ')}
+      className={[styles["ui-input"], className].filter(Boolean).join(" ")}
       {...rest}
     />
   );

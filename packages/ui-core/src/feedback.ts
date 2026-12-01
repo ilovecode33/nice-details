@@ -1,4 +1,4 @@
-import { createMachine, type Machine } from '@ilovecode33/state-machine';
+import { createMachine, type Machine } from "@ilovecode33/state-machine";
 import type {
   FeedbackEvent,
   FeedbackState,
@@ -9,7 +9,7 @@ import type {
   ToastEvent,
   ToastItem,
   ToastPhase,
-} from '@ilovecode33/ui-types';
+} from "@ilovecode33/ui-types";
 
 /**
  * Presentational reducer for one notification: `show` replaces tone, message,
@@ -19,14 +19,14 @@ import type {
  */
 export function feedbackReducer(state: FeedbackState, event: FeedbackEvent): FeedbackState {
   switch (event.type) {
-    case 'show':
+    case "show":
       return {
         tone: event.tone,
         message: event.message,
         visible: true,
         actionLabel: event.actionLabel,
       };
-    case 'dismiss':
+    case "dismiss":
       return { ...state, visible: false };
   }
 }
@@ -36,14 +36,14 @@ export function feedbackReducer(state: FeedbackState, event: FeedbackEvent): Fee
  * other tones, with the message as label. Visibility is not encoded here.
  */
 export function feedbackSemantics(state: FeedbackState): Semantics {
-  return { role: state.tone === 'danger' ? 'alert' : 'status', label: state.message };
+  return { role: state.tone === "danger" ? "alert" : "status", label: state.message };
 }
 
 /** Portable definition of Toast/Banner: initial state, reducer, and role mapping. */
 export const feedbackContract: PortableComponent<FeedbackState, FeedbackEvent> = {
-  name: 'Toast / Banner',
-  swiftUI: 'Overlay with accessibility announcement',
-  initial: () => ({ tone: 'info', message: '', visible: false }),
+  name: "Toast / Banner",
+  swiftUI: "Overlay with accessibility announcement",
+  initial: () => ({ tone: "info", message: "", visible: false }),
   reduce: feedbackReducer,
   semantics: feedbackSemantics,
 };
@@ -56,7 +56,7 @@ function sameRequest(item: ToastItem | null, message: string, tone: FeedbackTone
 
 /** The item a `show` event asks for, before any merging. */
 function requestOf(context: ToastContext, event: { message: string; tone?: FeedbackTone }) {
-  const tone = event.tone ?? 'info';
+  const tone = event.tone ?? "info";
   const id = context.nextId + 1;
   return { tone, item: { id, message: event.message, tone, count: 1 } };
 }
@@ -66,7 +66,10 @@ function requestOf(context: ToastContext, event: { message: string; tone?: Feedb
  * message that is already queued counts it instead of queueing it twice, so
  * rapid identical saves never stack.
  */
-function enqueue(context: ToastContext, event: { message: string; tone?: FeedbackTone }): ToastContext {
+function enqueue(
+  context: ToastContext,
+  event: { message: string; tone?: FeedbackTone },
+): ToastContext {
   const { item } = requestOf(context, event);
   if (sameRequest(context.pending, item.message, item.tone)) {
     const pending = context.pending as ToastItem;
@@ -92,13 +95,13 @@ function enqueue(context: ToastContext, event: { message: string; tone?: Feedbac
  * context the renderer reads.
  */
 export const toastMachine: ToastMachine = createMachine<ToastPhase, ToastContext, ToastEvent>({
-  initial: 'hidden',
+  initial: "hidden",
   context: () => ({ current: null, pending: null, revision: 0, nextId: 0 }),
   states: {
     hidden: {
       on: {
         show: {
-          target: 'shown',
+          target: "shown",
           action: (context, event) => {
             const { item } = requestOf(context, event);
             return {
@@ -116,7 +119,7 @@ export const toastMachine: ToastMachine = createMachine<ToastPhase, ToastContext
         show: [
           {
             guard: (context, event) =>
-              sameRequest(context.current, event.message, event.tone ?? 'info'),
+              sameRequest(context.current, event.message, event.tone ?? "info"),
             action: (context) => {
               const current = context.current as ToastItem;
               return {
@@ -127,12 +130,12 @@ export const toastMachine: ToastMachine = createMachine<ToastPhase, ToastContext
             },
           },
           {
-            target: 'leaving',
+            target: "leaving",
             action: enqueue,
           },
         ],
-        timeout: { target: 'leaving' },
-        dismiss: { target: 'leaving' },
+        timeout: { target: "leaving" },
+        dismiss: { target: "leaving" },
       },
     },
     leaving: {
@@ -143,8 +146,8 @@ export const toastMachine: ToastMachine = createMachine<ToastPhase, ToastContext
             // of replaying it, unless another message is already queued.
             guard: (context, event) =>
               context.pending === null &&
-              sameRequest(context.current, event.message, event.tone ?? 'info'),
-            target: 'shown',
+              sameRequest(context.current, event.message, event.tone ?? "info"),
+            target: "shown",
             action: (context) => {
               const current = context.current as ToastItem;
               return {
@@ -158,7 +161,7 @@ export const toastMachine: ToastMachine = createMachine<ToastPhase, ToastContext
         ],
         exited: [
           {
-            target: 'shown',
+            target: "shown",
             guard: (context) => context.pending !== null,
             action: (context) => ({
               current: context.pending,
@@ -168,7 +171,7 @@ export const toastMachine: ToastMachine = createMachine<ToastPhase, ToastContext
             }),
           },
           {
-            target: 'hidden',
+            target: "hidden",
             action: (context) => ({
               current: null,
               pending: null,

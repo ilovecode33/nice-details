@@ -10,17 +10,11 @@
 /* ── Accent palettes ─────────────────────────────────────────────────────── */
 
 /** The five selectable accent palette names. */
-export const ACCENTS = [
-  'warmth',
-  'serenity',
-  'growth',
-  'gentle',
-  'vitality',
-] as const;
+export const ACCENTS = ["warmth", "serenity", "growth", "gentle", "vitality"] as const;
 /** Union of the accent names declared in `ACCENTS`. */
 export type Accent = (typeof ACCENTS)[number];
 /** Accent applied when no override is supplied. */
-export const DEFAULT_ACCENT: Accent = 'warmth';
+export const DEFAULT_ACCENT: Accent = "warmth";
 
 /** Accent-derived colors: base, on-color and soft/glow/tint washes. */
 export interface Palette {
@@ -32,85 +26,85 @@ export interface Palette {
 }
 
 /** Light and dark palette values for every accent. */
-export const ACCENT_PALETTES: Record<Accent, Record<'light' | 'dark', Palette>> = {
+export const ACCENT_PALETTES: Record<Accent, Record<"light" | "dark", Palette>> = {
   warmth: {
     light: {
-      accent: '#b23a0a',
-      ink: '#ffffff',
-      soft: 'rgba(178,58,10,0.12)',
-      glow: 'rgba(178,58,10,0.4)',
-      tint: 'rgba(178,58,10,0.08)',
+      accent: "#b23a0a",
+      ink: "#ffffff",
+      soft: "rgba(178,58,10,0.12)",
+      glow: "rgba(178,58,10,0.4)",
+      tint: "rgba(178,58,10,0.08)",
     },
     dark: {
-      accent: '#ff9a76',
-      ink: '#2a0e04',
-      soft: 'rgba(255,154,118,0.16)',
-      glow: 'rgba(255,154,118,0.55)',
-      tint: 'rgba(255,154,118,0.07)',
+      accent: "#ff9a76",
+      ink: "#2a0e04",
+      soft: "rgba(255,154,118,0.16)",
+      glow: "rgba(255,154,118,0.55)",
+      tint: "rgba(255,154,118,0.07)",
     },
   },
   serenity: {
     light: {
-      accent: '#1565c0',
-      ink: '#ffffff',
-      soft: 'rgba(21,101,192,0.12)',
-      glow: 'rgba(21,101,192,0.4)',
-      tint: 'rgba(21,101,192,0.08)',
+      accent: "#1565c0",
+      ink: "#ffffff",
+      soft: "rgba(21,101,192,0.12)",
+      glow: "rgba(21,101,192,0.4)",
+      tint: "rgba(21,101,192,0.08)",
     },
     dark: {
-      accent: '#7ab8ff',
-      ink: '#082744',
-      soft: 'rgba(122,184,255,0.16)',
-      glow: 'rgba(122,184,255,0.5)',
-      tint: 'rgba(122,184,255,0.07)',
+      accent: "#7ab8ff",
+      ink: "#082744",
+      soft: "rgba(122,184,255,0.16)",
+      glow: "rgba(122,184,255,0.5)",
+      tint: "rgba(122,184,255,0.07)",
     },
   },
   growth: {
     light: {
-      accent: '#2e7d32',
-      ink: '#ffffff',
-      soft: 'rgba(46,125,50,0.12)',
-      glow: 'rgba(46,125,50,0.4)',
-      tint: 'rgba(46,125,50,0.08)',
+      accent: "#2e7d32",
+      ink: "#ffffff",
+      soft: "rgba(46,125,50,0.12)",
+      glow: "rgba(46,125,50,0.4)",
+      tint: "rgba(46,125,50,0.08)",
     },
     dark: {
-      accent: '#8fd694',
-      ink: '#0a2a0d',
-      soft: 'rgba(143,214,148,0.16)',
-      glow: 'rgba(143,214,148,0.5)',
-      tint: 'rgba(143,214,148,0.07)',
+      accent: "#8fd694",
+      ink: "#0a2a0d",
+      soft: "rgba(143,214,148,0.16)",
+      glow: "rgba(143,214,148,0.5)",
+      tint: "rgba(143,214,148,0.07)",
     },
   },
   gentle: {
     light: {
-      accent: '#6a1b9a',
-      ink: '#ffffff',
-      soft: 'rgba(106,27,154,0.12)',
-      glow: 'rgba(106,27,154,0.4)',
-      tint: 'rgba(106,27,154,0.08)',
+      accent: "#6a1b9a",
+      ink: "#ffffff",
+      soft: "rgba(106,27,154,0.12)",
+      glow: "rgba(106,27,154,0.4)",
+      tint: "rgba(106,27,154,0.08)",
     },
     dark: {
-      accent: '#c4a8f0',
-      ink: '#1a0e2e',
-      soft: 'rgba(196,168,240,0.16)',
-      glow: 'rgba(196,168,240,0.5)',
-      tint: 'rgba(196,168,240,0.07)',
+      accent: "#c4a8f0",
+      ink: "#1a0e2e",
+      soft: "rgba(196,168,240,0.16)",
+      glow: "rgba(196,168,240,0.5)",
+      tint: "rgba(196,168,240,0.07)",
     },
   },
   vitality: {
     light: {
-      accent: '#5a7d00',
-      ink: '#ffffff',
-      soft: 'rgba(90,125,0,0.12)',
-      glow: 'rgba(90,125,0,0.4)',
-      tint: 'rgba(90,125,0,0.08)',
+      accent: "#5a7d00",
+      ink: "#ffffff",
+      soft: "rgba(90,125,0,0.12)",
+      glow: "rgba(90,125,0,0.4)",
+      tint: "rgba(90,125,0,0.08)",
     },
     dark: {
-      accent: '#d7ff5f',
-      ink: '#15190a',
-      soft: 'rgba(215,255,95,0.14)',
-      glow: 'rgba(215,255,95,0.55)',
-      tint: 'rgba(215,255,95,0.07)',
+      accent: "#d7ff5f",
+      ink: "#15190a",
+      soft: "rgba(215,255,95,0.14)",
+      glow: "rgba(215,255,95,0.55)",
+      tint: "rgba(215,255,95,0.07)",
     },
   },
 };
@@ -140,78 +134,78 @@ export interface Surfaces {
 }
 
 /** Light and dark surface token sets. */
-export const SURFACES: Record<'light' | 'dark', Surfaces> = {
+export const SURFACES: Record<"light" | "dark", Surfaces> = {
   light: {
-    bg: '#f2f3f7',
-    bgElevated: '#ffffff',
-    bgElevated2: '#f7f8fa',
-    bgGlass: 'rgba(255,255,255,0.78)',
-    text: '#15171c',
-    textDim: '#5a6270',
-    textFaint: '#8b93a1',
-    border: 'rgba(0,0,0,0.09)',
-    borderStrong: 'rgba(0,0,0,0.16)',
-    danger: '#c62828',
-    dangerSoft: 'rgba(198,40,40,0.1)',
-    success: '#1b7f3a',
-    successSoft: 'rgba(27,127,58,0.12)',
-    track: 'rgba(0,0,0,0.14)',
-    knobBorder: '#ffffff',
-    scrim: 'rgba(0,0,0,0.4)',
-    shadowSm: '0 2px 8px rgba(0,0,0,0.08)',
-    shadowMd: '0 8px 24px rgba(0,0,0,0.14)',
+    bg: "#f2f3f7",
+    bgElevated: "#ffffff",
+    bgElevated2: "#f7f8fa",
+    bgGlass: "rgba(255,255,255,0.78)",
+    text: "#15171c",
+    textDim: "#5a6270",
+    textFaint: "#8b93a1",
+    border: "rgba(0,0,0,0.09)",
+    borderStrong: "rgba(0,0,0,0.16)",
+    danger: "#c62828",
+    dangerSoft: "rgba(198,40,40,0.1)",
+    success: "#1b7f3a",
+    successSoft: "rgba(27,127,58,0.12)",
+    track: "rgba(0,0,0,0.14)",
+    knobBorder: "#ffffff",
+    scrim: "rgba(0,0,0,0.4)",
+    shadowSm: "0 2px 8px rgba(0,0,0,0.08)",
+    shadowMd: "0 8px 24px rgba(0,0,0,0.14)",
   },
   dark: {
-    bg: '#0a0b0f',
-    bgElevated: '#12141a',
-    bgElevated2: '#191c24',
-    bgGlass: 'rgba(18,20,26,0.72)',
-    text: '#f2f3f7',
-    textDim: '#9aa1b0',
-    textFaint: '#666e7e',
-    border: 'rgba(255,255,255,0.08)',
-    borderStrong: 'rgba(255,255,255,0.16)',
-    danger: '#ff6b6b',
-    dangerSoft: 'rgba(255,107,107,0.14)',
-    success: '#7ee787',
-    successSoft: 'rgba(126,231,135,0.14)',
-    track: 'rgba(255,255,255,0.14)',
-    knobBorder: '#0a0b0f',
-    scrim: 'rgba(0,0,0,0.6)',
-    shadowSm: '0 2px 8px rgba(0,0,0,0.28)',
-    shadowMd: '0 8px 24px rgba(0,0,0,0.36)',
+    bg: "#0a0b0f",
+    bgElevated: "#12141a",
+    bgElevated2: "#191c24",
+    bgGlass: "rgba(18,20,26,0.72)",
+    text: "#f2f3f7",
+    textDim: "#9aa1b0",
+    textFaint: "#666e7e",
+    border: "rgba(255,255,255,0.08)",
+    borderStrong: "rgba(255,255,255,0.16)",
+    danger: "#ff6b6b",
+    dangerSoft: "rgba(255,107,107,0.14)",
+    success: "#7ee787",
+    successSoft: "rgba(126,231,135,0.14)",
+    track: "rgba(255,255,255,0.14)",
+    knobBorder: "#0a0b0f",
+    scrim: "rgba(0,0,0,0.6)",
+    shadowSm: "0 2px 8px rgba(0,0,0,0.28)",
+    shadowMd: "0 8px 24px rgba(0,0,0,0.36)",
   },
 };
 
 /** CSS variable name for each surface key. Shared by the CSS/Swift generators. */
 export const SURFACE_VARS: Record<keyof Surfaces, string> = {
-  bg: '--bg',
-  bgElevated: '--bg-elevated',
-  bgElevated2: '--bg-elevated-2',
-  bgGlass: '--bg-glass',
-  text: '--text',
-  textDim: '--text-dim',
-  textFaint: '--text-faint',
-  border: '--border',
-  borderStrong: '--border-strong',
-  danger: '--danger',
-  dangerSoft: '--danger-soft',
-  success: '--success',
-  successSoft: '--success-soft',
-  track: '--track',
-  knobBorder: '--knob-border',
-  scrim: '--scrim',
-  shadowSm: '--shadow-sm',
-  shadowMd: '--shadow-md',
+  bg: "--bg",
+  bgElevated: "--bg-elevated",
+  bgElevated2: "--bg-elevated-2",
+  bgGlass: "--bg-glass",
+  text: "--text",
+  textDim: "--text-dim",
+  textFaint: "--text-faint",
+  border: "--border",
+  borderStrong: "--border-strong",
+  danger: "--danger",
+  dangerSoft: "--danger-soft",
+  success: "--success",
+  successSoft: "--success-soft",
+  track: "--track",
+  knobBorder: "--knob-border",
+  scrim: "--scrim",
+  shadowSm: "--shadow-sm",
+  shadowMd: "--shadow-md",
 };
 
 /** CSS variable name for each palette key. */
 export const PALETTE_VARS: Record<keyof Palette, string> = {
-  accent: '--accent',
-  ink: '--accent-ink',
-  soft: '--accent-soft',
-  glow: '--accent-glow',
-  tint: '--accent-tint',
+  accent: "--accent",
+  ink: "--accent-ink",
+  soft: "--accent-soft",
+  glow: "--accent-glow",
+  tint: "--accent-tint",
 };
 
 /* ── Glass material ───────────────────────────────────────────────────────── */
@@ -225,37 +219,37 @@ export interface Glass {
 }
 
 /** Translucent material for surfaces that float above content. */
-export const GLASS: Record<'light' | 'dark', Glass> = {
+export const GLASS: Record<"light" | "dark", Glass> = {
   light: {
-    fill: 'rgba(255,255,255,0.52)',
-    stroke: 'rgba(255,255,255,0.82)',
-    highlight: 'rgba(255,255,255,0.92)',
-    shadow: '0 8px 32px rgba(15,23,42,0.16)',
+    fill: "rgba(255,255,255,0.52)",
+    stroke: "rgba(255,255,255,0.82)",
+    highlight: "rgba(255,255,255,0.92)",
+    shadow: "0 8px 32px rgba(15,23,42,0.16)",
   },
   dark: {
-    fill: 'rgba(24,26,34,0.52)',
-    stroke: 'rgba(255,255,255,0.14)',
-    highlight: 'rgba(255,255,255,0.24)',
-    shadow: '0 10px 36px rgba(0,0,0,0.48)',
+    fill: "rgba(24,26,34,0.52)",
+    stroke: "rgba(255,255,255,0.14)",
+    highlight: "rgba(255,255,255,0.24)",
+    shadow: "0 10px 36px rgba(0,0,0,0.48)",
   },
 };
 
 /** Backdrop-filter metrics shared by the CSS and Swift generators. */
 export const GLASS_METRICS = {
-  blur: '20px',
-  saturate: '180%',
+  blur: "20px",
+  saturate: "180%",
 } as const;
 
 /** CSS variable name for each glass material key. */
 export const GLASS_VARS: Record<keyof Glass, string> = {
-  fill: '--glass-fill',
-  stroke: '--glass-stroke',
-  highlight: '--glass-highlight',
-  shadow: '--glass-shadow',
+  fill: "--glass-fill",
+  stroke: "--glass-stroke",
+  highlight: "--glass-highlight",
+  shadow: "--glass-shadow",
 };
 
 /** Map a glass material's keys to their CSS variable names. */
-function glassEntries(mode: 'light' | 'dark'): Array<[string, string]> {
+function glassEntries(mode: "light" | "dark"): Array<[string, string]> {
   return Object.entries(GLASS[mode]).map(
     ([key, value]) => [GLASS_VARS[key as keyof Glass], value] as [string, string],
   );
@@ -265,63 +259,63 @@ function glassEntries(mode: 'light' | 'dark'): Array<[string, string]> {
 
 /** Spacing scale tokens (s1..s8). */
 export const SPACING = {
-  s1: '4px',
-  s2: '8px',
-  s3: '12px',
-  s4: '16px',
-  s5: '20px',
-  s6: '24px',
-  s8: '32px',
+  s1: "4px",
+  s2: "8px",
+  s3: "12px",
+  s4: "16px",
+  s5: "20px",
+  s6: "24px",
+  s8: "32px",
 } as const;
 
 /** Corner-radius scale tokens. */
 export const RADII = {
-  sm: '10px',
-  md: '14px',
-  lg: '20px',
-  pill: '999px',
+  sm: "10px",
+  md: "14px",
+  lg: "20px",
+  pill: "999px",
 } as const;
 
 /** Font stacks and type-size tokens. */
 export const TYPOGRAPHY = {
   font: "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif",
-  fontMono: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-  xs: '11px',
-  sm: '12.5px',
-  base: '14px',
-  lg: '17px',
-  xl: '22px',
+  fontMono: "ui-monospace, SFMono-Regular, Menlo, monospace",
+  xs: "11px",
+  sm: "12.5px",
+  base: "14px",
+  lg: "17px",
+  xl: "22px",
 } as const;
 
 /** Easing, duration and drag/spring/morph tuning tokens. */
 export const MOTION = {
-  ease: 'cubic-bezier(0.32, 0.72, 0, 1)',
-  duration: '0.2s',
+  ease: "cubic-bezier(0.32, 0.72, 0, 1)",
+  duration: "0.2s",
   /** Resistance limit in px; drag asymptotically approaches it. */
-  deformShift: '18px',
+  deformShift: "18px",
   /** Axis stretch applied at full drag. */
-  deformStretch: '10px',
+  deformStretch: "10px",
   /** Perpendicular squash in px, independent of element size. */
-  deformSquash: '5px',
+  deformSquash: "5px",
   /** Scale applied at full drag. */
-  deformScale: '0.96',
+  deformScale: "0.96",
   /** Spring-back timing for release. */
-  springDuration: '0.22s',
-  springEase: 'cubic-bezier(0.16, 1.45, 0.3, 1)',
+  springDuration: "0.22s",
+  springEase: "cubic-bezier(0.16, 1.45, 0.3, 1)",
   /** Timing for layout morphs — surfaces that change size or position. */
-  morphDuration: '0.26s',
-  morphEase: 'cubic-bezier(0.4, 0, 0.2, 1)',
+  morphDuration: "0.26s",
+  morphEase: "cubic-bezier(0.4, 0, 0.2, 1)",
 } as const;
 
 /** Minimum target size for interactive elements, in CSS pixels. */
-export const TOUCH = '44px';
+export const TOUCH = "44px";
 
 /** env() safe-area inset tokens for each screen edge. */
 export const SAFE_AREA = {
-  top: 'env(safe-area-inset-top, 0px)',
-  bottom: 'env(safe-area-inset-bottom, 0px)',
-  left: 'env(safe-area-inset-left, 0px)',
-  right: 'env(safe-area-inset-right, 0px)',
+  top: "env(safe-area-inset-top, 0px)",
+  bottom: "env(safe-area-inset-bottom, 0px)",
+  left: "env(safe-area-inset-left, 0px)",
+  right: "env(safe-area-inset-right, 0px)",
 } as const;
 
 /* ── Derived recipes ─────────────────────────────────────────────────────────
@@ -336,68 +330,68 @@ export const SAFE_AREA = {
  */
 export const DERIVED = {
   bgGradient:
-    'radial-gradient(1100px 700px at 12% -12%, var(--accent-tint), transparent 60%), radial-gradient(900px 620px at 92% -4%, var(--accent-tint), transparent 55%)',
-  iconSm: '16px',
-  iconMd: '20px',
-  iconLg: '24px',
-  zPortal: '1000',
-  dockScrollDuration: '0.24s',
-  glowDuration: '0.6s',
-  glowEase: 'ease-out',
-  glowSize: '190%',
-  glowPeak: '0.65',
-  glowSpecular: '#ffffff',
-  segThumbFill: 'color-mix(in srgb, var(--accent) 34%, transparent)',
-  segThumbSolid: 'color-mix(in srgb, var(--accent) 55%, var(--bg-elevated))',
-  segThumbStroke: 'var(--glass-highlight)',
-  segThumbInk: 'var(--text)',
-  segThumbGlow: 'var(--accent-glow)',
-  segThumbHalo: 'color-mix(in srgb, var(--accent) 45%, var(--glass-highlight))',
-  btnGlow: 'color-mix(in srgb, var(--accent) 60%, transparent)',
-  btnGlowSoft: 'color-mix(in srgb, var(--accent) 32%, transparent)',
-  btnDangerStroke: 'var(--glass-highlight)',
-  btnDangerGlow: 'color-mix(in srgb, var(--danger) 60%, transparent)',
-  btnDangerGlowSoft: 'color-mix(in srgb, var(--danger) 32%, transparent)',
-  glassBackdrop: 'blur(var(--glass-blur)) saturate(var(--glass-saturate))',
+    "radial-gradient(1100px 700px at 12% -12%, var(--accent-tint), transparent 60%), radial-gradient(900px 620px at 92% -4%, var(--accent-tint), transparent 55%)",
+  iconSm: "16px",
+  iconMd: "20px",
+  iconLg: "24px",
+  zPortal: "1000",
+  dockScrollDuration: "0.24s",
+  glowDuration: "0.6s",
+  glowEase: "ease-out",
+  glowSize: "190%",
+  glowPeak: "0.65",
+  glowSpecular: "#ffffff",
+  segThumbFill: "color-mix(in srgb, var(--accent) 34%, transparent)",
+  segThumbSolid: "color-mix(in srgb, var(--accent) 55%, var(--bg-elevated))",
+  segThumbStroke: "var(--glass-highlight)",
+  segThumbInk: "var(--text)",
+  segThumbGlow: "var(--accent-glow)",
+  segThumbHalo: "color-mix(in srgb, var(--accent) 45%, var(--glass-highlight))",
+  btnGlow: "color-mix(in srgb, var(--accent) 60%, transparent)",
+  btnGlowSoft: "color-mix(in srgb, var(--accent) 32%, transparent)",
+  btnDangerStroke: "var(--glass-highlight)",
+  btnDangerGlow: "color-mix(in srgb, var(--danger) 60%, transparent)",
+  btnDangerGlowSoft: "color-mix(in srgb, var(--danger) 32%, transparent)",
+  glassBackdrop: "blur(var(--glass-blur)) saturate(var(--glass-saturate))",
 } as const;
 
 /** CSS variable name for each derived token. */
 export const DERIVED_VARS: Record<keyof typeof DERIVED, string> = {
-  bgGradient: '--bg-gradient',
-  iconSm: '--icon-sm',
-  iconMd: '--icon-md',
-  iconLg: '--icon-lg',
-  zPortal: '--z-portal',
-  dockScrollDuration: '--dock-scroll-dur',
-  glowDuration: '--glow-dur',
-  glowEase: '--glow-ease',
-  glowSize: '--glow-size',
-  glowPeak: '--glow-peak',
-  glowSpecular: '--glow-specular',
-  segThumbFill: '--seg-thumb-fill',
-  segThumbSolid: '--seg-thumb-solid',
-  segThumbStroke: '--seg-thumb-stroke',
-  segThumbInk: '--seg-thumb-ink',
-  segThumbGlow: '--seg-thumb-glow',
-  segThumbHalo: '--seg-thumb-halo',
-  btnGlow: '--btn-glow',
-  btnGlowSoft: '--btn-glow-soft',
-  btnDangerStroke: '--btn-danger-stroke',
-  btnDangerGlow: '--btn-danger-glow',
-  btnDangerGlowSoft: '--btn-danger-glow-soft',
-  glassBackdrop: '--glass-backdrop',
+  bgGradient: "--bg-gradient",
+  iconSm: "--icon-sm",
+  iconMd: "--icon-md",
+  iconLg: "--icon-lg",
+  zPortal: "--z-portal",
+  dockScrollDuration: "--dock-scroll-dur",
+  glowDuration: "--glow-dur",
+  glowEase: "--glow-ease",
+  glowSize: "--glow-size",
+  glowPeak: "--glow-peak",
+  glowSpecular: "--glow-specular",
+  segThumbFill: "--seg-thumb-fill",
+  segThumbSolid: "--seg-thumb-solid",
+  segThumbStroke: "--seg-thumb-stroke",
+  segThumbInk: "--seg-thumb-ink",
+  segThumbGlow: "--seg-thumb-glow",
+  segThumbHalo: "--seg-thumb-halo",
+  btnGlow: "--btn-glow",
+  btnGlowSoft: "--btn-glow-soft",
+  btnDangerStroke: "--btn-danger-stroke",
+  btnDangerGlow: "--btn-danger-glow",
+  btnDangerGlowSoft: "--btn-danger-glow-soft",
+  glassBackdrop: "--glass-backdrop",
 };
 
 /** A white edge vanishes on a near-white light track; use the accent instead. */
 export const DERIVED_LIGHT = {
-  segThumbStroke: 'color-mix(in srgb, var(--accent) 55%, transparent)',
-  btnDangerStroke: 'color-mix(in srgb, var(--danger) 55%, transparent)',
+  segThumbStroke: "color-mix(in srgb, var(--accent) 55%, transparent)",
+  btnDangerStroke: "color-mix(in srgb, var(--danger) 55%, transparent)",
 } as const;
 
 /** CSS variable names for the light-theme derived overrides. */
 export const DERIVED_LIGHT_VARS: Record<keyof typeof DERIVED_LIGHT, string> = {
-  segThumbStroke: '--seg-thumb-stroke',
-  btnDangerStroke: '--btn-danger-stroke',
+  segThumbStroke: "--seg-thumb-stroke",
+  btnDangerStroke: "--btn-danger-stroke",
 };
 
 /** Map derived token keys to their CSS variable names. */
@@ -419,7 +413,7 @@ function derivedLightEntries(): Array<[string, string]> {
 
 /** Render a CSS rule with one `name: value;` declaration per entry. */
 function cssBlock(selector: string, entries: Array<[string, string]>): string {
-  const body = entries.map(([name, value]) => `  ${name}: ${value};`).join('\n');
+  const body = entries.map(([name, value]) => `  ${name}: ${value};`).join("\n");
   return `${selector} {\n${body}\n}`;
 }
 
@@ -430,7 +424,7 @@ function cssBlock(selector: string, entries: Array<[string, string]>): string {
  */
 export function buildCssVariables(): string {
   const defaultPalette = ACCENT_PALETTES[DEFAULT_ACCENT];
-  const surfaceEntries = (mode: 'light' | 'dark'): Array<[string, string]> => [
+  const surfaceEntries = (mode: "light" | "dark"): Array<[string, string]> => [
     ...Object.entries(SURFACES[mode]).map(
       ([key, value]) => [SURFACE_VARS[key as keyof Surfaces], value] as [string, string],
     ),
@@ -440,66 +434,72 @@ export function buildCssVariables(): string {
   ];
 
   const systemDarkEntries: Array<[string, string]> = [
-    ['color-scheme', 'dark'],
-    ...surfaceEntries('dark').filter(
-      ([name]) => name !== '--accent' && !name.startsWith('--accent-'),
+    ["color-scheme", "dark"],
+    ...surfaceEntries("dark").filter(
+      ([name]) => name !== "--accent" && !name.startsWith("--accent-"),
     ),
-    ...glassEntries('dark'),
+    ...glassEntries("dark"),
   ];
 
   return [
-    '/* Generated by @ilovecode33/ui-tokens. Do not edit by hand. */',
-    cssBlock(':root, :root[data-theme=\'light\']', [
-      ['color-scheme', 'light'],
-      ...surfaceEntries('light'),
-      ...glassEntries('light'),
+    "/* Generated by @ilovecode33/ui-tokens. Do not edit by hand. */",
+    cssBlock(":root, :root[data-theme='light']", [
+      ["color-scheme", "light"],
+      ...surfaceEntries("light"),
+      ...glassEntries("light"),
     ]),
-    '',
-    cssBlock(':root[data-theme=\'dark\']', [
-      ['color-scheme', 'dark'],
-      ...surfaceEntries('dark'),
-      ...glassEntries('dark'),
+    "",
+    cssBlock(":root[data-theme='dark']", [
+      ["color-scheme", "dark"],
+      ...surfaceEntries("dark"),
+      ...glassEntries("dark"),
     ]),
-    '',
-    '@media (prefers-color-scheme: dark) {',
-    cssBlock('  :root[data-theme=\'system\']', systemDarkEntries).replace(/^/gm, '  '),
-    '}',
-    '',
-    cssBlock(':root', [
-      ...Object.entries(SPACING).map(([key, value]) => [`--space-${key.slice(1)}`, value] as [string, string]),
-      ['--gap', 'var(--space-4)'],
-      ...Object.entries(RADII).map(([key, value]) => [`--radius${key === 'md' ? '' : `-${key}`}`, value] as [string, string]),
-      ['--font', TYPOGRAPHY.font],
-      ['--font-mono', TYPOGRAPHY.fontMono],
-      ['--text-xs', TYPOGRAPHY.xs],
-      ['--text-sm', TYPOGRAPHY.sm],
-      ['--text-base', TYPOGRAPHY.base],
-      ['--text-lg', TYPOGRAPHY.lg],
-      ['--text-xl', TYPOGRAPHY.xl],
-      ['--touch', TOUCH],
-      ['--glass-blur', GLASS_METRICS.blur],
-      ['--glass-saturate', GLASS_METRICS.saturate],
-      ['--ease', MOTION.ease],
-      ['--dur', MOTION.duration],
-      ['--deform-shift', MOTION.deformShift],
-      ['--deform-stretch', MOTION.deformStretch],
-      ['--deform-squash', MOTION.deformSquash],
-      ['--deform-scale', MOTION.deformScale],
-      ['--spring-dur', MOTION.springDuration],
-      ['--spring-ease', MOTION.springEase],
-      ['--morph-dur', MOTION.morphDuration],
-      ['--morph-ease', MOTION.morphEase],
-      ...Object.entries(SAFE_AREA).map(([key, value]) => [`--safe-${key}`, value] as [string, string]),
+    "",
+    "@media (prefers-color-scheme: dark) {",
+    cssBlock("  :root[data-theme='system']", systemDarkEntries).replace(/^/gm, "  "),
+    "}",
+    "",
+    cssBlock(":root", [
+      ...Object.entries(SPACING).map(
+        ([key, value]) => [`--space-${key.slice(1)}`, value] as [string, string],
+      ),
+      ["--gap", "var(--space-4)"],
+      ...Object.entries(RADII).map(
+        ([key, value]) => [`--radius${key === "md" ? "" : `-${key}`}`, value] as [string, string],
+      ),
+      ["--font", TYPOGRAPHY.font],
+      ["--font-mono", TYPOGRAPHY.fontMono],
+      ["--text-xs", TYPOGRAPHY.xs],
+      ["--text-sm", TYPOGRAPHY.sm],
+      ["--text-base", TYPOGRAPHY.base],
+      ["--text-lg", TYPOGRAPHY.lg],
+      ["--text-xl", TYPOGRAPHY.xl],
+      ["--touch", TOUCH],
+      ["--glass-blur", GLASS_METRICS.blur],
+      ["--glass-saturate", GLASS_METRICS.saturate],
+      ["--ease", MOTION.ease],
+      ["--dur", MOTION.duration],
+      ["--deform-shift", MOTION.deformShift],
+      ["--deform-stretch", MOTION.deformStretch],
+      ["--deform-squash", MOTION.deformSquash],
+      ["--deform-scale", MOTION.deformScale],
+      ["--spring-dur", MOTION.springDuration],
+      ["--spring-ease", MOTION.springEase],
+      ["--morph-dur", MOTION.morphDuration],
+      ["--morph-ease", MOTION.morphEase],
+      ...Object.entries(SAFE_AREA).map(
+        ([key, value]) => [`--safe-${key}`, value] as [string, string],
+      ),
       ...derivedEntries(),
     ]),
-    '',
+    "",
     cssBlock(":root[data-theme='light']", derivedLightEntries()),
-    '',
-    '@media (prefers-color-scheme: light) {',
-    cssBlock("  :root[data-theme='system']", derivedLightEntries()).replace(/^/gm, '  '),
-    '}',
-    '',
-  ].join('\n');
+    "",
+    "@media (prefers-color-scheme: light) {",
+    cssBlock("  :root[data-theme='system']", derivedLightEntries()).replace(/^/gm, "  "),
+    "}",
+    "",
+  ].join("\n");
 }
 
 /**
@@ -587,10 +587,10 @@ export function buildSwiftTokens(): string {
       ([key, value]) =>
         `      "${DERIVED_VARS[key as keyof typeof DERIVED]}": ${JSON.stringify(value)}`,
     )
-    .join(',\n');
-  const paletteStruct = (accent: Accent, mode: 'light' | 'dark'): string => {
+    .join(",\n");
+  const paletteStruct = (accent: Accent, mode: "light" | "dark"): string => {
     const p = ACCENT_PALETTES[accent][mode];
-    return `    public static let ${accent}${mode === 'light' ? 'Light' : 'Dark'} = Palette(
+    return `    public static let ${accent}${mode === "light" ? "Light" : "Dark"} = Palette(
       accent: ${swiftColor(p.accent)},
       ink: ${swiftColor(p.ink)},
       soft: ${swiftColor(p.soft)},
@@ -599,29 +599,29 @@ export function buildSwiftTokens(): string {
     )`;
   };
 
-  const surfaceStruct = (mode: 'light' | 'dark'): string => {
+  const surfaceStruct = (mode: "light" | "dark"): string => {
     const s = SURFACES[mode];
     const lines = Object.entries(s)
       .map(([key, value]) =>
-        key.startsWith('shadow')
+        key.startsWith("shadow")
           ? `      ${swiftName(key)}: ${JSON.stringify(value)}`
           : `      ${swiftName(key)}: ${swiftColor(value)}`,
       )
-      .join(',\n');
+      .join(",\n");
     return `    public static let ${mode} = Surfaces(\n${lines}\n    )`;
   };
 
   const spacingLines = Object.entries(SPACING)
     .map(([key, value]) => `    public static let ${key}: CGFloat = ${Number.parseFloat(value)}`)
-    .join('\n');
+    .join("\n");
   const radiusLines = Object.entries(RADII)
     .map(([key, value]) => `    public static let ${key}: CGFloat = ${Number.parseFloat(value)}`)
-    .join('\n');
-  const paletteLines = ACCENTS.map((a) => paletteStruct(a, 'light')).concat(
-    ACCENTS.map((a) => paletteStruct(a, 'dark')),
-  ).join('\n');
+    .join("\n");
+  const paletteLines = ACCENTS.map((a) => paletteStruct(a, "light"))
+    .concat(ACCENTS.map((a) => paletteStruct(a, "dark")))
+    .join("\n");
 
-  const glassStruct = (mode: 'light' | 'dark'): string => {
+  const glassStruct = (mode: "light" | "dark"): string => {
     const g = GLASS[mode];
     return `    public static let ${mode} = Glass(
       fill: ${swiftColor(g.fill)},
@@ -644,7 +644,11 @@ public enum UITokens {
   }
 
   public struct Surfaces {
-${Object.keys(SURFACES.light).map((key) => `    public let ${swiftName(key)}: ${key.startsWith('shadow') ? 'String' : 'Color'}`).join('\n')}
+${Object.keys(SURFACES.light)
+  .map(
+    (key) => `    public let ${swiftName(key)}: ${key.startsWith("shadow") ? "String" : "Color"}`,
+  )
+  .join("\n")}
   }
 
   public enum Spacing {
@@ -676,8 +680,8 @@ ${radiusLines}
   public static let touch: CGFloat = ${Number.parseFloat(TOUCH)}
 
   public enum Surface {
-${surfaceStruct('light')}
-${surfaceStruct('dark')}
+${surfaceStruct("light")}
+${surfaceStruct("dark")}
   }
 
   public struct Glass {
@@ -688,8 +692,8 @@ ${surfaceStruct('dark')}
   }
 
   public enum Material {
-${glassStruct('light')}
-${glassStruct('dark')}
+${glassStruct("light")}
+${glassStruct("dark")}
     public static let blur: CGFloat = ${Number.parseFloat(GLASS_METRICS.blur)}
     public static let saturation: Double = ${Number.parseFloat(GLASS_METRICS.saturate) / 100}
   }

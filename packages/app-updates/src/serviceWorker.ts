@@ -1,5 +1,5 @@
 /** App-relative worker URL. It must sit at the root to control the whole app. */
-export const SERVICE_WORKER_URL = '/sw.js';
+export const SERVICE_WORKER_URL = "/sw.js";
 
 export interface RegisterServiceWorkerOptions {
   /** Worker URL; defaults to `/sw.js`. */
@@ -26,11 +26,11 @@ export function registerServiceWorker({
   };
 
   const document = globalThis.document;
-  if (!document || document.readyState === 'complete') {
+  if (!document || document.readyState === "complete") {
     register();
     return;
   }
-  globalThis.addEventListener('load', register, { once: true });
+  globalThis.addEventListener("load", register, { once: true });
 }
 
 /** Asks the browser to refetch the worker script and install a new version. */
@@ -52,8 +52,7 @@ export function requestServiceWorkerUpdate(): void {
  */
 export function watchServiceWorkerUpdates(
   onUpdateReady: () => void,
-  container: ServiceWorkerContainer | undefined = globalThis.navigator
-    ?.serviceWorker,
+  container: ServiceWorkerContainer | undefined = globalThis.navigator?.serviceWorker,
 ): () => void {
   if (!container) return () => {};
   let cancelled = false;
@@ -66,11 +65,11 @@ export function watchServiceWorkerUpdates(
     .then((registration) => {
       if (cancelled || !registration) return;
       if (registration.waiting) markReady();
-      registration.addEventListener('updatefound', () => {
+      registration.addEventListener("updatefound", () => {
         if (!container.controller) return;
         const worker = registration.installing;
-        worker?.addEventListener('statechange', () => {
-          if (worker.state === 'installed' || worker.state === 'activated') {
+        worker?.addEventListener("statechange", () => {
+          if (worker.state === "installed" || worker.state === "activated") {
             markReady();
           }
         });

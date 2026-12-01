@@ -1,11 +1,5 @@
-import { z } from 'zod';
-import {
-  addMonths,
-  quarterLabel,
-  quarterRange,
-  toDateOnly,
-  todayIso,
-} from './period';
+import { z } from "zod";
+import { addMonths, quarterLabel, quarterRange, toDateOnly, todayIso } from "./period";
 import {
   UserProfileSchema,
   type DeletedItems,
@@ -14,7 +8,7 @@ import {
   type StoredObjective,
   type StoredOKRState,
   type UserProfile,
-} from './types';
+} from "./types";
 
 const RawRecordSchema = z.record(z.string(), z.unknown());
 
@@ -27,10 +21,7 @@ const RawRecordSchema = z.record(z.string(), z.unknown());
 export function normalizeObjective(objective: StoredObjective): Objective {
   const range = quarterRange(objective.period);
   const startDate =
-    objective.startDate ||
-    range?.startDate ||
-    toDateOnly(objective.createdAt) ||
-    todayIso();
+    objective.startDate || range?.startDate || toDateOnly(objective.createdAt) || todayIso();
   const endDate =
     objective.endDate ||
     (range && range.startDate === startDate ? range.endDate : undefined) ||
@@ -45,13 +36,11 @@ export function normalizeObjective(objective: StoredObjective): Objective {
 }
 
 /** Keeps only the id-to-timestamp entries a tombstone map can hold. */
-function normalizeTombstones(
-  value: unknown,
-): Record<string, string> | undefined {
+function normalizeTombstones(value: unknown): Record<string, string> | undefined {
   const parsed = RawRecordSchema.safeParse(value);
   if (!parsed.success) return undefined;
   const entries = Object.entries(parsed.data).filter(
-    (entry): entry is [string, string] => typeof entry[1] === 'string',
+    (entry): entry is [string, string] => typeof entry[1] === "string",
   );
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }

@@ -1,10 +1,10 @@
-import type { Objective } from './types';
+import type { Objective } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Two-digit zero padding for date parts. */
 function pad2(value: number): string {
-  return String(value).padStart(2, '0');
+  return String(value).padStart(2, "0");
 }
 
 /** Parses a YYYY-MM-DD prefix into a UTC timestamp, or null when invalid. */
@@ -21,12 +21,12 @@ function parseDate(value: string): number | null {
 
 /** Returns the YYYY-MM-DD part of a date or ISO timestamp. */
 export function toDateOnly(value: string | Date): string {
-  if (typeof value === 'string') {
+  if (typeof value === "string") {
     const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
     if (match) return match[1];
   }
   const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
+  if (Number.isNaN(date.getTime())) return "";
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
@@ -55,7 +55,7 @@ export function addMonths(isoDate: string, months: number): string {
 /** Returns the quarter label ("2026 Q4") for a date or ISO timestamp. */
 export function quarterLabel(value: string): string {
   const index = quarterIndex(value);
-  if (index === null) return '';
+  if (index === null) return "";
   return labelForIndex(index);
 }
 
@@ -97,7 +97,7 @@ export function quarterSpan(startDate: string, endDate: string): string[] {
 
 /** Quarters an objective belongs to, derived from its dates. */
 export function objectiveQuarters(
-  objective: Pick<Objective, 'startDate' | 'endDate' | 'period'>,
+  objective: Pick<Objective, "startDate" | "endDate" | "period">,
 ): string[] {
   const span = quarterSpan(objective.startDate, objective.endDate);
   if (span.length > 0) return span;
@@ -107,14 +107,14 @@ export function objectiveQuarters(
 /** A compact label for one or more quarters: "2026 Q4" or "2026 Q4 – 2027 Q1". */
 export function formatQuarterSpan(quarters: string[]): string {
   const first = quarters[0];
-  if (!first) return '';
+  if (!first) return "";
   if (quarters.length === 1) return first;
   const last = quarters[quarters.length - 1] ?? first;
   return `${first} – ${last}`;
 }
 
 /** Status of an objective's time window. */
-export type PeriodStatus = 'upcoming' | 'active' | 'ended';
+export type PeriodStatus = "upcoming" | "active" | "ended";
 
 /** Countdown data for an objective's time window. */
 export interface PeriodProgress {
@@ -136,40 +136,35 @@ export function periodProgress(
   now: Date | string = new Date(),
 ): PeriodProgress {
   if (!startDate || !endDate) {
-    return { status: 'ended', daysLeft: 0, percent: 100 };
+    return { status: "ended", daysLeft: 0, percent: 100 };
   }
   const start = parseDate(startDate);
   const end = parseDate(endDate);
   const current = parseDate(toDateOnly(now));
   if (start === null || end === null || current === null || end < start) {
-    return { status: 'ended', daysLeft: 0, percent: 100 };
+    return { status: "ended", daysLeft: 0, percent: 100 };
   }
   if (current < start) {
     return {
-      status: 'upcoming',
+      status: "upcoming",
       daysLeft: Math.ceil((start - current) / DAY_MS),
       percent: 0,
     };
   }
   if (current > end) {
-    return { status: 'ended', daysLeft: 0, percent: 100 };
+    return { status: "ended", daysLeft: 0, percent: 100 };
   }
   const total = end - start;
   const elapsed = current - start;
   return {
-    status: 'active',
+    status: "active",
     daysLeft: Math.ceil((end - current) / DAY_MS),
-    percent:
-      total <= 0
-        ? 100
-        : Math.min(100, Math.max(0, Math.round((elapsed / total) * 100))),
+    percent: total <= 0 ? 100 : Math.min(100, Math.max(0, Math.round((elapsed / total) * 100))),
   };
 }
 
 /** Derives a quarter range from a "2026 Q4" style label. */
-export function quarterRange(
-  period: string,
-): { startDate: string; endDate: string } | null {
+export function quarterRange(period: string): { startDate: string; endDate: string } | null {
   const match = period.trim().match(/^(\d{4})\s*Q([1-4])$/i);
   if (!match) return null;
   const year = Number(match[1]);

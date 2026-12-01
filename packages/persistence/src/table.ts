@@ -1,25 +1,19 @@
-import { createWriteRequest, getIndex, readStore, requestAsPromise } from './idb';
-import type { TableStore } from './types';
+import { createWriteRequest, getIndex, readStore, requestAsPromise } from "./idb";
+import type { TableStore } from "./types";
 
 /** IndexedDB-backed table store with a primary key and optional indexes. */
-export class TableStoreImpl<T, K extends IDBValidKey = IDBValidKey>
-  implements TableStore<T, K>
-{
+export class TableStoreImpl<T, K extends IDBValidKey = IDBValidKey> implements TableStore<T, K> {
   constructor(
     private readonly db: IDBDatabase,
     private readonly storeName: string,
   ) {}
 
   async add(value: T): Promise<K> {
-    return (await createWriteRequest(this.db, this.storeName, (store) =>
-      store.add(value),
-    )) as K;
+    return (await createWriteRequest(this.db, this.storeName, (store) => store.add(value))) as K;
   }
 
   async put(value: T): Promise<K> {
-    return (await createWriteRequest(this.db, this.storeName, (store) =>
-      store.put(value),
-    )) as K;
+    return (await createWriteRequest(this.db, this.storeName, (store) => store.put(value))) as K;
   }
 
   async get(key: K): Promise<T | undefined> {
@@ -45,18 +39,12 @@ export class TableStoreImpl<T, K extends IDBValidKey = IDBValidKey>
     return await requestAsPromise(store.count());
   }
 
-  async getAll(
-    query?: IDBValidKey | IDBKeyRange | null,
-    count?: number,
-  ): Promise<T[]> {
+  async getAll(query?: IDBValidKey | IDBKeyRange | null, count?: number): Promise<T[]> {
     const store = readStore(this.db, this.storeName);
     return (await requestAsPromise(store.getAll(query, count))) as T[];
   }
 
-  async getAllKeys(
-    query?: IDBValidKey | IDBKeyRange | null,
-    count?: number,
-  ): Promise<K[]> {
+  async getAllKeys(query?: IDBValidKey | IDBKeyRange | null, count?: number): Promise<K[]> {
     const store = readStore(this.db, this.storeName);
     return (await requestAsPromise(store.getAllKeys(query, count))) as K[];
   }
@@ -67,18 +55,11 @@ export class TableStoreImpl<T, K extends IDBValidKey = IDBValidKey>
     count?: number,
   ): Promise<T[]> {
     const store = readStore(this.db, this.storeName);
-    return (await requestAsPromise(
-      getIndex(store, index).getAll(query, count),
-    )) as T[];
+    return (await requestAsPromise(getIndex(store, index).getAll(query, count))) as T[];
   }
 
-  async countByIndex(
-    index: string,
-    query?: IDBValidKey | IDBKeyRange | null,
-  ): Promise<number> {
+  async countByIndex(index: string, query?: IDBValidKey | IDBKeyRange | null): Promise<number> {
     const store = readStore(this.db, this.storeName);
-    return await requestAsPromise(
-      getIndex(store, index).count(query ?? undefined),
-    );
+    return await requestAsPromise(getIndex(store, index).count(query ?? undefined));
   }
 }

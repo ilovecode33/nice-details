@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, test } from '@rstest/core';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { expectComponentSnapshot } from '../test-utils/snapshot';
-import { ThemeProvider } from './ThemeProvider';
-import { ThemeSwitcher } from './ThemeSwitcher';
+import { afterEach, beforeEach, describe, expect, test } from "@rstest/core";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expectComponentSnapshot } from "../test-utils/snapshot";
+import { ThemeProvider } from "./ThemeProvider";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
-const labels = { group: 'Appearance', system: 'System', light: 'Light', dark: 'Dark' };
+const labels = { group: "Appearance", system: "System", light: "Light", dark: "Dark" };
 
 const rect = (left: number) =>
   ({
@@ -25,7 +25,7 @@ beforeEach(() => {
   const original = Element.prototype.getBoundingClientRect;
   Element.prototype.getBoundingClientRect = function () {
     const element = this as HTMLElement;
-    if (element.getAttribute('role') === 'group') return rect(0);
+    if (element.getAttribute("role") === "group") return rect(0);
     const index = Number(element.dataset?.index);
     return rect(Number.isInteger(index) && index >= 0 ? index * 100 : 0);
   };
@@ -39,7 +39,7 @@ const press = (element: Element, clientX: number) =>
   fireEvent.pointerDown(element, {
     clientX,
     clientY: 20,
-    pointerType: 'mouse',
+    pointerType: "mouse",
     button: 0,
     buttons: 1,
   });
@@ -47,7 +47,7 @@ const move = (element: Element, clientX: number) =>
   fireEvent.pointerMove(element, {
     clientX,
     clientY: 20,
-    pointerType: 'mouse',
+    pointerType: "mouse",
     button: 0,
     buttons: 1,
   });
@@ -55,7 +55,7 @@ const release = (element: Element, clientX: number) =>
   fireEvent.pointerUp(element, {
     clientX,
     clientY: 20,
-    pointerType: 'mouse',
+    pointerType: "mouse",
     button: 0,
     buttons: 1,
   });
@@ -75,31 +75,41 @@ const translateX = (element: HTMLElement) => {
 };
 
 function withGeometry() {
-  const group = screen.getByRole('group', { name: 'Appearance' });
-  const buttons = ['System', 'Light', 'Dark'].map((name) =>
-    screen.getByRole('button', { name }),
-  );
+  const group = screen.getByRole("group", { name: "Appearance" });
+  const buttons = ["System", "Light", "Dark"].map((name) => screen.getByRole("button", { name }));
   return { group, system: buttons[0], light: buttons[1], dark: buttons[2] };
 }
 
-describe('ThemeSwitcher', () => {
-  test('offers three appearance options', () => {
-    render(<ThemeProvider><ThemeSwitcher labels={labels} /></ThemeProvider>);
-    const group = screen.getByRole('group', { name: 'Appearance' });
+describe("ThemeSwitcher", () => {
+  test("offers three appearance options", () => {
+    render(
+      <ThemeProvider>
+        <ThemeSwitcher labels={labels} />
+      </ThemeProvider>,
+    );
+    const group = screen.getByRole("group", { name: "Appearance" });
     expect(group).toBeInTheDocument();
-    expect(group.querySelectorAll('button')).toHaveLength(3);
+    expect(group.querySelectorAll("button")).toHaveLength(3);
   });
 
-  test('slides a pill to the selected option', () => {
-    render(<ThemeProvider><ThemeSwitcher labels={labels} /></ThemeProvider>);
+  test("slides a pill to the selected option", () => {
+    render(
+      <ThemeProvider>
+        <ThemeSwitcher labels={labels} />
+      </ThemeProvider>,
+    );
     const { group } = withGeometry();
     const thumb = getThumb(group);
-    expect(thumb.style.left).toBe('0px');
-    expect(thumb.style.width).toBe('100px');
+    expect(thumb.style.left).toBe("0px");
+    expect(thumb.style.width).toBe("100px");
   });
 
-  test('drags the active pill to the next option and updates on release', async () => {
-    render(<ThemeProvider><ThemeSwitcher labels={labels} /></ThemeProvider>);
+  test("drags the active pill to the next option and updates on release", async () => {
+    render(
+      <ThemeProvider>
+        <ThemeSwitcher labels={labels} />
+      </ThemeProvider>,
+    );
     const { group, system, light } = withGeometry();
     const thumb = getThumb(group);
     const shift = getShift(thumb);
@@ -107,25 +117,29 @@ describe('ThemeSwitcher', () => {
     press(system, 10);
     move(system, 150);
     // The outer seat stays put; the inner layer carries the damped offset.
-    expect(thumb.style.left).toBe('0px');
+    expect(thumb.style.left).toBe("0px");
     expect(translateX(shift)).toBeGreaterThan(0);
 
     release(system, 150);
-    expect(light).toHaveAttribute('aria-pressed', 'true');
-    expect(thumb.style.left).toBe('100px');
+    expect(light).toHaveAttribute("aria-pressed", "true");
+    expect(thumb.style.left).toBe("100px");
     expect(translateX(shift)).toBe(0);
     // useDeform removes its one-tick click-suppression guard on the next tick.
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
-  test('still selects on a plain click', () => {
-    render(<ThemeProvider><ThemeSwitcher labels={labels} /></ThemeProvider>);
+  test("still selects on a plain click", () => {
+    render(
+      <ThemeProvider>
+        <ThemeSwitcher labels={labels} />
+      </ThemeProvider>,
+    );
     const { dark } = withGeometry();
     fireEvent.click(dark);
-    expect(dark).toHaveAttribute('aria-pressed', 'true');
+    expect(dark).toHaveAttribute("aria-pressed", "true");
   });
 
-  test('matches its structural snapshot', () => {
+  test("matches its structural snapshot", () => {
     expectComponentSnapshot(
       <ThemeProvider>
         <ThemeSwitcher labels={labels} />

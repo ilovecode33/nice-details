@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 export interface ListState<T extends string = string> {
   items: readonly T[];
@@ -7,9 +7,7 @@ export interface ListState<T extends string = string> {
 }
 
 export type ListEvent<T extends string = string> =
-  | { type: 'select'; value: T }
-  | { type: 'toggleExpanded'; value: T }
-  | { type: 'clear' };
+  { type: "select"; value: T } | { type: "toggleExpanded"; value: T } | { type: "clear" };
 
 export interface ListItem<T extends string = string> {
   id: T;

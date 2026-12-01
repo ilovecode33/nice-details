@@ -216,7 +216,7 @@
   min-width: 0;
 }
 
-.krProgressTrack[data-ui='progress-track'] {
+.krProgressTrack[data-ui="progress-track"] {
   flex: 1 1 auto;
   min-width: 0;
   height: var(--space-1);

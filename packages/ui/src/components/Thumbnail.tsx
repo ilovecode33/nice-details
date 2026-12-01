@@ -1,6 +1,6 @@
-import styles from './Thumbnail.module.css';
+import styles from "./Thumbnail.module.css";
 
-import { type ReactNode } from 'react';
+import { type ReactNode } from "react";
 
 /**
  * Small square thumbnail rendering a lazy-loaded image, or an emoji fallback
@@ -8,7 +8,7 @@ import { type ReactNode } from 'react';
  */
 export function Thumbnail({
   src,
-  alt = '',
+  alt = "",
   emoji,
 }: {
   src?: string;
@@ -16,7 +16,7 @@ export function Thumbnail({
   emoji?: ReactNode;
 }) {
   return (
-    <span className={styles['ui-thumbnail']}>
+    <span className={styles["ui-thumbnail"]}>
       {src ? <img src={src} alt={alt} loading="lazy" /> : <span aria-hidden="true">{emoji}</span>}
     </span>
   );

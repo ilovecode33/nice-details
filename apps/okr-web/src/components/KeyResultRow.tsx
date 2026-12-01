@@ -1,13 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Button, Stepper } from '@ilovecode33/ui';
-import {
-  clamp,
-  formatValue,
-  keyResultProgress,
-  type KeyResult,
-} from '@ilovecode33/okr-shared';
-import { useOkrI18n } from '../i18n';
-import styles from './KeyResultRow.module.css';
+import { useEffect, useState } from "react";
+import { Button, Stepper } from "@ilovecode33/ui";
+import { clamp, formatValue, keyResultProgress, type KeyResult } from "@ilovecode33/okr-shared";
+import { useOkrI18n } from "../i18n";
+import styles from "./KeyResultRow.module.css";
 
 /**
  * One key result on the objective card: its progress, an optional description,
@@ -27,7 +22,7 @@ export function KeyResultRow({
   useEffect(() => setDraft(String(kr.current)), [kr.current]);
 
   const parsed = Number(draft);
-  const valid = draft.trim() !== '' && Number.isFinite(parsed);
+  const valid = draft.trim() !== "" && Number.isFinite(parsed);
   const dirty = valid && parsed !== kr.current;
   const percent = Math.round(keyResultProgress(kr) * 100);
   const step = kr.step ?? 5;
@@ -47,19 +42,17 @@ export function KeyResultRow({
       <div className={styles.head}>
         <span className={styles.title}>{kr.title}</span>
         <span className={styles.numbers}>
-          {t('kr.valueOf', {
+          {t("kr.valueOf", {
             current: formatValue(kr.current, intlLocale),
             target: formatValue(kr.target, intlLocale),
           })}
         </span>
       </div>
-      {kr.description && (
-        <p className={styles.description}>{kr.description}</p>
-      )}
+      {kr.description && <p className={styles.description}>{kr.description}</p>}
       <div
         data-ui="progress-track"
         role="progressbar"
-        aria-label={t('kr.progress', { title: kr.title })}
+        aria-label={t("kr.progress", { title: kr.title })}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
@@ -73,13 +66,13 @@ export function KeyResultRow({
           min={0}
           max={stageMax}
           step={step}
-          label={t('kr.valueLabel', { title: kr.title })}
-          decreaseLabel={t('common.decrease')}
-          increaseLabel={t('common.increase')}
+          label={t("kr.valueLabel", { title: kr.title })}
+          decreaseLabel={t("common.decrease")}
+          increaseLabel={t("common.increase")}
         />
         {dirty && (
           <Button size="compact" onClick={save}>
-            {t('common.save')}
+            {t("common.save")}
           </Button>
         )}
       </div>

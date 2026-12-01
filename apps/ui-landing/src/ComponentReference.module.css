@@ -93,7 +93,7 @@
   font-size: var(--text-xs);
 }
 
-.reference__item[aria-current='page'] {
+.reference__item[aria-current="page"] {
   border-color: var(--accent-soft);
   background: var(--accent-tint);
   color: var(--accent);

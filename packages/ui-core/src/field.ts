@@ -1,4 +1,4 @@
-import type { FieldState, FieldEvent, Semantics, PortableComponent } from '@ilovecode33/ui-types';
+import type { FieldState, FieldEvent, Semantics, PortableComponent } from "@ilovecode33/ui-types";
 
 /**
  * Generic form-field state machine: `change` updates `value` and clears `error`,
@@ -8,14 +8,14 @@ import type { FieldState, FieldEvent, Semantics, PortableComponent } from '@ilov
  */
 export function fieldReducer<T>(state: FieldState<T>, event: FieldEvent<T>): FieldState<T> {
   switch (event.type) {
-    case 'change':
+    case "change":
       return { ...state, value: event.value, error: undefined };
-    case 'blur':
+    case "blur":
       return { ...state, touched: true };
-    case 'error':
+    case "error":
       return { ...state, error: event.message, touched: true };
-    case 'reset':
-      return { value: (event.value ?? state.value), touched: false, error: undefined };
+    case "reset":
+      return { value: event.value ?? state.value, touched: false, error: undefined };
   }
 }
 
@@ -30,7 +30,7 @@ export function fieldSemantics<T>(
   describedBy?: string,
 ): Semantics {
   return {
-    role: 'textbox',
+    role: "textbox",
     label,
     invalid: Boolean(state.error),
     describedBy: state.error ? describedBy : undefined,
@@ -39,7 +39,7 @@ export function fieldSemantics<T>(
 
 /** Map a checked flag to `{ role: 'checkbox', label, checked }`. */
 export function checkboxSemantics(checked: boolean, label?: string): Semantics {
-  return { role: 'checkbox', label, checked };
+  return { role: "checkbox", label, checked };
 }
 
 /**
@@ -47,14 +47,14 @@ export function checkboxSemantics(checked: boolean, label?: string): Semantics {
  * membership is the host's responsibility.
  */
 export function radioSemantics(checked: boolean, label?: string): Semantics {
-  return { role: 'radio', label, checked };
+  return { role: "radio", label, checked };
 }
 
 /** Portable definition of `FormField`: initial state, reducer, and role mapping. */
 export const fieldContract: PortableComponent<FieldState, FieldEvent> = {
-  name: 'FormField',
-  swiftUI: 'Field with @FocusState',
-  initial: () => ({ value: '', touched: false }),
+  name: "FormField",
+  swiftUI: "Field with @FocusState",
+  initial: () => ({ value: "", touched: false }),
   reduce: fieldReducer,
   semantics: (state) => fieldSemantics(state),
 };

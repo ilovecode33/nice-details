@@ -1,6 +1,6 @@
-import styles from './NavBar.module.css';
-import { navigationSemantics } from '@ilovecode33/ui-core';
-import { type ReactNode } from 'react';
+import styles from "./NavBar.module.css";
+import { navigationSemantics } from "@ilovecode33/ui-core";
+import { type ReactNode } from "react";
 
 /**
  * Top navigation header rendering a title, optional subtitle, optional trailing
@@ -12,7 +12,7 @@ import { type ReactNode } from 'react';
 export function NavBar({
   title,
   subtitle,
-  backLabel = 'Back',
+  backLabel = "Back",
   onBack,
   actions,
 }: {
@@ -22,21 +22,24 @@ export function NavBar({
   onBack?: () => void;
   actions?: ReactNode;
 }) {
-  const semantics = navigationSemantics({ active: 'root' }, typeof title === 'string' ? title : undefined);
+  const semantics = navigationSemantics(
+    { active: "root" },
+    typeof title === "string" ? title : undefined,
+  );
   return (
-    <header className={styles['ui-navbar']} role={semantics.role} aria-label={semantics.label}>
-      <div className={styles['ui-navbar__row']}>
+    <header className={styles["ui-navbar"]} role={semantics.role} aria-label={semantics.label}>
+      <div className={styles["ui-navbar__row"]}>
         {onBack && (
-          <button type="button" className={styles['ui-navbar__back']} onClick={onBack}>
+          <button type="button" className={styles["ui-navbar__back"]} onClick={onBack}>
             <span aria-hidden="true">‹</span>
-            <span className={'ui-sr-only'}>{backLabel}</span>
+            <span className={"ui-sr-only"}>{backLabel}</span>
           </button>
         )}
-        <div className={styles['ui-navbar__titles']}>
-          <h2 className={styles['ui-navbar__title']}>{title}</h2>
-          {subtitle && <p className={styles['ui-navbar__subtitle']}>{subtitle}</p>}
+        <div className={styles["ui-navbar__titles"]}>
+          <h2 className={styles["ui-navbar__title"]}>{title}</h2>
+          {subtitle && <p className={styles["ui-navbar__subtitle"]}>{subtitle}</p>}
         </div>
-        {actions && <div className={styles['ui-navbar__actions']}>{actions}</div>}
+        {actions && <div className={styles["ui-navbar__actions"]}>{actions}</div>}
       </div>
     </header>
   );

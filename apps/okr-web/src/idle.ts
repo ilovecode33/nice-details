@@ -5,7 +5,7 @@ export function runWhenIdle(task: () => void, timeout = 2000): () => void {
     cancelIdleCallback?: (handle: number) => void;
   };
 
-  if (typeof scope.requestIdleCallback === 'function') {
+  if (typeof scope.requestIdleCallback === "function") {
     const handle = scope.requestIdleCallback(task, { timeout });
     return () => scope.cancelIdleCallback?.(handle);
   }

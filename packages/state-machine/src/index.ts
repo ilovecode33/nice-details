@@ -1,11 +1,7 @@
 export type EventBase = { type: string };
 
 /** One possible transition for an event. */
-export interface Transition<
-  State extends string,
-  Context,
-  Event extends EventBase,
-> {
+export interface Transition<State extends string, Context, Event extends EventBase> {
   /** Next state. Omit to stay in the current state. */
   target?: State;
   /** Runs first; false skips this transition and tries the next one. */
@@ -16,7 +12,7 @@ export interface Transition<
 
 /** Transitions for each event type, or an ordered list to pick by guard. */
 export type TransitionMap<State extends string, Context, Event extends EventBase> = {
-  [Type in Event['type']]?:
+  [Type in Event["type"]]?:
     | Transition<State, Context, Extract<Event, { type: Type }>>
     | Array<Transition<State, Context, Extract<Event, { type: Type }>>>;
 };
@@ -25,11 +21,7 @@ export interface StateConfig<State extends string, Context, Event extends EventB
   on?: TransitionMap<State, Context, Event>;
 }
 
-export interface MachineConfig<
-  State extends string,
-  Context,
-  Event extends EventBase,
-> {
+export interface MachineConfig<State extends string, Context, Event extends EventBase> {
   initial: State;
   /** Initial context, or a factory so every machine instance gets its own. */
   context: Context | (() => Context);
@@ -41,11 +33,7 @@ export interface TransitionResult<State extends string, Context> {
   context: Context;
 }
 
-export interface Machine<
-  State extends string,
-  Context,
-  Event extends EventBase,
-> {
+export interface Machine<State extends string, Context, Event extends EventBase> {
   readonly initial: State;
   /** Fresh context for a new machine instance. */
   createContext: () => Context;
@@ -63,24 +51,18 @@ export interface Machine<
  *     { target: 'pressing' },
  *   ]
  */
-export function createMachine<
-  State extends string,
-  Context,
-  Event extends EventBase,
->(config: MachineConfig<State, Context, Event>): Machine<State, Context, Event> {
+export function createMachine<State extends string, Context, Event extends EventBase>(
+  config: MachineConfig<State, Context, Event>,
+): Machine<State, Context, Event> {
   const createContext = () =>
-    typeof config.context === 'function'
-      ? (config.context as () => Context)()
-      : config.context;
+    typeof config.context === "function" ? (config.context as () => Context)() : config.context;
 
   return {
     initial: config.initial,
     createContext,
     transition(state, context, event) {
-      const handlers = config.states[state]?.on?.[event.type as Event['type']] as
-        | Transition<State, Context, Event>
-        | Array<Transition<State, Context, Event>>
-        | undefined;
+      const handlers = config.states[state]?.on?.[event.type as Event["type"]] as
+        Transition<State, Context, Event> | Array<Transition<State, Context, Event>> | undefined;
       if (!handlers) return { state, context };
 
       const candidates = Array.isArray(handlers) ? handlers : [handlers];
