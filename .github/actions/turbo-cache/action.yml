@@ -1,0 +1,43 @@
+name: Toolchain caches
+description: Restores the Bun install cache and the Turborepo task cache.
+
+# Turborepo keeps its task cache on disk (`.turbo/cache`). On hosted runners that cache starts
+# empty on every job, so the build graph is recomputed from scratch unless the directory is
+# restored. This action restores it (and the Bun install cache) and lets `actions/cache` save the
+# updated directory at the end of the job.
+#
+# This is the **fallback**: when `TURBO_TOKEN` is configured the workflow talks to the remote cache
+# instead, and the local directory is skipped so the two never disagree.
+#
+# Give each job that runs a different filter its own `scope` so a narrow build does not evict the
+# full-workspace entry; `restore-keys` still falls back to the broader prefixes.
+
+inputs:
+  scope:
+    description: Key segment that keeps the caches of different jobs apart.
+    required: false
+    default: workspace
+
+runs:
+  using: composite
+  steps:
+    - name: Cache Bun packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.bun/install/cache
+        key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+        restore-keys: |
+          bun-${{ runner.os }}-
+
+    - name: Cache Turborepo tasks
+      if: env.TURBO_TOKEN == ''
+      uses: actions/cache@v4
+      with:
+        path: .turbo/cache
+        key:
+          turbo-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('bun.lock', 'turbo.json') }}-${{
+          github.sha }}
+        restore-keys: |
+          turbo-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('bun.lock', 'turbo.json') }}-
+          turbo-${{ runner.os }}-${{ inputs.scope }}-
+          turbo-${{ runner.os }}-

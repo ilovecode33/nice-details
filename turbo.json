@@ -1,6 +1,5 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": [".changeset/*.md"],
   "globalEnv": ["PUBLIC_SYNC_URL", "PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION"],
   "tasks": {
     "build": {
@@ -13,7 +12,8 @@
       "persistent": true
     },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "outputs": []
     },
     "test": {
       "dependsOn": ["^build"],
