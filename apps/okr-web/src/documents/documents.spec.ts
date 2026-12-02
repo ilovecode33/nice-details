@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { LOCALES } from "../i18n";
 import { loadDocument, prefetchDocuments } from "./index";
 import type { DocumentKind } from "./index";

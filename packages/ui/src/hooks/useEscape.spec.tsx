@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useEscape } from "./useEscape";
 

@@ -43,13 +43,15 @@ rules for developers and agents, not user-facing copy.
 
 ### 04 · Engineering Workflow & Releases
 
-| Rule                                                                     | Scope                                                                                   |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| [01 · Git workflow](04-workflow/01-git-workflow.md)                      | Never push directly to `main`; branch, PR, checks, changesets                           |
-| [02 · Changesets before commit](04-workflow/02-changesets.md)            | Include a matching `.changeset/*.md` file in every commit that changes a workspace      |
-| [03 · Deployment workflows](04-workflow/03-deployment.md)                | Production deploys on `push` to `main`, build-time dry-run versions, and preview checks |
-| [04 · Formatting and Markdown](04-workflow/04-markdown-documentation.md) | `bun fmt` for every source file, markdownlint for Markdown documents                    |
-| [05 · User-facing documents](04-workflow/05-user-facing-documents.md)    | Keep privacy, help, and open-source pages in sync with behavior changes across locales  |
+| Rule                                                                        | Scope                                                                                     |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [01 · Git workflow](04-workflow/01-git-workflow.md)                         | Never push directly to `main`; branch, PR, checks, changesets                             |
+| [02 · Changesets before commit](04-workflow/02-changesets.md)               | Include a matching `.changeset/*.md` file in every commit that changes a workspace        |
+| [03 · Deployment workflows](04-workflow/03-deployment.md)                   | Production deploys on `push` to `main`, build-time dry-run versions, and preview checks   |
+| [04 · Formatting and Markdown](04-workflow/04-markdown-documentation.md)    | `oxfmt` (`bun run format`) for source files, `markdownlint-cli2` for Markdown documents   |
+| [05 · User-facing documents](04-workflow/05-user-facing-documents.md)       | Keep privacy, help, and open-source pages in sync with behavior changes across locales    |
+| [06 · Infrastructure toolchain](04-workflow/06-infrastructure-toolchain.md) | Standard toolchain: Vite, tsdown, Vitest, Oxlint, Oxfmt, Bun PM, Turborepo, Playwright    |
+| [07 · Caching and remote cache](04-workflow/07-caching-and-remote-cache.md) | Two-level Turborepo cache, package-scoped `env`/`inputs`, workflow fallback, HTTP headers |
 
 ## Updating rules
 

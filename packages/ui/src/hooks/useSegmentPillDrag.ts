@@ -288,7 +288,7 @@ export function useSegmentPillDrag<T extends string>({
   };
 
   const spark = (position = { x: 50, y: 50 }, held = true) =>
-    setGlow((current) => ({ ...position, held }));
+    setGlow(() => ({ ...position, held }));
 
   /** Cancels a pending settle window so a new interaction starts from rest. */
   const cancelSettle = () => {

@@ -1,4 +1,4 @@
-import { describe, expect, jest, mock, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
 import { Toast } from "./Toast";
@@ -20,7 +20,7 @@ describe("Toast", () => {
   });
 
   test("animates out, then unmounts and reports it exited", () => {
-    const onExited = mock(() => undefined);
+    const onExited = vi.fn(() => undefined);
     const { rerender } = render(<Toast visible message="Saved" onExited={onExited} />);
     const toast = screen.getByRole("status");
     expect(toast.getAttribute("data-phase")).toBe("shown");
@@ -40,17 +40,17 @@ describe("Toast", () => {
   });
 
   test("falls back to a timeout when no animation event arrives", () => {
-    jest.useFakeTimers();
-    const onExited = mock(() => undefined);
+    vi.useFakeTimers();
+    const onExited = vi.fn(() => undefined);
     const { rerender } = render(<Toast visible message="Saved" onExited={onExited} />);
 
     rerender(<Toast visible={false} message="Saved" onExited={onExited} />);
     expect(screen.getByRole("status").getAttribute("data-phase")).toBe("leaving");
 
-    act(() => jest.advanceTimersByTime(300));
+    act(() => vi.advanceTimersByTime(300));
     expect(screen.queryByRole("status")).toBeNull();
     expect(onExited).toHaveBeenCalledTimes(1);
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("matches its structural snapshot", () => {

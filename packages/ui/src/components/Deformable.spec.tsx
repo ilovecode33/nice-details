@@ -1,4 +1,4 @@
-import { describe, expect, jest, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
 import { Deformable } from "./Deformable";
@@ -35,7 +35,7 @@ describe("Deformable press bloom", () => {
   });
 
   test("a held touch arms the drag after the long press", () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       render(
         <Deformable longPressMs={450} touchAction="pan-y">
@@ -51,13 +51,13 @@ describe("Deformable press bloom", () => {
 
       fireEvent.pointerDown(surface, { ...touch, clientX: 20, clientY: 20 });
       act(() => {
-        jest.advanceTimersByTime(500);
+        vi.advanceTimersByTime(500);
       });
       fireEvent.pointerMove(surface, { ...touch, clientY: 60 });
 
       expect(surface.style.transform).toContain("translate3d");
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 

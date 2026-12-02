@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import {
   APP_BUILD_META,
   APP_VERSION_META,
@@ -43,7 +43,7 @@ describe("parseDeployedBuild", () => {
 
 describe("fetchDeployedBuild", () => {
   test("requests the page with a cache-busting marker and no hash", async () => {
-    const fetchMock = mock(async () => new Response(page("0.8.3", BUILD), { status: 200 }));
+    const fetchMock = vi.fn(async () => new Response(page("0.8.3", BUILD), { status: 200 }));
 
     const deployed = await fetchDeployedBuild({
       href: "https://app.test/okrs?filter=q4#sync=room",
@@ -58,7 +58,7 @@ describe("fetchDeployedBuild", () => {
   });
 
   test("rejects a failed response so the caller can report a failed check", async () => {
-    const fetchImpl = mock(
+    const fetchImpl = vi.fn(
       async () => new Response("nope", { status: 503 }),
     ) as unknown as typeof fetch;
 

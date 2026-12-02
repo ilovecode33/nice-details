@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, jest, mock, spyOn, test } from "bun:test";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   clamp,
   collectPeriods,
@@ -39,9 +39,9 @@ function objective(id: string, overrides: Partial<Objective> = {}): Objective {
 }
 
 afterEach(() => {
-  unstubAllGlobals();
-  jest.useRealTimers();
-  jest.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("clamp", () => {
@@ -203,17 +203,17 @@ describe("collectPeriods", () => {
 
 describe("newId", () => {
   test("prefers crypto.randomUUID", () => {
-    const randomUUID = mock((): string => "uuid-1");
-    stubGlobal("crypto", { randomUUID });
+    const randomUUID = vi.fn((): string => "uuid-1");
+    vi.stubGlobal("crypto", { randomUUID });
     expect(newId()).toBe("uuid-1");
     expect(randomUUID).toHaveBeenCalledTimes(1);
   });
 
   test("falls back when crypto has no randomUUID", () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date("2026-11-29T00:00:00.000Z"));
-    stubGlobal("crypto", {});
-    const random = spyOn(Math, "random").mockReturnValue(0.123456789);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-29T00:00:00.000Z"));
+    vi.stubGlobal("crypto", {});
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.123456789);
 
     const id = newId();
     expect(id).toMatch(/^okr-[0-9a-z]+-[0-9a-z]{8}$/);
@@ -222,10 +222,10 @@ describe("newId", () => {
   });
 
   test("falls back when crypto is unavailable", () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date("2026-11-29T00:00:00.000Z"));
-    stubGlobal("crypto", undefined);
-    spyOn(Math, "random").mockReturnValue(0.25);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-29T00:00:00.000Z"));
+    vi.stubGlobal("crypto", undefined);
+    vi.spyOn(Math, "random").mockReturnValue(0.25);
 
     expect(newId()).toBe(`okr-${Date.now().toString(36)}-${(0.25).toString(36).slice(2, 10)}`);
   });

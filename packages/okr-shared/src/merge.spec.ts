@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { canonicalJson, deleteKeyResult, deleteObjective, mergeStates } from "./merge";
 import type { KeyResult, Objective, OKRState } from "./types";
 

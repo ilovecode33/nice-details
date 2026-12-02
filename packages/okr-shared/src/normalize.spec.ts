@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, jest, test } from "bun:test";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { normalizeObjective, normalizeState } from "./normalize";
 import { todayIso } from "./period";
 import { createSampleState } from "./sample";
 import type { StoredObjective, StoredOKRState } from "./types";
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 function legacy(overrides: Partial<StoredObjective> = {}): StoredObjective {
@@ -152,8 +152,8 @@ describe("normalizeObjective", () => {
   });
 
   test("falls back to today when the creation date is unusable", () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date(2026, 10, 29, 12));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 29, 12));
     const normalized = normalizeObjective(legacy({ period: "Autumn", createdAt: "bad" }));
     expect(normalized.startDate).toBe(todayIso());
     expect(normalized.endDate).toBe("2027-01-29");

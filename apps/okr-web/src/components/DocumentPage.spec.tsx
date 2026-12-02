@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { UIFoundation } from "@ilovecode33/ui";
 import { DICTIONARIES } from "../i18n";

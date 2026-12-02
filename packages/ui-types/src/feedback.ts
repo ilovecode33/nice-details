@@ -8,7 +8,8 @@ export interface FeedbackState {
 }
 
 export type FeedbackEvent =
-  { type: "show"; tone: FeedbackTone; message: string; actionLabel?: string } | { type: "dismiss" };
+  | { type: "show"; tone: FeedbackTone; message: string; actionLabel?: string }
+  | { type: "dismiss" };
 
 /** One toast in a single-slot host. */
 export interface ToastItem {

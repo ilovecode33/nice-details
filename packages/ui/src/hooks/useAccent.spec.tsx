@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AccentProvider } from "../components/AccentProvider";
 import { ThemeProvider } from "../components/ThemeProvider";

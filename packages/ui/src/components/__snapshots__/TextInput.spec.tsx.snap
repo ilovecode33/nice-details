@@ -1,3 +1,3 @@
-// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`TextInput matches its structural snapshot 1`] = `"<body><div><input class="ui-input" aria-label="Name"></div></body>"`;
+exports[`TextInput > matches its structural snapshot 1`] = `"<body><div><input class="ui-input" aria-label="Name"></div></body>"`;

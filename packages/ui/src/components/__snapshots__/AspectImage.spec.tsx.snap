@@ -1,3 +1,3 @@
-// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`AspectImage matches its structural snapshot 1`] = `"<body><div><div class="ui-aspect" style="aspect-ID: 4 / 3;"><img class="ui-aspect__img" alt="Mountains" loading="lazy" src="/photo.jpg"></div></div></body>"`;
+exports[`AspectImage > matches its structural snapshot 1`] = `"<body><div><div class="ui-aspect" style="aspect-ID: 4 / 3;"><img class="ui-aspect__img" alt="Mountains" loading="lazy" src="/photo.jpg"></div></div></body>"`;

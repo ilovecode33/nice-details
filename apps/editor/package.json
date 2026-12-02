@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "rsbuild dev",
-    "build": "rsbuild build",
-    "preview": "rsbuild preview",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
@@ -14,7 +14,7 @@
     "@ilovecode33/editor-core": "workspace:*"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
   }
 }

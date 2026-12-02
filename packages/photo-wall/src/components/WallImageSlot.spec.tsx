@@ -1,4 +1,4 @@
-import { describe, test } from "bun:test";
+import { describe, test } from "vitest";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
 import { WallImageSlot } from "./WallImageSlot";
 

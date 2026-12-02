@@ -61,8 +61,7 @@ collects every contract keyed by its React component name.
 ## Tests
 
 Reducers and contracts have colocated specs (`deform.spec.ts`, `floating.spec.ts`, `toggle.spec.ts`,
-`feedback.spec.ts`). `bun test` runs them with the shared preload; no DOM or React renderer is
-needed.
+`feedback.spec.ts`). Vitest runs them via `vitest.shared.mts`; no DOM or React renderer is needed.
 
 ## Development
 

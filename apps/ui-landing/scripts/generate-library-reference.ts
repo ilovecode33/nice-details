@@ -66,7 +66,7 @@ function typeText(type: ts.Type, location: ts.Node): string {
   );
 }
 
-function propertyDocs(type: ts.Type, location: ts.Node): PropDoc[] {
+function propertyDocs(type: ts.Type): PropDoc[] {
   return checker.getPropertiesOfType(type).flatMap((property) => {
     const declaration = property.valueDeclaration ?? property.declarations?.[0];
     if (
@@ -189,7 +189,7 @@ function parameterDocs(signature: ts.Signature): ParameterDoc[] {
       signature.getDeclaration() ??
       uiSource;
     const parameterType = checker.getTypeOfSymbolAtLocation(parameter, declaration);
-    const options = propertyDocs(parameterType, declaration);
+    const options = propertyDocs(parameterType);
     return {
       name: parameter.getName().startsWith("__")
         ? options.length
@@ -220,7 +220,6 @@ for (const exported of checker.getExportsOfModule(moduleSymbol)) {
 
   const parameters = parameterDocs(signature);
   const isComponent = !kind;
-  const primaryParameter = parameters[0];
   const parameterType = signature.getParameters()[0]
     ? checker.getTypeOfSymbolAtLocation(
         signature.getParameters()[0],
@@ -237,7 +236,7 @@ for (const exported of checker.getExportsOfModule(moduleSymbol)) {
     description: commentText(symbol),
     returnType: typeText(signature.getReturnType(), declaration),
     parameters,
-    props: isComponent && parameterType ? propertyDocs(parameterType, declaration) : [],
+    props: isComponent && parameterType ? propertyDocs(parameterType) : [],
     nativeElement: isComponent && parameterType ? nativeElement(parameterType) : undefined,
     example,
   });

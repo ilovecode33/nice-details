@@ -2,12 +2,6 @@
   "name": "@ilovecode33/nice-details",
   "version": "0.0.0",
   "private": true,
-  "devEngines": {
-    "packageManager": {
-      "name": "bun",
-      "version": "1.4.5"
-    }
-  },
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -16,9 +10,10 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "lint": "bun run typecheck && bun run check:md",
+    "lint:code": "oxlint --deny-warnings .",
+    "lint": "bun run lint:code && bun run typecheck && bun run check:md",
     "test": "turbo run test",
-    "test:coverage:collect": "turbo run test -- --coverage --coverage-reporter=lcov",
+    "test:coverage:collect": "turbo run test -- --coverage",
     "coverage:check": "bun scripts/check-coverage.ts",
     "test:coverage": "bun run test:coverage:collect && bun run coverage:check",
     "coverage:update": "bun scripts/check-coverage.ts --update",
@@ -33,19 +28,32 @@
     "clean": "turbo run clean",
     "cache:clean": "rm -rf .turbo/cache",
     "hooks:install": "git config core.hooksPath .githooks",
-    "format": "bun fmt",
-    "check:format": "bun fmt --check"
+    "format": "oxfmt",
+    "check:format": "oxfmt --check"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
-    "@happy-dom/global-registrator": "^21.0.4",
     "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
+    "@tsdown/css": "^0.23.7",
     "@types/bun": "^1.4.5",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.2.8",
     "markdownlint-cli2": "^0.24.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "tsdown": "^0.23.7",
     "turbo": "^2.11.13",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.4.5"
+    }
   }
 }

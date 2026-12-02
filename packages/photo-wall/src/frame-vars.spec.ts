@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { frameVars } from "./frame-vars";
 import type { FrameGeometry } from "./geometry";
 import type { WallFrame, WallStyle } from "./tiles";

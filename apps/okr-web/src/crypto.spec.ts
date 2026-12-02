@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { createRoomKey, decryptState, encryptState, importRoomKey, isRoomKey } from "./crypto";
 
 describe("room encryption", () => {

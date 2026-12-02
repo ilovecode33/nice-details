@@ -1,18 +1,18 @@
-import { afterEach, describe, expect, jest, mock, test } from "bun:test";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { runWhenIdle } from "./idle";
 
 afterEach(() => {
-  unstubAllGlobals();
-  jest.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("runWhenIdle", () => {
   test("uses requestIdleCallback when the browser provides it", () => {
-    const task = mock(() => undefined);
-    const callback = mock(() => 7);
-    const cancel = mock(() => undefined);
-    stubGlobal("requestIdleCallback", callback);
-    stubGlobal("cancelIdleCallback", cancel);
+    const task = vi.fn(() => undefined);
+    const callback = vi.fn(() => 7);
+    const cancel = vi.fn(() => undefined);
+    vi.stubGlobal("requestIdleCallback", callback);
+    vi.stubGlobal("cancelIdleCallback", cancel);
 
     const stop = runWhenIdle(task, 500);
     expect(callback).toHaveBeenCalledWith(task, { timeout: 500 });
@@ -23,20 +23,20 @@ describe("runWhenIdle", () => {
   });
 
   test("falls back to a timeout and can be cancelled", () => {
-    jest.useFakeTimers();
-    const task = mock(() => undefined);
-    stubGlobal("requestIdleCallback", undefined);
+    vi.useFakeTimers();
+    const task = vi.fn(() => undefined);
+    vi.stubGlobal("requestIdleCallback", undefined);
 
-    const stop = runWhenIdle(task, 100);
-    jest.advanceTimersByTime(99);
+    const _stop = runWhenIdle(task, 100);
+    vi.advanceTimersByTime(99);
     expect(task).not.toHaveBeenCalled();
-    jest.advanceTimersByTime(1);
+    vi.advanceTimersByTime(1);
     expect(task).toHaveBeenCalledTimes(1);
 
-    const another = mock(() => undefined);
+    const another = vi.fn(() => undefined);
     const cancel = runWhenIdle(another, 100);
     cancel();
-    jest.advanceTimersByTime(200);
+    vi.advanceTimersByTime(200);
     expect(another).not.toHaveBeenCalled();
   });
 });

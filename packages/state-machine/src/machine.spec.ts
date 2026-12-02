@@ -1,5 +1,5 @@
-import { describe, expect, test } from "bun:test";
-import { createMachine, type EventBase } from "./index";
+import { describe, expect, test } from "vitest";
+import { createMachine } from "./index";
 
 type State = "idle" | "running" | "done";
 type Event = { type: "start"; speed: number } | { type: "tick" } | { type: "finish" };

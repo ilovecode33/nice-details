@@ -35,8 +35,10 @@ export async function loadDocument(kind: DocumentKind, locale: Locale): Promise<
  * Warms every document for one locale during idle time, so the pages also open
  * offline after the first visit.
  */
-export function prefetchDocuments(locale: Locale): void {
-  for (const kind of Object.keys(LOADERS) as DocumentKind[]) {
-    void LOADERS[kind][locale]().catch(() => undefined);
-  }
+export function prefetchDocuments(locale: Locale): Promise<void> {
+  return Promise.all(
+    (Object.keys(LOADERS) as DocumentKind[]).map((kind) =>
+      LOADERS[kind][locale]().catch(() => undefined),
+    ),
+  ).then(() => undefined);
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { solveFrameGeometry, frameHeightVh, vhToStageY, type FrameGeometryInput } from "./geometry";
 
 const base: FrameGeometryInput = {

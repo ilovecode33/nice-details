@@ -1,13 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "paths": {
-      "@ilovecode33/ui": ["../../packages/ui/src/index.ts"],
-      "@ilovecode33/ui/styles.css": ["../../packages/ui/src/styles.css"],
-      "@ilovecode33/ui-core": ["../../packages/ui-core/src/index.ts"],
-      "@ilovecode33/ui-tokens": ["../../packages/ui-tokens/src/index.ts"]
-    }
+    "jsx": "react-jsx"
   },
-  "include": ["src", "rsbuild.config.ts"]
+  "include": ["src", "vite.config.ts"]
 }

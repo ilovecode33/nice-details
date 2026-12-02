@@ -13,7 +13,7 @@ packages/ui-swift/.build/
 # Wrangler local dev state
 .wrangler/
 
-# Rstest coverage reports
+# Coverage reports
 coverage/
 
 # Playwright E2E artifacts

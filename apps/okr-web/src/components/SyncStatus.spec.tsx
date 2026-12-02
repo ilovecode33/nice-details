@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { UIFoundation } from "@ilovecode33/ui";
 import { DICTIONARIES } from "../i18n";
@@ -6,7 +6,7 @@ import { SyncStatus } from "./SyncStatus";
 
 describe("SyncStatus", () => {
   test("shows the traffic light and opens sync", () => {
-    const onOpen = mock(() => undefined);
+    const onOpen = vi.fn(() => undefined);
     render(
       <UIFoundation dictionaries={DICTIONARIES}>
         <SyncStatus status="connected" onOpen={onOpen} />

@@ -28,11 +28,12 @@ packages/
   ui-swift/      # SwiftUI skeleton mirroring the UI contracts — a Swift package, NOT an npm workspace
 ```
 
-Every npm package uses the `@ilovecode33/` scope. Apps build with Rsbuild (Rspack + HMR); libraries
-build with Rslib in bundleless mode (ESM + `.d.ts` + per-module assets). App `tsconfig.json` files
-map paths to library `src` for typechecking, while runtime imports use the libraries' built `dist`.
-Run an app with the dependency-aware filter (`--filter=<app>...`) so Turbo builds the libraries once
-and keeps their `build --watch` tasks running.
+Every npm package uses the `@ilovecode33/` scope. Apps build with Vite 8 (HMR + Rolldown); libraries
+build with tsdown in unbundled mode (`unbundle: true`, ESM + `.d.ts` + per-module CSS). Runtime
+imports resolve through each dependency library's built `dist` (only `apps/ui-landing` keeps
+`tsconfig.json` `paths` for API-doc generation, while Vite ignores `paths`). Run an app with the
+dependency-aware filter (`--filter=<app>...`) so Turbo builds the libraries once and keeps their
+`tsdown --watch` tasks running.
 
 ## Common commands
 
@@ -47,17 +48,19 @@ bunx turbo run typecheck build                          # typecheck + topologica
 bunx turbo run test                                     # all packages that define a test task
 bun run test:coverage                                   # tests with coverage + baseline gate
 bun run coverage:update                                 # regenerate floors after intentional gains
-bun run format                                          # format code, styles, JSON, YAML, and Markdown
-bun run check:md                                        # check formatting (bun fmt --check) and Markdown lint
+bun run format                                          # format code, styles, JSON, YAML, and Markdown (Oxfmt)
+bun run check:md                                        # check formatting (oxfmt --check) and Markdown lint
+bun run lint:code                                       # lint TypeScript/TSX with Oxlint (--deny-warnings)
 bun run changeset                                      # author a changeset interactively
 bun run check:changesets                               # changeset status since origin/main
 bun run version:packages                               # consume changesets, bump versions, rewrite changelogs
 ```
 
 `bun run typecheck`, `bun run build`, `bun run test` and `bun run clean` are top-level Turbo
-aliases; see [`turbo.json`](turbo.json) for task wiring. Every package runs its specs with
-`bun test` through the shared `scripts/bun-test-preload.ts`. `bun run test:coverage` adds lcov
-coverage and checks every workspace and the system total against the floors in
+aliases; see [`turbo.json`](turbo.json) for task wiring. Every tested workspace runs its specs with
+Vitest via [`vitest.shared.mts`](vitest.shared.mts) and
+[`scripts/vitest-setup.ts`](scripts/vitest-setup.ts). `bun run test:coverage` adds v8 lcov coverage
+and checks every workspace and the system total against the floors in
 [`coverage-baseline.json`](coverage-baseline.json); CI runs the same gate. Versioning and changelogs
 are managed with Changesets, as described in [`RELEASING.md`](RELEASING.md).
 
@@ -67,18 +70,19 @@ Turbo hashes each task from the files in its package, the outputs of the tasks i
 task definition, and the `inputs` / `env` lists below. A hash that was seen before replays the
 recorded logs and restores the declared `outputs` instead of running the task again.
 
-| Task        | Inputs (on top of the package's own files)                          | Env                                                         | Outputs          |
-| ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------- |
-| `build`     | `tsconfig.base.json`                                                | `PUBLIC_SYNC_URL`, `PUBLIC_PR_NUMBER`, `PUBLIC_APP_VERSION` | `dist/**`        |
-| `typecheck` | `tsconfig.base.json`, `types/bun-test.d.ts`                         | —                                                           | none (logs only) |
-| `test`      | `bunfig.toml`, `types/bun-test.d.ts`, `scripts/bun-test-preload.ts` | —                                                           | `coverage/**`    |
+| Task        | Shared inputs (`turbo.json`)                                             | Package overrides (`apps/*/turbo.json`)                                      | Outputs       |
+| ----------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------- |
+| `build`     | `tsconfig.base.json`, `scripts/tsdown-lib.mjs`, `scripts/vite-plugins.*` | `blog`/`okr-web`: `PUBLIC_*` env, `resolve-app-version.*`, `.changeset/*.md` | `dist/**`     |
+| `typecheck` | `tsconfig.base.json`, `types/vitest.d.ts`                                | apps add `vite-plugins.d.mts`, `resolve-app-version.d.mts`                   | none (logs)   |
+| `test`      | `vitest.shared.mts`, `types/vitest.d.ts`, `scripts/vitest-setup.ts`      | —                                                                            | `coverage/**` |
 
-The list is deliberately narrow: editing `README.md` or `scripts/check-coverage.ts` keeps every
-cache entry, editing the test preload only invalidates `test`, and editing `tsconfig.base.json`
-invalidates `build` + `typecheck` (+ `test` through its `^build` dependency). The three `PUBLIC_*`
-variables are only read by app builds, but Turbo scopes `env` per task name rather than per package,
-so a preview build (different `PUBLIC_PR_NUMBER`) rebuilds the libraries too — a couple of seconds
-in jobs that have to build the apps anyway.
+The list is deliberately narrow and scoped per package: editing `README.md` or
+`scripts/check-coverage.ts` keeps every cache entry, editing `vitest.shared.mts` only invalidates
+`test`, and editing `tsconfig.base.json` invalidates `build` + `typecheck` (+ `test` through
+`^build`). `PUBLIC_PR_NUMBER`, `PUBLIC_SYNC_URL`, `PUBLIC_APP_VERSION`, and `.changeset/*.md` live
+exclusively in `apps/blog/turbo.json` and `apps/okr-web/turbo.json`, so preview PR variables or
+changesets only invalidate the owning app while shared packages hit cache cleanly. See
+[`07-caching-and-remote-cache.md`](packages/ai-rules/04-workflow/07-caching-and-remote-cache.md).
 
 ### Remote cache
 
@@ -142,9 +146,10 @@ never be replayed into the coverage job.
 every workflow. It caches `~/.bun/install/cache` by `bun.lock` and, unless the caller passes
 `remote: true` (job-level `env` is not visible inside a composite action, so each job forwards
 `${{ env.TURBO_TOKEN != '' }}`), `.turbo/cache` keyed by `runner.os`, a per-job `scope`,
-`bun.lock` + `turbo.json`, and the commit SHA, with `restore-keys` falling back to broader prefixes.
-Each job saves its own entry, so a push only re-runs the tasks whose inputs changed, and a pull
-request warms the cache that the `deploy-*` workflows reuse after merge.
+[`bun.lock`](bun.lock), `turbo.json` + `apps/*/turbo.json`, and the commit SHA, with `restore-keys`
+falling back to broader prefixes. Each job saves its own entry, so a push only re-runs the tasks
+whose inputs changed, and a pull request warms the cache that the `deploy-*` workflows reuse after
+merge.
 
 ## Workspaces, versions and READMEs
 

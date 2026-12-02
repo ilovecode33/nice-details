@@ -1,3 +1,3 @@
-// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Row matches its structural snapshot 1`] = `"<body><div><div class="" data-ui="ID"><span>Item</span></div></div></body>"`;
+exports[`Row > matches its structural snapshot 1`] = `"<body><div><div class="" data-ui="ID"><span>Item</span></div></div></body>"`;

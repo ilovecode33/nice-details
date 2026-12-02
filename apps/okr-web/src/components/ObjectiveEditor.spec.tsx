@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { Objective } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
@@ -40,7 +40,7 @@ const SAMPLE_OBJECTIVE: Objective = {
 
 describe("ObjectiveEditor", () => {
   test("requires a title before saving", () => {
-    const onSave = mock((_objective: Objective) => undefined);
+    const onSave = vi.fn((_objective: Objective) => undefined);
     renderEditor(onSave);
 
     fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
@@ -50,7 +50,7 @@ describe("ObjectiveEditor", () => {
   });
 
   test("closes the quick length menu after choosing a length", async () => {
-    renderEditor(mock(() => undefined));
+    renderEditor(vi.fn(() => undefined));
 
     fireEvent.click(screen.getByRole("combobox", { name: "Set period length" }));
     expect(screen.getByRole("listbox")).toBeTruthy();
@@ -60,8 +60,8 @@ describe("ObjectiveEditor", () => {
   });
 
   test("saves the edited objective and calls onClose from cancel", () => {
-    const onSave = mock((_objective: Objective) => undefined);
-    const onClose = mock(() => undefined);
+    const onSave = vi.fn((_objective: Objective) => undefined);
+    const onClose = vi.fn(() => undefined);
     renderEditor(onSave, onClose);
 
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New goal" } });
@@ -86,8 +86,8 @@ describe("ObjectiveEditor", () => {
 
   test("starts existing key results collapsed with a detail summary and toggles expansion", () => {
     renderEditor(
-      mock(() => undefined),
-      mock(() => undefined),
+      vi.fn(() => undefined),
+      vi.fn(() => undefined),
       SAMPLE_OBJECTIVE,
     );
 
@@ -117,10 +117,10 @@ describe("ObjectiveEditor", () => {
   });
 
   test("saves a trimmed key result description and omits an empty one", () => {
-    const onSave = mock((_objective: Objective) => undefined);
+    const onSave = vi.fn((_objective: Objective) => undefined);
     renderEditor(
       onSave,
-      mock(() => undefined),
+      vi.fn(() => undefined),
       SAMPLE_OBJECTIVE,
     );
 
@@ -135,10 +135,10 @@ describe("ObjectiveEditor", () => {
   });
 
   test("leaves the description out when it is blank", () => {
-    const onSave = mock((_objective: Objective) => undefined);
+    const onSave = vi.fn((_objective: Objective) => undefined);
     renderEditor(
       onSave,
-      mock(() => undefined),
+      vi.fn(() => undefined),
       SAMPLE_OBJECTIVE,
     );
 
@@ -153,10 +153,10 @@ describe("ObjectiveEditor", () => {
   });
 
   test("saves an edited key result step", () => {
-    const onSave = mock((_objective: Objective) => undefined);
+    const onSave = vi.fn((_objective: Objective) => undefined);
     renderEditor(
       onSave,
-      mock(() => undefined),
+      vi.fn(() => undefined),
       SAMPLE_OBJECTIVE,
     );
 
@@ -174,8 +174,8 @@ describe("ObjectiveEditor", () => {
 
   test("expands newly added key results automatically", () => {
     renderEditor(
-      mock(() => undefined),
-      mock(() => undefined),
+      vi.fn(() => undefined),
+      vi.fn(() => undefined),
       SAMPLE_OBJECTIVE,
     );
 

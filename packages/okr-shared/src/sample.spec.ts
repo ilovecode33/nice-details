@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { collectPeriods, objectiveProgress } from "./math";
 import { quarterRange } from "./period";
 import { createSampleState } from "./sample";

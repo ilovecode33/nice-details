@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { UPDATE_MARKER, clearUpdateMarker, updateNavigationUrl } from "./navigation";
 
 describe("updateNavigationUrl", () => {

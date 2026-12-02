@@ -1,3 +1,3 @@
-// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`NavBar matches its structural snapshot 1`] = `"<body><div><header class="ui-navbar" role="navigation" aria-label="Album"><div class="ui-navbar__row"><button type="button" class="ui-navbar__back"><span aria-hidden="true">‹</span><span class="ui-sr-only">Back</span></button><div class="ui-navbar__titles"><h2 class="ui-navbar__title">Album</h2></div></div></header></div></body>"`;
+exports[`NavBar > matches its structural snapshot 1`] = `"<body><div><header class="ui-navbar" role="navigation" aria-label="Album"><div class="ui-navbar__row"><button type="button" class="ui-navbar__back"><span aria-hidden="true">‹</span><span class="ui-sr-only">Back</span></button><div class="ui-navbar__titles"><h2 class="ui-navbar__title">Album</h2></div></div></header></div></body>"`;

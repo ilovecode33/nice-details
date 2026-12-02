@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useSelectionMode } from "./useSelectionMode";
 

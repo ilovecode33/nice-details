@@ -1,6 +1,9 @@
 {
   "name": "@ilovecode33/state-machine",
   "version": "0.1.3",
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -11,18 +14,14 @@
       "import": "./dist/index.js"
     }
   },
-  "files": [
-    "dist"
-  ],
   "scripts": {
-    "build": "rslib build --no-clean",
-    "dev": "rslib build --watch --no-dts --no-clean",
+    "build": "tsdown",
+    "dev": "tsdown --watch --no-dts",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
-    "test": "bun test --preload ../../scripts/bun-test-preload.ts"
+    "test": "vitest run --config ../../vitest.shared.mts"
   },
   "devDependencies": {
-    "@rslib/core": "^1.1.0",
     "typescript": "^7.0.2"
   }
 }

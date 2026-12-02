@@ -150,7 +150,7 @@ const db = await openPersistence({
 });
 ```
 
-The package's own tests use `fake-indexeddb/auto`, installed by `scripts/bun-test-preload.ts`.
+The package's own tests use `fake-indexeddb/auto`, installed by `scripts/vitest-setup.ts`.
 
 ## Commands
 

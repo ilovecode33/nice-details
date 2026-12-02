@@ -40,9 +40,9 @@ runs:
       with:
         path: .turbo/cache
         key:
-          turbo-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('bun.lock', 'turbo.json') }}-${{
-          github.sha }}
+          turbo-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('bun.lock', 'turbo.json',
+          'apps/*/turbo.json') }}-${{ github.sha }}
         restore-keys: |
-          turbo-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('bun.lock', 'turbo.json') }}-
+          turbo-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('bun.lock', 'turbo.json', 'apps/*/turbo.json') }}-
           turbo-${{ runner.os }}-${{ inputs.scope }}-
           turbo-${{ runner.os }}-

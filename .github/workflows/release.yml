@@ -47,6 +47,11 @@ jobs:
         with:
           bun-version: "1.4.5"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Restore toolchain caches
         uses: ./.github/actions/turbo-cache
         with:
@@ -69,7 +74,7 @@ jobs:
 
       - name: Validate the version bump
         if: steps.changesets.outputs.pullRequestNumber != ''
-        run: bunx turbo run typecheck build test && bun run check:md
+        run: bun run lint:code && bunx turbo run typecheck build test && bun run check:md
 
       # CI and the preview workflows skip the version branch, so
       # report every required check from this workflow after validation above

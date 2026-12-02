@@ -41,6 +41,11 @@ jobs:
         with:
           bun-version: "1.4.5"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Restore toolchain caches
         uses: ./.github/actions/turbo-cache
         with:
@@ -52,6 +57,9 @@ jobs:
 
       - name: Check formatting and Markdown
         run: bun run check:md
+
+      - name: Run code lint
+        run: bun run lint:code
 
       - name: Run typecheck and build
         run: bunx turbo run typecheck build

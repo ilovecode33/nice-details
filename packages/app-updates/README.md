@@ -28,8 +28,8 @@ The hook compares the running bundle with the deployed document, so the HTML mus
 <meta name="app-build" content="2026-11-29T12:00:00.000Z" />
 ```
 
-Inject them at build time (see `apps/okr-web/rsbuild.config.ts` for an Rsbuild example) and pass the
-same values to the hook:
+Inject them at build time (see `apps/okr-web/vite.config.ts` for a Vite example) and pass the same
+values to the hook:
 
 ```tsx
 const appVersion = import.meta.env.PUBLIC_APP_VERSION ?? "0.0.0";
@@ -47,13 +47,15 @@ update.update(); // loads the new build
 The worker must be served from the app root to control the whole app. Copy it during the build:
 
 ```ts
-// rsbuild.config.ts
+// vite.config.ts
 import { createRequire } from "node:module";
+import { copyFilesPlugin } from "../../scripts/vite-plugins.mjs";
+
 const require = createRequire(import.meta.url);
 const serviceWorker = require.resolve("@ilovecode33/app-updates/sw.js");
 
 export default defineConfig({
-  output: { copy: [{ from: serviceWorker }] },
+  plugins: [copyFilesPlugin([{ from: serviceWorker, to: "sw.js" }])],
 });
 ```
 
