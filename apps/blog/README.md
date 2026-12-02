@@ -17,7 +17,7 @@ The app is a three-route SPA (Posts at `/`, Services at `/services`, About at `/
   itself, `localhost` shows all four local dev apps, PR previews link to matching
   `pr-<N>.*.pages.dev` previews, and production omits apps without a production deployment). Cards
   are labelled through the app-level i18n module (`en`, `zh-TW`, `de`).
-- **About** — a short page describing the demo, plus grouped **Preferences** (language, theme, and
+- **About** — a short page introducing the blog, plus grouped **Preferences** (language, theme, and
   accent controls, also i18n-driven) and **App info** showing the app version from `package.json`.
 - **Site navigation** — a compact, centered, non-collapsible `DockNavigation` from
   `@ilovecode33/ui`. Links keep real `href`s for accessibility, while the router handles selection

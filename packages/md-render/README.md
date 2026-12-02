@@ -22,12 +22,13 @@ Render the HTML with a readonly editor (as the blog does) or insert it into an a
 
 ## API
 
-| Export                                     | Description                                                                                                                                                                   |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `renderMarkdown(source, options?)`         | HTML for the source. GFM is on; raw HTML is escaped and `javascript:`/`data:` links are replaced with `#` unless `escapeHtml: false`. Headings get stable, de-duplicated ids. |
-| `renderMarkdownDocument(source, options?)` | Everything above plus `headings` (levels 2–6, for a table of contents), `readingMinutes`, and `excerpt`.                                                                      |
-| `slugify(text)`                            | Anchor slug used for heading ids.                                                                                                                                             |
-| `countWords(markdown)`                     | Word count after stripping Markdown syntax.                                                                                                                                   |
+| Export                                     | Description                                                                                                                                                                                                                             |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `renderMarkdown(source, options?)`         | HTML for the source. GFM is on, `==text==` / `==text=={color}` highlights render to `<mark>`, raw HTML is escaped, and `javascript:`/`data:` links fall back to `#` unless `escapeHtml: false`. Headings get stable, de-duplicated ids. |
+| `renderMarkdownDocument(source, options?)` | Everything above plus `headings` (levels 2–6, for a table of contents), `readingMinutes`, and `excerpt`.                                                                                                                                |
+| `resolveHighlightColor(rawColor)`          | Validates and resolves a highlight color specifier (`accent`, `success`, `danger`, `--token`, `var(--token)`, hex, named color, or CSS color function) while dropping unsafe values.                                                    |
+| `slugify(text)`                            | Anchor slug used for heading ids.                                                                                                                                                                                                       |
+| `countWords(markdown)`                     | Word count after stripping Markdown syntax.                                                                                                                                                                                             |
 
 ## Notes
 
