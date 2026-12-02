@@ -39,8 +39,9 @@ bunx turbo run dev --filter=@ilovecode33/blog...
 The dev server listens on **port 3100** (see [`vite.config.ts`](vite.config.ts)) and defaults
 `BLOG_API_URL` to `http://127.0.0.1:8787` during local dev
 (`bunx turbo run dev --filter=@ilovecode33/blog-api...` starts the Worker there). Production builds
-default to `https://ilovecode33-blog-api.2y6ddt55g7.workers.dev` and accept `PUBLIC_BLOG_API_URL`
-overrides.
+default to `https://api-blog.ilovecode33.fyi` and accept `PUBLIC_BLOG_API_URL` overrides (PR
+previews use `https://ilovecode33-blog-api.2y6ddt55g7.workers.dev` so custom-domain DNS changes
+cannot block a preview).
 
 Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `test`, `clean`.
 

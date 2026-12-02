@@ -31,4 +31,9 @@ bunx turbo run build --filter=@ilovecode33/blog-api
 cd apps/blog-api && bunx wrangler deploy
 ```
 
-Default `workers.dev` URL: `https://ilovecode33-blog-api.2y6ddt55g7.workers.dev`.
+## URLs
+
+- **Production**: `https://api-blog.ilovecode33.fyi` (Workers custom domain on
+  `ilovecode33-blog-api`; add once under **Workers & Pages → ilovecode33-blog-api → Settings →
+  Domains & Routes → Custom domain**).
+- **Workers hostname / PR previews**: `https://ilovecode33-blog-api.2y6ddt55g7.workers.dev`.
