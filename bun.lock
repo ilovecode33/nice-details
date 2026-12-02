@@ -29,6 +29,7 @@
       "version": "0.4.1",
       "dependencies": {
         "@ilovecode33/blog-posts": "workspace:*",
+        "@ilovecode33/md-render": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -138,9 +139,6 @@
     "packages/blog-posts": {
       "name": "@ilovecode33/blog-posts",
       "version": "0.1.0",
-      "dependencies": {
-        "@ilovecode33/md-render": "workspace:*",
-      },
       "devDependencies": {
         "typescript": "^7.0.2",
       },

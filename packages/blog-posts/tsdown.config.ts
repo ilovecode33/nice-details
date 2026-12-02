@@ -1,4 +1,9 @@
+import { fileURLToPath } from "node:url";
 import { defineLibConfig } from "../../scripts/tsdown-lib.mjs";
-import { markdownRawPlugin } from "../../scripts/vite-plugins.mjs";
+import { blogPostsCatalogPlugin } from "../../scripts/vite-plugins.mjs";
 
-export default defineLibConfig({ plugins: [markdownRawPlugin()] });
+const postsDir = fileURLToPath(new URL("./posts", import.meta.url));
+
+export default defineLibConfig({
+  plugins: [blogPostsCatalogPlugin(postsDir)],
+});

@@ -1,3 +1,7 @@
+---
+date: 2026-12-01
+---
+
 # What Bun can do today
 
 Bun started life as "a fast JavaScript runtime". In 1.4 it is a runtime, a package manager, a

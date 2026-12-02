@@ -17,7 +17,7 @@ apps/
 packages/
   ai-rules/      # @ilovecode33/ai-rules — private, unpublished workspace indexing AI rules as topic-based Markdown
   app-updates/   # @ilovecode33/app-updates — deployment version checks, one-click update, and a shared service worker
-  blog-posts/    # @ilovecode33/blog-posts — Markdown blog articles and parsed post catalog for @ilovecode33/blog
+  blog-posts/    # @ilovecode33/blog-posts — pure Markdown blog articles (`posts/*.md`) for @ilovecode33/blog
   editor-core/   # @ilovecode33/editor-core — framework-agnostic Lexical SDK with a small typed controller
   md-render/     # @ilovecode33/md-render — marked-based Markdown to HTML for article content
   photo-wall/    # @ilovecode33/photo-wall — seedable, procedural framed-photo layout generator and renderer

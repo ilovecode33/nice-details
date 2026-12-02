@@ -3,5 +3,5 @@
 "@ilovecode33/blog": patch
 ---
 
-Extract blog article Markdown sources and post parsing into `@ilovecode33/blog-posts` and update
-`@ilovecode33/blog` to consume the workspace package.
+Extract pure Markdown blog articles (`posts/*.md` with YAML frontmatter) into
+`@ilovecode33/blog-posts` and render them inside `@ilovecode33/blog` via `@ilovecode33/md-render`.

@@ -7,11 +7,12 @@ A small React Router single-page app that renders a blog using the shared UI and
 The app is a three-route SPA (Posts at `/`, Services at `/services`, About at `/about`) wrapped in
 `UIFoundation`, so surfaces, controls and motion all come from the shared design tokens. It renders:
 
-- **Posts** — the home page lists every Markdown post from `@ilovecode33/blog-posts` newest first,
-  with its date, reading time, and a word-trimmed excerpt. Each card opens `/posts/<slug>`, which
-  renders the pre-parsed HTML from `@ilovecode33/blog-posts` (built with `@ilovecode33/md-render`):
-  date, **Markdown** badge, computed reading time, and sanitized HTML with heading anchors and
-  tables. Unknown slugs redirect to the list, and the dock keeps **Posts** active on both routes.
+- **Posts** — the home page lists every Markdown article sourced from `@ilovecode33/blog-posts`
+  (`packages/blog-posts/posts/*.md`), rendered newest-first by `@ilovecode33/blog` via
+  `@ilovecode33/md-render` (`src/posts.ts`), with its date, reading time, and a word-trimmed
+  excerpt. Each card opens `/posts/<slug>` with date, **Markdown** badge, computed reading time, and
+  sanitized HTML with heading anchors and tables. Unknown slugs redirect to the list, and the dock
+  keeps **Posts** active on both routes.
 - **Services** — a navigation hub that links out to shipped services (`blog` points to `/` on
   itself, `localhost` shows all four local dev apps, PR previews link to matching
   `pr-<N>.*.pages.dev` previews, and production omits apps without a production deployment). Cards
@@ -41,9 +42,9 @@ Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `cle
 
 ## Dependencies
 
-- Runtime: `@ilovecode33/blog-posts`, `@ilovecode33/ui`, `react`, `react-dom`, `react-router-dom`
-  (v7). Post sources and parsing live in `@ilovecode33/blog-posts` (backed by
-  `@ilovecode33/md-render`).
+- Runtime: `@ilovecode33/blog-posts`, `@ilovecode33/md-render`, `@ilovecode33/ui`, `react`,
+  `react-dom`, `react-router-dom` (v7). `@ilovecode33/blog-posts` keeps raw Markdown sources cleanly
+  separated, while this app renders them through `@ilovecode33/md-render`.
 - Dev: `vite`, `@vitejs/plugin-react`, TypeScript and React types.
 
 All `@ilovecode33/*` packages are workspace dependencies. Use the dependency-aware dev command
