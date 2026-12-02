@@ -1,10 +1,12 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { markdownRawPlugin } from "./scripts/vite-plugins.mjs";
 
 const setupFile = fileURLToPath(new URL("./scripts/vitest-setup.ts", import.meta.url));
 
 export default defineConfig({
   root: process.cwd(),
+  plugins: [markdownRawPlugin()],
   test: {
     environment: "happy-dom",
     setupFiles: [setupFile],

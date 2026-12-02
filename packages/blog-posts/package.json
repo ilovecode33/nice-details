@@ -1,0 +1,31 @@
+{
+  "name": "@ilovecode33/blog-posts",
+  "version": "0.1.0",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch --no-dts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config ../../vitest.shared.mts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@ilovecode33/md-render": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

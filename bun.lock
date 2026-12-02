@@ -28,7 +28,7 @@
       "name": "@ilovecode33/blog",
       "version": "0.4.1",
       "dependencies": {
-        "@ilovecode33/md-render": "workspace:*",
+        "@ilovecode33/blog-posts": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -64,7 +64,7 @@
     },
     "apps/okr-web": {
       "name": "@ilovecode33/okr-web",
-      "version": "0.11.2",
+      "version": "0.11.3",
       "dependencies": {
         "@ilovecode33/app-updates": "workspace:*",
         "@ilovecode33/editor-core": "workspace:*",
@@ -133,6 +133,16 @@
       },
       "peerDependencies": {
         "react": "^19.0.0",
+      },
+    },
+    "packages/blog-posts": {
+      "name": "@ilovecode33/blog-posts",
+      "version": "0.1.0",
+      "dependencies": {
+        "@ilovecode33/md-render": "workspace:*",
+      },
+      "devDependencies": {
+        "typescript": "^7.0.2",
       },
     },
     "packages/editor-core": {
@@ -391,6 +401,8 @@
     "@ilovecode33/app-updates": ["@ilovecode33/app-updates@workspace:packages/app-updates"],
 
     "@ilovecode33/blog": ["@ilovecode33/blog@workspace:apps/blog"],
+
+    "@ilovecode33/blog-posts": ["@ilovecode33/blog-posts@workspace:packages/blog-posts"],
 
     "@ilovecode33/editor-app": ["@ilovecode33/editor-app@workspace:apps/editor"],
 

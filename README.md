@@ -17,6 +17,7 @@ apps/
 packages/
   ai-rules/      # @ilovecode33/ai-rules — private, unpublished workspace indexing AI rules as topic-based Markdown
   app-updates/   # @ilovecode33/app-updates — deployment version checks, one-click update, and a shared service worker
+  blog-posts/    # @ilovecode33/blog-posts — Markdown blog articles and parsed post catalog for @ilovecode33/blog
   editor-core/   # @ilovecode33/editor-core — framework-agnostic Lexical SDK with a small typed controller
   md-render/     # @ilovecode33/md-render — marked-based Markdown to HTML for article content
   photo-wall/    # @ilovecode33/photo-wall — seedable, procedural framed-photo layout generator and renderer
@@ -164,6 +165,7 @@ All npm workspaces have a README, as does the Swift package. Versions below are 
 | [`@ilovecode33/okr-realtime`](apps/okr-realtime/README.md)       | 0.1.0   | Worker                                |
 | [`@ilovecode33/ai-rules`](packages/ai-rules/README.md)           | 0.1.1   | Rule index                            |
 | [`@ilovecode33/app-updates`](packages/app-updates/README.md)     | 0.0.0   | Library                               |
+| [`@ilovecode33/blog-posts`](packages/blog-posts/README.md)       | 0.1.0   | Library                               |
 | [`@ilovecode33/editor-core`](packages/editor-core/README.md)     | 0.1.1   | SDK                                   |
 | [`@ilovecode33/md-render`](packages/md-render/README.md)         | 0.0.0   | Library                               |
 | [`@ilovecode33/okr-shared`](packages/okr-shared/README.md)       | 0.1.0   | Library                               |

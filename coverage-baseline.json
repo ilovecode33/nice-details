@@ -3,7 +3,7 @@
   "note": "Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.",
   "global": {
     "statements": 80,
-    "functions": 76,
+    "functions": 77,
     "lines": 80
   },
   "workspaces": {
@@ -21,6 +21,11 @@
       "statements": 98,
       "functions": 85,
       "lines": 98
+    },
+    "packages/blog-posts": {
+      "statements": 100,
+      "functions": 100,
+      "lines": 100
     },
     "packages/editor-core": {
       "statements": 58,
