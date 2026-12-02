@@ -1,0 +1,27 @@
+.bottomBar {
+  position: fixed;
+  z-index: 450;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--safe-bottom) + var(--space-3));
+  display: flex;
+  justify-content: center;
+  padding-inline: calc(var(--safe-left) + var(--space-3)) calc(var(--safe-right) + var(--space-3));
+  pointer-events: none;
+}
+
+.bottomBar > * {
+  pointer-events: auto;
+}
+
+/* Shrink-to-fit centered floating dock, matching okr-web's compact bar. */
+[data-ui="floating-bar"].dock {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  transform: none;
+}

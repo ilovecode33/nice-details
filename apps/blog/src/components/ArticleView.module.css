@@ -1,0 +1,143 @@
+.postList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.statusState {
+  display: flex;
+  padding: var(--space-7) 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.blogPostMeta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.blogPostReadingTime {
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.blogPostContent {
+  outline: none;
+  line-height: 1.4;
+}
+
+.blogPostContent h1 {
+  margin: 0;
+  font-size: calc(var(--text-xl) * 2);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.blogPostContent h2 {
+  margin: 1.6em 0 0.5em;
+  font-size: calc(var(--text-xl) * 1.2);
+}
+
+.blogPostContent h3 {
+  margin: 1.4em 0 0.4em;
+  font-size: var(--text-xl);
+}
+
+.blogPostContent p {
+  line-height: 1.85;
+}
+
+.blogPostContent ul,
+.blogPostContent ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  line-height: 1.7;
+}
+
+.blogPostContent a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+.blogPostContent code {
+  padding: 1px var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-elevated-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.blogPostContent pre {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated-2);
+  overflow-x: auto;
+}
+
+.blogPostContent pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-sm);
+}
+
+.blogPostContent blockquote {
+  margin: var(--space-4) 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-dim);
+}
+
+.blogPostContent mark {
+  padding: 0.08em var(--space-1);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--accent-soft);
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--accent) 42%, transparent);
+  color: inherit;
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.blogPostContent mark[data-highlight-color] {
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--md-highlight) 58%, transparent);
+}
+
+/* The comparison table scrolls on a phone instead of shrinking to unreadable. */
+.blogPostContent table {
+  display: block;
+  width: 100%;
+  margin: var(--space-4) 0;
+  border-collapse: collapse;
+  overflow-x: auto;
+  font-size: var(--text-sm);
+}
+
+.blogPostContent th,
+.blogPostContent td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.blogPostContent th {
+  color: var(--text-dim);
+  font-weight: 600;
+  white-space: nowrap;
+}

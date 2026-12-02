@@ -5,7 +5,7 @@ import type { DeformAxis, FloatingState, GestureSnapshot } from "@ilovecode33/ui
 import { useReducer, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { PressGlow } from "./PressGlow";
-import { useDeform } from "../hooks/useDeform";
+import { useDeform } from "../hooks/deform";
 
 /**
  * Floating glass surface hosting top/bottom/leading chrome above content (the

@@ -1,0 +1,56 @@
+export const en = {
+  "nav.label": "Site navigation",
+  "nav.posts": "Posts",
+  "nav.services": "Services",
+  "nav.about": "About",
+
+  "article.formatBadge": "Markdown",
+  "article.contentLabel": "Article content",
+  "article.readTime": "{minutes} min read",
+  "article.loading": "Loading article",
+  "article.loadError": "Could not load the article right now.",
+  "article.back": "Back to posts",
+  "posts.badge": "Posts",
+  "posts.title": "Posts",
+  "posts.subtitle": "Notes on engineering, architecture, and design details.",
+  "posts.read": "Read article",
+  "posts.loading": "Loading posts",
+  "posts.loadError": "Could not load posts right now.",
+  "posts.retry": "Retry",
+  "posts.empty": "No posts published yet.",
+
+  "preferences.title": "Preferences",
+  "language.label": "Language",
+  "theme.group": "Appearance",
+  "theme.system": "Follow system",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "accent.group": "Accent color",
+  "accent.warmth": "Warmth",
+  "accent.serenity": "Serenity",
+  "accent.growth": "Growth",
+  "accent.gentle": "Gentle",
+  "accent.vitality": "Vitality",
+
+  "about.badge": "About",
+  "about.title": "About",
+  "about.body":
+    "My personal blog for notes on engineering, architecture, design details, and tools I build.",
+  "about.infoTitle": "App info",
+  "about.version": "Version",
+
+  "services.badge": "Services",
+  "services.title": "Services",
+  "services.subtitle": "Everything we ship right now.",
+
+  "blog.title": "Blog",
+  "blog.summary": "Personal writing on engineering, architecture, and design details.",
+  "ui-landing.title": "UI component gallery",
+  "ui-landing.summary": "Live showcase of every @ilovecode33/ui component.",
+  "editor.title": "Editor demo",
+  "editor.summary": "Minimal WYSIWYG demo built on editor-core.",
+  "okr-web.title": "My OKRs",
+  "okr-web.summary": "Personal OKR tracker with encrypted two-device sync.",
+};
+
+export type BlogMessages = typeof en;

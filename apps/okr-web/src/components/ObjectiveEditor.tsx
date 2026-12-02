@@ -9,131 +9,20 @@ import {
   TextArea,
   TextInput,
 } from "@ilovecode33/ui";
-import {
-  addMonths,
-  clamp,
-  formatQuarterSpan,
-  formatValue,
-  keyResultProgress,
-  newId,
-  quarterLabel,
-  quarterSpan,
-  todayIso,
-  type KeyResult,
-  type Objective,
-} from "@ilovecode33/okr-shared";
+import { addMonths, formatQuarterSpan, quarterSpan, type Objective } from "@ilovecode33/okr-shared";
 import { Calendar, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { useOkrI18n } from "../i18n";
+import {
+  LENGTH_VALUES,
+  blankKr,
+  buildObjectiveFromDraft,
+  matchedLength,
+  summarizeKr,
+  toDraft,
+  type Draft,
+  type DraftKR,
+} from "./objectiveDraft";
 import styles from "./ObjectiveEditor.module.css";
-
-const LENGTH_VALUES = [1, 2, 3, 6, 12] as const;
-const DEFAULT_STEP = 5;
-
-interface DraftKR {
-  id: string;
-  title: string;
-  description: string;
-  start: string;
-  target: string;
-  current: string;
-  weight: number;
-  step: number;
-}
-
-interface Draft {
-  id: string;
-  title: string;
-  note: string;
-  startDate: string;
-  endDate: string;
-  createdAt: string;
-  keyResults: DraftKR[];
-}
-
-function blankKr(): DraftKR {
-  return {
-    id: newId(),
-    title: "",
-    description: "",
-    start: "0",
-    target: "100",
-    current: "0",
-    weight: 5,
-    step: DEFAULT_STEP,
-  };
-}
-
-function toDraft(objective: Objective | null): Draft {
-  if (!objective) {
-    const startDate = todayIso();
-    return {
-      id: newId(),
-      title: "",
-      note: "",
-      startDate,
-      endDate: addMonths(startDate, 2),
-      createdAt: new Date().toISOString(),
-      keyResults: [blankKr()],
-    };
-  }
-  return {
-    id: objective.id,
-    title: objective.title,
-    note: objective.note,
-    startDate: objective.startDate,
-    endDate: objective.endDate,
-    createdAt: objective.createdAt,
-    keyResults: objective.keyResults.length
-      ? objective.keyResults.map((kr) => ({
-          id: kr.id,
-          title: kr.title,
-          description: kr.description ?? "",
-          start: String(kr.start),
-          target: String(kr.target),
-          current: String(kr.current),
-          weight: kr.weight,
-          step: kr.step ?? DEFAULT_STEP,
-        }))
-      : [blankKr()],
-  };
-}
-
-function numeric(value: string, fallback: number): number {
-  const parsed = Number(value);
-  return value.trim() !== "" && Number.isFinite(parsed) ? parsed : fallback;
-}
-
-/** Returns the quick-length option matching the current dates, if any. */
-function matchedLength(startDate: string, endDate: string): number | undefined {
-  if (!startDate || !endDate) return undefined;
-  return LENGTH_VALUES.find((months) => addMonths(startDate, months) === endDate);
-}
-
-/** Builds normalized values and formatted strings for a collapsed key result summary. */
-function summarizeKr(kr: DraftKR, intlLocale: string) {
-  const start = numeric(kr.start, 0);
-  const target = numeric(kr.target, 0);
-  const current = numeric(kr.current, 0);
-  const weight = clamp(Math.round(numeric(String(kr.weight), 5)), 1, 10);
-  const percent = Math.round(
-    keyResultProgress({
-      id: kr.id,
-      title: kr.title,
-      start,
-      target,
-      current,
-      weight,
-    }) * 100,
-  );
-  return {
-    startText: formatValue(start, intlLocale),
-    currentText: formatValue(current, intlLocale),
-    targetText: formatValue(target, intlLocale),
-    weight,
-    step: kr.step,
-    percent,
-  };
-}
 
 export function ObjectiveEditor({
   objective,
@@ -204,45 +93,12 @@ export function ObjectiveEditor({
   }
 
   function save() {
-    const title = draft.title.trim();
-    if (!title) {
-      setError(t("editor.error.title"));
+    const result = buildObjectiveFromDraft(draft);
+    if (!result.ok) {
+      setError(t(result.errorKey));
       return;
     }
-    if (!draft.startDate || !draft.endDate) {
-      setError(t("editor.error.dates"));
-      return;
-    }
-    if (draft.endDate < draft.startDate) {
-      setError(t("editor.error.order"));
-      return;
-    }
-    const keyResults: KeyResult[] = draft.keyResults
-      .filter((kr) => kr.title.trim() !== "")
-      .map((kr) => {
-        const description = kr.description.trim();
-        return {
-          id: kr.id,
-          title: kr.title.trim(),
-          ...(description ? { description } : {}),
-          start: numeric(kr.start, 0),
-          target: numeric(kr.target, 0),
-          current: numeric(kr.current, 0),
-          weight: clamp(Math.round(numeric(String(kr.weight), 5)), 1, 10),
-          step: clamp(Math.round(numeric(String(kr.step), DEFAULT_STEP)), 1, 100),
-        };
-      });
-    onSave({
-      id: draft.id,
-      title,
-      note: draft.note.trim(),
-      period: quarterLabel(draft.startDate),
-      startDate: draft.startDate,
-      endDate: draft.endDate,
-      keyResults,
-      createdAt: draft.createdAt,
-      updatedAt: new Date().toISOString(),
-    });
+    onSave(result.objective);
   }
 
   return (

@@ -477,7 +477,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Badge tone=\"accent\">\n  {/* content */}\n</Badge>"
+    "example": "<Badge>\n  {/* content */}\n</Badge>"
   },
   {
     "name": "Banner",
@@ -3009,7 +3009,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<SliderRow label={t(\"settings.quality\")} min={10} max={100} step={5} value={quality} fmt={(v) => `${v}%`} onChange={setQuality}/>"
+    "example": "<SliderRow label={t(\"settings.quality\")} min={10} max={100} step={5} value={quality} fmt={(v) => `${v}%`} onChange={onQualityChange}/>"
   },
   {
     "name": "Stack",
@@ -3844,7 +3844,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "useDeform",
     "kind": "hook",
-    "description": "Pointer-drag feedback returning handlers for the target, a transform/glow\nstyle, the deform state, and a `pulse` counter incremented per press. `max`\nis the px resistance limit, `axis` selects responsive directions, `enabled`\ndisables feedback, `touchAction` overrides the axis-derived default, and\n`longPressMs` delays touch gestures so page swipes still scroll.\n\nPress bookkeeping lives in `createGestureMachine`; this hook maps its phases\nto deform feedback, pointer capture, scroll blocking, and click suppression,\nand reports each snapshot through `onGesture`.",
+    "description": "Pointer-drag feedback returning handlers, transform/glow style, state, and press pulse.",
     "returnType": "DeformResult",
     "parameters": [
       {
@@ -3893,7 +3893,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": "const motion = useDeform({ axis: 'x', touchAction: 'pan-y' });\nreturn <button {...motion.handlers} style={motion.style}>Drag me</button>;"
+    "example": "const deform = useDeform({ max, axis, enabled, touchAction, longPressMs, onGesture });"
   },
   {
     "name": "useLocale",
@@ -3916,7 +3916,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "useSegmentPillDrag",
     "kind": "hook",
-    "description": "Shared pointer-drag engine for a sliding \"pill\" over a row of equal-or-mixed\nwidth options. It measures each `[data-index]` item inside `trackRef`, tracks\nthe weighted drag offset on a dedicated inner shift layer, re-bases the\npost-release settle against the new seat (so releasing at a boundary never\njumps or rebounds), and composes with `useDeform` for stretch/glow feedback.\n\nRender the returned refs/styles on three nested elements:\n`trackRef` → outer scroll/layout row, `thumbRef` → absolutely positioned\nseat, `shiftRef` → the visible pill carrying the drag offset.",
+    "description": "Shared pointer-drag engine for a sliding pill over equal- or mixed-width options.",
     "returnType": "{ trackRef: RefObject<HTMLDivElement | null>; thumbRef: RefObject<HTMLDivElement | null>; shiftRef: RefObject<HTMLDivElement | null>; slots: { left: number; width: number; top?: number | undefined; height?: number | undefined; }[] | null; geometry: { left: number; width: number; top?: number | undefined; height?: number | undefined; }; activeIndex: number; highlightedIndex: number; dragging: boolean; settling: boolean; hoveredIndex: number | null; setHoveredIndex: Dispatch<SetStateAction<number | null>>; glow: { x: number; y: number; held: boolean; }; handlers: { onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void; onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void; }; thumbStyle: CSSProperties; shiftStyle: CSSProperties; pulse: number; gesture: { start: (clientX: number, clientY: number, index?: number) => void; move: (clientX: number, clientY: number) => void; end: (clientX: number, clientY: number, { cancelled, pointerType }: { cancelled: boolean; pointerType: string; }) => void; }; }",
     "parameters": [
       {
@@ -3965,7 +3965,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "name": "gestureOwner",
             "type": "\"external\" | \"internal\" | undefined",
             "optional": true,
-            "description": "Who owns the pointer gesture. `internal` (default) attaches the handlers\nreturned by the hook and lets pressing another slot act as a click. `external`\nleaves the handlers to a surface that already tracks the gesture (e.g. a\n`FloatingBar`) and exposes `gesture.start/move/end` so that surface can also\ndrive the pill from any press on it."
+            "description": "Who owns the pointer gesture (`internal` or external `FloatingBar`)."
           },
           {
             "name": "feel",

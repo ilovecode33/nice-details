@@ -3,7 +3,7 @@ import styles from "./ThemeSwitcher.module.css";
 import { type ReactNode } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "../hooks/useTheme";
-import { useSegmentPillDrag } from "../hooks/useSegmentPillDrag";
+import { useSegmentPillDrag } from "../hooks/segmentPillDrag";
 import type { Theme } from "@ilovecode33/ui-types";
 
 const DEFAULT_THEME_LABELS: Required<ThemeSwitcherLabels> = {

@@ -3,7 +3,7 @@ import styles from "./Deformable.module.css";
 import type { DeformAxis, DeformState, GestureSnapshot } from "@ilovecode33/ui-types";
 import { useEffect, type CSSProperties, type HTMLAttributes } from "react";
 import { PressGlow } from "./PressGlow";
-import { useDeform } from "../hooks/useDeform";
+import { useDeform } from "../hooks/deform";
 
 /**
  * Wraps children in a div with drag-driven deformation and a press glow.
