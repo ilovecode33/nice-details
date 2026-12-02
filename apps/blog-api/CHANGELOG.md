@@ -1,5 +1,17 @@
 # @ilovecode33/blog-api
 
+## 0.2.1
+
+### Patch Changes
+
+- d54d0af: Add `==text==` and theme-compatible `==text=={color}` highlight rendering to
+  `@ilovecode33/md-render`, style highlight marks and update About copy in `@ilovecode33/blog`,
+  merge and restructure the Bun/Turborepo/Vite toolchain blog post with sparse highlighted
+  takeaways, and test `@ilovecode33/blog-api` routes dynamically against the post catalog.
+- Updated dependencies [d54d0af]
+  - @ilovecode33/md-render@0.3.0
+  - @ilovecode33/blog-posts@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes
