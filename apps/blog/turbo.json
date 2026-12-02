@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION"],
+      "env": ["PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION", "PUBLIC_BLOG_API_URL"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/tsconfig.base.json",

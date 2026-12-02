@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { countWords, renderMarkdown, renderMarkdownDocument, slugify } from "./index";
+import {
+  countWords,
+  extractDocumentTitle,
+  renderMarkdown,
+  renderMarkdownDocument,
+  slugify,
+  summarizeMarkdown,
+  truncateExcerpt,
+} from "./index";
 
 describe("renderMarkdown", () => {
   test("renders headings, emphasis, lists, and code", () => {
@@ -94,5 +102,30 @@ describe("determinism", () => {
   test("renders the same source identically", () => {
     const source = "## A\n\nText";
     expect(renderMarkdown(source)).toBe(renderMarkdown(source));
+  });
+});
+
+describe("summarizeMarkdown helpers", () => {
+  test("extracts document titles with fallback", () => {
+    expect(extractDocumentTitle("# First Title\n\nBody", "slug")).toBe("First Title");
+    expect(extractDocumentTitle("## Second only\n\nBody", "fallback")).toBe("fallback");
+  });
+
+  test("truncates excerpts at word boundaries or mid-word when unbroken", () => {
+    expect(truncateExcerpt("short text", 50)).toBe("short text");
+    expect(truncateExcerpt("alpha beta gamma delta", 15)).toBe("alpha beta…");
+    expect(truncateExcerpt("unbrokenword", 6)).toBe("unbrok…");
+  });
+
+  test("summarizes markdown without HTML output", () => {
+    const summary = summarizeMarkdown("# My Article\n\nAlpha **beta** intro.", {
+      fallbackTitle: "fallback",
+      maxExcerpt: 180,
+    });
+    expect(summary).toEqual({
+      title: "My Article",
+      readingMinutes: 1,
+      excerpt: "Alpha beta intro.",
+    });
   });
 });

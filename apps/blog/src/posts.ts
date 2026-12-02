@@ -1,7 +1,19 @@
-import { RAW_POSTS, type RawPost } from "@ilovecode33/blog-posts";
-import { renderMarkdownDocument } from "@ilovecode33/md-render";
+import {
+  extractDocumentTitle,
+  renderMarkdownDocument,
+  truncateExcerpt,
+} from "@ilovecode33/md-render";
+import { BLOG_API_URL } from "./apiConfig";
 
-export interface Post {
+export interface PostSummary {
+  slug: string;
+  date: string;
+  title: string;
+  excerpt: string;
+  readingMinutes: number;
+}
+
+export interface RenderedPost {
   slug: string;
   date: string;
   title: string;
@@ -10,33 +22,76 @@ export interface Post {
   readingMinutes: number;
 }
 
-/** Trims a preview at a word boundary instead of cutting mid-word. */
-export function shortExcerpt(text: string, limit = 180): string {
-  if (text.length <= limit) return text;
-  const cut = text.slice(0, limit);
-  const boundary = cut.lastIndexOf(" ");
-  const trimmed = boundary > 0 ? cut.slice(0, boundary) : cut;
-  return `${trimmed.trimEnd()}…`;
+export interface PostApiDetail {
+  slug: string;
+  date: string;
+  title: string;
+  markdown: string;
 }
 
-/** Renders one raw Markdown post through `@ilovecode33/md-render`. */
-export function renderPost(raw: RawPost): Post {
-  const document = renderMarkdownDocument(raw.markdown);
+export interface FetchPostsOptions {
+  baseUrl?: string;
+  fetchImpl?: typeof fetch;
+  signal?: AbortSignal;
+}
+
+function buildApiUrl(baseUrl: string, path: string): string {
+  return `${baseUrl.replace(/\/+$/, "")}${path}`;
+}
+
+/** Renders a fetched Markdown post response into display-ready HTML + metadata. */
+export function renderFetchedPost(detail: PostApiDetail): RenderedPost {
+  const document = renderMarkdownDocument(detail.markdown);
   return {
-    slug: raw.slug,
-    date: raw.date,
-    title: /^#\s+(.+)$/m.exec(raw.markdown)?.[1]?.trim() ?? raw.slug,
+    slug: detail.slug,
+    date: detail.date,
+    title: detail.title || extractDocumentTitle(detail.markdown, detail.slug),
     html: document.html,
-    excerpt: shortExcerpt(document.excerpt),
+    excerpt: truncateExcerpt(document.excerpt, 180),
     readingMinutes: document.readingMinutes,
   };
 }
 
-/** Rendered posts, ordered newest-first matching `@ilovecode33/blog-posts`. */
-export const POSTS: Post[] = RAW_POSTS.map(renderPost);
+/** Fetches the ordered article summary list from `@ilovecode33/blog-api`. */
+export async function fetchPostSummaries({
+  baseUrl = BLOG_API_URL,
+  fetchImpl = fetch,
+  signal,
+}: FetchPostsOptions = {}): Promise<PostSummary[]> {
+  const response = await fetchImpl(buildApiUrl(baseUrl, "/posts"), { signal });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch posts (${response.status})`);
+  }
+  const payload = (await response.json()) as { posts?: PostSummary[] };
+  if (!Array.isArray(payload.posts)) {
+    throw new Error("Invalid posts payload");
+  }
+  return payload.posts;
+}
 
-/** Looks a rendered post up by its route slug. */
-export function findPost(slug: string | undefined): Post | undefined {
-  if (!slug) return undefined;
-  return POSTS.find((post) => post.slug === slug);
+/**
+ * Fetches one raw Markdown post from `@ilovecode33/blog-api` and renders it
+ * through `@ilovecode33/md-render`. Returns `null` on `404`.
+ */
+export async function fetchAndRenderPost(
+  slug: string,
+  { baseUrl = BLOG_API_URL, fetchImpl = fetch, signal }: FetchPostsOptions = {},
+): Promise<RenderedPost | null> {
+  const response = await fetchImpl(buildApiUrl(baseUrl, `/posts/${encodeURIComponent(slug)}`), {
+    signal,
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`Failed to fetch post "${slug}" (${response.status})`);
+  }
+  const detail = (await response.json()) as Partial<PostApiDetail>;
+  if (typeof detail.markdown !== "string" || typeof detail.slug !== "string") {
+    throw new Error("Invalid post detail payload");
+  }
+  return renderFetchedPost({
+    slug: detail.slug,
+    date: detail.date ?? "",
+    title: detail.title ?? "",
+    markdown: detail.markdown,
+  });
 }

@@ -12,7 +12,6 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ilovecode33/blog-posts": "workspace:*",
     "@ilovecode33/md-render": "workspace:*",
     "@ilovecode33/ui": "workspace:*",
     "react": "^19.3.1",
@@ -20,9 +19,12 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
   }

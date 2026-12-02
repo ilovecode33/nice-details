@@ -106,13 +106,13 @@ Reference:
 - Follow
   [`07-caching-and-remote-cache.md`](packages/ai-rules/04-workflow/07-caching-and-remote-cache.md):
   `turbo.json` task `outputs` must be accurate, otherwise a cache hit restores nothing, and app-only
-  `env` vars (`PUBLIC_PR_NUMBER`, `PUBLIC_SYNC_URL`, `PUBLIC_APP_VERSION`) plus `.changeset/*.md`
-  inputs belong strictly in package-level `apps/*/turbo.json` overrides so preview variables never
-  invalidate libraries. The remote cache is the primary cache: every workflow forwards
-  `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) from its top-level `env:`
-  block, and `./.github/actions/turbo-cache` restores `.turbo/cache` only when no token is
-  configured. See `## Caching` in [`README.md`](README.md); never add remote-cache configuration to
-  a single deploy workflow.
+  `env` vars (`PUBLIC_PR_NUMBER`, `PUBLIC_BLOG_API_URL`, `PUBLIC_SYNC_URL`, `PUBLIC_APP_VERSION`)
+  plus `.changeset/*.md` inputs belong strictly in package-level `apps/*/turbo.json` overrides so
+  preview variables never invalidate libraries. The remote cache is the primary cache: every
+  workflow forwards `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) from its
+  top-level `env:` block, and `./.github/actions/turbo-cache` restores `.turbo/cache` only when no
+  token is configured. See `## Caching` in [`README.md`](README.md); never add remote-cache
+  configuration to a single deploy workflow.
 - Versioning and changelogs are managed with Changesets; follow [`RELEASING.md`](RELEASING.md) and
   [`02-changesets.md`](packages/ai-rules/04-workflow/02-changesets.md) to ensure every commit that
   modifies a workspace includes a matching `.changeset/*.md` file before committing.

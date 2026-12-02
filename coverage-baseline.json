@@ -2,15 +2,20 @@
   "version": 1,
   "note": "Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.",
   "global": {
-    "statements": 79,
-    "functions": 75,
-    "lines": 79
+    "statements": 80,
+    "functions": 76,
+    "lines": 80
   },
   "workspaces": {
     "apps/blog": {
-      "statements": 13,
-      "functions": 14,
-      "lines": 13
+      "statements": 70,
+      "functions": 64,
+      "lines": 70
+    },
+    "apps/blog-api": {
+      "statements": 100,
+      "functions": 100,
+      "lines": 100
     },
     "apps/okr-realtime": {
       "statements": 31,
