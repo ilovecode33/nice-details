@@ -1,41 +1,32 @@
 import { z } from "zod";
-import type { OKRState } from "@ilovecode33/okr-shared";
 import {
   EncryptedPayloadSchema,
-  RoomKeySchema,
-  decryptState,
-  encryptState,
-  importRoomKey,
-} from "./crypto";
+  RealtimePeerSchema,
+  RealtimeStateMetaSchema,
+  RealtimeStatusSchema,
+  SyncTargetSchema,
+  type OKRState,
+  type RealtimeStateMeta,
+  type RealtimeStatus,
+  type SyncTarget,
+} from "@ilovecode33/okr-shared";
+import {
+  MAX_MESSAGE_BYTES,
+  ROOM_PATTERN,
+  type RealtimePeer,
+} from "@ilovecode33/okr-shared/protocol";
+import { decryptState, encryptState, importRoomKey } from "./crypto";
 
-export const RealtimeStatusSchema = z.enum([
-  "connecting",
-  "connected",
-  "reconnecting",
-  "closed",
-  "failed",
-]);
-export type RealtimeStatus = z.infer<typeof RealtimeStatusSchema>;
-
-export const RealtimePeerSchema = z.object({
-  id: z.string(),
-  device: z.string(),
-});
-export type RealtimePeer = z.infer<typeof RealtimePeerSchema>;
-
-const ROOM_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
-
-export const SyncTargetSchema = z.object({
-  room: z.string().regex(ROOM_PATTERN),
-  key: RoomKeySchema,
-});
-export type SyncTarget = z.infer<typeof SyncTargetSchema>;
-
-export const RealtimeStateMetaSchema = z.object({
-  revision: z.number(),
-  updatedAt: z.string().nullable(),
-});
-export type RealtimeStateMeta = z.infer<typeof RealtimeStateMetaSchema>;
+export {
+  RealtimePeerSchema,
+  RealtimeStateMetaSchema,
+  RealtimeStatusSchema,
+  SyncTargetSchema,
+  type RealtimePeer,
+  type RealtimeStateMeta,
+  type RealtimeStatus,
+  type SyncTarget,
+};
 
 export interface RealtimeOptions {
   /** Base URL of the realtime Worker. */
@@ -103,8 +94,6 @@ const ServerMessageSchema = z.discriminatedUnion("type", [
 type ServerMessage = z.infer<typeof ServerMessageSchema>;
 
 const SOCKET_OPEN = 1;
-/** Mirrors MAX_MESSAGE_BYTES in the realtime Worker's protocol. */
-const MAX_SYNC_MESSAGE_BYTES = 64 * 1024;
 
 function serializedSize(value: unknown): number {
   return new TextEncoder().encode(JSON.stringify(value)).length;
@@ -288,7 +277,7 @@ class RealtimeClient implements RealtimeSession {
           return;
         }
         const message = { type: "state", payload } as const;
-        if (serializedSize(message) > MAX_SYNC_MESSAGE_BYTES) {
+        if (serializedSize(message) > MAX_MESSAGE_BYTES) {
           this.options.onError?.(
             new Error(
               "This room holds too much data for one sync message (64 KB). Delete old objectives or use a new room.",

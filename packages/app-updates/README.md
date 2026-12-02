@@ -103,6 +103,10 @@ the `CACHE` constant in `sw.js` when the worker contract changes.
 | `watchServiceWorkerUpdates(onReady, container?)`        | Calls back when a worker is waiting or newly installed; returns a cleanup.                                          |
 | `useAppUpdate(currentVersion, currentBuild?, options?)` | `{ updateReady, checking, latestVersion, checkFailed, update }`; options `enabled`, `checkIntervalMs`, `fetchImpl`. |
 | `DEFAULT_CHECK_INTERVAL_MS`                             | 15 minutes between background checks.                                                                               |
+| `isStandalone()` / `isIOSSafari()`                      | Detects installed standalone PWA windows and iOS Safari / iPadOS touch devices.                                     |
+| `useInstallPrompt()`                                    | Tracks `beforeinstallprompt` and standalone state (`{ installed, canPrompt, ios, prompt }`).                        |
+| `runWhenIdle(task, timeout?)`                           | Runs non-urgent work in `requestIdleCallback` (with `setTimeout` fallback) and returns a cancel function.           |
+| `formatBuildTime(value, locale)`                        | Formats an injected ISO build timestamp for display, returning `null` if missing or invalid.                        |
 
 `react` is a peer dependency; the helpers and `sw.js` have no runtime dependencies.
 

@@ -1,36 +1,13 @@
-import { z } from "zod";
+import {
+  EncryptedPayloadSchema,
+  RoomKeySchema,
+  ROOM_KEY_BYTES,
+  base64UrlToBytes,
+  bytesToBase64Url,
+} from "@ilovecode33/okr-shared";
+import type { EncryptedPayload } from "@ilovecode33/okr-shared/protocol";
 
-/**
- * End-to-end encryption for realtime OKR state. The room key travels only in
- * the URL fragment, so the Cloudflare Worker stores and relays ciphertext.
- */
-
-export const ROOM_KEY_BYTES = 32;
-export const ROOM_KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/;
-
-export const RoomKeySchema = z
-  .string()
-  .regex(ROOM_KEY_PATTERN)
-  .refine((value) => base64UrlToBytes(value).length === ROOM_KEY_BYTES);
-
-export const EncryptedPayloadSchema = z.object({
-  iv: z.string(),
-  data: z.string(),
-});
-export type EncryptedPayload = z.infer<typeof EncryptedPayloadSchema>;
-
-export function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-export function base64UrlToBytes(value: string): Uint8Array {
-  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
-}
+export { ROOM_KEY_BYTES, RoomKeySchema, EncryptedPayloadSchema, type EncryptedPayload };
 
 /** Creates a 256-bit AES-GCM room key. */
 export function createRoomKey(): string {

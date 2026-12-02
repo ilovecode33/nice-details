@@ -6,23 +6,23 @@ import {
   mergeStates,
   parseState,
   type OKRState,
+  type RealtimeStateMeta,
+  type RealtimeStatus,
+  type StoredSyncRoom,
+  type SyncTarget,
 } from "@ilovecode33/okr-shared";
-import { randomDeviceName } from "../deviceName";
-import { createRoomKey } from "../crypto";
+import type { RealtimePeer } from "@ilovecode33/okr-shared/protocol";
 import { useOkrI18n } from "../i18n";
+import { createRoomKey } from "../sync/crypto";
+import { randomDeviceName } from "../sync/deviceName";
 import {
   buildSyncUrl,
   createRealtimeSession,
   createRoomId,
   parseSyncLink,
-  type RealtimePeer,
   type RealtimeSession,
-  type RealtimeStateMeta,
-  type RealtimeStatus,
-  type SyncTarget,
-} from "../realtime";
+} from "../sync/realtime";
 import { SYNC_URL } from "../syncConfig";
-import type { StoredSyncRoom } from "../storage";
 import styles from "./SyncPanel.module.css";
 
 const QrCode = lazy(() => import("./QrCode").then((module) => ({ default: module.QrCode })));

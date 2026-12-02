@@ -1,5 +1,5 @@
+import type { RealtimeStatus } from "@ilovecode33/okr-shared";
 import { useOkrI18n } from "../i18n";
-import type { RealtimeStatus } from "../realtime";
 import styles from "./SyncStatus.module.css";
 
 export interface SyncStatusProps {

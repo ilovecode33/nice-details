@@ -27,6 +27,16 @@ Every component keeps its implementation, CSS Module, and spec together with the
 [`01-frontend-project.md`](../../packages/ai-rules/03-architecture/01-frontend-project.md):
 
 - `src/App.tsx`, `src/App.module.css`, `src/App.spec.tsx`
+- `src/useOkrStore.ts`, `src/useOkrStore.spec.ts` — thin React hook bridging `okrStoreMachine`
+  (`@ilovecode33/okr-shared`, built on `@ilovecode33/state-machine`) with storage effects and
+  derived selectors
+- `src/i18n/index.ts`, `en.ts`, `zh-TW.ts`, `de.ts` (`src/i18n.spec.ts`) — UI localization strings
+- `src/components/DashboardView.tsx`, `.module.css`, `.spec.tsx` — summary metrics and active focus
+  cards
+- `src/components/OkrsView.tsx`, `.module.css`, `.spec.tsx` — period/sort toolbar and lazy
+  `ObjectiveCard` list
+- `src/components/SettingsView.tsx`, `.module.css`, `.spec.tsx` — profile, preferences, install,
+  updates, legal documents, and backup cards
 - `src/components/ObjectiveCard.tsx`, `.module.css`, `.spec.tsx`
 - `src/components/ObjectiveEditor.tsx`, `.module.css`, `.spec.tsx`
 - `src/components/KeyResultRow.tsx`, `.module.css`, `.spec.tsx`
@@ -39,14 +49,17 @@ Every component keeps its implementation, CSS Module, and spec together with the
   open-source documents (Settings), loaded on demand
 - `src/documents/<locale>/<document>.ts` / `src/useDocument.ts` — localized long-form copy as lazy
   chunks, one per document and language
-- `src/onboarding.ts` / `src/onboarding.spec.ts` — versioned first-run onboarding + consent record
-- `src/backup.ts` / `src/zip.ts` / `src/download.ts` (+ specs) — Settings → Backup exports a plain
-  store-only zip of the OKR document, preferences, sync room, device name and consent record
-- `src/idle.ts` / `src/prefetch.ts` — idle-time warm-up of lazy views, including editor-core
-- Update detection, the one-click refresh, and `/sw.js` come from `@ilovecode33/app-updates`
+- `src/backup.ts` (+ `src/backup.spec.ts`) — Settings → Backup builds the backup archive with
+  `createZip` / `downloadBlob` from `@ilovecode33/browser-export`
+- `src/prefetch.ts` — idle-time warm-up of lazy views, scheduled via `runWhenIdle` from
+  `@ilovecode33/app-updates`
+- Update detection, the one-click refresh, install prompt, build metadata formatting, and `/sw.js`
+  come from `@ilovecode33/app-updates`
 - Save confirmation uses `useToast` from `@ilovecode33/ui` (see below); the app keeps no toast code
-- `src/realtime.ts` — the WebSocket room client
-- `src/storage.ts` / `src/storage.spec.ts` — the IndexedDB adapter
+- `src/storage/storage.ts`, `storage.spec.ts` — the IndexedDB adapter on `@ilovecode33/persistence`
+- `src/sync/realtime.ts`, `crypto.ts`, `deviceName.ts` (+ specs) — WebSocket realtime client, E2E
+  AES-GCM encryption, and device naming backed by `@ilovecode33/okr-shared` schemas and
+  `@ilovecode33/okr-shared/protocol`
 
 There is no app-level global stylesheet and no manual UI stylesheet import: `UIFoundation` loads the
 shared `styles.css` (tokens + base) internally, and component styles load with the component imports

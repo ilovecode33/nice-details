@@ -1,40 +1,20 @@
-export const MAX_MESSAGE_BYTES = 64 * 1024;
+import {
+  MAX_MESSAGE_BYTES,
+  ROOM_PATTERN,
+  type EncryptedPayload,
+  type RealtimeClientMessage,
+  type RealtimePeer,
+  type RealtimeServerMessage,
+} from "@ilovecode33/okr-shared/protocol";
 
-export interface RealtimePeer {
-  id: string;
-  device: string;
-}
-
-export interface EncryptedPayload {
-  iv: string;
-  data: string;
-}
-
-export type RealtimeClientMessage =
-  | { type: "hello"; device: string }
-  | { type: "state"; payload: EncryptedPayload }
-  | { type: "ping" };
-
-export type RealtimeServerMessage =
-  | {
-      type: "welcome";
-      room: string;
-      peers: RealtimePeer[];
-      revision: number;
-      updatedAt: string | null;
-    }
-  | { type: "peers"; peers: RealtimePeer[] }
-  | {
-      type: "state";
-      payload: EncryptedPayload;
-      revision: number;
-      updatedAt: string;
-    }
-  | { type: "ack"; revision: number; updatedAt: string }
-  | { type: "pong" }
-  | { type: "error"; message: string };
-
-const ROOM_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
+export {
+  MAX_MESSAGE_BYTES,
+  ROOM_PATTERN,
+  type EncryptedPayload,
+  type RealtimeClientMessage,
+  type RealtimePeer,
+  type RealtimeServerMessage,
+};
 
 const ALLOWED_ORIGINS = [
   /^https:\/\/okr\.ilovecode33\.fyi$/,

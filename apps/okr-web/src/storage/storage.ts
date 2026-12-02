@@ -1,19 +1,21 @@
 import { z } from "zod";
 import { openPersistence, type Persistence } from "@ilovecode33/persistence";
 import {
-  ObjectiveSortSchema,
-  createSampleState,
-  parseState,
-  STORAGE_KEY,
-  type OKRState,
-} from "@ilovecode33/okr-shared";
-import { RoomKeySchema } from "./crypto";
-import {
   ONBOARDING_VERSION,
+  STORAGE_KEY,
+  StoredSyncRoomSchema,
+  StoredViewSchema,
+  createSampleState,
   parseOnboarding,
+  parseState,
+  type OKRState,
   type OnboardingRead,
   type StoredOnboarding,
-} from "./onboarding";
+  type StoredSyncRoom,
+  type StoredView,
+} from "@ilovecode33/okr-shared";
+
+export { StoredSyncRoomSchema, StoredViewSchema, type StoredSyncRoom, type StoredView };
 
 export const OKR_DATABASE = "okr-web";
 export const OKR_DATABASE_VERSION = 1;
@@ -36,28 +38,11 @@ const ONBOARDING_BACKUP_KEY = "onboarding.corrupt";
  * removes the key. A non-string value is left in place.
  */
 const LEGACY_USER_NAME_KEY = "user-name";
-const SYNC_ROOM_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
-const VIEW_PERIOD_PATTERN = /^(all|\d{4} Q[1-4])$/;
-
-/** Last room used by realtime sync, stored in IndexedDB. */
-export const StoredSyncRoomSchema = z.object({
-  room: z.string().regex(SYNC_ROOM_PATTERN),
-  role: z.enum(["host", "join"]),
-  key: RoomKeySchema,
-});
-export type StoredSyncRoom = z.infer<typeof StoredSyncRoomSchema>;
 
 const StoredSyncRoomRecordSchema = StoredSyncRoomSchema.extend({
   // Records written before versioning have no version field.
   version: z.literal(SYNC_ROOM_VERSION).optional(),
 });
-
-/** Period and sort filters, restored on the next visit. */
-export const StoredViewSchema = z.object({
-  period: z.string().regex(VIEW_PERIOD_PATTERN),
-  sort: ObjectiveSortSchema,
-});
-export type StoredView = z.infer<typeof StoredViewSchema>;
 
 const StoredViewRecordSchema = StoredViewSchema.extend({
   version: z.literal(VIEW_VERSION).optional(),

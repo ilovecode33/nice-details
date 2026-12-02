@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { isAllowedOrigin, parseClientMessage, parseConnection, parseRoom } from "./protocol";
+import {
+  MAX_MESSAGE_BYTES,
+  isAllowedOrigin,
+  parseClientMessage,
+  parseConnection,
+  parseRoom,
+} from "./protocol";
 
 const room = "abcdefghijklmnopqrstuvwx";
 
@@ -35,5 +41,16 @@ describe("okr realtime protocol", () => {
       type: "ping",
     });
     expect(parseClientMessage("not json")).toBeNull();
+  });
+
+  test("rejects missing origins, invalid connections, oversized payloads, and malformed frames", () => {
+    expect(isAllowedOrigin(null)).toBe(false);
+    expect(parseConnection(new URL("https://relay.test/ws?room=bad"))).toBeNull();
+    expect(parseClientMessage("x".repeat(MAX_MESSAGE_BYTES + 1))).toBeNull();
+    expect(parseClientMessage("null")).toBeNull();
+    expect(parseClientMessage(JSON.stringify({ type: "hello", device: "   " }))).toBeNull();
+    expect(parseClientMessage(JSON.stringify({ type: "hello", device: 42 }))).toBeNull();
+    expect(parseClientMessage(JSON.stringify({ type: "state", payload: [] }))).toBeNull();
+    expect(parseClientMessage(JSON.stringify({ type: "unknown" }))).toBeNull();
   });
 });

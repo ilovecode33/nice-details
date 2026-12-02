@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@ilovecode33/app-updates": "workspace:*",
+    "@ilovecode33/browser-export": "workspace:*",
     "@ilovecode33/editor-core": "workspace:*",
     "@ilovecode33/okr-shared": "workspace:*",
     "@ilovecode33/persistence": "workspace:*",

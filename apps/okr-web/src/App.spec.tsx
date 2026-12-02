@@ -1,11 +1,18 @@
 import { describe, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { addMonths, createSampleState, todayIso, type OKRState } from "@ilovecode33/okr-shared";
+import {
+  PRIVACY_POLICY_VERSION,
+  acceptPrivacy,
+  addMonths,
+  createSampleState,
+  todayIso,
+  type OKRState,
+  type StoredView,
+} from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
 import { App } from "./App";
 import { DICTIONARIES } from "./i18n";
-import { acceptPrivacy, PRIVACY_POLICY_VERSION } from "./onboarding";
-import type { OkrStorage, StoredView } from "./storage";
+import type { OkrStorage } from "./storage/storage";
 
 function createTestStorage(): OkrStorage {
   return {

@@ -1,16 +1,17 @@
 import { describe, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createSampleState, type Objective, type OKRState } from "@ilovecode33/okr-shared";
-import { UIFoundation } from "@ilovecode33/ui";
 import {
-  type RealtimeOptions,
-  type RealtimePeer,
-  type RealtimeSession,
+  createSampleState,
+  type Objective,
+  type OKRState,
   type RealtimeStateMeta,
   type RealtimeStatus,
-} from "../realtime";
-import type { StoredSyncRoom } from "../storage";
+  type StoredSyncRoom,
+} from "@ilovecode33/okr-shared";
+import type { RealtimePeer } from "@ilovecode33/okr-shared/protocol";
+import { UIFoundation } from "@ilovecode33/ui";
 import { DICTIONARIES } from "../i18n";
+import type { RealtimeOptions, RealtimeSession } from "../sync/realtime";
 import { SyncPanel } from "./SyncPanel";
 
 type FakeSession = RealtimeSession & {
