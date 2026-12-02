@@ -8,9 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run --config ../../vitest.shared.mts",
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@ilovecode33/blog-posts": "workspace:*",
     "@ilovecode33/md-render": "workspace:*",
     "@ilovecode33/ui": "workspace:*",
     "react": "^19.3.1",

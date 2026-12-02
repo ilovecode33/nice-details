@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { themeBootstrapScript } from "@ilovecode33/ui/theme";
 import { resolveAppVersion } from "../../scripts/resolve-app-version.mjs";
-import { htmlTagsPlugin, markdownRawPlugin } from "../../scripts/vite-plugins.mjs";
+import { htmlTagsPlugin } from "../../scripts/vite-plugins.mjs";
 
 const prNumber = process.env.PUBLIC_PR_NUMBER;
 const version = resolveAppVersion(new URL("./package.json", import.meta.url));
@@ -10,7 +10,6 @@ const version = resolveAppVersion(new URL("./package.json", import.meta.url));
 export default defineConfig({
   plugins: [
     react(),
-    markdownRawPlugin(),
     htmlTagsPlugin([
       {
         tag: "script",

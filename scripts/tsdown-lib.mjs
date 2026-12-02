@@ -5,7 +5,7 @@ import { defineConfig } from "tsdown";
  * Preserves per-module files and paired CSS Module imports so apps tree-shake
  * and bundle styles on demand, while keeping `dist/` in place across rebuilds.
  *
- * @param {{ css?: boolean; copy?: string[] }} [options]
+ * @param {{ css?: boolean; copy?: string[]; plugins?: unknown[] }} [options]
  */
 export function defineLibConfig(options = {}) {
   return defineConfig({
@@ -28,5 +28,6 @@ export function defineLibConfig(options = {}) {
     clean: false,
     ...(options.css ? { css: { splitting: true, inject: true } } : {}),
     ...(options.copy ? { copy: options.copy } : {}),
+    ...(options.plugins ? { plugins: options.plugins } : {}),
   });
 }

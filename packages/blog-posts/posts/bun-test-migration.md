@@ -1,3 +1,7 @@
+---
+date: 2026-12-02
+---
+
 # Moving 584 tests from Rstest to Bun's test runner
 
 This repository ran its specs with Rstest, a bundler-aware Jest replacement. That was a deliberate

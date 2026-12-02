@@ -1,5 +1,5 @@
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, extname, resolve } from "node:path";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { basename, dirname, extname, join, resolve } from "node:path";
 
 const MIME_TYPES = {
   ".js": "application/javascript; charset=utf-8",
@@ -76,6 +76,35 @@ export function copyFilesPlugin(entries) {
         mkdirSync(dirname(target), { recursive: true });
         copyFileSync(entry.from, target);
       }
+    },
+  };
+}
+
+/**
+ * Exposes all Markdown files in `postsDir` as raw `{ slug, source }` records
+ * via `virtual:blog-posts` so content packages stay pure `.md` files.
+ * @param {string} postsDir
+ */
+export function blogPostsCatalogPlugin(postsDir) {
+  const virtualId = "virtual:blog-posts";
+  const resolvedId = `\0${virtualId}`;
+
+  return {
+    name: "blog-posts-catalog",
+    resolveId(id) {
+      if (id === virtualId) return resolvedId;
+      return null;
+    },
+    load(id) {
+      if (id !== resolvedId) return null;
+      const files = readdirSync(postsDir)
+        .filter((file) => file.endsWith(".md"))
+        .sort();
+      const entries = files.map((file) => ({
+        slug: basename(file, ".md"),
+        source: readFileSync(join(postsDir, file), "utf8"),
+      }));
+      return `export default ${JSON.stringify(entries)};`;
     },
   };
 }
