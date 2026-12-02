@@ -1,0 +1,73 @@
+.aboutCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+section.settingsCard {
+  /* Let Select menus and halos escape the card surface. */
+  overflow: visible;
+}
+
+.settingsList {
+  display: flex;
+  flex-direction: column;
+}
+
+.settingsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  min-height: var(--touch);
+  padding-block: var(--space-3);
+}
+
+.settingsRow:first-child {
+  padding-top: 0;
+}
+
+.settingsRow:last-child {
+  padding-bottom: 0;
+}
+
+.settingsRow + .settingsRow {
+  border-top: 1px solid var(--border);
+}
+
+.settingsLabel {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.settingsControl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settingsSelect,
+.settingsControl [data-ui~="inline-select"] [data-ui~="select"] {
+  width: auto;
+  min-width: 140px;
+  max-width: 100%;
+}
+
+.version {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .settingsSelect,
+  .settingsControl [data-ui~="inline-select"] [data-ui~="select"] {
+    min-width: 180px;
+  }
+}

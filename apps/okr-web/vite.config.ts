@@ -17,11 +17,15 @@ function resolveChunkName(id: string): string | undefined {
   if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "lib-react";
   if (/node_modules[\\/]zod[\\/]/.test(id)) return "lib-zod";
   if (/node_modules[\\/]lucide-react[\\/]/.test(id)) return "lib-icons";
-  if (/(packages[\\/]ui|node_modules[\\/]@ilovecode33[\\/]ui)[\\/]dist[\\/]/.test(id)) {
+  if (
+    /(packages[\\/](ui|ui-core|ui-tokens|state-machine)|node_modules[\\/]@ilovecode33[\\/](ui|ui-core|ui-tokens|state-machine))[\\/]dist[\\/]/.test(
+      id,
+    )
+  ) {
     return "lib-ui";
   }
   if (
-    /(packages[\\/](okr-shared|persistence|app-updates)|node_modules[\\/]@ilovecode33[\\/](okr-shared|persistence|app-updates))[\\/]dist[\\/]/.test(
+    /(packages[\\/](okr-shared|persistence|app-updates|browser-export)|node_modules[\\/]@ilovecode33[\\/](okr-shared|persistence|app-updates|browser-export))[\\/]dist[\\/]/.test(
       id,
     )
   ) {

@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createSampleState } from "@ilovecode33/okr-shared";
-import { acceptPrivacy } from "./onboarding";
+import { acceptPrivacy, createSampleState } from "@ilovecode33/okr-shared";
 import { BACKUP_FORMAT_VERSION, backupFileName, createBackup } from "./backup";
 import type { OkrStorage } from "./storage";
 

@@ -86,6 +86,12 @@ Reference:
 - Every shared library and SDK under `packages/*` follows
   [`03-library-packages.md`](packages/ai-rules/03-architecture/03-library-packages.md) (single
   `src/index.ts` entry, app-independent boundaries, colocated specs, deterministic tests).
+- **Minimum file granularity & folder management**: Author hand-written source modules at the
+  smallest cohesive granularity (keep files small and single-purpose — avoid large multi-concern
+  files such as 200+ line `merge.ts` or `realtime.ts`) and organize related files inside focused
+  subfolders (`src/<feature>/` with an `index.ts` barrel where consumed as one unit) alongside their
+  colocated specs. Split any module or view once it accumulates distinct sub-algorithms, lifecycle
+  stages, or independent UI sections.
 - Do not map workspace `paths` in app `tsconfig.json` files to library `src` (only `apps/ui-landing`
   keeps `paths` for `scripts/generate-library-reference.ts`, while Vite ignores `paths` during
   bundling); resolve runtime imports through each library's built `dist`. `turbo` `dev` builds

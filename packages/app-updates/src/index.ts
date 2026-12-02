@@ -17,3 +17,8 @@ export type { RegisterServiceWorkerOptions } from "./serviceWorker";
 export { isNewerVersion, isSemanticVersion } from "./version";
 export { DEFAULT_CHECK_INTERVAL_MS, useAppUpdate } from "./useAppUpdate";
 export type { AppUpdateOptions, AppUpdateState } from "./useAppUpdate";
+export { isIOSSafari, isStandalone } from "./pwa";
+export { useInstallPrompt } from "./useInstallPrompt";
+export type { InstallPromptState } from "./useInstallPrompt";
+export { runWhenIdle } from "./idle";
+export { formatBuildTime } from "./buildInfo";

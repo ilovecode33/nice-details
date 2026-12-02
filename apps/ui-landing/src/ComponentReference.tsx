@@ -1,28 +1,16 @@
 import { useMemo, useState } from "react";
-import { Button, TextInput } from "@ilovecode33/ui";
-import hljs from "highlight.js/lib/core";
-import typescript from "highlight.js/lib/languages/typescript";
-import xml from "highlight.js/lib/languages/xml";
+import { Button } from "@ilovecode33/ui";
 import { LIBRARY_REFERENCE } from "./generated-library-reference";
 import type { TranslationKey } from "./i18n";
 import { hasComponentDemo } from "./component-groups";
-import { hasReferencePreview, ReferencePreview } from "./reference-previews";
+import { hasReferencePreview, ReferencePreview } from "./previews";
+import { PropRows } from "./reference/PropRows";
+import { ReferenceSidebar } from "./reference/ReferenceSidebar";
+import { UsageCode } from "./reference/UsageCode";
 import styles from "./ComponentReference.module.css";
 
 type ReferenceEntry = (typeof LIBRARY_REFERENCE)[number];
-type ReferenceProp = ReferenceEntry["props"][number];
 type Translate = (key: TranslationKey) => string;
-hljs.registerLanguage("typescript", typescript);
-hljs.registerLanguage("xml", xml);
-
-function UsageCode({ source }: { source: string }) {
-  const highlighted = hljs.highlight(source, { language: "tsx", ignoreIllegals: true }).value;
-  return (
-    <pre className={styles["reference__code"]}>
-      <code className="hljs" dangerouslySetInnerHTML={{ __html: highlighted }} />
-    </pre>
-  );
-}
 
 export type ComponentReferenceProps = {
   selectedName: string;
@@ -31,27 +19,6 @@ export type ComponentReferenceProps = {
   onSelect: (name: string) => void;
   onViewExample: (name: string) => void;
 };
-
-function PropRows({ props, t }: { props: readonly ReferenceProp[]; t: Translate }) {
-  return (
-    <dl className={styles["reference__props"]}>
-      {props.map((prop) => (
-        <div className={styles["reference__prop"]} key={prop.name}>
-          <dt>
-            <code>{prop.name}</code>
-            <span className={styles["reference__prop-state"]}>
-              {prop.optional ? t("reference.optional") : t("reference.required")}
-            </span>
-          </dt>
-          <dd>
-            <code className={styles["reference__type"]}>{prop.type}</code>
-            {prop.description && <p>{prop.description}</p>}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 function usageCode(entry: ReferenceEntry): string {
   if (!entry.example) return "";
@@ -102,43 +69,14 @@ export function ComponentReference({
       </header>
 
       <div className={styles["reference__layout"]}>
-        <aside className={styles["reference__browser"]} aria-label={t("reference.search")}>
-          <TextInput
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t("reference.search")}
-            aria-label={t("reference.search")}
-          />
-          {(["component", "hook"] as const).map((kind) => {
-            const entries = visibleEntries.filter((entry) => entry.kind === kind);
-            if (!entries.length) return null;
-            return (
-              <div className={styles["reference__group"]} key={kind}>
-                <h2>{t(kind === "component" ? "reference.components" : "reference.hooks")}</h2>
-                <nav
-                  aria-label={t(kind === "component" ? "reference.components" : "reference.hooks")}
-                >
-                  {entries.map((entry) => (
-                    <button
-                      className={styles["reference__item"]}
-                      type="button"
-                      key={entry.name}
-                      aria-current={entry.name === selected.name ? "page" : undefined}
-                      onClick={() => selectEntry(entry.name)}
-                    >
-                      <span>{entry.name}</span>
-                      <span aria-hidden="true">{entry.kind === "component" ? "UI" : "ƒ"}</span>
-                    </button>
-                  ))}
-                </nav>
-              </div>
-            );
-          })}
-          {visibleEntries.length === 0 && (
-            <p className={styles["reference__empty"]}>{t("reference.noUsage")}</p>
-          )}
-        </aside>
+        <ReferenceSidebar
+          search={search}
+          onSearchChange={setSearch}
+          visibleEntries={visibleEntries}
+          selectedName={selected.name}
+          onSelectEntry={selectEntry}
+          t={t}
+        />
 
         <article id="reference-detail" className={styles["reference__detail"]}>
           <div className={styles["reference__title-row"]}>

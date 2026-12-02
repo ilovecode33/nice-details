@@ -2,7 +2,7 @@ import type { ButtonProps } from "@ilovecode33/ui-types";
 import styles from "./Button.module.css";
 import { createPortal } from "react-dom";
 import { useId, type CSSProperties } from "react";
-import { useDeform } from "../hooks/useDeform";
+import { useDeform } from "../hooks/deform";
 
 /**
  * Renders a pressable button with optional icon, variants, and deformation feedback.

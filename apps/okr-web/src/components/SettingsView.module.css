@@ -1,0 +1,163 @@
+section.settingsCard {
+  /* Let Select menus and segmented-control halos escape the card surface. */
+  overflow: visible;
+}
+
+/* An open Select must paint above the floating dock and the following cards. */
+.settingsCard:has([aria-expanded="true"]) {
+  position: relative;
+  z-index: 500;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.settingsSubpage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Compact rows: one hairline-separated list per card, label on the left and the
+   control on the right, instead of a field stack per setting. */
+.settingsList {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settingsList > * + * {
+  border-top: 1px solid var(--border);
+}
+
+.settingsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  /* Vertical rhythm around the hairline: even padding keeps the line halfway
+     between two rows, and the block gap stays larger than the inline one. */
+  gap: var(--space-3) var(--space-4);
+  min-height: calc(var(--touch) + var(--space-2));
+  padding-block: var(--space-2);
+  min-width: 0;
+}
+
+.settingsList > .settingsRow:first-child {
+  min-height: var(--touch);
+  padding-top: 0;
+}
+
+.settingsList > .settingsRow:last-child {
+  min-height: var(--touch);
+  padding-bottom: 0;
+}
+
+.settingsLabel {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.settingsControl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.settingsSelect {
+  width: auto;
+  min-width: 140px;
+  max-width: 100%;
+}
+
+/* A wide primary action (Add to Home Screen) stacks under its copy on a phone,
+   so the text is never squeezed into a narrow column, and sits on the right from
+   the tablet layout up. */
+.settingsRowWideAction {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.settingsRow.settingsRowWideAction > [class*="ui-btn"] {
+  margin-left: 0;
+}
+
+@media (min-width: 768px) {
+  .settingsRowWideAction {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .settingsRow.settingsRowWideAction > [class*="ui-btn"] {
+    margin-left: auto;
+  }
+}
+
+.settingsDoc {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.settingsRow > [class*="ui-btn"] {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* Text-only row actions line their label up with the numbers and selects in the
+   rows above. Filled buttons keep their own inset so they never touch the card
+   edge. */
+.settingsRow > [class*="ui-btn--plain"] {
+  margin-inline-end: calc(-1 * var(--space-4));
+}
+
+.settingsHint {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settingsList > .settingsHint {
+  /* The note belongs to the row above it, so it carries no divider of its own. */
+  border-top: 0;
+  padding-block: 0 var(--space-2);
+}
+
+.version {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.installHint {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.installState {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}

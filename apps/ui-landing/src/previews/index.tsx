@@ -1,0 +1,69 @@
+import type { ComponentType } from "react";
+import type { Translate } from "../i18n";
+import {
+  ButtonPreview,
+  FormFieldPreview,
+  SwitchPreview,
+  TextAreaPreview,
+  TextInputPreview,
+} from "./inputPreviews";
+import { CarouselPreview, PhotoGridPreview } from "./mediaPreviews";
+import {
+  BannerPreview,
+  DisclosurePreview,
+  DockNavigationPreview,
+  ListPreview,
+  TabBarPreview,
+  ToastPreview,
+} from "./navigationFeedbackPreviews";
+import {
+  ActionSheetPreview,
+  AlertDialogPreview,
+  PopoverPreview,
+  SheetPreview,
+} from "./overlayPreviews";
+import {
+  CheckboxPreview,
+  ChipPreview,
+  RadioGroupPreview,
+  SegmentedPreview,
+  SelectPreview,
+  SliderRowPreview,
+  StepperPreview,
+} from "./selectionPreviews";
+
+const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
+  Button: ButtonPreview,
+  TextInput: TextInputPreview,
+  TextArea: TextAreaPreview,
+  FormField: FormFieldPreview,
+  Switch: SwitchPreview,
+  Segmented: SegmentedPreview,
+  Select: SelectPreview,
+  Checkbox: CheckboxPreview,
+  RadioGroup: RadioGroupPreview,
+  Chip: ChipPreview,
+  Stepper: StepperPreview,
+  SliderRow: SliderRowPreview,
+  TabBar: TabBarPreview,
+  List: ListPreview,
+  Disclosure: DisclosurePreview,
+  Banner: BannerPreview,
+  Toast: ToastPreview,
+  Sheet: SheetPreview,
+  ActionSheet: ActionSheetPreview,
+  AlertDialog: AlertDialogPreview,
+  Popover: PopoverPreview,
+  DockNavigation: DockNavigationPreview,
+  PhotoGrid: PhotoGridPreview,
+  Carousel: CarouselPreview,
+};
+
+export function hasReferencePreview(name: string): boolean {
+  return name in REFERENCE_PREVIEWS;
+}
+
+export function ReferencePreview({ name, t }: { name: string; t: Translate }) {
+  const Preview = REFERENCE_PREVIEWS[name];
+  return Preview ? <Preview t={t} /> : null;
+}

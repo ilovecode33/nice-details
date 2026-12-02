@@ -48,10 +48,12 @@ Component.spec.tsx
   `App.css`, or a spec named after a feature.
 - **Colocated.** Keep the trio together: `src/App.*` for the root component and
   `src/components/<Name>.*` for every other component. No global `styles/` or `__tests__/` folders.
-- **One component per trio.** Extract a non-trivial child into its own trio (`KeyResultRow.tsx`,
-  `KeyResultRow.module.css`, `KeyResultRow.spec.tsx`) instead of hiding it in the parent. A tiny
-  private render helper may stay in the parent file, but it must use the parent's module and be
-  covered by the parent's spec.
+- **One component per trio & minimal granularity.** Extract any non-trivial child or distinct card
+  into its own trio (`KeyResultRow.tsx`, `KeyResultRow.module.css`, `KeyResultRow.spec.tsx`) instead
+  of letting views or forms grow large. Organize non-component modules (`src/storage/`, `src/sync/`,
+  `src/i18n/`) into feature folders made of small, single-purpose files rather than one large
+  catch-all module. A tiny private render helper may stay in the parent file, but it must use the
+  parent's module and be covered by the parent's spec.
 - **Every component has a spec.** At minimum it renders, exposes its accessible name/role, and
   covers its main interaction and error path. Tests run with Vitest (`vitest.shared.mts`) and
   Testing Library (`*.spec.tsx`), living next to the component.

@@ -1,0 +1,43 @@
+.postList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.statusState {
+  display: flex;
+  padding: var(--space-7) 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.postCardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.postExcerpt {
+  margin: 0;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+.postMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.readingTime {
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}

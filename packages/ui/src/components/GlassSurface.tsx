@@ -3,7 +3,7 @@ import styles from "./GlassSurface.module.css";
 import { type CSSProperties, type HTMLAttributes } from "react";
 
 import { PressGlow } from "./PressGlow";
-import { useDeform } from "../hooks/useDeform";
+import { useDeform } from "../hooks/deform";
 
 /**
  * Glass material surface forwarding native `div` attributes and merging caller

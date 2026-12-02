@@ -1,0 +1,35 @@
+.serviceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.serviceCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.serviceCard:hover,
+.serviceCard:focus-visible {
+  text-decoration: underline;
+}
+
+.serviceCardTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.serviceCardSummary {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}

@@ -1,0 +1,100 @@
+import { Button, Card, EmptyState, ProgressBar, Stat } from "@ilovecode33/ui";
+import { objectiveProgress, type Objective } from "@ilovecode33/okr-shared";
+import { Pencil, Target } from "lucide-react";
+import { useOkrI18n } from "../i18n";
+import type { FocusObjective } from "../useOkrStore";
+import styles from "./DashboardView.module.css";
+
+export interface DashboardViewProps {
+  objectiveCount: number;
+  progress: number;
+  completedKrs: number;
+  focus: FocusObjective[];
+  onViewAllOkrs: () => void;
+  onEditObjective: (objective: Objective) => void;
+}
+
+/** Shows high-level OKR summary stats and active focus objectives. */
+export function DashboardView({
+  objectiveCount,
+  progress,
+  completedKrs,
+  focus,
+  onViewAllOkrs,
+  onEditObjective,
+}: DashboardViewProps) {
+  const { t } = useOkrI18n();
+
+  return (
+    <>
+      <section className={styles.summary} aria-label={t("summary.aria")}>
+        <Stat label={t("summary.objectives")} value={objectiveCount} tone="accent" />
+        <div className={styles.summaryProgress}>
+          <span className={styles.summaryValue}>{progress}%</span>
+          <span className={styles.summaryLabel}>{t("summary.overallProgress")}</span>
+          <ProgressBar value={progress} label={t("summary.overallProgress")} />
+        </div>
+        <Stat label={t("summary.completedKeyResults")} value={completedKrs} tone="success" />
+      </section>
+
+      <section className={styles.focus} aria-label={t("dashboard.focus")}>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>{t("dashboard.focus")}</h2>
+          <Button variant="plain" onClick={onViewAllOkrs}>
+            {t("dashboard.viewAll")}
+          </Button>
+        </div>
+        {focus.length === 0 ? (
+          <Card>
+            <div className={styles.empty}>
+              <EmptyState
+                icon={<Target />}
+                title={t("dashboard.empty")}
+                detail={t("empty.detail")}
+              />
+            </div>
+          </Card>
+        ) : (
+          <div className={styles.focusList}>
+            {focus.map(({ objective, timing }) => {
+              const value = Math.round(objectiveProgress(objective) * 100);
+              return (
+                <Card key={objective.id}>
+                  <div className={styles.focusCard}>
+                    <div className={styles.focusTitleRow}>
+                      <span className={styles.focusTitle}>{objective.title}</span>
+                      <Button
+                        size="compact"
+                        variant="plain"
+                        icon={<Pencil />}
+                        aria-label={t("objective.editLabel", {
+                          title: objective.title,
+                        })}
+                        onClick={() => onEditObjective(objective)}
+                      >
+                        {t("common.edit")}
+                      </Button>
+                    </div>
+                    <ProgressBar
+                      value={value}
+                      label={t("objective.progress", {
+                        title: objective.title,
+                      })}
+                    />
+                    <span className={styles.focusMeta}>
+                      {timing.daysLeft === 1
+                        ? t("objective.dayLeft", { days: 1 })
+                        : t("objective.daysLeft", {
+                            days: timing.daysLeft,
+                          })}
+                    </span>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,24 @@
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.intro {
+  line-height: 1.4;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: calc(var(--text-xl) * 2);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.intro p {
+  line-height: 1.85;
+}

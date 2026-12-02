@@ -2,7 +2,7 @@ import type { SegmentOption } from "@ilovecode33/ui-types";
 import styles from "./Segmented.module.css";
 import { tabSemantics } from "@ilovecode33/ui-core";
 import type { CSSProperties } from "react";
-import { useSegmentPillDrag } from "../hooks/useSegmentPillDrag";
+import { useSegmentPillDrag } from "../hooks/segmentPillDrag";
 
 /**
  * iOS-style segmented control rendering a measured pill over option buttons.

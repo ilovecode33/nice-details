@@ -57,3 +57,48 @@ export {
 export type { StateReadResult } from "./schema";
 export { createSampleState } from "./sample";
 export { loadState, saveState } from "./storage";
+
+export {
+  ROOM_KEY_BYTES,
+  ROOM_KEY_PATTERN,
+  EncryptedPayloadSchema,
+  RealtimePeerSchema,
+  RealtimeStateMetaSchema,
+  RealtimeStatusSchema,
+  RoomKeySchema,
+  StoredSyncRoomSchema,
+  StoredViewSchema,
+  SyncTargetSchema,
+  base64UrlToBytes,
+  bytesToBase64Url,
+} from "./syncSchemas";
+export type {
+  RealtimeStateMeta,
+  RealtimeStatus,
+  StoredSyncRoom,
+  StoredView,
+  SyncTarget,
+} from "./syncSchemas";
+
+export {
+  ONBOARDING_VERSION,
+  PRIVACY_POLICY_VERSION,
+  StoredOnboardingSchema,
+  acceptPrivacy,
+  needsWelcome,
+  parseOnboarding,
+} from "./onboarding";
+export type { OnboardingRead, StoredOnboarding } from "./onboarding";
+
+export {
+  ALL_PERIODS,
+  createInitialStoreSnapshot,
+  okrStoreMachine,
+  reduceOkrStore,
+} from "./storeMachine";
+export type {
+  OkrStoreContext,
+  OkrStoreEvent,
+  OkrStoreSnapshot,
+  OkrStoreStatus,
+} from "./storeMachine";
