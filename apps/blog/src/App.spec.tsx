@@ -50,6 +50,10 @@ describe("Blog App", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     renderBlog("/");
+    expect(screen.getByRole("heading", { level: 1, name: "Posts" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Notes on engineering, architecture, and design details."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "Loading posts" })).toBeInTheDocument();
 
     expect(await screen.findByText("What Bun can do today")).toBeInTheDocument();
@@ -92,5 +96,14 @@ describe("Blog App", () => {
     await waitFor(() => {
       expect(screen.getByText("No posts published yet.")).toBeInTheDocument();
     });
+  });
+
+  test("renders the personal blog About page and preferences", () => {
+    renderBlog("/about");
+    expect(
+      screen.getByText(
+        "My personal blog for notes on engineering, architecture, design details, and tools I build.",
+      ),
+    ).toBeInTheDocument();
   });
 });

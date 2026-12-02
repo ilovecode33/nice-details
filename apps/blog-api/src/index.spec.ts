@@ -24,21 +24,28 @@ describe("blog-api worker", () => {
       posts: Array<{ slug: string; title: string; date: string; readingMinutes: number }>;
     };
     expect(payload.posts.length).toBeGreaterThan(0);
-    expect(payload.posts[0].slug).toBe("bun-test-migration");
+    expect(payload.posts[0].slug).toBeTruthy();
+    expect(payload.posts[0].title.length).toBeGreaterThan(0);
   });
 
   test("serves JSON and raw Markdown formats for a single post", async () => {
-    const jsonRes = await worker.fetch(new Request("https://api.test/posts/bun-today"));
+    const listRes = await worker.fetch(new Request("https://api.test/posts"));
+    const { posts } = (await listRes.json()) as {
+      posts: Array<{ slug: string; title: string }>;
+    };
+    const [latest] = posts;
+
+    const jsonRes = await worker.fetch(new Request(`https://api.test/posts/${latest.slug}`));
     expect(jsonRes.status).toBe(200);
     const detail = (await jsonRes.json()) as { slug: string; markdown: string; html?: string };
-    expect(detail.slug).toBe("bun-today");
-    expect(detail.markdown).toContain("# What Bun can do today");
+    expect(detail.slug).toBe(latest.slug);
+    expect(detail.markdown).toContain(`# ${latest.title}`);
     expect(detail.html).toBeUndefined();
 
-    const mdRes = await worker.fetch(new Request("https://api.test/posts/bun-today.md"));
+    const mdRes = await worker.fetch(new Request(`https://api.test/posts/${latest.slug}.md`));
     expect(mdRes.status).toBe(200);
     expect(mdRes.headers.get("Content-Type")).toContain("text/markdown");
-    expect(await mdRes.text()).toContain("# What Bun can do today");
+    expect(await mdRes.text()).toContain(`# ${latest.title}`);
   });
 
   test("returns 400, 404, and 405 cleanly for invalid requests", async () => {

@@ -109,14 +109,19 @@ function useFetchResource<T>(
   return [state, () => setAttempt((n) => n + 1)];
 }
 
-function PostList() {
-  const { locale, t } = useLocale();
-  const navigate = useNavigate();
-  const [state, retry] = useFetchResource<PostSummary[]>(
-    (signal) => fetchPostSummaries({ signal }),
-    "list",
-  );
-
+function PostListBody({
+  state,
+  retry,
+  locale,
+  t,
+  onSelectPost,
+}: {
+  state: LoadState<PostSummary[]>;
+  retry: () => void;
+  locale: string;
+  t: (key: string) => string;
+  onSelectPost: (slug: string) => void;
+}) {
   if (state.status === "loading") {
     return (
       <div className={styles.statusState}>
@@ -127,17 +132,23 @@ function PostList() {
 
   if (state.status === "error") {
     return (
-      <Banner
-        tone="danger"
-        message={t("posts.loadError")}
-        actionLabel={t("posts.retry")}
-        onAction={retry}
-      />
+      <div className={styles.postList}>
+        <Banner
+          tone="danger"
+          message={t("posts.loadError")}
+          actionLabel={t("posts.retry")}
+          onAction={retry}
+        />
+      </div>
     );
   }
 
   if (state.data.length === 0) {
-    return <EmptyState title={t("posts.empty")} />;
+    return (
+      <div className={styles.postList}>
+        <EmptyState title={t("posts.empty")} />
+      </div>
+    );
   }
 
   return (
@@ -152,13 +163,41 @@ function PostList() {
               </span>
             </div>
             <p className={styles.postExcerpt}>{post.excerpt}</p>
-            <Button variant="secondary" onClick={() => navigate(postPath(post.slug))}>
+            <Button variant="secondary" onClick={() => onSelectPost(post.slug)}>
               {t("posts.read")}
             </Button>
           </div>
         </Card>
       ))}
     </div>
+  );
+}
+
+function PostList() {
+  const { locale, t } = useLocale();
+  const navigate = useNavigate();
+  const [state, retry] = useFetchResource<PostSummary[]>(
+    (signal) => fetchPostSummaries({ signal }),
+    "list",
+  );
+
+  return (
+    <article>
+      <div className={styles.blogPostMeta}>
+        <Badge tone="accent">{t("posts.badge")}</Badge>
+      </div>
+      <div className={styles.blogPostContent}>
+        <h1>{t("posts.title")}</h1>
+        <p>{t("posts.subtitle")}</p>
+      </div>
+      <PostListBody
+        state={state}
+        retry={retry}
+        locale={locale}
+        t={t}
+        onSelectPost={(slug) => navigate(postPath(slug))}
+      />
+    </article>
   );
 }
 

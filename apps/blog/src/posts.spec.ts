@@ -7,11 +7,13 @@ describe("blog API client and renderer", () => {
       slug: "hello",
       date: "2026-12-02",
       title: "",
-      markdown: "# Hello Title\n\nParagraph content.\n\n<script>alert(1)</script>",
+      markdown: "# Hello Title\n\nParagraph ==key point=={accent}.\n\n<script>alert(1)</script>",
     });
 
     expect(rendered.title).toBe("Hello Title");
-    expect(rendered.excerpt).toBe("Paragraph content.");
+    expect(rendered.excerpt).toBe("Paragraph key point.");
+    expect(rendered.html).toContain('data-highlight-color="var(--accent)"');
+    expect(rendered.html).toContain("<mark");
     expect(rendered.html).not.toContain("<script>");
     expect(rendered.html).toContain("&lt;script&gt;");
     expect(rendered.readingMinutes).toBeGreaterThanOrEqual(1);

@@ -32,6 +32,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  margin-top: var(--space-6);
 }
 
 .statusState {
@@ -143,6 +144,21 @@
   padding-left: var(--space-4);
   border-left: 3px solid var(--border-strong);
   color: var(--text-dim);
+}
+
+.blogPostContent mark {
+  padding: 0.08em var(--space-1);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--accent-soft);
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--accent) 42%, transparent);
+  color: inherit;
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.blogPostContent mark[data-highlight-color] {
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--md-highlight) 58%, transparent);
 }
 
 /* The comparison table scrolls on a phone instead of shrinking to unreadable. */
