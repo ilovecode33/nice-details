@@ -1,5 +1,13 @@
 # @ilovecode33/app-updates
 
+## 0.1.4
+
+### Patch Changes
+
+- 415a58c: Migrate workspace tooling to Vite 8, tsdown, Vitest, Oxlint, and Oxfmt, scope Turborepo
+  cache env/inputs per app, and document infrastructure and caching standards in
+  `packages/ai-rules`.
+
 ## 0.1.3
 
 ### Patch Changes

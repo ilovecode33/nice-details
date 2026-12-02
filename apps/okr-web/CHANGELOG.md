@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.11.4
+
+### Patch Changes
+
+- 415a58c: Migrate workspace tooling to Vite 8, tsdown, Vitest, Oxlint, and Oxfmt, scope Turborepo
+  cache env/inputs per app, and document infrastructure and caching standards in
+  `packages/ai-rules`.
+- Updated dependencies [415a58c]
+  - @ilovecode33/app-updates@0.1.4
+  - @ilovecode33/editor-core@0.1.7
+  - @ilovecode33/okr-shared@1.1.3
+  - @ilovecode33/persistence@0.2.4
+  - @ilovecode33/ui@0.13.3
+  - @ilovecode33/ui-tokens@0.13.3
+  - @ilovecode33/ui-types@0.13.3
+
 ## 0.11.3
 
 ### Patch Changes
