@@ -2,35 +2,35 @@
   "version": 1,
   "note": "Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.",
   "global": {
-    "statements": 89,
-    "functions": 83,
-    "lines": 89
+    "statements": 80,
+    "functions": 76,
+    "lines": 80
   },
   "workspaces": {
     "apps/okr-realtime": {
-      "statements": 38,
-      "functions": 37,
-      "lines": 38
+      "statements": 31,
+      "functions": 30,
+      "lines": 31
     },
     "apps/okr-web": {
-      "statements": 86,
-      "functions": 76,
-      "lines": 86
+      "statements": 73,
+      "functions": 71,
+      "lines": 73
     },
     "packages/app-updates": {
-      "statements": 99,
+      "statements": 98,
       "functions": 85,
-      "lines": 99
+      "lines": 98
     },
     "packages/editor-core": {
-      "statements": 69,
-      "functions": 61,
-      "lines": 69
+      "statements": 58,
+      "functions": 48,
+      "lines": 58
     },
     "packages/md-render": {
-      "statements": 99,
+      "statements": 98,
       "functions": 100,
-      "lines": 99
+      "lines": 98
     },
     "packages/okr-shared": {
       "statements": 98,
@@ -38,14 +38,14 @@
       "lines": 98
     },
     "packages/persistence": {
-      "statements": 87,
+      "statements": 90,
       "functions": 92,
-      "lines": 87
+      "lines": 90
     },
     "packages/photo-wall": {
-      "statements": 95,
-      "functions": 92,
-      "lines": 95
+      "statements": 92,
+      "functions": 90,
+      "lines": 92
     },
     "packages/state-machine": {
       "statements": 100,
@@ -53,14 +53,14 @@
       "lines": 100
     },
     "packages/ui": {
-      "statements": 94,
-      "functions": 88,
-      "lines": 94
+      "statements": 89,
+      "functions": 87,
+      "lines": 89
     },
     "packages/ui-core": {
-      "statements": 89,
-      "functions": 67,
-      "lines": 89
+      "statements": 48,
+      "functions": 43,
+      "lines": 48
     }
   }
 }

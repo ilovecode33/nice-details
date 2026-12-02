@@ -1,6 +1,9 @@
 {
   "name": "@ilovecode33/ui-core",
   "version": "0.13.2",
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -11,22 +14,18 @@
       "import": "./dist/index.js"
     }
   },
-  "files": [
-    "dist"
-  ],
   "scripts": {
-    "build": "rslib build --no-clean",
-    "dev": "rslib build --watch --no-dts --no-clean",
+    "build": "tsdown",
+    "dev": "tsdown --watch --no-dts",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
-    "test": "bun test --preload ../../scripts/bun-test-preload.ts"
-  },
-  "devDependencies": {
-    "@rslib/core": "^1.1.0",
-    "typescript": "^7.0.2"
+    "test": "vitest run --config ../../vitest.shared.mts"
   },
   "dependencies": {
     "@ilovecode33/state-machine": "workspace:*",
     "@ilovecode33/ui-types": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
   }
 }

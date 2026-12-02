@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import * as api from "./index";
 
 /** The package has a single public entry; every supported helper must stay exported. */
@@ -17,7 +17,7 @@ describe("public entry", () => {
       "STORAGE_KEY",
       "CURRENT_STATE_VERSION",
     ]) {
-      expect(api, name).toHaveProperty(name);
+      expect(api).toHaveProperty(name);
     }
   });
 
@@ -54,7 +54,7 @@ describe("public entry", () => {
       "toDateOnly",
       "todayIso",
     ]) {
-      expect(api, name).toHaveProperty(name);
+      expect(api).toHaveProperty(name);
     }
   });
 });

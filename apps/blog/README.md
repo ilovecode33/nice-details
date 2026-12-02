@@ -35,7 +35,7 @@ bun install
 bunx turbo run dev --filter=@ilovecode33/blog...
 ```
 
-The dev server listens on **port 3100** (see [`rsbuild.config.ts`](rsbuild.config.ts)).
+The dev server listens on **port 3100** (see [`vite.config.ts`](vite.config.ts)).
 
 Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `clean`.
 
@@ -43,7 +43,7 @@ Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `cle
 
 - Runtime: `@ilovecode33/ui`, `@ilovecode33/md-render`, `react`, `react-dom`, `react-router-dom`
   (v7). Articles no longer load `@ilovecode33/editor-core`; the Markdown path needs far less code.
-- Dev: `@rsbuild/core`, `@rsbuild/plugin-react`, TypeScript and React types.
+- Dev: `vite`, `@vitejs/plugin-react`, TypeScript and React types.
 
 All `@ilovecode33/*` packages are workspace dependencies. Use the dependency-aware dev command
 above; Turbo builds the libraries once and keeps their `build --watch` tasks running while this app

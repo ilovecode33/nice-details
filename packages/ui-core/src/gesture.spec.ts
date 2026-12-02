@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { createGestureMachine } from "./gesture";
 
 const point = (x: number, y: number) => ({ x, y });

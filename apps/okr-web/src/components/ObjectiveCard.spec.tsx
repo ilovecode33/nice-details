@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { Objective } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
@@ -60,9 +60,9 @@ describe("ObjectiveCard", () => {
   });
 
   test("wires the objective actions and the key-result save", () => {
-    const onEdit = mock(() => undefined);
-    const onDelete = mock(() => undefined);
-    const onUpdateKr = mock(() => undefined);
+    const onEdit = vi.fn(() => undefined);
+    const onDelete = vi.fn(() => undefined);
+    const onUpdateKr = vi.fn(() => undefined);
 
     renderCard({ onEdit, onDelete, onUpdateKr });
 

@@ -13,11 +13,11 @@ content and its final version number deploy together immediately on merge to `ma
 ## Rules
 
 - **Web app builds resolve their upcoming release version via dry-run.**
-  [`scripts/resolve-app-version.ts`](../../../scripts/resolve-app-version.ts) reads
+  [`scripts/resolve-app-version.mjs`](../../../scripts/resolve-app-version.mjs) reads
   `PUBLIC_APP_VERSION` if set, otherwise computes `newVersion` from pending `.changeset/*.md` files
-  via `changeset status --output` (falling back to `package.json` when no changeset applies).
-  `turbo.json` includes `.changeset/*.md` in `globalDependencies` so cached builds never keep a
-  stale version.
+  via `changeset status --output` (falling back to `package.json` when no changeset applies). Each
+  app that embeds it declares `$TURBO_ROOT$/.changeset/*.md` and `PUBLIC_APP_VERSION` in its own
+  package `turbo.json` so cached app builds stay accurate without invalidating upstream libraries.
 - **Production deploy workflows run immediately on `push` to `main`.** They do not wait for or get
   dispatched by `release.yml`. Because `release.yml` merges `chore: version packages` using
   `GITHUB_TOKEN`, that version commit does not trigger a duplicate deploy.
@@ -32,8 +32,8 @@ content and its final version number deploy together immediately on merge to `ma
 ## Checklist for a new deploy workflow
 
 ```md
-- [ ] Web apps embedding `PUBLIC_APP_VERSION` use `scripts/resolve-app-version.ts` in
-      `rsbuild.config.ts`
+- [ ] Web apps embedding `PUBLIC_APP_VERSION` use `scripts/resolve-app-version.mjs` in
+      `vite.config.ts` and declare `.changeset/*.md` in their own `turbo.json`
 - [ ] Has `workflow_dispatch` and its own non-cancelling `concurrency` group
 - [ ] Documented in the app's `DEPLOYMENT.md` and in `RELEASING.md` if the rule changes
 ```

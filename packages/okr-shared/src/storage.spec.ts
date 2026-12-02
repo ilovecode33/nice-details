@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { createSampleState } from "./sample";
 import { loadState, saveState } from "./storage";
 import { STORAGE_KEY } from "./types";
@@ -23,12 +23,12 @@ function memoryStorage(entries: Record<string, string> = {}): Storage {
 }
 
 afterEach(() => {
-  unstubAllGlobals();
+  vi.unstubAllGlobals();
 });
 
 describe("loadState", () => {
   test("returns sample data when no storage is available", () => {
-    stubGlobal("localStorage", undefined);
+    vi.stubGlobal("localStorage", undefined);
     expect(loadState()).toEqual(createSampleState());
   });
 
@@ -72,7 +72,7 @@ describe("loadState", () => {
 
   test("falls back to sample data when reading throws", () => {
     const storage = memoryStorage();
-    spyOn(storage, "getItem").mockImplementation(() => {
+    vi.spyOn(storage, "getItem").mockImplementation(() => {
       throw new Error("denied");
     });
     expect(loadState(storage)).toEqual(createSampleState());
@@ -80,7 +80,7 @@ describe("loadState", () => {
 
   test("uses the ambient localStorage when no argument is given", () => {
     const stored: OKRState = createSampleState();
-    stubGlobal("localStorage", memoryStorage({ [STORAGE_KEY]: JSON.stringify(stored) }));
+    vi.stubGlobal("localStorage", memoryStorage({ [STORAGE_KEY]: JSON.stringify(stored) }));
     expect(loadState()).toEqual(stored);
   });
 });
@@ -100,17 +100,17 @@ describe("saveState", () => {
 
   test("uses the ambient localStorage when no argument is given", () => {
     const storage = memoryStorage();
-    stubGlobal("localStorage", storage);
+    vi.stubGlobal("localStorage", storage);
     saveState(createSampleState());
     expect(storage.getItem(STORAGE_KEY)).not.toBeNull();
   });
 
   test("silently ignores unavailable or failing storage", () => {
-    stubGlobal("localStorage", undefined);
+    vi.stubGlobal("localStorage", undefined);
     expect(() => saveState(createSampleState())).not.toThrow();
 
     const storage = memoryStorage();
-    spyOn(storage, "setItem").mockImplementation(() => {
+    vi.spyOn(storage, "setItem").mockImplementation(() => {
       throw new Error("quota exceeded");
     });
     expect(() => saveState(createSampleState(), storage)).not.toThrow();

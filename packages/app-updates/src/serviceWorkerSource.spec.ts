@@ -1,8 +1,9 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 /** Guards the contract the page helpers rely on; the worker itself runs in the browser. */
-const source = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+const source = readFileSync(resolve(__dirname, "../sw.js"), "utf8");
 /** Comments explain the contract, so assertions only look at executable lines. */
 const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 

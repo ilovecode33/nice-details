@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SURFACES } from "@ilovecode33/ui-tokens";
 import { ThemeProvider } from "../components/ThemeProvider";

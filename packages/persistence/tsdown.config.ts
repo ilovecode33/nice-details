@@ -1,0 +1,3 @@
+import { defineLibConfig } from "../../scripts/tsdown-lib.mjs";
+
+export default defineLibConfig();

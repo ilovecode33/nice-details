@@ -125,7 +125,7 @@ export function App({ storage }: AppProps = {}) {
   const buildTime = formatBuildTime(appBuild, intlLocale);
   const install = useInstallPrompt();
   const appUpdate = useAppUpdate(appVersion, appBuild, {
-    // rstest leaves `import.meta.env.PROD` unset, so tests stay offline.
+    // Vitest leaves `import.meta.env.PROD` false, so tests stay offline.
     enabled: Boolean(import.meta.env.PROD),
   });
   const [period, setPeriod] = useState(ALL_PERIODS);

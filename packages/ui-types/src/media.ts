@@ -13,7 +13,10 @@ export interface SelectionModeState {
 }
 
 export type SelectionModeEvent =
-  { type: "enter" } | { type: "exit" } | { type: "toggle"; id: string } | { type: "clear" };
+  | { type: "enter" }
+  | { type: "exit" }
+  | { type: "toggle"; id: string }
+  | { type: "clear" };
 
 export interface PhotoItem {
   id: string;

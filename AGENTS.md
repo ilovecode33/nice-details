@@ -71,10 +71,14 @@ Reference:
 
 ## 5. Engineering workflow
 
-- Use Bun as the package manager; every package name uses the `@ilovecode33/` scope.
-- Apps use Rsbuild (on top of Rspack); libraries use Rslib in bundleless mode (`bundle: false` with
-  a glob `source.entry`) so per-module imports and CSS modules are preserved. There is no standalone
-  Storybook — component showcase lives in `apps/ui-landing`.
+- Use Bun as the package manager; every package name uses the `@ilovecode33/` scope. Follow
+  [`06-infrastructure-toolchain.md`](packages/ai-rules/04-workflow/06-infrastructure-toolchain.md)
+  for the standard stack: apps build with Vite 8 (`apps/*/vite.config.ts`, `index.html` at app root,
+  `build.assetsDir: "static"`), shared libraries build with `tsdown` in unbundled mode
+  (`unbundle: true` in `scripts/tsdown-lib.mjs`) so per-module imports and CSS Modules stay intact,
+  tests run with Vitest (`vitest.shared.mts` + `scripts/vitest-setup.ts`), and linting/formatting
+  use Oxlint (`bun run lint:code`) + Oxfmt (`bun run format`). There is no standalone Storybook —
+  component showcase lives in `apps/ui-landing`.
 - Every frontend project follows
   [`01-frontend-project.md`](packages/ai-rules/03-architecture/01-frontend-project.md): component
   styles are CSS Modules (no app-level global stylesheets), and each component keeps `Name.tsx`,
@@ -82,16 +86,13 @@ Reference:
 - Every shared library and SDK under `packages/*` follows
   [`03-library-packages.md`](packages/ai-rules/03-architecture/03-library-packages.md) (single
   `src/index.ts` entry, app-independent boundaries, colocated specs, deterministic tests).
-- Do not map workspace `paths` in an app's `tsconfig.json` to library `src` (or set
-  `resolve: { aliasStrategy: 'prefer-alias' }` in `rsbuild.config.ts`), because Rsbuild resolves
-  `tsconfig.json` `paths` during bundling and fails on transitive workspace dependencies; resolve
-  both typechecking and runtime imports through each library's built `dist`. `turbo` `dev` builds
-  dependencies first (`dependsOn: ["^build"]`) and then runs their `build --watch` tasks alongside
-  the app, so use the dependency-aware filter:
-  `bunx turbo run dev --filter=@ilovecode33/okr-web...`. Library edits are picked up after the watch
-  rebuild writes `dist`. Library `build` scripts pass `--no-clean`: a clean build removes `dist`
-  while a dev watcher is reading it, which makes apps fail module resolution until the dev server is
-  restarted. Rebuilding in place keeps dev servers and CI builds safe to run at the same time.
+- Do not map workspace `paths` in app `tsconfig.json` files to library `src` (only `apps/ui-landing`
+  keeps `paths` for `scripts/generate-library-reference.ts`, while Vite ignores `paths` during
+  bundling); resolve runtime imports through each library's built `dist`. `turbo` `dev` builds
+  dependencies first (`dependsOn: ["^build"]`) and then runs their `tsdown --watch` tasks alongside
+  Vite, so use the dependency-aware filter: `bunx turbo run dev --filter=@ilovecode33/okr-web...`.
+  Library builds keep `--no-clean` (`clean: false`) so rebuilding in place never breaks running dev
+  watchers or concurrent CI jobs.
 - TypeScript 7 removes `baseUrl`; write `paths` relative to the tsconfig file and declare `*.css` /
   `*.module.css` in an `env.d.ts` or `css-modules.d.ts` for every side-effect CSS import.
 - `@ilovecode33/ui` builds in bundleless mode: component CSS Modules stay attached to their
@@ -102,11 +103,16 @@ Reference:
   - `bunx turbo run typecheck build`
   - `bunx turbo run dev --filter=@ilovecode33/ui-landing...` (3200)
   - `bunx turbo run dev --filter=@ilovecode33/okr-web...` (3201)
-- `turbo.json` task `outputs` must be accurate, otherwise a cache hit restores nothing. The remote
-  cache is the primary cache: every workflow forwards `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or
-  `TURBO_API` (self-hosted) from its top-level `env:` block, and `./.github/actions/turbo-cache`
-  restores `.turbo/cache` only when no token is configured. See `## Caching` in
-  [`README.md`](README.md); never add remote-cache configuration to a single deploy workflow.
+- Follow
+  [`07-caching-and-remote-cache.md`](packages/ai-rules/04-workflow/07-caching-and-remote-cache.md):
+  `turbo.json` task `outputs` must be accurate, otherwise a cache hit restores nothing, and app-only
+  `env` vars (`PUBLIC_PR_NUMBER`, `PUBLIC_SYNC_URL`, `PUBLIC_APP_VERSION`) plus `.changeset/*.md`
+  inputs belong strictly in package-level `apps/*/turbo.json` overrides so preview variables never
+  invalidate libraries. The remote cache is the primary cache: every workflow forwards
+  `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) from its top-level `env:`
+  block, and `./.github/actions/turbo-cache` restores `.turbo/cache` only when no token is
+  configured. See `## Caching` in [`README.md`](README.md); never add remote-cache configuration to
+  a single deploy workflow.
 - Versioning and changelogs are managed with Changesets; follow [`RELEASING.md`](RELEASING.md) and
   [`02-changesets.md`](packages/ai-rules/04-workflow/02-changesets.md) to ensure every commit that
   modifies a workspace includes a matching `.changeset/*.md` file before committing.
@@ -116,8 +122,9 @@ Reference:
 - The `@ilovecode33/ai-rules` workspace holds the project rules as plain Markdown documents grouped
   under `packages/ai-rules/01-design/` through `04-workflow/`, with an index in
   `packages/ai-rules/README.md`. Rule content lives only in `AGENTS.md` and that workspace.
-- Format code, styles, JSON, YAML, and Markdown with `bun run format` and check them with
-  `bun run check:md` (which also runs markdownlint); see
+- Format code, styles, JSON, YAML, and Markdown with `bun run format` (Oxfmt), lint code with
+  `bun run lint:code` (Oxlint), and check formatting + Markdown with `bun run check:md` (Oxfmt +
+  markdownlint); see
   [`04-markdown-documentation.md`](packages/ai-rules/04-workflow/04-markdown-documentation.md).
 - **Never push directly to `main`** — work on a topic branch and merge through a PR with green
   checks and a changeset. See
@@ -125,8 +132,8 @@ Reference:
   with `bun run hooks:install`.
 - Every production deploy workflow (`.github/workflows/deploy-*.yml`) deploys directly on pushes to
   `main` without waiting for the version-bump PR. Apps that embed `PUBLIC_APP_VERSION` resolve their
-  upcoming release version via [`scripts/resolve-app-version.ts`](scripts/resolve-app-version.ts) (a
-  non-mutating Changesets dry-run), while `release.yml` updates `package.json` and `CHANGELOG.md`
+  upcoming release version via [`scripts/resolve-app-version.mjs`](scripts/resolve-app-version.mjs)
+  (a non-mutating Changesets dry-run), while `release.yml` updates `package.json` and `CHANGELOG.md`
   asynchronously. Keep `workflow_dispatch` and a non-cancelling `concurrency` group. See
   [`03-deployment.md`](packages/ai-rules/04-workflow/03-deployment.md).
 
@@ -134,7 +141,7 @@ Reference:
 
 Before declaring work complete:
 
-1. `bunx turbo run typecheck build test` is green.
+1. `bun run lint:code && bun run check:md && bunx turbo run typecheck build test` is green.
 2. If `packages/ui` changed, the **Component details** section covers the new scenario and was
    checked at 375px and 1280px. For gesture, motion, overlay, or scroll-lock changes, verify the
    full interactive flow in a real 375px browser (monotonic dismiss without upward rebound, smooth

@@ -1,9 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "paths": {
-      "@ilovecode33/editor-core": ["../../packages/editor-core/src/index.ts"]
-    }
-  },
-  "include": ["src", "rsbuild.config.ts"]
+  "include": ["src", "vite.config.ts"]
 }

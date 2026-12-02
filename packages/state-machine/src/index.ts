@@ -62,7 +62,9 @@ export function createMachine<State extends string, Context, Event extends Event
     createContext,
     transition(state, context, event) {
       const handlers = config.states[state]?.on?.[event.type as Event["type"]] as
-        Transition<State, Context, Event> | Array<Transition<State, Context, Event>> | undefined;
+        | Transition<State, Context, Event>
+        | Array<Transition<State, Context, Event>>
+        | undefined;
       if (!handlers) return { state, context };
 
       const candidates = Array.isArray(handlers) ? handlers : [handlers];

@@ -1,3 +1,3 @@
-// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ProgressBar matches its structural snapshot 1`] = `"<body><div><div class="ui-progressbar" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><div class="ui-progressbar__track"><div class="ui-progressbar__fill" style="width: 40%;"></div></div><span class="ui-progressbar__value">40%</span></div></div></body>"`;
+exports[`ProgressBar > matches its structural snapshot 1`] = `"<body><div><div class="ui-progressbar" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><div class="ui-progressbar__track"><div class="ui-progressbar__fill" style="width: 40%;"></div></div><span class="ui-progressbar__value">40%</span></div></div></body>"`;

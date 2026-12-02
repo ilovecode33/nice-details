@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { Segmented } from "./Segmented";
@@ -448,7 +448,7 @@ describe("Segmented", () => {
 
   test("still accepts keyboard and click selection after a drag settles", async () => {
     render(<SegmentedDemo />);
-    const { day, week, month, track } = withGeometry();
+    const { day, week, month } = withGeometry();
     const thumb = dragDayToWeek();
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 250));

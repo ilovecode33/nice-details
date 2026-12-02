@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, jest, test } from "bun:test";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   addMonths,
   collectPeriods,
@@ -17,7 +17,7 @@ import {
 import type { PeriodProgress } from "./index";
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe("period helpers", () => {
@@ -139,8 +139,8 @@ describe("date primitives", () => {
   });
 
   test("reports today in local calendar dates", () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date(2026, 10, 29, 12));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 29, 12));
     expect(todayIso()).toBe("2026-11-29");
   });
 

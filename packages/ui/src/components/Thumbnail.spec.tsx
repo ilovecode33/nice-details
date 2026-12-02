@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { render } from "@testing-library/react";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
 import { Thumbnail } from "./Thumbnail";

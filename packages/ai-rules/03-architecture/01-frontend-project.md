@@ -53,8 +53,8 @@ Component.spec.tsx
   private render helper may stay in the parent file, but it must use the parent's module and be
   covered by the parent's spec.
 - **Every component has a spec.** At minimum it renders, exposes its accessible name/role, and
-  covers its main interaction and error path. Tests use `bun test` with Testing Library
-  (`*.spec.tsx`) and live next to the component.
+  covers its main interaction and error path. Tests run with Vitest (`vitest.shared.mts`) and
+  Testing Library (`*.spec.tsx`), living next to the component.
 - **No orphan files.** Every `*.module.css` and `*.spec.tsx` belongs to a component with the same
   base name. Delete styles and tests when their component is removed.
 
@@ -79,8 +79,8 @@ an inline `<head>` script **before any stylesheet renders**, and keeps the brows
 runtime — both from the shared helpers, never a per-app copy:
 
 - Inject `themeBootstrapScript()` from `@ilovecode33/ui/theme` as the first head script
-  (`html.tags: [{ tag: 'script', children: themeBootstrapScript(), head: true }]`). It sets
-  `data-theme`, the page background, `theme-color`, and the iOS standalone status-bar style.
+  (`vite.config.ts` `htmlTagsPlugin` with `injectTo: "head-prepend"`). It sets `data-theme`, the
+  page background, `theme-color`, and the iOS standalone status-bar style.
 - Call `useThemeChrome()` in the app shell so later theme switches repaint the same chrome.
 - Set `data-theme` **before** the stylesheet loads; an inline `backgroundColor` alone does not help,
   because the `body` background from the tokens then overrides it with the light palette.

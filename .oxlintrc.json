@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "vitest"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "eslint/no-unused-vars": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "off",
+    "react/globals": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "vitest/expect-expect": "off",
+    "vitest/require-mock-type-parameters": "off",
+    "vitest/require-to-throw-message": "off"
+  },
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    ".turbo/**",
+    ".wrangler/**",
+    "e2e/playwright-report/**",
+    "e2e/test-results/**",
+    "apps/ui-landing/src/generated-library-reference.ts",
+    "packages/ui-tokens/generated/**"
+  ]
+}

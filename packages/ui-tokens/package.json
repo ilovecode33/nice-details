@@ -1,6 +1,10 @@
 {
   "name": "@ilovecode33/ui-tokens",
   "version": "0.13.2",
+  "files": [
+    "dist",
+    "generated"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -12,19 +16,14 @@
     },
     "./styles.css": "./generated/styles.css"
   },
-  "files": [
-    "dist",
-    "generated"
-  ],
   "scripts": {
-    "build": "rslib build --no-clean",
-    "dev": "rslib build --watch --no-dts --no-clean",
+    "build": "tsdown",
+    "dev": "tsdown --watch --no-dts",
     "typecheck": "tsc --noEmit",
     "generate": "bun scripts/generate.ts",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
-    "@rslib/core": "^1.1.0",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }

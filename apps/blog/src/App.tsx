@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   AccentSwitcher,
@@ -11,7 +10,7 @@ import {
   useLocale,
 } from "@ilovecode33/ui";
 import { LOCALES, LOCALE_NAMES } from "./i18n";
-import { POSTS, findPost, type Post } from "./posts";
+import { POSTS, findPost } from "./posts";
 import { resolveServices } from "./services";
 import styles from "./app.module.css";
 

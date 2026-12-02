@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { createSeededRandom, createWallTiles, wrapImages, type WallTile } from "./tiles";
 import { DEFAULT_WALL_PARAMS } from "./params";
 

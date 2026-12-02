@@ -1,7 +1,13 @@
 {
   "name": "@ilovecode33/ui",
   "version": "0.13.2",
+  "files": [
+    "dist"
+  ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -16,17 +22,11 @@
       "import": "./dist/theme/index.js"
     }
   },
-  "files": [
-    "dist"
-  ],
-  "sideEffects": [
-    "**/*.css"
-  ],
   "scripts": {
-    "build": "rslib build --no-clean",
-    "dev": "rslib build --watch --no-dts --no-clean",
+    "build": "tsdown",
+    "dev": "tsdown --watch --no-dts",
     "typecheck": "tsc --noEmit",
-    "test": "bun test --preload ../../scripts/bun-test-preload.ts",
+    "test": "vitest run --config ../../vitest.shared.mts",
     "clean": "rm -rf dist"
   },
   "dependencies": {
@@ -36,14 +36,7 @@
     "lucide-react": "^1.82.0",
     "zod": "^4.6.7"
   },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.5",
-    "@rsbuild/plugin-react": "^2.1.1",
-    "@rslib/core": "^1.1.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",
@@ -52,5 +45,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

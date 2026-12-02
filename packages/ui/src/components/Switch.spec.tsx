@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, jest, test } from "bun:test";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { expectComponentSnapshot } from "../test-utils/snapshot";
@@ -49,25 +49,25 @@ describe("Switch", () => {
   });
 
   test("a held touch then drag flips the switch", () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       render(<SwitchDemo />);
       const control = screen.getByRole("switch", { name: "Wifi" });
 
       fireEvent.pointerDown(control, { ...touch, clientX: 100 });
       act(() => {
-        jest.advanceTimersByTime(500);
+        vi.advanceTimersByTime(500);
       });
       fireEvent.pointerMove(control, { ...touch, clientX: 130 });
       fireEvent.pointerUp(control, { ...touch, clientX: 130 });
       // Flush the deferred click blocker so it cannot leak into the next test.
       act(() => {
-        jest.advanceTimersByTime(0);
+        vi.advanceTimersByTime(0);
       });
 
       expect(control).toHaveAttribute("aria-checked", "true");
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 

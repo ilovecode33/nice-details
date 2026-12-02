@@ -3,5 +3,5 @@
   "compilerOptions": {
     "jsx": "react-jsx"
   },
-  "include": ["src", "rsbuild.config.ts", "../../types/bun-test.d.ts"]
+  "include": ["src", "vite.config.ts", "../../types/vitest.d.ts"]
 }

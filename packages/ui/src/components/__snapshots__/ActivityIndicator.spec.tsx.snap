@@ -1,3 +1,3 @@
-// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ActivityIndicator matches its structural snapshot 1`] = `"<body><div><div class="ui-spinner" role="status" aria-label="Loading photos"><span class="ui-spinner__ring" aria-hidden="true"></span></div></div></body>"`;
+exports[`ActivityIndicator > matches its structural snapshot 1`] = `"<body><div><div class="ui-spinner" role="status" aria-label="Loading photos"><span class="ui-spinner__ring" aria-hidden="true"></span></div></div></body>"`;

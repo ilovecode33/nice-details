@@ -25,7 +25,7 @@ Every PR adding a component must satisfy all of the following:
       their own specs; state/logic contracts are covered by unit tests. Component structural
       snapshots live at `src/components/__snapshots__/<Component>.spec.tsx.snap`, normalize
       generated IDs and reset persisted globals, and are regenerated deliberately with
-      `bun test --preload ../../scripts/bun-test-preload.ts -u` — never hand-edited.
+      `bunx vitest run --config ../../vitest.shared.mts -u` — never hand-edited.
 - [ ] **Stylesheet ownership** — class names are read directly from the imported CSS Module
       (`styles.root`); no class-name mapper is used. A rule must not target a class defined in
       another module — import that module's own class map instead. Cross-component hooks use stable

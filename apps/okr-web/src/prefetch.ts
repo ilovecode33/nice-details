@@ -7,12 +7,14 @@ import type { Locale } from "./i18n";
  * without changing which bundle renders the view. The long-form documents for
  * the active locale are warmed too, so they open offline after the first visit.
  */
-export function prefetchLazyViews(locale: Locale): void {
-  void import("@ilovecode33/editor-core");
-  void import("./components/ObjectiveCard");
-  void import("./components/ObjectiveEditor");
-  void import("./components/SyncPanel");
-  void import("./components/QrCode");
-  void import("./components/QrScanner");
-  prefetchDocuments(locale);
+export function prefetchLazyViews(locale: Locale): Promise<void> {
+  return Promise.allSettled([
+    import("@ilovecode33/editor-core"),
+    import("./components/ObjectiveCard"),
+    import("./components/ObjectiveEditor"),
+    import("./components/SyncPanel"),
+    import("./components/QrCode"),
+    import("./components/QrScanner"),
+    prefetchDocuments(locale),
+  ]).then(() => undefined);
 }

@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "proseWrap": "always",
+  "ignorePatterns": [
+    "node_modules/**",
+    "**/node_modules/**",
+    "dist/**",
+    "**/dist/**",
+    ".turbo/**",
+    "**/.turbo/**",
+    ".wrangler/**",
+    "**/.wrangler/**",
+    "coverage/**",
+    "**/coverage/**",
+    "e2e/playwright-report/**",
+    "e2e/test-results/**",
+    "apps/ui-landing/src/generated-library-reference.ts",
+    "packages/ui-tokens/generated/tokens.json"
+  ]
+}

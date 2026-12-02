@@ -7,7 +7,7 @@
  * below its recorded floor fails the run. Raise a floor deliberately with
  * `bun run coverage:update` after improving coverage.
  *
- * Bun's test runner reports lcov rather than Istanbul JSON: lines double as the
+ * Vitest's coverage-v8 reporter writes lcov here: lines double as the
  * statement metric, functions come from `FNH/FNF`, and there is no branch count.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";

@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createSampleState, type Objective, type OKRState } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
@@ -186,7 +186,7 @@ describe("SyncPanel", () => {
   });
 
   test("merges a remote update into the local document", async () => {
-    const onRemoteState = mock((_state: OKRState) => undefined);
+    const onRemoteState = vi.fn((_state: OKRState) => undefined);
     const local = createSampleState();
     const [first] = local.objectives;
     if (!first) throw new Error("sample state is empty");
@@ -208,7 +208,7 @@ describe("SyncPanel", () => {
   });
 
   test("shares a local name when sample data joins a room", async () => {
-    const onRemoteState = mock((_state: OKRState) => undefined);
+    const onRemoteState = vi.fn((_state: OKRState) => undefined);
     const local = {
       ...createSampleState(),
       profile: { name: "Ada", updatedAt: "2026-11-28T00:00:00.000Z" },
@@ -231,7 +231,7 @@ describe("SyncPanel", () => {
   });
 
   test("a newer room name replaces the local one without the sample objectives", async () => {
-    const onRemoteState = mock((_state: OKRState) => undefined);
+    const onRemoteState = vi.fn((_state: OKRState) => undefined);
     const local = {
       ...createSampleState(),
       profile: { name: "Ada", updatedAt: "2026-11-01T00:00:00.000Z" },
@@ -257,7 +257,7 @@ describe("SyncPanel", () => {
   });
 
   test("adopts the room document when joining from a link", async () => {
-    const onRemoteState = mock((_state: OKRState) => undefined);
+    const onRemoteState = vi.fn((_state: OKRState) => undefined);
     const { getSession } = renderPanel({
       initialRoom: `https://app.test/#sync=${room}&key=${key}`,
       onRemoteState,
@@ -273,7 +273,7 @@ describe("SyncPanel", () => {
   });
 
   test("joining an empty room keeps edited local objectives", async () => {
-    const onRemoteState = mock((_state: OKRState) => undefined);
+    const onRemoteState = vi.fn((_state: OKRState) => undefined);
     const local = createSampleState();
     const [first] = local.objectives;
     if (!first) throw new Error("sample state is empty");

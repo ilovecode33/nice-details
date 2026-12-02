@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { isIOSSafari, isStandalone } from "./pwa";
 
 describe("pwa helpers", () => {
@@ -33,7 +33,7 @@ describe("pwa helpers", () => {
   test("a normal tab is not standalone", () => {
     const original = window.matchMedia;
     try {
-      window.matchMedia = ((query: string) => ({
+      window.matchMedia = ((_query: string) => ({
         matches: false,
       })) as typeof window.matchMedia;
       expect(isStandalone()).toBe(false);

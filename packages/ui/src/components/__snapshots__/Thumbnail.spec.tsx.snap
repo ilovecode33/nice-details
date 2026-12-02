@@ -1,3 +1,3 @@
-// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Thumbnail matches its structural snapshot 1`] = `"<body><div><span class="ui-thumbnail"><span aria-hidden="true">★</span></span></div></body>"`;
+exports[`Thumbnail > matches its structural snapshot 1`] = `"<body><div><span class="ui-thumbnail"><span aria-hidden="true">★</span></span></div></body>"`;

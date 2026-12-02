@@ -1,10 +1,10 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { UIFoundation } from "@ilovecode33/ui";
 import { DICTIONARIES } from "../i18n";
 import { WelcomePage } from "./WelcomePage";
 
-function renderWelcome(onAccept = mock(() => undefined)) {
+function renderWelcome(onAccept = vi.fn(() => undefined)) {
   render(
     <UIFoundation dictionaries={DICTIONARIES}>
       <WelcomePage onAccept={onAccept} />

@@ -23,9 +23,10 @@ Changesets and must not be hand-edited once changesets are in use.
 
 - `bun run changeset` — author a changeset interactively.
 - `bun run version:packages` — consume all pending changesets: bump `package.json` versions, rewrite
-  the `CHANGELOG.md` files, delete the consumed `.changeset/*.md` files, and run `bun fmt` so the
-  generated changelogs match the repository formatting (the release workflow calls the same script;
-  changesets/action runs `version` without a shell, so it must stay a single command).
+  the `CHANGELOG.md` files, delete the consumed `.changeset/*.md` files, and run `bun run format`
+  (Oxfmt) so the generated changelogs match the repository formatting (the release workflow calls
+  the same script; changesets/action runs `version` without a shell, so it must stay a single
+  command).
 - `bun run check:changesets` — run `changeset status --since=origin/main`; this must be green before
   a branch is merged. Changesets also considers uncommitted edits, so run it on a clean working
   tree.
@@ -44,7 +45,7 @@ Changesets and must not be hand-edited once changesets are in use.
    failing check), the version PR stays open for manual review; merging it by hand is always safe.
 4. Production deploys (`deploy-okr-web`, `deploy-blog`, `deploy-okr-realtime`) run directly on every
    push to `main` without waiting for `release.yml` to merge the version PR. Web app builds resolve
-   `PUBLIC_APP_VERSION` through [`scripts/resolve-app-version.ts`](scripts/resolve-app-version.ts)
+   `PUBLIC_APP_VERSION` through [`scripts/resolve-app-version.mjs`](scripts/resolve-app-version.mjs)
    (a `changeset status --output` dry-run), so new content ships immediately with its upcoming
    version number. `release.yml` merges the `package.json` and `CHANGELOG.md` bump asynchronously
    using `GITHUB_TOKEN`, which does not re-trigger deploys. Every deploy workflow uses its own

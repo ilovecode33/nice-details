@@ -45,9 +45,9 @@ library does not depend on an i18n package.
 
 - `@ilovecode33/ui-tokens` owns the token values and generators. `src/styles.css` imports
   `@ilovecode33/ui-tokens/styles.css` and is emitted as `dist/styles.css` (tokens + base/reset).
-  Rslib runs in bundleless mode, so each component keeps its CSS Module import in the output
-  (`Button.module.js` → `Button_module.css`) and the consumer's bundler includes only the styles of
-  the components it imports. There is no custom post-build script and no aggregate `index.css`.
+  tsdown runs in unbundled mode, so each component keeps its CSS Module import in the output
+  (`Button.module.css.js` → `Button.css`) and the consumer's bundler includes only the styles of the
+  components it imports. There is no custom post-build script and no aggregate `index.css`.
 - `@ilovecode33/ui-types` supplies the domain-grouped types consumed directly by components.
 - `@ilovecode33/ui-core` supplies the framework-neutral reducers and portable contracts that these
   components render.
@@ -57,7 +57,8 @@ Theme bootstrapping lives in `@ilovecode33/ui/theme`, a React-free subpath for b
 `themeBootstrapScript()` returns the inline `<head>` script that applies the saved theme
 (`data-theme`, page background, `theme-color`, iOS status bar) before the first paint, and
 `applyThemeChrome(resolved)` repaints the same chrome at runtime. Apps inject the script in their
-Rsbuild config and call `useThemeChrome()` in the shell, so no app keeps its own copy.
+Vite config (`htmlTagsPlugin`) and call `useThemeChrome()` in the shell, so no app keeps its own
+copy.
 
 Public styling hooks are stable `data-ui` attribute slots defined in `styles.css`, so consumers can
 target them without a class-name mapper. Components that float above the page also expose a single
@@ -68,8 +69,8 @@ the enter and leave states without knowing implementation class names.
 ## Tests
 
 Every component has a colocated `*.spec.tsx` and exactly one structural snapshot in
-`src/components/__snapshots__/`. `bun test` runs the suite in `happy-dom`, preloaded by
-`scripts/bun-test-preload.ts`.
+`src/components/__snapshots__/`. Vitest runs the suite in `happy-dom` using `vitest.shared.mts` and
+`scripts/vitest-setup.ts`.
 
 ## Development
 

@@ -63,11 +63,11 @@ depending on generated CSS Module class names.
 | `bun run build`     | Bundleless ESM, declarations and per-module CSS into `dist/` |
 | `bun run dev`       | Watch build                                                  |
 | `bun run typecheck` | `tsc --noEmit`                                               |
-| `bun run test`      | `bun test` specs (happy-dom for component tests)             |
+| `bun run test`      | Vitest specs (happy-dom for component tests)                 |
 
-From the repository root, `bunx turbo run typecheck build` checks all workspaces. `bun test` runs
-with `scripts/bun-test-preload.ts`, which installs happy-dom, the jest-dom matchers, and a CSS
-Module loader that keeps class names readable.
+From the repository root, `bunx turbo run typecheck build` checks all workspaces. Vitest runs
+through `vitest.shared.mts` and `scripts/vitest-setup.ts`, which installs happy-dom and the jest-dom
+matchers.
 
 ## Links
 

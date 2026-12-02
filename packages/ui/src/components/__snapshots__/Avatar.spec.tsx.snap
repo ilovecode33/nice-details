@@ -1,3 +1,3 @@
-// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Avatar matches its structural snapshot 1`] = `"<body><div><span class="ui-avatar" role="img" aria-label="Ada Lovelace">AL</span></div></body>"`;
+exports[`Avatar > matches its structural snapshot 1`] = `"<body><div><span class="ui-avatar ui-avatar--default" role="img" aria-label="Ada Lovelace">AL</span></div></body>"`;

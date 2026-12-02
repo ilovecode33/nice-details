@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { normalizeRoomRecord, ROOM_RECORD_VERSION } from "./room";
 
 const payload = { iv: "iv-value", data: "ciphertext" };

@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { addMonths, createSampleState, todayIso, type OKRState } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
@@ -104,7 +104,7 @@ describe("App", () => {
   });
 
   test("saves the shared user name from settings and updates the title", async () => {
-    const save = mock(async (next: OKRState) => {
+    const save = vi.fn(async (next: OKRState) => {
       void next;
     });
     renderApp({ ...createTestStorage(), save });
@@ -276,7 +276,7 @@ describe("App", () => {
     renderApp();
     await screen.findByText("Current focus");
 
-    const prompt = mock(async () => {});
+    const prompt = vi.fn(async () => {});
     const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
       prompt,
       userChoice: Promise.resolve({ outcome: "accepted", platform: "web" }),
@@ -294,7 +294,7 @@ describe("App", () => {
   });
 
   test("restores the saved period and sort filters on the OKR list", async () => {
-    const saveView = mock(async (_view: StoredView) => undefined);
+    const saveView = vi.fn(async (_view: StoredView) => undefined);
     const view: StoredView = { period: "2026 Q3", sort: "title" };
     renderApp({
       ...createTestStorage(),
@@ -355,7 +355,7 @@ describe("App", () => {
   });
 
   test("shows the first-run welcome + privacy screen when no consent is stored", async () => {
-    const saveOnboarding = mock(async () => {});
+    const saveOnboarding = vi.fn(async () => {});
     renderApp({
       ...createTestStorage(),
       loadOnboarding: async () => ({ status: "none" }),

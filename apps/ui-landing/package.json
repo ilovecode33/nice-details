@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun scripts/generate-library-reference.ts && rsbuild dev",
-    "build": "bun scripts/generate-library-reference.ts && rsbuild build",
-    "preview": "rsbuild preview",
+    "dev": "bun scripts/generate-library-reference.ts && vite",
+    "build": "bun scripts/generate-library-reference.ts && vite build",
+    "preview": "vite preview",
     "typecheck": "bun scripts/generate-library-reference.ts && tsc --noEmit",
     "clean": "rm -rf dist"
   },
@@ -20,11 +20,11 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.5",
-    "@rsbuild/plugin-react": "^2.1.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^7.0.2",
-    "typescript-compiler-api": "npm:typescript@6.0.3"
+    "typescript-compiler-api": "npm:typescript@6.0.3",
+    "vite": "^8.4.0"
   }
 }
