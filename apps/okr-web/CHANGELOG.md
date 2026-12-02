@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.11.5
+
+### Patch Changes
+
+- ec96f65: Extract reusable PWA, browser-export, schema/state-machine layers, and views from
+  `okr-web`:
+
+  - Move `pwa`, `useInstallPrompt`, `runWhenIdle`, and `buildInfo` helpers into
+    `@ilovecode33/app-updates`.
+  - Extract zero-dependency `createZip` and `downloadBlob` utilities into
+    `@ilovecode33/browser-export`.
+  - Share zero-dependency WebSocket room types and bounds via `@ilovecode33/okr-shared/protocol` for
+    both `@ilovecode33/okr-realtime` and browser clients.
+  - Centralize sync/storage schemas, onboarding validation, and the
+    `@ilovecode33/state-machine`-backed `okrStoreMachine/` folder in `@ilovecode33/okr-shared`, and
+    split `merge` into focused files under `src/merge/`.
+  - Organize `apps/okr-web` adapters into minimal modules under `src/storage/` and
+    `src/sync/realtime/`, split `i18n/`, add `useOkrStore`, and extract `DashboardView`, `OkrsView`,
+    and `SettingsView` with colocated CSS Modules and specs.
+
+- Updated dependencies [ec96f65]
+- Updated dependencies [ec96f65]
+  - @ilovecode33/editor-core@0.1.8
+  - @ilovecode33/ui@0.13.4
+  - @ilovecode33/ui-tokens@0.13.4
+  - @ilovecode33/app-updates@0.2.0
+  - @ilovecode33/browser-export@0.2.0
+  - @ilovecode33/okr-shared@1.2.0
+  - @ilovecode33/ui-types@0.13.4
+
 ## 0.11.4
 
 ### Patch Changes
