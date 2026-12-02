@@ -12,7 +12,7 @@ import {
 import { UIFoundation } from "@ilovecode33/ui";
 import { App } from "./App";
 import { DICTIONARIES } from "./i18n";
-import type { OkrStorage } from "./storage/storage";
+import type { OkrStorage } from "./storage";
 
 function createTestStorage(): OkrStorage {
   return {

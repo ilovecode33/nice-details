@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { canonicalJson, deleteKeyResult, deleteObjective, mergeStates } from "./merge";
-import type { KeyResult, Objective, OKRState } from "./types";
+import { canonicalJson, deleteKeyResult, deleteObjective, mergeStates } from "./index";
+import type { KeyResult, Objective, OKRState } from "../types";
 
 function objective(id: string, updatedAt: string, overrides: Partial<Objective> = {}): Objective {
   return {

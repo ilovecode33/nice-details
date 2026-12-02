@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { afterEach, describe, expect, test } from "vitest";
 import { openPersistence } from "@ilovecode33/persistence";
 import { createSampleState, STORAGE_KEY } from "@ilovecode33/okr-shared";
-import { openOkrStorage, type OkrStorage } from "./storage";
+import { openOkrStorage, type OkrStorage } from "./index";
 
 let seq = 0;
 

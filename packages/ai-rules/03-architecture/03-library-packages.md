@@ -21,9 +21,12 @@ commands live in each package's own `README.md`.
 
 ## 2. File granularity and styles
 
-- **Single-purpose modules.** Split pure helpers, algorithms, and controllers into focused modules
-  at `src/` with a colocated `<module>.spec.ts` next to each implementation file. Add new logic as a
-  focused module rather than growing conditional branches inside existing files.
+- **Minimum granularity & folder grouping.** Keep every hand-authored module at the smallest
+  cohesive granularity (single responsibility; avoid accumulating unrelated helpers or multiple
+  stages in one large file such as a 200+ line `merge.ts`). Organize multi-part domain modules into
+  feature folders (`src/<feature>/<part>.ts` + `<part>.spec.ts` + `index.ts`) and add new logic as a
+  focused file rather than growing branches inside existing files. Because libraries build with
+  `entry: ["src/**/*.ts"]` in unbundled mode, nested folders preserve per-module tree-shaking.
 - **Colocated UI components.** React components inside libraries live in `src/components/` as a
   same-name trio (`<Component>.tsx`, `<Component>.module.css`, `<Component>.spec.tsx`).
   Subcomponents must not live inside another component's file.

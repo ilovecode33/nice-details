@@ -1,13 +1,13 @@
 import { describe, expect, test, vi } from "vitest";
 import { createSampleState } from "@ilovecode33/okr-shared";
-import { createRoomKey, encryptState, importRoomKey } from "./crypto";
+import { createRoomKey, encryptState, importRoomKey } from "../crypto";
 import {
   buildSyncUrl,
   createRealtimeSession,
   createRoomId,
   parseSyncLink,
   syncSocketUrl,
-} from "./realtime";
+} from "./index";
 
 const room = "abcdefghijklmnop";
 const key = "A".repeat(43);

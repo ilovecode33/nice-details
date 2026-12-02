@@ -1,6 +1,6 @@
 import { createZip, type ZipEntry } from "@ilovecode33/browser-export";
 import { ACCENT_STORAGE_KEY, THEME_STORAGE_KEY } from "@ilovecode33/ui";
-import type { OkrStorage } from "./storage/storage";
+import type { OkrStorage } from "./storage";
 
 /** Bumped when the archive layout changes, so a future import can migrate. */
 export const BACKUP_FORMAT_VERSION = 1;

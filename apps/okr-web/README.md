@@ -56,9 +56,10 @@ Every component keeps its implementation, CSS Module, and spec together with the
 - Update detection, the one-click refresh, install prompt, build metadata formatting, and `/sw.js`
   come from `@ilovecode33/app-updates`
 - Save confirmation uses `useToast` from `@ilovecode33/ui` (see below); the app keeps no toast code
-- `src/storage/storage.ts`, `storage.spec.ts` — the IndexedDB adapter on `@ilovecode33/persistence`
-- `src/sync/realtime.ts`, `crypto.ts`, `deviceName.ts` (+ specs) — WebSocket realtime client, E2E
-  AES-GCM encryption, and device naming backed by `@ilovecode33/okr-shared` schemas and
+- `src/storage/` (`types.ts`, `migrations.ts`, `index.ts`, `storage.spec.ts`) — the IndexedDB
+  adapter on `@ilovecode33/persistence`
+- `src/sync/` (`realtime/` folder, `crypto.ts`, `deviceName.ts`, + specs) — WebSocket realtime
+  client, E2E AES-GCM encryption, and device naming backed by `@ilovecode33/okr-shared` schemas and
   `@ilovecode33/okr-shared/protocol`
 
 There is no app-level global stylesheet and no manual UI stylesheet import: `UIFoundation` loads the

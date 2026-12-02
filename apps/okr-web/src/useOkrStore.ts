@@ -18,7 +18,7 @@ import {
   type StoredSyncRoom,
 } from "@ilovecode33/okr-shared";
 import { createBackup } from "./backup";
-import { getOkrStorage, type OkrStorage } from "./storage/storage";
+import { getOkrStorage, type OkrStorage } from "./storage";
 
 export { ALL_PERIODS };
 

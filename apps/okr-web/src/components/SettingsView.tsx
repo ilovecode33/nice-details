@@ -21,6 +21,29 @@ export interface SettingsViewProps {
   onExportBackup: () => void;
 }
 
+/** Formats the localized update-check status line using early returns. */
+function formatUpdateStatus(
+  appUpdate: ReturnType<typeof useAppUpdate>,
+  appVersion: string,
+  t: ReturnType<typeof useOkrI18n>["t"],
+): string {
+  if (appUpdate.checking) return t("settings.updateChecking");
+  if (appUpdate.updateReady) {
+    if (appUpdate.latestVersion && isNewerVersion(appUpdate.latestVersion, appVersion)) {
+      return t("settings.updateAvailable", { version: appUpdate.latestVersion });
+    }
+    return t("settings.updateReady");
+  }
+  if (appUpdate.checkFailed) {
+    return appUpdate.latestVersion
+      ? t("settings.updateLastKnown", { version: appUpdate.latestVersion })
+      : t("settings.updateFailed");
+  }
+  return appUpdate.latestVersion
+    ? t("settings.updateCurrent", { version: appUpdate.latestVersion })
+    : t("settings.updateHint");
+}
+
 /** Displays profile, appearance, install, update, legal documents, and backup settings. */
 export function SettingsView({
   subpage,
@@ -175,26 +198,7 @@ export function SettingsView({
               <div className={styles.settingsRow}>
                 <span className={styles.settingsLabel}>{t("settings.updates")}</span>
                 <span className={styles.installHint} role="status">
-                  {appUpdate.checking
-                    ? t("settings.updateChecking")
-                    : appUpdate.updateReady
-                      ? appUpdate.latestVersion &&
-                        isNewerVersion(appUpdate.latestVersion, appVersion)
-                        ? t("settings.updateAvailable", {
-                            version: appUpdate.latestVersion,
-                          })
-                        : t("settings.updateReady")
-                      : appUpdate.checkFailed
-                        ? appUpdate.latestVersion
-                          ? t("settings.updateLastKnown", {
-                              version: appUpdate.latestVersion,
-                            })
-                          : t("settings.updateFailed")
-                        : appUpdate.latestVersion
-                          ? t("settings.updateCurrent", {
-                              version: appUpdate.latestVersion,
-                            })
-                          : t("settings.updateHint")}
+                  {formatUpdateStatus(appUpdate, appVersion, t)}
                 </span>
                 {appUpdate.updateReady && (
                   <Button

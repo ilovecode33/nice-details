@@ -1,13 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { collectPeriods } from "./math";
-import { createSampleState } from "./sample";
-import { acceptPrivacy } from "./onboarding";
-import {
-  ALL_PERIODS,
-  createInitialStoreSnapshot,
-  okrStoreMachine,
-  reduceOkrStore,
-} from "./storeMachine";
+import { collectPeriods } from "../math";
+import { acceptPrivacy } from "../onboarding";
+import { createSampleState } from "../sample";
+import { ALL_PERIODS, createInitialStoreSnapshot, okrStoreMachine, reduceOkrStore } from "./index";
 
 describe("okrStoreMachine", () => {
   test("transitions loading -> error -> loading -> ready and validates saved view periods", () => {

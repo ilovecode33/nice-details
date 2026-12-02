@@ -26,7 +26,7 @@ import { SyncStatus } from "./components/SyncStatus";
 import { WelcomePage } from "./components/WelcomePage";
 import { useOkrI18n } from "./i18n";
 import { prefetchLazyViews } from "./prefetch";
-import type { OkrStorage } from "./storage/storage";
+import type { OkrStorage } from "./storage";
 import { parseSyncLink } from "./sync/realtime";
 import { useOkrStore } from "./useOkrStore";
 import styles from "./App.module.css";

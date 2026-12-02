@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { acceptPrivacy, createSampleState } from "@ilovecode33/okr-shared";
 import * as browserExport from "@ilovecode33/browser-export";
-import type { OkrStorage } from "./storage/storage";
+import type { OkrStorage } from "./storage";
 import { ALL_PERIODS, useOkrStore } from "./useOkrStore";
 
 function createFakeStorage(overrides: Partial<OkrStorage> = {}): OkrStorage {

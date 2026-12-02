@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { acceptPrivacy, createSampleState } from "@ilovecode33/okr-shared";
 import { BACKUP_FORMAT_VERSION, backupFileName, createBackup } from "./backup";
-import type { OkrStorage } from "./storage/storage";
+import type { OkrStorage } from "./storage";
 
 const NOW = new Date("2026-11-30T09:47:12Z");
 
