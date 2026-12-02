@@ -1,7 +1,7 @@
 # Deployment workflows
 
 Scope: every production deploy workflow in `.github/workflows/` (currently `deploy-okr-web`,
-`deploy-blog` and `deploy-okr-realtime`) and the release workflow.
+`deploy-blog`, `deploy-blog-api`, and `deploy-okr-realtime`) and the release workflow.
 
 ## Why
 

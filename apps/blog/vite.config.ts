@@ -5,6 +5,7 @@ import { resolveAppVersion } from "../../scripts/resolve-app-version.mjs";
 import { htmlTagsPlugin } from "../../scripts/vite-plugins.mjs";
 
 const prNumber = process.env.PUBLIC_PR_NUMBER;
+const blogApiUrl = process.env.PUBLIC_BLOG_API_URL;
 const version = resolveAppVersion(new URL("./package.json", import.meta.url));
 
 export default defineConfig({
@@ -21,6 +22,7 @@ export default defineConfig({
   define: {
     "import.meta.env.PUBLIC_APP_VERSION": JSON.stringify(version),
     ...(prNumber ? { "import.meta.env.PUBLIC_PR_NUMBER": JSON.stringify(prNumber) } : {}),
+    ...(blogApiUrl ? { "import.meta.env.PUBLIC_BLOG_API_URL": JSON.stringify(blogApiUrl) } : {}),
   },
   build: {
     outDir: "dist",

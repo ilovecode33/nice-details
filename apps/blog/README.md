@@ -7,12 +7,12 @@ A small React Router single-page app that renders a blog using the shared UI and
 The app is a three-route SPA (Posts at `/`, Services at `/services`, About at `/about`) wrapped in
 `UIFoundation`, so surfaces, controls and motion all come from the shared design tokens. It renders:
 
-- **Posts** — the home page lists every Markdown article sourced from `@ilovecode33/blog-posts`
-  (`packages/blog-posts/posts/*.md`), rendered newest-first by `@ilovecode33/blog` via
-  `@ilovecode33/md-render` (`src/posts.ts`), with its date, reading time, and a word-trimmed
-  excerpt. Each card opens `/posts/<slug>` with date, **Markdown** badge, computed reading time, and
-  sanitized HTML with heading anchors and tables. Unknown slugs redirect to the list, and the dock
-  keeps **Posts** active on both routes.
+- **Posts** — the home page fetches article summaries (`GET /posts`) from the separate
+  `@ilovecode33/blog-api` Cloudflare Worker (`apps/blog-api`), then on `/posts/<slug>` fetches the
+  raw Markdown (`GET /posts/<slug>`) and renders it client-side with `@ilovecode33/md-render` (date,
+  **Markdown** badge, computed reading time, and sanitized HTML with heading anchors and tables).
+  Loading spinners (`ActivityIndicator`), retry banners (`Banner`), and unknown-slug redirects keep
+  API waits and failures handled cleanly.
 - **Services** — a navigation hub that links out to shipped services (`blog` points to `/` on
   itself, `localhost` shows all four local dev apps, PR previews link to matching
   `pr-<N>.*.pages.dev` previews, and production omits apps without a production deployment). Cards
@@ -36,15 +36,20 @@ bun install
 bunx turbo run dev --filter=@ilovecode33/blog...
 ```
 
-The dev server listens on **port 3100** (see [`vite.config.ts`](vite.config.ts)).
+The dev server listens on **port 3100** (see [`vite.config.ts`](vite.config.ts)) and defaults
+`BLOG_API_URL` to `http://127.0.0.1:8787` during local dev
+(`bunx turbo run dev --filter=@ilovecode33/blog-api...` starts the Worker there). Production builds
+default to `https://api-blog.ilovecode33.fyi` and accept `PUBLIC_BLOG_API_URL` overrides (PR
+previews use `https://ilovecode33-blog-api.2y6ddt55g7.workers.dev` so custom-domain DNS changes
+cannot block a preview).
 
-Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `clean`.
+Common scripts from `package.json`: `dev`, `build`, `preview`, `typecheck`, `test`, `clean`.
 
 ## Dependencies
 
-- Runtime: `@ilovecode33/blog-posts`, `@ilovecode33/md-render`, `@ilovecode33/ui`, `react`,
-  `react-dom`, `react-router-dom` (v7). `@ilovecode33/blog-posts` keeps raw Markdown sources cleanly
-  separated, while this app renders them through `@ilovecode33/md-render`.
+- Runtime: `@ilovecode33/md-render`, `@ilovecode33/ui`, `react`, `react-dom`, `react-router-dom`
+  (v7). Article sources live separately in `@ilovecode33/blog-posts` and are served at runtime by
+  [`@ilovecode33/blog-api`](../blog-api/README.md).
 - Dev: `vite`, `@vitejs/plugin-react`, TypeScript and React types.
 
 All `@ilovecode33/*` packages are workspace dependencies. Use the dependency-aware dev command

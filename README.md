@@ -11,7 +11,8 @@ here.
 
 ```text
 apps/
-  blog/          # @ilovecode33/blog — React Router blog using the UI and editor SDKs in read-only mode (port 3100)
+  blog/          # @ilovecode33/blog — React Router blog consuming @ilovecode33/blog-api and rendering Markdown client-side (port 3100)
+  blog-api/      # @ilovecode33/blog-api — Cloudflare Worker serving article summaries & raw Markdown from @ilovecode33/blog-posts (port 8787)
   editor/        # @ilovecode33/editor-app — minimal WYSIWYG demo built on editor-core (port 3000)
   ui-landing/    # @ilovecode33/ui-landing — internal component gallery for @ilovecode33/ui (port 3200)
 packages/
@@ -158,7 +159,8 @@ All npm workspaces have a README, as does the Swift package. Versions below are 
 
 | Workspace                                                        | Version | README                                |
 | ---------------------------------------------------------------- | ------- | ------------------------------------- |
-| [`@ilovecode33/blog`](apps/blog/README.md)                       | 0.1.1   | App                                   |
+| [`@ilovecode33/blog`](apps/blog/README.md)                       | 0.4.2   | App                                   |
+| [`@ilovecode33/blog-api`](apps/blog-api/README.md)               | 0.1.0   | Worker                                |
 | [`@ilovecode33/editor-app`](apps/editor/README.md)               | 0.1.1   | App                                   |
 | [`@ilovecode33/ui-landing`](apps/ui-landing/README.md)           | 0.1.1   | App                                   |
 | [`@ilovecode33/okr-web`](apps/okr-web/README.md)                 | 0.1.0   | App                                   |

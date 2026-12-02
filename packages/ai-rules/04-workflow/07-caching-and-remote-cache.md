@@ -32,8 +32,8 @@ one app's preview PR metadata or env var changes.
   - `dev` (`persistent: true`) and `clean` keep `"cache": false`.
 - **Package-level `turbo.json`** (`"extends": ["//"]`) isolates app-specific cache boundaries:
   - [`apps/blog/turbo.json`](../../../apps/blog/turbo.json): declares
-    `env: ["PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION"]` plus `resolve-app-version.*` and
-    `$TURBO_ROOT$/.changeset/*.md` inputs.
+    `env: ["PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION", "PUBLIC_BLOG_API_URL"]` plus
+    `resolve-app-version.*` and `$TURBO_ROOT$/.changeset/*.md` inputs.
   - [`apps/okr-web/turbo.json`](../../../apps/okr-web/turbo.json): declares
     `env: ["PUBLIC_SYNC_URL", "PUBLIC_APP_VERSION"]` plus `resolve-app-version.*` and
     `$TURBO_ROOT$/.changeset/*.md` inputs.

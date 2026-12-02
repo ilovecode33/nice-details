@@ -8,6 +8,14 @@ export interface MarkdownHeading {
   id: string;
 }
 
+export interface MarkdownSummary {
+  title: string;
+  /** Estimated reading time in whole minutes, at 200 words per minute. */
+  readingMinutes: number;
+  /** First non-heading paragraph trimmed at a word boundary. */
+  excerpt: string;
+}
+
 export interface MarkdownDocument {
   html: string;
   headings: MarkdownHeading[];
@@ -124,16 +132,24 @@ export function renderMarkdown(
   return String(marked.parse(source)).trim();
 }
 
-/**
- * Renders Markdown and derives the article metadata a blog page needs: the
- * heading outline (for a table of contents), reading time, and the first
- * paragraph as an excerpt.
- */
-export function renderMarkdownDocument(
-  source: string,
-  options?: MarkdownOptions,
-): MarkdownDocument {
-  const html = renderMarkdown(source, options);
+/** Trims plain text on a word boundary when it exceeds `limit` characters. */
+export function truncateExcerpt(text: string, limit = 180): string {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const boundary = cut.lastIndexOf(" ");
+  const trimmed = boundary > 0 ? cut.slice(0, boundary) : cut;
+  return `${trimmed.trimEnd()}…`;
+}
+
+/** Extracts the first level-1 Markdown heading, falling back to `fallback`. */
+export function extractDocumentTitle(source: string, fallback = ""): string {
+  return /^#\s+(.+)$/m.exec(source)?.[1]?.trim() ?? fallback;
+}
+
+function deriveReadingMinutesAndExcerpt(source: string): {
+  readingMinutes: number;
+  firstParagraph: string;
+} {
   const plain = source
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
@@ -148,13 +164,47 @@ export function renderMarkdownDocument(
       .find((block) => block && !block.startsWith("#") && !block.startsWith("```")) ?? "";
 
   return {
-    html,
-    headings: collectHeadings(source),
     readingMinutes: Math.max(1, Math.ceil(countWords(plain) / 200)),
-    excerpt: firstParagraph
+    firstParagraph: firstParagraph
       .replace(/[*_`#>[\]]/g, "")
       .slice(0, 240)
       .trim(),
+  };
+}
+
+/**
+ * Derives lightweight article metadata without building HTML — suitable for
+ * list endpoints and Workers returning post summaries.
+ */
+export function summarizeMarkdown(
+  source: string,
+  { fallbackTitle = "", maxExcerpt = 180 }: { fallbackTitle?: string; maxExcerpt?: number } = {},
+): MarkdownSummary {
+  const { readingMinutes, firstParagraph } = deriveReadingMinutesAndExcerpt(source);
+  return {
+    title: extractDocumentTitle(source, fallbackTitle),
+    readingMinutes,
+    excerpt: truncateExcerpt(firstParagraph, maxExcerpt),
+  };
+}
+
+/**
+ * Renders Markdown and derives the article metadata a blog page needs: the
+ * heading outline (for a table of contents), reading time, and the first
+ * paragraph as an excerpt.
+ */
+export function renderMarkdownDocument(
+  source: string,
+  options?: MarkdownOptions,
+): MarkdownDocument {
+  const html = renderMarkdown(source, options);
+  const { readingMinutes, firstParagraph } = deriveReadingMinutesAndExcerpt(source);
+
+  return {
+    html,
+    headings: collectHeadings(source),
+    readingMinutes,
+    excerpt: firstParagraph,
   };
 }
 

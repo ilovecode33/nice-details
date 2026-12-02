@@ -57,6 +57,9 @@ jobs:
       - name: Build blog
         env:
           PUBLIC_PR_NUMBER: ${{ github.event.pull_request.number }}
+          # Use the Worker hostname for previews so custom-domain DNS changes
+          # cannot block a PR preview. Production uses api-blog.ilovecode33.fyi.
+          PUBLIC_BLOG_API_URL: https://ilovecode33-blog-api.2y6ddt55g7.workers.dev
         run: bunx turbo run build --filter=@ilovecode33/blog
 
       - name: Deploy preview

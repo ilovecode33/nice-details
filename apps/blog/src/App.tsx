@@ -1,16 +1,25 @@
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   AccentSwitcher,
+  ActivityIndicator,
   Badge,
+  Banner,
   Button,
   Card,
   DockNavigation,
+  EmptyState,
   Select,
   ThemeSwitcher,
   useLocale,
 } from "@ilovecode33/ui";
 import { LOCALES, LOCALE_NAMES } from "./i18n";
-import { POSTS, findPost } from "./posts";
+import {
+  fetchAndRenderPost,
+  fetchPostSummaries,
+  type PostSummary,
+  type RenderedPost,
+} from "./posts";
 import { resolveServices } from "./services";
 import styles from "./app.module.css";
 
@@ -73,13 +82,67 @@ function SiteNavigation() {
   );
 }
 
+type LoadState<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
+
+function useFetchResource<T>(
+  loader: (signal: AbortSignal) => Promise<T>,
+  depsKey: string,
+): [LoadState<T>, () => void] {
+  const [state, setState] = useState<LoadState<T>>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: "loading" });
+
+    loader(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setState({ status: "ready", data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ status: "error" });
+      });
+
+    return () => controller.abort();
+  }, [depsKey, attempt]);
+
+  return [state, () => setAttempt((n) => n + 1)];
+}
+
 function PostList() {
   const { locale, t } = useLocale();
   const navigate = useNavigate();
+  const [state, retry] = useFetchResource<PostSummary[]>(
+    (signal) => fetchPostSummaries({ signal }),
+    "list",
+  );
+
+  if (state.status === "loading") {
+    return (
+      <div className={styles.statusState}>
+        <ActivityIndicator label={t("posts.loading")} />
+      </div>
+    );
+  }
+
+  if (state.status === "error") {
+    return (
+      <Banner
+        tone="danger"
+        message={t("posts.loadError")}
+        actionLabel={t("posts.retry")}
+        onAction={retry}
+      />
+    );
+  }
+
+  if (state.data.length === 0) {
+    return <EmptyState title={t("posts.empty")} />;
+  }
 
   return (
     <div className={styles.postList}>
-      {POSTS.map((post) => (
+      {state.data.map((post) => (
         <Card key={post.slug} title={post.title}>
           <div className={styles.postCardBody}>
             <div className={styles.blogPostMeta}>
@@ -101,9 +164,40 @@ function PostList() {
 
 function Article() {
   const { locale, t } = useLocale();
+  const navigate = useNavigate();
   const { slug } = useParams();
-  const post = findPost(slug);
+  const [state, retry] = useFetchResource<RenderedPost | null>(
+    (signal) => (slug ? fetchAndRenderPost(slug, { signal }) : Promise.resolve(null)),
+    slug ?? "",
+  );
 
+  if (state.status === "loading") {
+    return (
+      <div className={styles.statusState}>
+        <ActivityIndicator label={t("article.loading")} />
+      </div>
+    );
+  }
+
+  if (state.status === "error") {
+    return (
+      <div className={styles.postList}>
+        <Banner
+          tone="danger"
+          message={t("article.loadError")}
+          actionLabel={t("posts.retry")}
+          onAction={retry}
+        />
+        <div>
+          <Button variant="secondary" onClick={() => navigate(ROUTES.posts)}>
+            {t("article.back")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const post = state.data;
   if (!post) return <Navigate to={ROUTES.posts} replace />;
 
   return (

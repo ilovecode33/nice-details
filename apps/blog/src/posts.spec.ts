@@ -1,17 +1,12 @@
-import { describe, expect, test } from "vitest";
-import { findPost, POSTS, renderPost, shortExcerpt } from "./posts";
+import { describe, expect, test, vi } from "vitest";
+import { fetchAndRenderPost, fetchPostSummaries, renderFetchedPost } from "./posts";
 
-describe("blog post renderer", () => {
-  test("trims excerpts cleanly at word boundaries", () => {
-    expect(shortExcerpt("short", 50)).toBe("short");
-    expect(shortExcerpt("alpha beta gamma delta", 15)).toBe("alpha beta…");
-    expect(shortExcerpt("unbrokenword", 6)).toBe("unbrok…");
-  });
-
-  test("renders raw markdown posts into sanitized HTML and metadata", () => {
-    const rendered = renderPost({
+describe("blog API client and renderer", () => {
+  test("renders a fetched markdown detail payload into sanitized HTML", () => {
+    const rendered = renderFetchedPost({
       slug: "hello",
       date: "2026-12-02",
+      title: "",
       markdown: "# Hello Title\n\nParagraph content.\n\n<script>alert(1)</script>",
     });
 
@@ -22,11 +17,81 @@ describe("blog post renderer", () => {
     expect(rendered.readingMinutes).toBeGreaterThanOrEqual(1);
   });
 
-  test("exposes all rendered posts from @ilovecode33/blog-posts", () => {
-    expect(POSTS.length).toBeGreaterThan(0);
-    const first = POSTS[0];
-    expect(findPost(first.slug)).toEqual(first);
-    expect(findPost(undefined)).toBeUndefined();
-    expect(findPost("does-not-exist")).toBeUndefined();
+  test("fetches article summaries from /posts and rejects invalid responses", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      expect(String(input)).toBe("https://api.example.com/posts");
+      return Response.json({
+        posts: [
+          {
+            slug: "bun-today",
+            date: "2026-12-01",
+            title: "What Bun can do today",
+            excerpt: "Summary text",
+            readingMinutes: 5,
+          },
+        ],
+      });
+    });
+
+    const list = await fetchPostSummaries({
+      baseUrl: "https://api.example.com/",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+    expect(list).toHaveLength(1);
+    expect(list[0].slug).toBe("bun-today");
+
+    await expect(
+      fetchPostSummaries({
+        baseUrl: "https://api.example.com",
+        fetchImpl: (async () => new Response("err", { status: 500 })) as unknown as typeof fetch,
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      fetchPostSummaries({
+        baseUrl: "https://api.example.com",
+        fetchImpl: (async () => Response.json({})) as unknown as typeof fetch,
+      }),
+    ).rejects.toThrow();
+  });
+
+  test("fetches and renders a post by slug, returns null on 404, and rejects errors", async () => {
+    const okFetch = vi.fn(async (input: RequestInfo | URL) => {
+      expect(String(input)).toBe("https://api.example.com/posts/hello%20world");
+      return Response.json({
+        slug: "hello world",
+        date: "2026-12-02",
+        title: "Hello",
+        markdown: "# Hello\n\nBody paragraph.",
+      });
+    });
+
+    const rendered = await fetchAndRenderPost("hello world", {
+      baseUrl: "https://api.example.com",
+      fetchImpl: okFetch as unknown as typeof fetch,
+    });
+    expect(rendered?.title).toBe("Hello");
+    expect(rendered?.html).toContain("Body paragraph.");
+
+    const missing = await fetchAndRenderPost("missing", {
+      baseUrl: "https://api.example.com",
+      fetchImpl: (async () =>
+        new Response("Not found", { status: 404 })) as unknown as typeof fetch,
+    });
+    expect(missing).toBeNull();
+
+    await expect(
+      fetchAndRenderPost("err", {
+        baseUrl: "https://api.example.com",
+        fetchImpl: (async () => new Response("fail", { status: 502 })) as unknown as typeof fetch,
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      fetchAndRenderPost("bad-shape", {
+        baseUrl: "https://api.example.com",
+        fetchImpl: (async () => Response.json({ slug: "bad-shape" })) as unknown as typeof fetch,
+      }),
+    ).rejects.toThrow();
   });
 });

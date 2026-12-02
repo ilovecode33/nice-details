@@ -1,0 +1,66 @@
+name: Deploy blog API Worker
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploys never overlap, so an older run cannot finish after a newer one and
+# leave stale articles live. A queued run waits for the active deploy.
+concurrency:
+  group: deploy-blog-api
+  cancel-in-progress: false
+
+env:
+  # Remote cache. Set `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) in the
+  # repository settings; empty values leave remote caching disabled and the job falls back to the
+  # GitHub Actions cache restored by `./.github/actions/turbo-cache`.
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+  TURBO_API: ${{ vars.TURBO_API }}
+  TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_WORKERS_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Restore toolchain caches
+        uses: ./.github/actions/turbo-cache
+        with:
+          scope: blog-api
+          remote: ${{ env.TURBO_TOKEN != '' }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build blog API Worker
+        run: bunx turbo run build --filter=@ilovecode33/blog-api
+
+      - name: Deploy blog API Worker
+        if: env.CLOUDFLARE_WORKERS_API_TOKEN != ''
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/blog-api
+          packageManager: bun
+          command: deploy
