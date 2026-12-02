@@ -1,4 +1,4 @@
-export { createEditor } from "./editor";
+export { createEditor } from "./editor/createEditor";
 export type {
   EditorController,
   EditorOptions,

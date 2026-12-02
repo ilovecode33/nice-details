@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { Translate } from "../i18n";
 import {
   ButtonPreview,
   FormFieldPreview,
@@ -6,6 +7,7 @@ import {
   TextAreaPreview,
   TextInputPreview,
 } from "./inputPreviews";
+import { CarouselPreview, PhotoGridPreview } from "./mediaPreviews";
 import {
   BannerPreview,
   DisclosurePreview,
@@ -17,11 +19,9 @@ import {
 import {
   ActionSheetPreview,
   AlertDialogPreview,
-  CarouselPreview,
-  PhotoGridPreview,
   PopoverPreview,
   SheetPreview,
-} from "./overlayMediaPreviews";
+} from "./overlayPreviews";
 import {
   CheckboxPreview,
   ChipPreview,
@@ -31,9 +31,8 @@ import {
   SliderRowPreview,
   StepperPreview,
 } from "./selectionPreviews";
-import type { PreviewProps, Translate } from "./types";
 
-const REFERENCE_PREVIEWS: Record<string, ComponentType<PreviewProps>> = {
+const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   Button: ButtonPreview,
   TextInput: TextInputPreview,
   TextArea: TextAreaPreview,

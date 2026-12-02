@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Checkbox, Chip, RadioGroup, Segmented, Select, SliderRow, Stepper } from "@ilovecode33/ui";
 import styles from "../ComponentReference.module.css";
-import type { PreviewProps } from "./types";
+import type { Translate } from "../i18n";
+
+type PreviewProps = { t: Translate };
 
 export function SegmentedPreview({ t }: PreviewProps) {
   const [filter, setFilter] = useState<"all" | "active" | "locked">("all");

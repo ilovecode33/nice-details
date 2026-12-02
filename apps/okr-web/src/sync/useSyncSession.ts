@@ -4,11 +4,9 @@ import type {
   RealtimeStateMeta,
   RealtimeStatus,
   StoredSyncRoom,
-  SyncTarget,
 } from "@ilovecode33/okr-shared";
 import type { RealtimePeer } from "@ilovecode33/okr-shared/protocol";
 import { createRoomKey } from "./crypto";
-import { randomDeviceName } from "./deviceName";
 import { resolveRemoteState } from "./mergeRemote";
 import {
   buildSyncUrl,
@@ -17,8 +15,9 @@ import {
   parseSyncLink,
   type RealtimeSession,
 } from "./realtime";
+import { useDeviceRoomBoot, type SyncMode } from "./useDeviceRoomBoot";
 
-export type SyncMode = "host" | "join";
+export type { SyncMode };
 export type PanelStatus = RealtimeStatus | "idle";
 
 function messageOf(error: unknown): string {
@@ -42,7 +41,7 @@ export interface UseSyncSessionOptions {
   translateError: (key: "sync.newerVersion" | "sync.invalidState" | "sync.invalidLink") => string;
 }
 
-/** Manages realtime room boot, reconnection, remote merges, clipboard link sharing, and teardown. */
+/** Manages realtime room connection, remote merges, clipboard link sharing, and teardown. */
 export function useSyncSession({
   state,
   onRemoteState,
@@ -59,12 +58,12 @@ export function useSyncSession({
   saveStoredDeviceName,
   translateError,
 }: UseSyncSessionOptions) {
-  const [mode, setMode] = useState<SyncMode>("host");
-  const [started, setStarted] = useState(false);
-  const [booted, setBooted] = useState(false);
-  const [pendingRoom, setPendingRoom] = useState<SyncTarget | null>(null);
-  const [deviceName, setDeviceName] = useState(() => randomDeviceName());
-  const [nameDraft, setNameDraft] = useState(deviceName);
+  const boot = useDeviceRoomBoot({
+    initialRoom,
+    loadStoredRoom,
+    loadStoredDeviceName,
+    saveStoredDeviceName,
+  });
   const [status, setStatus] = useState<PanelStatus>("idle");
   const [room, setRoom] = useState("");
   const [roomUrl, setRoomUrl] = useState("");
@@ -82,7 +81,6 @@ export function useSyncSession({
   const translateErrorRef = useRef(translateError);
   const skipSendRef = useRef(false);
   const readyToSendRef = useRef(false);
-  /** Adopt only the first state of a session, and only on a fresh install. */
   const firstStateRef = useRef(true);
   const copiedTimer = useRef<number | null>(null);
 
@@ -92,42 +90,9 @@ export function useSyncSession({
 
   useEffect(() => {
     return () => {
-      if (copiedTimer.current !== null) {
-        window.clearTimeout(copiedTimer.current);
-      }
+      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
     };
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const [savedRoom, savedDevice] = await Promise.all([
-        loadStoredRoom?.(),
-        loadStoredDeviceName?.(),
-      ]);
-      if (cancelled) return;
-      if (savedDevice) {
-        setDeviceName(savedDevice);
-        setNameDraft(savedDevice);
-      } else {
-        void saveStoredDeviceName?.(deviceName);
-      }
-      const linkRoom = parseSyncLink(initialRoom);
-      if (linkRoom) {
-        setMode("join");
-        setPendingRoom(linkRoom);
-        setStarted(true);
-      } else if (savedRoom) {
-        setMode(savedRoom.role);
-        setPendingRoom({ room: savedRoom.room, key: savedRoom.key });
-        setStarted(true);
-      }
-      setBooted(true);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [initialRoom, loadStoredRoom, loadStoredDeviceName]);
 
   useEffect(() => {
     onStatusChange?.(status);
@@ -148,11 +113,6 @@ export function useSyncSession({
     onRemoteStateRef.current(merged.next);
   }
 
-  function handleStatus(next: RealtimeStatus) {
-    setStatus(next);
-    if (next === "connected") readyToSendRef.current = true;
-  }
-
   function connectRoom(nextRoom: string, role: SyncMode, nextKey: string) {
     sessionRef.current?.close();
     firstStateRef.current = true;
@@ -162,7 +122,7 @@ export function useSyncSession({
       url: syncUrl,
       room: nextRoom,
       key: nextKey,
-      device: deviceName,
+      device: boot.deviceName,
       ...(role === "host" ? { initialState: stateRef.current } : {}),
       onState: applyRemoteState,
       onVersion: (meta) => {
@@ -170,7 +130,10 @@ export function useSyncSession({
         setUpdatedAt(meta.updatedAt);
       },
       onPeers: setPeers,
-      onStatus: handleStatus,
+      onStatus: (next) => {
+        setStatus(next);
+        if (next === "connected") readyToSendRef.current = true;
+      },
       onError: (reason) => setError(messageOf(reason)),
     });
     sessionRef.current = session;
@@ -184,7 +147,7 @@ export function useSyncSession({
   }
 
   useEffect(() => {
-    if (!started) return;
+    if (!boot.started) return;
     readyToSendRef.current = false;
     skipSendRef.current = false;
     setPeers([]);
@@ -194,10 +157,10 @@ export function useSyncSession({
     setRevision(0);
     setUpdatedAt(null);
 
-    if (mode === "host" && pendingRoom) {
-      connectRoom(pendingRoom.room, "host", pendingRoom.key);
-    } else if (mode === "join" && pendingRoom) {
-      connectRoom(pendingRoom.room, "join", pendingRoom.key);
+    if (boot.mode === "host" && boot.pendingRoom) {
+      connectRoom(boot.pendingRoom.room, "host", boot.pendingRoom.key);
+    } else if (boot.mode === "join" && boot.pendingRoom) {
+      connectRoom(boot.pendingRoom.room, "join", boot.pendingRoom.key);
     } else {
       setStatus("idle");
       setRoom("");
@@ -208,41 +171,33 @@ export function useSyncSession({
       sessionRef.current?.close();
       sessionRef.current = null;
     };
-  }, [started, mode, deviceName, pendingRoom, createRealtime, syncUrl]);
+  }, [boot.started, boot.mode, boot.deviceName, boot.pendingRoom, createRealtime, syncUrl]);
 
   useEffect(() => {
-    if (!started || !readyToSendRef.current) return;
+    if (!boot.started || !readyToSendRef.current) return;
     if (skipSendRef.current) {
       skipSendRef.current = false;
       return;
     }
     sessionRef.current?.sendState(state);
-  }, [state, started]);
-
-  function applyDeviceName() {
-    const next = nameDraft.trim();
-    if (!next || next === deviceName) return;
-    void saveStoredDeviceName?.(next);
-    setDeviceName(next);
-    setNameDraft(next);
-  }
+  }, [state, boot.started]);
 
   function selectHost() {
-    setMode("host");
-    setPendingRoom({ room: createRoomId(), key: createRoomKey() });
-    setStarted(true);
+    boot.setMode("host");
+    boot.setPendingRoom({ room: createRoomId(), key: createRoomKey() });
+    boot.setStarted(true);
   }
 
   function selectJoin() {
-    setMode("join");
-    setPendingRoom(null);
-    setStarted(true);
+    boot.setMode("join");
+    boot.setPendingRoom(null);
+    boot.setStarted(true);
   }
 
   function resetRoomUi() {
-    setStarted(false);
-    setMode("host");
-    setPendingRoom(null);
+    boot.setStarted(false);
+    boot.setMode("host");
+    boot.setPendingRoom(null);
     setStatus("idle");
     setRoom("");
     setRoomUrl("");
@@ -252,7 +207,7 @@ export function useSyncSession({
   }
 
   function joinWith(value: string) {
-    if (mode !== "join" || !value.trim()) return;
+    if (boot.mode !== "join" || !value.trim()) return;
     const target = parseSyncLink(value);
     if (!target) {
       setError(translateErrorRef.current("sync.invalidLink"));
@@ -268,9 +223,7 @@ export function useSyncSession({
     try {
       await navigator.clipboard.writeText(roomUrl);
       setCopied(true);
-      if (copiedTimer.current !== null) {
-        window.clearTimeout(copiedTimer.current);
-      }
+      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
       copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch (reason) {
       setError(messageOf(reason));
@@ -287,12 +240,12 @@ export function useSyncSession({
   }
 
   return {
-    mode,
-    started,
-    booted,
-    deviceName,
-    nameDraft,
-    setNameDraft,
+    mode: boot.mode,
+    started: boot.started,
+    booted: boot.booted,
+    deviceName: boot.deviceName,
+    nameDraft: boot.nameDraft,
+    setNameDraft: boot.setNameDraft,
     status,
     room,
     roomUrl,
@@ -305,7 +258,7 @@ export function useSyncSession({
     showScanner,
     setShowScanner,
     copied,
-    applyDeviceName,
+    applyDeviceName: boot.applyDeviceName,
     selectHost,
     selectJoin,
     backToChoice: resetRoomUi,

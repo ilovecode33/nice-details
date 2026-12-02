@@ -26,35 +26,18 @@
   line-height: 1.7;
 }
 
-.blogPostMeta {
+.postMeta {
   display: flex;
   flex-wrap: wrap;
-  margin-bottom: var(--space-5);
   align-items: center;
   gap: var(--space-2) var(--space-3);
   color: var(--text-dim);
   font-size: var(--text-sm);
 }
 
-.blogPostReadingTime {
+.readingTime {
   color: var(--text-faint);
   font-size: var(--text-xs);
   letter-spacing: 0.02em;
   text-transform: uppercase;
-}
-
-.blogPostContent {
-  outline: none;
-  line-height: 1.4;
-}
-
-.blogPostContent h1 {
-  margin: 0;
-  font-size: calc(var(--text-xl) * 2);
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-
-.blogPostContent p {
-  line-height: 1.85;
 }

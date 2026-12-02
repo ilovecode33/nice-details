@@ -32,7 +32,8 @@ if (!uiSource) throw new Error(`Could not load UI exports: ${uiEntryPath}`);
 
 const galleryPaths = [
   "src/component-details.tsx",
-  "src/details/PrimitivesCards.tsx",
+  "src/details/ButtonAndDisplayCards.tsx",
+  "src/details/SelectionCard.tsx",
   "src/details/FormsAndNavigationCards.tsx",
   "src/details/OverlaysAndFeedbackCards.tsx",
   "src/details/MediaAndWallCards.tsx",

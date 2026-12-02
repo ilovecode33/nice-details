@@ -10,7 +10,9 @@ import {
   Toast,
 } from "@ilovecode33/ui";
 import styles from "../ComponentReference.module.css";
-import type { PreviewProps } from "./types";
+import type { Translate } from "../i18n";
+
+type PreviewProps = { t: Translate };
 
 type BannerTone = "info" | "success" | "danger";
 

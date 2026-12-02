@@ -1,10 +1,11 @@
 import { useEffect, useState, type RefObject } from "react";
 import { Button, useLocale } from "@ilovecode33/ui";
 import type { DockNavigationHandle } from "@ilovecode33/ui-types";
+import { ButtonAndDisplayCards } from "./details/ButtonAndDisplayCards";
 import { FormsAndNavigationCards } from "./details/FormsAndNavigationCards";
 import { MediaAndWallCards } from "./details/MediaAndWallCards";
 import { OverlaysAndFeedbackCards } from "./details/OverlaysAndFeedbackCards";
-import { PrimitivesCards } from "./details/PrimitivesCards";
+import { SelectionCard } from "./details/SelectionCard";
 import { Section } from "./details/shared";
 
 export type ComponentDetailsProps = {
@@ -41,7 +42,8 @@ export function ComponentDetails({
             {t("reference.title")}
           </Button>
         </div>
-        <PrimitivesCards t={t} quality={quality} onQualityChange={setQuality} />
+        <ButtonAndDisplayCards t={t} />
+        <SelectionCard t={t} quality={quality} onQualityChange={setQuality} />
         <FormsAndNavigationCards t={t} />
         <OverlaysAndFeedbackCards
           t={t}

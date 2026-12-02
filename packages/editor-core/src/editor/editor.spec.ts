@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { createEditor } from "./index";
+import { createEditor } from "./createEditor";
 import type { EditorController, EditorOptions, EditorSnapshot } from "../types";
 
 type MountOptions = Partial<Omit<EditorOptions, "element">>;

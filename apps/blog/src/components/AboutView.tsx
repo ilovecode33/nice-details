@@ -1,5 +1,6 @@
-import { AccentSwitcher, Badge, Card, Select, ThemeSwitcher, useLocale } from "@ilovecode33/ui";
+import { AccentSwitcher, Card, Select, ThemeSwitcher, useLocale } from "@ilovecode33/ui";
 import { LOCALES, LOCALE_NAMES } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import styles from "./AboutView.module.css";
 
 const APP_VERSION = import.meta.env.PUBLIC_APP_VERSION ?? "0.0.0";
@@ -9,13 +10,7 @@ export function AboutView() {
   const { locale, setLocale, t } = useLocale();
   return (
     <article>
-      <div className={styles.blogPostMeta}>
-        <Badge tone="accent">{t("about.badge")}</Badge>
-      </div>
-      <div className={styles.blogPostContent}>
-        <h1>{t("about.title")}</h1>
-        <p>{t("about.body")}</p>
-      </div>
+      <PageHeader badge={t("about.badge")} title={t("about.title")} subtitle={t("about.body")} />
       <div className={styles.aboutCards}>
         <Card className={styles.settingsCard} title={t("preferences.title")}>
           <div className={styles.settingsList}>

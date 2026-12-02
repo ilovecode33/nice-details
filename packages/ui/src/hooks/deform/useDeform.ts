@@ -26,6 +26,7 @@ import {
   initialDeformState,
   suppressNextClick,
 } from "./style";
+import { attachTouchScrollGuard, releaseCapturedPointer, tryCapturePointer } from "./touchCapture";
 
 /** Pointer-drag feedback returning handlers, transform/glow style, state, and press pulse. */
 export function useDeform({
@@ -67,62 +68,32 @@ export function useDeform({
     cleanupTouch.current = null;
   };
 
-  const releaseCapture = () => {
-    const node = element.current;
-    if (node && captured.current !== null) {
-      try {
-        node.releasePointerCapture?.(captured.current);
-      } catch {
-        /* already released */
-      }
-    }
-    captured.current = null;
-  };
-
   useEffect(
     () => () => {
       clearLongPress();
       stopTouchGuard();
-      releaseCapture();
+      releaseCapturedPointer(element.current, captured.current);
+      captured.current = null;
     },
     [],
   );
 
-  const startTouchGuard = () => {
-    const node = element.current;
-    if (!node || pointerType.current !== "touch") return;
-    stopTouchGuard();
-    const preventScroll = (touchEvent: TouchEvent) => {
-      const phase = gesture.current.phase;
-      if (phase === "armed" || phase === "dragging") touchEvent.preventDefault();
-    };
-    node.addEventListener("touchmove", preventScroll, { passive: false });
-    cleanupTouch.current = () => node.removeEventListener("touchmove", preventScroll);
-  };
-
   const applyPhase = (previous: GesturePhase, next: GesturePhase) => {
     if (next === "armed" && previous !== "armed") {
-      startTouchGuard();
+      stopTouchGuard();
+      cleanupTouch.current = attachTouchScrollGuard(element.current, pointerType.current, gesture);
       if (feedback) dispatch({ type: "start" });
       return;
     }
     if (next === "dragging" && previous !== "dragging") {
-      const node = element.current;
-      const pointerId = gesture.current.context.pointerId;
-      if (node && pointerId !== null) {
-        try {
-          node.setPointerCapture?.(pointerId);
-          captured.current = pointerId;
-        } catch {
-          /* capture is best-effort */
-        }
-      }
+      captured.current = tryCapturePointer(element.current, gesture.current.context.pointerId);
       return;
     }
     if (next === "idle" && previous !== "idle") {
       clearLongPress();
       stopTouchGuard();
-      releaseCapture();
+      releaseCapturedPointer(element.current, captured.current);
+      captured.current = null;
       if (feedback) dispatch({ type: "end" });
     }
   };
@@ -219,22 +190,9 @@ export function useDeform({
     }
   };
 
-  const style = buildDeformStyle({
-    state,
-    size: size.current,
-    glow,
-    axis,
-    touchAction,
-  });
-
   return {
-    handlers: {
-      onPointerDown,
-      onPointerMove,
-      onPointerUp: end,
-      onPointerCancel: end,
-    },
-    style,
+    handlers: { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end },
+    style: buildDeformStyle({ state, size: size.current, glow, axis, touchAction }),
     state,
     pulse: glow.pulse,
   };

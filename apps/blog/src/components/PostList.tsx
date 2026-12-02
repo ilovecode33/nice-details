@@ -1,16 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import {
-  ActivityIndicator,
-  Badge,
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  useLocale,
-} from "@ilovecode33/ui";
+import { ActivityIndicator, Banner, Button, Card, EmptyState, useLocale } from "@ilovecode33/ui";
 import { fetchPostSummaries, type PostSummary } from "../posts";
 import { formatDate, useFetchResource, type LoadState } from "../resources";
 import { postPath } from "../routes";
+import { PageHeader } from "./PageHeader";
 import styles from "./PostList.module.css";
 
 function PostListBody({
@@ -60,9 +53,9 @@ function PostListBody({
       {state.data.map((post) => (
         <Card key={post.slug} title={post.title}>
           <div className={styles.postCardBody}>
-            <div className={styles.blogPostMeta}>
+            <div className={styles.postMeta}>
               <time dateTime={post.date}>{formatDate(post.date, locale)}</time>
-              <span className={styles.blogPostReadingTime}>
+              <span className={styles.readingTime}>
                 {t("article.readTime").replace("{minutes}", String(post.readingMinutes))}
               </span>
             </div>
@@ -88,13 +81,11 @@ export function PostList() {
 
   return (
     <article>
-      <div className={styles.blogPostMeta}>
-        <Badge tone="accent">{t("posts.badge")}</Badge>
-      </div>
-      <div className={styles.blogPostContent}>
-        <h1>{t("posts.title")}</h1>
-        <p>{t("posts.subtitle")}</p>
-      </div>
+      <PageHeader
+        badge={t("posts.badge")}
+        title={t("posts.title")}
+        subtitle={t("posts.subtitle")}
+      />
       <PostListBody
         state={state}
         retry={retry}

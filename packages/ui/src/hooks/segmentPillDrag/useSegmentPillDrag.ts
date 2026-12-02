@@ -3,16 +3,14 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useDeform } from "../deform";
 import { usePrefersReducedMotion } from "../usePrefersReducedMotion";
 import { clamp, nearestSlot, relativeTo, weightedOffset } from "./geometry";
+import { buildPillStyles, resolvePointerEndCoordinates, SETTLE_MS } from "./pillStyles";
 import type { UseSegmentPillDragOptions } from "./types";
 import { useSlotMeasure } from "./useSlotMeasure";
-
-const SETTLE_MS = 220;
 
 /** Shared pointer-drag engine for a sliding pill over equal- or mixed-width options. */
 export function useSegmentPillDrag<T extends string>({
@@ -40,11 +38,7 @@ export function useSegmentPillDrag<T extends string>({
   const reduced = usePrefersReducedMotion();
   const external = gestureOwner === "external";
 
-  const motion = useDeform({
-    enabled: deform && !external,
-    axis: "x",
-    touchAction: "pan-y",
-  });
+  const motion = useDeform({ enabled: deform && !external, axis: "x", touchAction: "pan-y" });
   const activeIndex = Math.max(0, values.indexOf(value));
   const pendingActive =
     pending !== null && pending.fromValue === value && pending.index < values.length;
@@ -115,13 +109,12 @@ export function useSegmentPillDrag<T extends string>({
     const raw = clientX - drag.current.startX;
     drag.current.atEdge =
       raw <= minLeft - drag.current.baseLeft || raw >= maxLeft - drag.current.baseLeft;
+    const track = trackRef.current;
     const nextOffset = reduced
       ? clamp(raw, minLeft - drag.current.baseLeft, maxLeft - drag.current.baseLeft)
       : weightedOffset(
           raw,
-          clientX -
-            (trackRef.current?.getBoundingClientRect().left ?? 0) +
-            (trackRef.current?.scrollLeft ?? 0),
+          clientX - (track?.getBoundingClientRect().left ?? 0) + (track?.scrollLeft ?? 0),
           drag.current.baseLeft,
           slots,
           feel,
@@ -132,8 +125,10 @@ export function useSegmentPillDrag<T extends string>({
     const nextTarget = nearestSlot(pillCenter, pillCenterY, slots, isDisabled);
     if (nextTarget !== null) setDragIndex(nextTarget);
     const nextShift = nextOffset - (external ? 0 : motion.state.dx || 0);
-    const position = relativeTo(thumbRef.current, clientX - nextShift, clientY);
-    setGlow((current) => ({ ...current, ...position }));
+    setGlow((current) => ({
+      ...current,
+      ...relativeTo(thumbRef.current, clientX - nextShift, clientY),
+    }));
   };
 
   const endDrag = (
@@ -143,23 +138,19 @@ export function useSegmentPillDrag<T extends string>({
   ) => {
     if (!drag.current) return;
     const { baseLeft } = drag.current;
-    const track = trackRef.current;
-    const trackRect = track?.getBoundingClientRect();
-    const pointerX = cancelled
-      ? baseLeft + (dragOffset ?? 0) + geometry.width / 2
-      : clientX - (trackRect?.left ?? 0) + (track?.scrollLeft ?? 0);
-    const pointerY = cancelled
-      ? (geometry.top ?? 0) + (geometry.height ?? 0) / 2
-      : clientY - (trackRect?.top ?? 0) + (track?.scrollTop ?? 0);
-    const nearest = (slots ? nearestSlot(pointerX, pointerY, slots) : null) ?? 0;
-    let selectionChanged = false;
-    if (!isDisabled?.(nearest) && values[nearest] !== value) {
-      onChange(values[nearest]);
-      selectionChanged = true;
-    }
-    if (!cancelled) {
-      setHoveredIndex(pointerType === "touch" ? null : nearest);
-    }
+    const coords = resolvePointerEndCoordinates({
+      cancelled,
+      clientX,
+      clientY,
+      baseLeft,
+      dragOffset,
+      geometry,
+      track: trackRef.current,
+    });
+    const nearest = (slots ? nearestSlot(coords.x, coords.y, slots) : null) ?? 0;
+    const selectionChanged = !isDisabled?.(nearest) && values[nearest] !== value;
+    if (selectionChanged) onChange(values[nearest]);
+    if (!cancelled) setHoveredIndex(pointerType === "touch" ? null : nearest);
     drag.current = null;
     setDragIndex(null);
     setDragOffset(null);
@@ -188,49 +179,17 @@ export function useSegmentPillDrag<T extends string>({
     }, SETTLE_MS);
   };
 
-  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    cancelSettle();
-    if (!deform) return;
-    motion.handlers.onPointerDown(event);
-    const index = pressedIndex(event);
-    if (external || index === effectiveIndex) {
-      startDrag(event.clientX, event.clientY, index);
-    }
-  };
-
-  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!deform) return;
-    motion.handlers.onPointerMove(event);
-    moveDrag(event.clientX, event.clientY);
-  };
-
-  const onEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!deform) return;
-    motion.handlers.onPointerUp(event);
-    endDrag(event.clientX, event.clientY, {
-      cancelled: event.type === "pointercancel",
-      pointerType: event.pointerType,
-    });
-  };
-
-  const dragging = dragOffset !== null;
-  const settling = settle !== null;
-  const shift = dragging
-    ? (dragOffset ?? 0) - (external ? 0 : motion.state.dx || 0)
-    : (settle?.from ?? 0);
-  const thumbStyle = {
-    ...(external ? {} : motion.style),
-    left: geometry.left,
-    width: geometry.width,
-    transition:
-      motion.state.active || dragging || reduced || settling
-        ? "none"
-        : "left var(--dur) var(--ease), width var(--dur) var(--ease), transform var(--dur) var(--ease)",
-  } as CSSProperties;
-  const shiftStyle = {
-    transform: `translate3d(${shift}px, 0, 0)`,
-    transition: settle?.run && !reduced ? "transform var(--spring-dur) var(--ease)" : "none",
-  } as CSSProperties;
+  const { thumbStyle, shiftStyle } = buildPillStyles({
+    external,
+    motionStyle: motion.style,
+    motionState: motion.state,
+    geometry,
+    dragging: dragOffset !== null,
+    settling: settle !== null,
+    settle,
+    dragOffset,
+    reduced,
+  });
 
   return {
     trackRef,
@@ -240,16 +199,34 @@ export function useSegmentPillDrag<T extends string>({
     geometry,
     activeIndex: effectiveIndex,
     highlightedIndex,
-    dragging,
-    settling,
+    dragging: dragOffset !== null,
+    settling: settle !== null,
     hoveredIndex,
     setHoveredIndex,
     glow,
     handlers: {
-      onPointerDown,
-      onPointerMove,
-      onPointerUp: onEnd,
-      onPointerCancel: onEnd,
+      onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => {
+        cancelSettle();
+        if (!deform) return;
+        motion.handlers.onPointerDown(event);
+        const index = pressedIndex(event);
+        if (external || index === effectiveIndex) startDrag(event.clientX, event.clientY, index);
+      },
+      onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => {
+        if (!deform) return;
+        motion.handlers.onPointerMove(event);
+        moveDrag(event.clientX, event.clientY);
+      },
+      onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => {
+        if (!deform) return;
+        motion.handlers.onPointerUp(event);
+        endDrag(event.clientX, event.clientY, { cancelled: false, pointerType: event.pointerType });
+      },
+      onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => {
+        if (!deform) return;
+        motion.handlers.onPointerUp(event);
+        endDrag(event.clientX, event.clientY, { cancelled: true, pointerType: event.pointerType });
+      },
     },
     thumbStyle,
     shiftStyle,

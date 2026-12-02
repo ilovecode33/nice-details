@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Button, FormField, Switch, TextArea, TextInput } from "@ilovecode33/ui";
 import styles from "../ComponentReference.module.css";
-import type { PreviewProps } from "./types";
+import type { Translate } from "../i18n";
 
-export function ButtonPreview({ t }: PreviewProps) {
+export function ButtonPreview({ t }: { t: Translate }) {
   const [lastAction, setLastAction] = useState<string | null>(null);
   return (
     <div className={styles["reference__preview-stack"]}>
@@ -38,7 +38,7 @@ export function ButtonPreview({ t }: PreviewProps) {
   );
 }
 
-export function TextInputPreview({ t }: PreviewProps) {
+export function TextInputPreview({ t }: { t: Translate }) {
   const [value, setValue] = useState(t("settings.albumDefault"));
   return (
     <div className={styles["reference__preview-stack"]}>
@@ -57,7 +57,7 @@ export function TextInputPreview({ t }: PreviewProps) {
   );
 }
 
-export function TextAreaPreview({ t }: PreviewProps) {
+export function TextAreaPreview({ t }: { t: Translate }) {
   const [notes, setNotes] = useState("A few details for the trip.");
   return (
     <div className={styles["reference__preview-stack"]}>
@@ -77,7 +77,7 @@ export function TextAreaPreview({ t }: PreviewProps) {
   );
 }
 
-export function FormFieldPreview({ t }: PreviewProps) {
+export function FormFieldPreview({ t }: { t: Translate }) {
   const [value, setValue] = useState("");
   const [showError, setShowError] = useState(false);
   const error = showError && !value.trim() ? t("create.error") : undefined;
@@ -100,7 +100,7 @@ export function FormFieldPreview({ t }: PreviewProps) {
   );
 }
 
-export function SwitchPreview({ t }: PreviewProps) {
+export function SwitchPreview({ t }: { t: Translate }) {
   const [checked, setChecked] = useState(true);
   return (
     <div className={styles["reference__preview-stack"]}>
