@@ -12,7 +12,7 @@ export function AboutView() {
     <article>
       <PageHeader badge={t("about.badge")} title={t("about.title")} subtitle={t("about.body")} />
       <div className={styles.aboutCards}>
-        <Card className={styles.settingsCard} title={t("preferences.title")}>
+        <Card title={t("preferences.title")}>
           <div className={styles.settingsList}>
             <div className={styles.settingsRow}>
               <span className={styles.settingsLabel}>{t("language.label")}</span>
@@ -59,7 +59,7 @@ export function AboutView() {
             </div>
           </div>
         </Card>
-        <Card className={styles.settingsCard} title={t("about.infoTitle")}>
+        <Card title={t("about.infoTitle")}>
           <div className={styles.settingsList}>
             <div className={styles.settingsRow}>
               <span className={styles.settingsLabel}>{t("about.version")}</span>

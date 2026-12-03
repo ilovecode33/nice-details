@@ -71,7 +71,7 @@ export function SettingsView({
     <div className={styles.settings}>
       {subpage === "home" ? (
         <>
-          <Card className={styles.settingsCard} title={t("settings.profile")}>
+          <Card title={t("settings.profile")}>
             <div className={styles.settingsList}>
               <div className={styles.settingsRow}>
                 <span className={styles.settingsLabel}>{t("settings.userName")}</span>
@@ -100,7 +100,7 @@ export function SettingsView({
             </div>
           </Card>
 
-          <Card className={styles.settingsCard} title={t("settings.preferences")}>
+          <Card title={t("settings.preferences")}>
             <div className={styles.settingsList}>
               <div className={styles.settingsRow}>
                 <span className={styles.settingsLabel}>{t("theme.group")}</span>
@@ -148,7 +148,7 @@ export function SettingsView({
             </div>
           </Card>
 
-          <Card className={styles.settingsCard} title={t("install.title")}>
+          <Card title={t("install.title")}>
             {install.installed ? (
               <div className={styles.settingsList}>
                 <div className={styles.settingsRow}>
@@ -183,7 +183,7 @@ export function SettingsView({
             )}
           </Card>
 
-          <Card className={styles.settingsCard} title={t("settings.about")}>
+          <Card title={t("settings.about")}>
             <div className={styles.settingsList}>
               <div className={styles.settingsRow}>
                 <span className={styles.settingsLabel}>{t("settings.version")}</span>
@@ -213,7 +213,7 @@ export function SettingsView({
             </div>
           </Card>
 
-          <Card className={styles.settingsCard} title={t("settings.documents")}>
+          <Card title={t("settings.documents")}>
             <div className={styles.settingsList}>
               <div className={styles.settingsRow}>
                 <span className={styles.settingsDoc}>
@@ -242,7 +242,7 @@ export function SettingsView({
             </div>
           </Card>
 
-          <Card className={styles.settingsCard} title={t("settings.backup")}>
+          <Card title={t("settings.backup")}>
             <div className={styles.settingsList}>
               <div className={`${styles.settingsRow} ${styles.settingsRowWideAction}`}>
                 <span className={styles.settingsDoc}>

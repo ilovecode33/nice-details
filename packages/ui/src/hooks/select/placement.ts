@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactNode } from "react";
+import { Children, isValidElement, type CSSProperties, type ReactNode } from "react";
 import type { SelectOption } from "@ilovecode33/ui-types";
 
 /** Derives `SelectOption[]` from child elements when the `options` prop is omitted. */
@@ -37,6 +37,25 @@ export function computeMenuPlacement(
   return {
     dropUp,
     maxHeight: Math.max(touch, Math.min(280, dropUp ? above : below)),
+  };
+}
+
+/** Computes fixed viewport coordinates anchoring the portalled menu to `trigger`. */
+export function computeMenuStyle(
+  trigger: HTMLButtonElement,
+  dropUp: boolean,
+  maxHeight?: number,
+): CSSProperties {
+  const rect = trigger.getBoundingClientRect();
+  const viewportW = document.documentElement.clientWidth || window.innerWidth;
+  const viewportH = document.documentElement.clientHeight || window.innerHeight;
+  const left = viewportW > 0 ? Math.max(0, Math.min(rect.left, viewportW - rect.width)) : rect.left;
+  return {
+    left,
+    width: rect.width > 0 ? rect.width : undefined,
+    top: dropUp ? undefined : rect.bottom + 4,
+    bottom: dropUp ? viewportH - rect.top + 4 : undefined,
+    maxHeight,
   };
 }
 

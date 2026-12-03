@@ -36,7 +36,7 @@ test.describe("Reference selection & input controls", () => {
     await expectPreviewScreenshot(page, preview, "reference-select-closed.png");
 
     await toneSelect.click();
-    const listbox = preview.getByRole("listbox");
+    const listbox = page.getByRole("listbox");
     await expect(listbox).toBeVisible();
     await listbox.getByRole("option", { name: "Violet" }).click();
 
@@ -65,7 +65,7 @@ test.describe("Reference selection & input controls", () => {
     await page.mouse.down();
     await page.mouse.move(startX, startY + 42, { steps: 8 });
 
-    const listbox = preview.getByRole("listbox");
+    const listbox = page.getByRole("listbox");
     await expect(listbox).toBeVisible();
 
     const oceanOption = listbox.getByRole("option", { name: "Ocean blue" });
@@ -97,7 +97,7 @@ test.describe("Reference selection & input controls", () => {
     const startX = Math.round(box!.x + box!.width / 2);
     const startY = Math.round(box!.y + box!.height / 2);
     const cdp = await page.context().newCDPSession(page);
-    const listbox = preview.getByRole("listbox");
+    const listbox = page.getByRole("listbox");
 
     await cdp.send("Input.dispatchTouchEvent", {
       type: "touchStart",

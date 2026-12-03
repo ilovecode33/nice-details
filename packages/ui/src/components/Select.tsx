@@ -1,4 +1,5 @@
 import type { SelectProps } from "@ilovecode33/ui-types";
+import { createPortal } from "react-dom";
 import styles from "./Select.module.css";
 import { optionSemantics } from "@ilovecode33/ui-core";
 import { Deformable } from "./Deformable";
@@ -43,7 +44,7 @@ export function Select<T extends string = string>({
     listRef,
     listId,
     dropUp,
-    menuMaxHeight,
+    menuStyle,
     dispatch,
     choose,
     toggleTrigger,
@@ -61,59 +62,9 @@ export function Select<T extends string = string>({
     children,
   });
 
-  return (
-    <Deformable
-      enabled={deform && !disabled}
-      touchAction="pan-y"
-      longPressMs={SELECT_LONG_PRESS_MS}
-      onGesture={onTriggerGesture}
-      style={{ zIndex: state.open ? 50 : undefined }}
-    >
-      <div
-        ref={wrapRef}
-        className={[styles["ui-select__wrap"], className].filter(Boolean).join(" ")}
-        data-ui="select__wrap"
-        style={{ zIndex: state.open ? 50 : undefined }}
-      >
-        <button
-          id={id}
-          ref={triggerRef}
-          type="button"
-          className={[
-            styles["ui-select"],
-            styles["ui-select--trigger"],
-            styles[state.open ? "is-open" : ""] || "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          data-ui="select"
-          role={semantics.role}
-          aria-haspopup="listbox"
-          aria-expanded={semantics.expanded}
-          aria-controls={state.open ? listId : undefined}
-          aria-activedescendant={state.open ? `${listId}-${state.activeIndex}` : undefined}
-          aria-label={semantics.label}
-          aria-disabled={disabled || semantics.disabled || undefined}
-          disabled={disabled}
-          onClick={toggleTrigger}
-          onKeyDown={onTriggerKeyDown}
-        >
-          <span className={styles["ui-select__value"]}>
-            {selected ? (
-              <>
-                {selected.leading}
-                <span>{selected.label}</span>
-              </>
-            ) : (
-              <span className={styles["ui-select__placeholder"]}>{placeholder}</span>
-            )}
-          </span>
-          <span className={styles["ui-select__chevron"]} aria-hidden="true">
-            ⌄
-          </span>
-        </button>
-
-        {state.open && (
+  const menu =
+    state.open && typeof document !== "undefined"
+      ? createPortal(
           <div
             ref={listRef}
             id={listId}
@@ -123,7 +74,7 @@ export function Select<T extends string = string>({
               .filter(Boolean)
               .join(" ")}
             data-ui={dropUp ? "select__menu select__menu--up" : "select__menu"}
-            style={{ maxHeight: menuMaxHeight }}
+            style={menuStyle}
             onPointerDown={onMenuPointerDown}
           >
             {list.length === 0 && <div className={styles["ui-select__empty"]}>No options</div>}
@@ -169,11 +120,66 @@ export function Select<T extends string = string>({
                 </button>
               );
             })}
-          </div>
-        )}
+          </div>,
+          document.body,
+        )
+      : null;
 
-        {name && <input type="hidden" name={name} value={currentValue ?? ""} />}
-      </div>
-    </Deformable>
+  return (
+    <>
+      <Deformable
+        enabled={deform && !disabled}
+        touchAction="pan-y"
+        longPressMs={SELECT_LONG_PRESS_MS}
+        onGesture={onTriggerGesture}
+      >
+        <div
+          ref={wrapRef}
+          className={[styles["ui-select__wrap"], className].filter(Boolean).join(" ")}
+          data-ui="select__wrap"
+        >
+          <button
+            id={id}
+            ref={triggerRef}
+            type="button"
+            className={[
+              styles["ui-select"],
+              styles["ui-select--trigger"],
+              styles[state.open ? "is-open" : ""] || "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            data-ui="select"
+            role={semantics.role}
+            aria-haspopup="listbox"
+            aria-expanded={semantics.expanded}
+            aria-controls={state.open ? listId : undefined}
+            aria-activedescendant={state.open ? `${listId}-${state.activeIndex}` : undefined}
+            aria-label={semantics.label}
+            aria-disabled={disabled || semantics.disabled || undefined}
+            disabled={disabled}
+            onClick={toggleTrigger}
+            onKeyDown={onTriggerKeyDown}
+          >
+            <span className={styles["ui-select__value"]}>
+              {selected ? (
+                <>
+                  {selected.leading}
+                  <span>{selected.label}</span>
+                </>
+              ) : (
+                <span className={styles["ui-select__placeholder"]}>{placeholder}</span>
+              )}
+            </span>
+            <span className={styles["ui-select__chevron"]} aria-hidden="true">
+              ⌄
+            </span>
+          </button>
+
+          {name && <input type="hidden" name={name} value={currentValue ?? ""} />}
+        </div>
+      </Deformable>
+      {menu}
+    </>
   );
 }

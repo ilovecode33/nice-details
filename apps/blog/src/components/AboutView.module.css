@@ -5,11 +5,6 @@
   margin-top: var(--space-6);
 }
 
-section.settingsCard {
-  /* Let Select menus and halos escape the card surface. */
-  overflow: visible;
-}
-
 .settingsList {
   display: flex;
   flex-direction: column;

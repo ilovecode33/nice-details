@@ -341,4 +341,20 @@ describe("Select", () => {
     expect(chosen).toBe("banana");
     expect(screen.queryByRole("listbox")).toBeNull();
   });
+
+  test("portals the open menu to document.body, stays open on menu pointerdown, and closes on outside pointerdown", () => {
+    const { container } = renderSelect();
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
+    fireEvent.click(trigger);
+
+    const menu = screen.getByRole("listbox");
+    expect(container.contains(menu)).toBe(false);
+    expect(menu.parentElement).toBe(document.body);
+
+    fireEvent.pointerDown(screen.getByRole("option", { name: "Apple" }), pointer);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+    fireEvent.pointerDown(document.body, pointer);
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
 });

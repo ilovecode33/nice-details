@@ -8,11 +8,13 @@ import type {
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { computeMenuPlacement, optionsFromChildren } from "./placement";
+import { computeMenuPlacement, computeMenuStyle, optionsFromChildren } from "./placement";
 import { handleSelectKeyDown } from "./selectKeyboard";
 import { useSelectDrag } from "./useSelectDrag";
 
@@ -47,6 +49,7 @@ export function useSelectMenu<T extends string = string>({
   );
   const [dropUp, setDropUp] = useState(false);
   const [menuMaxHeight, setMenuMaxHeight] = useState<number>();
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const state: SelectionState<T> = {
     options: list.map((o) => ({ value: o.value, disabled: o.disabled })),
     value: currentValue,
@@ -77,9 +80,11 @@ export function useSelectMenu<T extends string = string>({
   };
 
   const placeMenu = (preferred?: "up" | "down") => {
-    const placement = computeMenuPlacement(triggerRef.current!, list.length, preferred);
+    const trigger = triggerRef.current!;
+    const placement = computeMenuPlacement(trigger, list.length, preferred);
     setDropUp(placement.dropUp);
     setMenuMaxHeight(placement.maxHeight);
+    setMenuStyle(computeMenuStyle(trigger, placement.dropUp, placement.maxHeight));
   };
 
   const closeList = (focusTrigger = true) => {
@@ -98,11 +103,30 @@ export function useSelectMenu<T extends string = string>({
   useEffect(() => {
     if (!state.open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!wrapRef.current?.contains(event.target as Node)) dispatch({ type: "close" });
+      const target = event.target as Node;
+      if (!wrapRef.current?.contains(target) && !listRef.current?.contains(target)) {
+        dispatch({ type: "close" });
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [state.open]);
+
+  useLayoutEffect(() => {
+    if (!state.open) return;
+    const syncPosition = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      setMenuStyle(computeMenuStyle(trigger, dropUp, menuMaxHeight));
+    };
+    syncPosition();
+    window.addEventListener("scroll", syncPosition, true);
+    window.addEventListener("resize", syncPosition);
+    return () => {
+      window.removeEventListener("scroll", syncPosition, true);
+      window.removeEventListener("resize", syncPosition);
+    };
+  }, [state.open, dropUp, menuMaxHeight]);
 
   useEffect(() => {
     if (!state.open) return;
@@ -147,7 +171,7 @@ export function useSelectMenu<T extends string = string>({
     listRef,
     listId,
     dropUp,
-    menuMaxHeight,
+    menuStyle,
     dispatch,
     choose,
     toggleTrigger: () => {
