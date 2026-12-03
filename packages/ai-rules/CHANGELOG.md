@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.17
+
+### Patch Changes
+
+- 34ff8ed: Portal `Select` menus to `document.body` at `--z-portal` with live viewport anchoring so
+  dropdowns inside `Card` or other `backdrop-filter`/clipped containers are never covered by sibling
+  cards or floating navigation bars, remove the per-card CSS workarounds in `blog` and `okr-web`,
+  and document the universal rule in `@ilovecode33/ai-rules`.
+
 ## 0.1.16
 
 ### Patch Changes
