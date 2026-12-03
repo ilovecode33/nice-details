@@ -86,11 +86,8 @@
 }
 
 .ui-select__menu {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
+  position: fixed;
+  z-index: var(--z-portal);
   max-height: 280px;
   overflow: auto;
   padding: var(--space-1);
@@ -98,12 +95,13 @@
   border-radius: var(--radius);
   background: var(--bg-elevated);
   box-shadow: var(--shadow-md);
+  transform-origin: top center;
+  user-select: none;
 }
 
 /* Drop-up: anchor above the trigger; the base menu supplies the surface tokens. */
 .ui-select__menu--up {
-  top: auto;
-  bottom: calc(100% + 4px);
+  transform-origin: bottom center;
 }
 
 .ui-select__option {

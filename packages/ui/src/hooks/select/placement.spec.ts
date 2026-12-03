@@ -1,6 +1,11 @@
 import { createElement } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { computeMenuPlacement, optionIndexAtPoint, optionsFromChildren } from "./placement";
+import {
+  computeMenuPlacement,
+  computeMenuStyle,
+  optionIndexAtPoint,
+  optionsFromChildren,
+} from "./placement";
 
 describe("select placement helpers", () => {
   test("derives options from valid child elements with values", () => {
@@ -37,6 +42,44 @@ describe("select placement helpers", () => {
 
     expect(computeMenuPlacement(trigger, 5)).toEqual({ dropUp: true, maxHeight: 280 });
     expect(computeMenuPlacement(trigger, 5, "down")).toEqual({ dropUp: false, maxHeight: 72 });
+  });
+
+  test("computes fixed viewport coordinates for downward and upward menus", () => {
+    const trigger = document.createElement("button");
+    vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue({
+      top: 100,
+      bottom: 144,
+      left: 24,
+      right: 184,
+      width: 160,
+      height: 44,
+      x: 24,
+      y: 100,
+      toJSON: () => ({}),
+    });
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      value: 375,
+      configurable: true,
+    });
+    Object.defineProperty(document.documentElement, "clientHeight", {
+      value: 667,
+      configurable: true,
+    });
+
+    expect(computeMenuStyle(trigger, false, 240)).toEqual({
+      left: 24,
+      width: 160,
+      top: 148,
+      bottom: undefined,
+      maxHeight: 240,
+    });
+    expect(computeMenuStyle(trigger, true, 96)).toEqual({
+      left: 24,
+      width: 160,
+      top: undefined,
+      bottom: 571,
+      maxHeight: 96,
+    });
   });
 
   test("resolves the option index under a pointer point inside the menu", () => {

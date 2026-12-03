@@ -23,6 +23,28 @@ The host reserves room with padding or `scroll-padding` so nothing is permanentl
       keeps it in place through scroll and resize with no JS tracking. The portalled button needs
       `--z-portal` (above overlay stacks such as Sheet's 500), otherwise it is hidden behind them.
       This requires anchor-positioning support (Chrome/Edge 125+, Safari 27+).
+- [ ] Anchored floating menus and popups (`Select`, `AccentSwitcher`, custom pickers, and any
+      trigger-owned dropdown) must **never** rely on in-flow `position: absolute` inside
+      glass/clipped/deformable containers or on per-container CSS workarounds such as
+      `overflow: visible` + `:has([aria-expanded="true"]) { z-index: ... }`. Surfaces with
+      `backdrop-filter`, `transform`, `opacity < 1`, `filter`, or `isolation: isolate` (including
+      `Card`, `GlassSurface`, and `Deformable`) create a new CSS stacking context, trapping every
+      descendant `z-index` inside that container so later sibling cards or fixed chrome
+      (`FloatingBar` / `DockNavigation` at `z-index: 450`) paint over the open menu; meanwhile
+      `overflow: clip` / `hidden` / `auto` clips it. Solve this universally inside the component: 1.
+      Portal the floating surface to `document.body` (`createPortal(..., document.body)`) with
+      `position: fixed` and `z-index: var(--z-portal)` (`1000`, above `FloatingBar`, `Sheet`,
+      `Toast`, and `PhotoViewer`), inheriting `ThemeProvider` / `AccentProvider` tokens from
+      `<html>`. 2. Anchor it from `trigger.getBoundingClientRect()` (auto-flipping upward when space
+      below is tight and clamping `max-height` to the viewport) and keep coordinates synced on
+      `window` `scroll` (capture phase, so inner scroll containers like `Sheet` body are tracked
+      too) and `resize` while open. 3. Include both the trigger wrapper and the portalled menu
+      (`!wrapRef.current?.contains(t) &&        !listRef.current?.contains(t)`) in outside-pointer
+      dismissal checks so clicking or dragging inside the portalled surface never prematurely closes
+      it. 4. Render the portal **outside** any `Deformable` or gesture wrapper in the React tree
+      (e.g. as a sibling fragment next to `<Deformable>`), because React synthetic events bubble
+      along the React tree even across portals and would otherwise fire `useDeform`'s
+      outside-release click suppression (`suppressNextClick`).
 - [ ] Drag deformation is direct manipulation feedback: rubber-band resistance (harder the farther
       it is pulled), directional stretch/squash, spring back on release.
 - [ ] Press feedback blooms from the pointer position via `useDeform()`'s `--glow-*` variables and

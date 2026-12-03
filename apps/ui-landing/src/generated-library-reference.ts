@@ -3372,7 +3372,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
           },
           {
             "name": "variant",
-            "type": "\"inline\" | \"fixed\" | undefined",
+            "type": "\"fixed\" | \"inline\" | undefined",
             "optional": true,
             "description": ""
           }
@@ -3406,7 +3406,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       },
       {
         "name": "variant",
-        "type": "\"inline\" | \"fixed\" | undefined",
+        "type": "\"fixed\" | \"inline\" | undefined",
         "optional": true,
         "description": ""
       }

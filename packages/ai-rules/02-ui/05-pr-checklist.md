@@ -10,6 +10,7 @@ Scope: Project-wide: use for every PR that adds or changes UI components or inte
 - [ ] Real usage scenario (and landing page showcase for shared UI)
 - [ ] a11y (role / aria / focus / 44pt)
 - [ ] Design tokens only
+- [ ] Floating menus/overlays portal to `document.body` at `--z-portal` (no parent `z-index` hacks)
 - [ ] 375px mobile-first / no horizontal scroll
 - [ ] Reduced motion
 - [ ] No unexplained runtime dependency
