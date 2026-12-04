@@ -23,14 +23,18 @@ describe("DashboardView", () => {
 
     expect(screen.getAllByText("55%").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("No objective is active right now.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Copy active OKRs for AI optimization suggestions" }),
+    ).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "View all objectives" }));
     expect(onViewAllOkrs).toHaveBeenCalledOnce();
   });
 
-  test("renders singular/plural days left and forwards edit action", () => {
+  test("renders singular/plural days left and forwards edit and copy-for-AI actions", () => {
     const [first, second] = createSampleState().objectives;
     const onEditObjective = vi.fn();
+    const onCopyActiveOkrs = vi.fn();
 
     render(
       <UIFoundation dictionaries={DICTIONARIES}>
@@ -44,6 +48,7 @@ describe("DashboardView", () => {
           ]}
           onViewAllOkrs={vi.fn()}
           onEditObjective={onEditObjective}
+          onCopyActiveOkrs={onCopyActiveOkrs}
         />
       </UIFoundation>,
     );
@@ -53,5 +58,10 @@ describe("DashboardView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: `Edit ${first.title}` }));
     expect(onEditObjective).toHaveBeenCalledWith(first);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Copy active OKRs for AI optimization suggestions" }),
+    );
+    expect(onCopyActiveOkrs).toHaveBeenCalledOnce();
   });
 });

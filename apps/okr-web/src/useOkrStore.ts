@@ -11,6 +11,7 @@ import {
   overallProgress,
   periodProgress,
   reduceOkrStore,
+  selectActiveObjectives,
   sortObjectives,
   type Objective,
   type ObjectiveSort,
@@ -111,17 +112,7 @@ export function useOkrStore(storage?: OkrStorage) {
         : objectives.filter((item) => objectiveQuarters(item).includes(period));
     return sortObjectives(filtered, sort);
   }, [objectives, period, sort]);
-  const focus = useMemo<FocusObjective[]>(
-    () =>
-      objectives
-        .map((objective) => ({
-          objective,
-          timing: periodProgress(objective.startDate, objective.endDate),
-        }))
-        .filter((item) => item.timing.status === "active")
-        .sort((a, b) => a.timing.daysLeft - b.timing.daysLeft),
-    [objectives],
-  );
+  const focus = useMemo<FocusObjective[]>(() => selectActiveObjectives(objectives), [objectives]);
 
   const progress = state ? Math.round(overallProgress(objectives) * 100) : 0;
   const completedKrs = objectives.reduce(

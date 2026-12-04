@@ -102,3 +102,10 @@ export type {
   OkrStoreSnapshot,
   OkrStoreStatus,
 } from "./storeMachine";
+
+export { formatActiveOkrsPrompt, selectActiveObjectives } from "./aiPrompt";
+export type {
+  ActiveObjectiveItem,
+  ActiveOkrPromptLabels,
+  FormatActiveOkrsOptions,
+} from "./aiPrompt";

@@ -1,6 +1,6 @@
 import { Button, Card, EmptyState, ProgressBar, Stat } from "@ilovecode33/ui";
 import { objectiveProgress, type Objective } from "@ilovecode33/okr-shared";
-import { Pencil, Target } from "lucide-react";
+import { Pencil, Sparkles, Target } from "lucide-react";
 import { useOkrI18n } from "../i18n";
 import type { FocusObjective } from "../useOkrStore";
 import styles from "./DashboardView.module.css";
@@ -12,6 +12,7 @@ export interface DashboardViewProps {
   focus: FocusObjective[];
   onViewAllOkrs: () => void;
   onEditObjective: (objective: Objective) => void;
+  onCopyActiveOkrs?: () => void;
 }
 
 /** Shows high-level OKR summary stats and active focus objectives. */
@@ -22,6 +23,7 @@ export function DashboardView({
   focus,
   onViewAllOkrs,
   onEditObjective,
+  onCopyActiveOkrs,
 }: DashboardViewProps) {
   const { t } = useOkrI18n();
 
@@ -40,9 +42,22 @@ export function DashboardView({
       <section className={styles.focus} aria-label={t("dashboard.focus")}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t("dashboard.focus")}</h2>
-          <Button variant="plain" onClick={onViewAllOkrs}>
-            {t("dashboard.viewAll")}
-          </Button>
+          <div className={styles.sectionActions}>
+            {focus.length > 0 && onCopyActiveOkrs && (
+              <Button
+                size="compact"
+                variant="secondary"
+                icon={<Sparkles />}
+                aria-label={t("dashboard.copyForAiAria")}
+                onClick={onCopyActiveOkrs}
+              >
+                {t("dashboard.copyForAi")}
+              </Button>
+            )}
+            <Button variant="plain" onClick={onViewAllOkrs}>
+              {t("dashboard.viewAll")}
+            </Button>
+          </div>
         </div>
         {focus.length === 0 ? (
           <Card>
