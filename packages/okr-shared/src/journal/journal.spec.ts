@@ -70,9 +70,20 @@ describe("journal schema & helpers", () => {
   test("rejects malformed entries without schemaVersion", () => {
     expect(parseJournalEntry(null).status).toBe("invalid");
     expect(parseJournalEntry({ id: "j-1" }).status).toBe("invalid");
+    expect(parseJournalEntry({ schemaVersion: 1, id: 123 }).status).toBe("invalid");
+    expect(
+      parseJournalEntry({ schemaVersion: CURRENT_JOURNAL_SCHEMA_VERSION + 1, id: 123 }).status,
+    ).toBe("invalid");
   });
 
-  test("sorts newest calendar date first, then updatedAt desc", () => {
+  test("falls back invalid entry date from createdAt during normalization", () => {
+    const result = parseJournalEntry(makeEntry({ date: "invalid-date" }));
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") throw new Error("Expected ok");
+    expect(result.entry.date).toBe("2026-12-06");
+  });
+
+  test("sorts newest calendar date first, then updatedAt desc, then id tie-breaker", () => {
     const older = makeEntry({
       id: "j-1",
       date: "2026-12-04",
@@ -83,16 +94,19 @@ describe("journal schema & helpers", () => {
       date: "2026-12-06",
       updatedAt: "2026-12-06T08:00:00.000Z",
     });
-    const newerLate = makeEntry({
-      id: "j-3",
+    const newerLateB = makeEntry({
+      id: "j-b",
       date: "2026-12-06",
       updatedAt: "2026-12-06T11:00:00.000Z",
     });
-    expect(sortJournalEntries([older, newerEarly, newerLate]).map((e) => e.id)).toEqual([
-      "j-3",
-      "j-2",
-      "j-1",
-    ]);
+    const newerLateA = makeEntry({
+      id: "j-a",
+      date: "2026-12-06",
+      updatedAt: "2026-12-06T11:00:00.000Z",
+    });
+    expect(
+      sortJournalEntries([older, newerEarly, newerLateB, newerLateA]).map((e) => e.id),
+    ).toEqual(["j-a", "j-b", "j-2", "j-1"]);
   });
 
   test("dedupeJournalLinks preserves first-seen order", () => {
@@ -155,6 +169,36 @@ describe("journal persistence, merge & storeMachine", () => {
     expect(ab.journals?.[0]?.id).toBe("j-1");
     expect(ab.journals?.[0]?.body).toBe("Remote newer");
     expect(ab.deleted?.journals?.["j-2"]).toBe("2026-12-06T12:00:00.000Z");
+
+    // Equal timestamps break ties deterministically via canonical comparison,
+    // and multiple surviving entries sort deterministically by createdAt/id.
+    const tieA = makeState({
+      journals: [
+        makeEntry({
+          id: "j-tie-b",
+          body: "Alpha",
+          createdAt: "2026-12-06T10:00:00.000Z",
+          updatedAt: "2026-12-06T10:00:00.000Z",
+        }),
+        makeEntry({
+          id: "j-tie-a",
+          body: "Early",
+          createdAt: "2026-12-05T10:00:00.000Z",
+          updatedAt: "2026-12-06T10:00:00.000Z",
+        }),
+      ],
+    });
+    const tieB = makeState({
+      journals: [
+        makeEntry({
+          id: "j-tie-b",
+          body: "Beta",
+          createdAt: "2026-12-06T10:00:00.000Z",
+          updatedAt: "2026-12-06T10:00:00.000Z",
+        }),
+      ],
+    });
+    expect(mergeStates(tieA, tieB)).toEqual(mergeStates(tieB, tieA));
   });
 
   test("storeMachine saves, removes, and refuses to overwrite newer-schema entries", () => {
@@ -177,15 +221,25 @@ describe("journal persistence, merge & storeMachine", () => {
     expect(saved.context.stateRevision).toBe(1);
     expect(saved.context.state?.journals?.map((e) => e.id)).toEqual(["j-future", "j-new"]);
 
+    // Updating an existing v1 entry replaces it in place.
+    const updated = reduceOkrStore(saved, {
+      type: "saveJournalEntry",
+      entry: makeEntry({ id: "j-new", body: "Edited note" }),
+      now: "2026-12-06T13:02:00.000Z",
+    });
+    expect(updated.context.state?.journals?.find((e) => e.id === "j-new")?.body).toBe(
+      "Edited note",
+    );
+
     // Attempting to overwrite the newer-schema entry is a no-op.
-    const blocked = reduceOkrStore(saved, {
+    const blocked = reduceOkrStore(updated, {
       type: "saveJournalEntry",
       entry: makeEntry({ id: "j-future", body: "Downgraded" }),
       now: "2026-12-06T13:05:00.000Z",
     });
-    expect(blocked).toBe(saved);
+    expect(blocked).toBe(updated);
 
-    const removed = reduceOkrStore(saved, { type: "removeJournalEntry", id: "j-new" });
+    const removed = reduceOkrStore(updated, { type: "removeJournalEntry", id: "j-new" });
     expect(removed.context.state?.journals?.map((e) => e.id)).toEqual(["j-future"]);
     expect(removed.context.state?.deleted?.journals?.["j-new"]).toBeDefined();
   });

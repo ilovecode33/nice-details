@@ -2,15 +2,15 @@
   "version": 1,
   "note": "Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.",
   "global": {
-    "statements": 84,
-    "functions": 80,
-    "lines": 84
+    "statements": 86,
+    "functions": 82,
+    "lines": 86
   },
   "workspaces": {
     "apps/blog": {
-      "statements": 73,
-      "functions": 71,
-      "lines": 73
+      "statements": 89,
+      "functions": 90,
+      "lines": 89
     },
     "apps/blog-api": {
       "statements": 100,
@@ -23,9 +23,9 @@
       "lines": 32
     },
     "apps/okr-web": {
-      "statements": 81,
+      "statements": 82,
       "functions": 80,
-      "lines": 81
+      "lines": 82
     },
     "packages/app-updates": {
       "statements": 98,
@@ -43,9 +43,9 @@
       "lines": 100
     },
     "packages/editor-core": {
-      "statements": 58,
-      "functions": 48,
-      "lines": 58
+      "statements": 87,
+      "functions": 79,
+      "lines": 87
     },
     "packages/md-render": {
       "statements": 100,
@@ -53,9 +53,9 @@
       "lines": 100
     },
     "packages/okr-shared": {
-      "statements": 98,
+      "statements": 97,
       "functions": 100,
-      "lines": 98
+      "lines": 97
     },
     "packages/persistence": {
       "statements": 90,
@@ -67,6 +67,11 @@
       "functions": 90,
       "lines": 92
     },
+    "packages/query": {
+      "statements": 94,
+      "functions": 89,
+      "lines": 94
+    },
     "packages/state-machine": {
       "statements": 100,
       "functions": 100,
@@ -74,7 +79,7 @@
     },
     "packages/ui": {
       "statements": 89,
-      "functions": 87,
+      "functions": 88,
       "lines": 89
     },
     "packages/ui-core": {

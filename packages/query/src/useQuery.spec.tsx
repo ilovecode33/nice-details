@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { clearQueryCache, prefetchQuery, setQueryData, useQuery } from "./index";
+import { clearQueryCache, invalidateQuery, prefetchQuery, setQueryData, useQuery } from "./index";
 
 afterEach(() => {
   clearQueryCache();
@@ -58,5 +58,28 @@ describe("useQuery (SWR)", () => {
       setQueryData(["focus-key"], "local-write");
     });
     expect(result.current.data).toBe("local-write");
+
+    act(() => {
+      invalidateQuery(["focus-key"]);
+      window.dispatchEvent(new Event("focus"));
+    });
+    await waitFor(() => expect(result.current.data).toBe("rev-3"));
+  });
+
+  test("surfaces fetch errors and recovers on refetch", async () => {
+    let shouldFail = true;
+    const fetcher = vi.fn(async () => {
+      if (shouldFail) throw new Error("boom");
+      return "recovered";
+    });
+
+    const { result } = renderHook(() => useQuery(["err-key"], fetcher));
+    await waitFor(() => expect(result.current.error).toBeInstanceOf(Error));
+    expect(result.current.isLoading).toBe(false);
+
+    shouldFail = false;
+    act(() => result.current.refetch());
+    await waitFor(() => expect(result.current.data).toBe("recovered"));
+    expect(result.current.error).toBeNull();
   });
 });
