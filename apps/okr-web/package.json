@@ -17,6 +17,7 @@
     "@ilovecode33/editor-core": "workspace:*",
     "@ilovecode33/okr-shared": "workspace:*",
     "@ilovecode33/persistence": "workspace:*",
+    "@ilovecode33/query": "workspace:*",
     "@ilovecode33/ui": "workspace:*",
     "@ilovecode33/ui-tokens": "workspace:*",
     "@ilovecode33/ui-types": "workspace:*",

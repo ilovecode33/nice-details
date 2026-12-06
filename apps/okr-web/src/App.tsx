@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Button,
@@ -9,20 +9,28 @@ import {
   useThemeChrome,
   useToast,
 } from "@ilovecode33/ui";
-import type { Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
+import type { JournalEntry, Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
 import {
   formatBuildTime,
   runWhenIdle,
   useAppUpdate,
   useInstallPrompt,
 } from "@ilovecode33/app-updates";
-import { AlertTriangle, ArrowLeft, LayoutDashboard, ListChecks, Settings } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  LayoutDashboard,
+  ListChecks,
+  NotebookPen,
+  Settings,
+} from "lucide-react";
 import { copyActiveOkrsForAi } from "./aiCopy";
 import { AppOverlays, type AppConfirmation } from "./components/AppOverlays";
 import { DashboardView } from "./components/DashboardView";
 import { OkrsView } from "./components/OkrsView";
 import { SettingsView } from "./components/SettingsView";
 import { SyncStatus } from "./components/SyncStatus";
+import { TestEnvBanner } from "./components/TestEnvBanner";
 import { WelcomePage } from "./components/WelcomePage";
 import { useOkrI18n } from "./i18n";
 import { prefetchLazyViews } from "./prefetch";
@@ -30,6 +38,17 @@ import type { OkrStorage } from "./storage";
 import { useAppNavigation, type AppPage } from "./useAppNavigation";
 import { useOkrStore } from "./useOkrStore";
 import styles from "./App.module.css";
+
+const JournalView = lazy(() =>
+  import("./components/journal/JournalView").then((module) => ({
+    default: module.JournalView,
+  })),
+);
+const JournalEditorView = lazy(() =>
+  import("./components/journal/JournalEditorView").then((module) => ({
+    default: module.JournalEditorView,
+  })),
+);
 
 export interface AppProps {
   /** Injected in tests; the app normally opens IndexedDB lazily. */
@@ -70,6 +89,12 @@ export function App({ storage }: AppProps = {}) {
     toast.show(t("toast.objectiveSaved"), "success");
   }
 
+  function handleSaveJournalEntry(next: JournalEntry) {
+    store.saveJournalEntry(next);
+    nav.setJournalEditingId(null);
+    toast.show(t("toast.journalSaved"), "success");
+  }
+
   function handleSaveUserName(rawName: string): string {
     const result = store.saveUserName(rawName);
     if (result.changed) toast.show(t("toast.nameSaved"), "success");
@@ -100,6 +125,19 @@ export function App({ storage }: AppProps = {}) {
     });
   }
 
+  function askToDeleteJournalEntry(entry: JournalEntry) {
+    const label = entry.title.trim() || entry.date;
+    setConfirmation({
+      title: t("confirm.deleteJournal.title"),
+      message: t("confirm.deleteJournal.message", { title: label }),
+      confirmLabel: t("common.delete"),
+      onConfirm: () => {
+        store.removeJournalEntry(entry.id);
+        if (nav.journalEditingId === entry.id) nav.setJournalEditingId(null);
+      },
+    });
+  }
+
   function askToReset() {
     setConfirmation({
       title: t("confirm.reset.title"),
@@ -109,25 +147,41 @@ export function App({ storage }: AppProps = {}) {
     });
   }
 
-  if (store.showWelcome) return <WelcomePage onAccept={store.acceptWelcome} />;
+  if (store.showWelcome) {
+    return (
+      <>
+        <WelcomePage onAccept={store.acceptWelcome} />
+        <TestEnvBanner buildTime={buildTime} />
+      </>
+    );
+  }
 
   const showSettingsBack = nav.page === "settings" && nav.settingsSubpage !== "home";
+  const showJournalBack = nav.page === "journal" && nav.journalEditingId !== null;
+  const showHeaderBack = showSettingsBack || showJournalBack;
+  const activeJournalEntry =
+    nav.journalEditingId && nav.journalEditingId !== "new"
+      ? (store.journals.find((item) => item.id === nav.journalEditingId) ?? null)
+      : null;
 
   return (
     <main className={styles.shell}>
       <header
-        className={showSettingsBack ? `${styles.header} ${styles.headerWithBack}` : styles.header}
+        className={showHeaderBack ? `${styles.header} ${styles.headerWithBack}` : styles.header}
       >
-        {showSettingsBack && (
+        {showHeaderBack && (
           <Button
             className={styles.headerBack}
             variant="plain"
             size="compact"
             icon={<ArrowLeft />}
-            aria-label={t("settings.back")}
-            onClick={() => nav.setSettingsSubpage("home")}
+            aria-label={showSettingsBack ? t("settings.back") : t("journal.back")}
+            onClick={() => {
+              if (showSettingsBack) nav.setSettingsSubpage("home");
+              else nav.setJournalEditingId(null);
+            }}
           >
-            {t("settings.back")}
+            {showSettingsBack ? t("settings.back") : t("journal.back")}
           </Button>
         )}
         <div className={styles.headerIntro}>
@@ -189,6 +243,27 @@ export function App({ storage }: AppProps = {}) {
               onResetSample={askToReset}
             />
           )}
+          {nav.page === "journal" && (
+            <Suspense fallback={<ActivityIndicator label={t("loading")} />}>
+              {nav.journalEditingId !== null ? (
+                <JournalEditorView
+                  key={nav.journalEditingId}
+                  entry={activeJournalEntry}
+                  objectives={store.objectives}
+                  onSave={handleSaveJournalEntry}
+                  onDelete={activeJournalEntry ? askToDeleteJournalEntry : undefined}
+                />
+              ) : (
+                <JournalView
+                  entries={store.journals}
+                  objectives={store.objectives}
+                  onNewEntry={() => nav.setJournalEditingId("new")}
+                  onOpenEntry={(entry) => nav.setJournalEditingId(entry.id)}
+                  onDeleteEntry={askToDeleteJournalEntry}
+                />
+              )}
+            </Suspense>
+          )}
           {nav.page === "settings" && (
             <SettingsView
               subpage={nav.settingsSubpage}
@@ -235,6 +310,15 @@ export function App({ storage }: AppProps = {}) {
               ),
             },
             {
+              id: "journal",
+              label: <span className="ui-sr-only">{t("nav.journal")}</span>,
+              icon: (
+                <span className={styles.navIcon}>
+                  <NotebookPen size={18} />
+                </span>
+              ),
+            },
+            {
               id: "settings",
               label: <span className="ui-sr-only">{t("nav.settings")}</span>,
               icon: (
@@ -264,6 +348,7 @@ export function App({ storage }: AppProps = {}) {
         confirmation={confirmation}
         onCloseConfirmation={() => setConfirmation(null)}
       />
+      <TestEnvBanner buildTime={buildTime} />
     </main>
   );
 }

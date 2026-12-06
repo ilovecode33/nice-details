@@ -3,9 +3,9 @@ import type { SettingsSubpage } from "./components/SettingsView";
 import type { useOkrI18n } from "./i18n";
 import { parseSyncLink } from "./sync/realtime";
 
-export type AppPage = "dashboard" | "okrs" | "settings";
+export type AppPage = "dashboard" | "okrs" | "journal" | "settings";
 
-/** Coordinates active route, Settings subpage, header copy, and incoming ?sync= deep links. */
+/** Coordinates active route, subpages, header copy, and incoming ?sync= deep links. */
 export function useAppNavigation({
   sharedName,
   locale,
@@ -17,6 +17,7 @@ export function useAppNavigation({
 }) {
   const [page, setPage] = useState<AppPage>("dashboard");
   const [settingsSubpage, setSettingsSubpage] = useState<SettingsSubpage>("home");
+  const [journalEditingId, setJournalEditingId] = useState<string | "new" | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
   const [syncLink, setSyncLink] = useState("");
 
@@ -42,11 +43,25 @@ export function useAppNavigation({
           help: { title: t("help.title"), subtitle: t("help.subtitle") },
           openSource: { title: t("openSource.title"), subtitle: t("openSource.subtitle") },
         }[settingsSubpage]
-      : null;
+      : page === "journal" && journalEditingId !== null
+        ? {
+            title:
+              journalEditingId === "new"
+                ? t("journal.editor.newTitle")
+                : t("journal.editor.editTitle"),
+            subtitle: t("journal.editor.subtitle"),
+          }
+        : null;
 
   const pageTitle =
     subpageHeader?.title ??
-    (page === "dashboard" ? appTitle : page === "okrs" ? t("nav.okrs") : t("nav.settings"));
+    (page === "dashboard"
+      ? appTitle
+      : page === "okrs"
+        ? t("nav.okrs")
+        : page === "journal"
+          ? t("nav.journal")
+          : t("nav.settings"));
 
   const pageSubtitle =
     subpageHeader?.subtitle ??
@@ -54,17 +69,22 @@ export function useAppNavigation({
       ? t("app.subtitle")
       : page === "okrs"
         ? t("okrs.subtitle")
-        : t("settings.subtitle"));
+        : page === "journal"
+          ? t("journal.subtitle")
+          : t("settings.subtitle"));
 
   function goToPage(next: AppPage) {
     setPage(next);
     setSettingsSubpage("home");
+    setJournalEditingId(null);
   }
 
   return {
     page,
     settingsSubpage,
     setSettingsSubpage,
+    journalEditingId,
+    setJournalEditingId,
     goToPage,
     syncOpen,
     setSyncOpen,

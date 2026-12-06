@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { JournalEntrySchema } from "./journal";
 
 /** A measurable result that contributes to an objective. Values are plain
  * numbers; write any unit (%, $, days) in the title. State version 2 removed
@@ -47,6 +48,8 @@ export const DeletedItemsSchema = z.object({
   objectives: z.record(z.string(), z.string()).optional(),
   /** `${objectiveId}/${keyResultId}` to deletion time (ISO 8601). */
   keyResults: z.record(z.string(), z.string()).optional(),
+  /** Journal entry id to deletion time (ISO 8601). */
+  journals: z.record(z.string(), z.string()).optional(),
 });
 export type DeletedItems = z.infer<typeof DeletedItemsSchema>;
 
@@ -66,6 +69,7 @@ export const OKRStateSchema = z
   .object({
     version: z.literal(2),
     objectives: z.array(ObjectiveSchema),
+    journals: z.array(JournalEntrySchema).optional(),
     deleted: DeletedItemsSchema.optional(),
     profile: UserProfileSchema.optional(),
   })
@@ -88,6 +92,7 @@ export const StoredOKRStateSchema = z
   .object({
     version: z.literal(2),
     objectives: z.array(StoredObjectiveSchema),
+    journals: z.array(JournalEntrySchema).optional(),
     deleted: DeletedItemsSchema.optional(),
     profile: UserProfileSchema.optional(),
   })

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { createEditor } from "./createEditor";
+import {
+  getReferences,
+  insertReference,
+  referencePlugin,
+  updateReferenceLabels,
+} from "./referencePlugin";
 import type { EditorController, EditorOptions, EditorSnapshot } from "../types";
 
 type MountOptions = Partial<Omit<EditorOptions, "element">>;
@@ -47,6 +53,7 @@ describe("createEditor", () => {
 
     expect(element.getAttribute("role")).toBe("textbox");
     expect(element.getAttribute("aria-multiline")).toBe("true");
+    expect(element.contentEditable).toBe("true");
     expect(element.hasAttribute("aria-readonly")).toBe(false);
     expect(controller.isReadonly()).toBe(false);
   });
@@ -86,6 +93,7 @@ describe("createEditor", () => {
     });
 
     expect(controller.isReadonly()).toBe(true);
+    expect(element.contentEditable).toBe("false");
     expect(element.getAttribute("aria-readonly")).toBe("true");
     expect(controller.getText()).toBe("Read only");
 
@@ -107,5 +115,63 @@ describe("createEditor", () => {
       html: expect.stringContaining("Updated"),
       text: "Updated",
     });
+  });
+
+  test("setText seeds multi-line text synchronously", () => {
+    const { controller } = mount();
+
+    controller.setText("First line\nSecond line");
+    expect(controller.getText()).toContain("First line");
+    expect(controller.getText()).toContain("Second line");
+  });
+
+  test("referencePlugin inserts, serializes, restores, and relabels inline references", () => {
+    const { controller, element } = mount({ plugins: [referencePlugin] });
+
+    controller.setText("Progress on ");
+    insertReference(controller, {
+      kind: "objective",
+      id: "obj-1",
+      label: "Launch v2",
+    });
+    insertReference(controller, {
+      kind: "keyResult",
+      id: "obj-1/kr-2",
+      label: "95% test coverage",
+    });
+
+    expect(getReferences(controller)).toEqual([
+      { kind: "objective", id: "obj-1", label: "Launch v2" },
+      { kind: "keyResult", id: "obj-1/kr-2", label: "95% test coverage" },
+    ]);
+
+    const chip = element.querySelector('[data-editor-ref="true"][data-ref-id="obj-1"]');
+    expect(chip).not.toBeNull();
+    expect(chip?.getAttribute("data-ref-kind")).toBe("objective");
+    expect(chip?.textContent).toBe("Launch v2");
+
+    const html = controller.getHTML();
+    expect(html).toContain('data-ref-kind="objective"');
+    expect(html).toContain('data-ref-id="obj-1/kr-2"');
+
+    // Round-trip HTML into a second editor instance with referencePlugin enabled.
+    const second = mount({ plugins: [referencePlugin], initialHTML: html });
+    expect(getReferences(second.controller)).toEqual([
+      { kind: "objective", id: "obj-1", label: "Launch v2" },
+      { kind: "keyResult", id: "obj-1/kr-2", label: "95% test coverage" },
+    ]);
+
+    updateReferenceLabels(second.controller, (ref) => (ref.id === "obj-1" ? "Launch v2.1" : null));
+    expect(getReferences(second.controller)).toEqual([
+      { kind: "objective", id: "obj-1", label: "Launch v2.1" },
+      { kind: "keyResult", id: "obj-1/kr-2", label: "95% test coverage" },
+    ]);
+  });
+
+  test("referencePlugin ignores insertReference in readonly mode", () => {
+    const { controller } = mount({ readonly: true, plugins: [referencePlugin] });
+
+    insertReference(controller, { kind: "objective", id: "obj-1", label: "Ignored" });
+    expect(getReferences(controller)).toEqual([]);
   });
 });

@@ -35,6 +35,7 @@ export type { PeriodProgress, PeriodStatus } from "./period";
 export {
   addMonths,
   formatQuarterSpan,
+  isoWeekLabel,
   objectiveQuarters,
   periodProgress,
   quarterLabel,
@@ -46,7 +47,26 @@ export {
 } from "./period";
 
 export { normalizeObjective, normalizeState } from "./normalize";
-export { canonicalJson, deleteKeyResult, deleteObjective, mergeStates } from "./merge";
+export {
+  canonicalJson,
+  deleteJournalEntry,
+  deleteKeyResult,
+  deleteObjective,
+  mergeStates,
+} from "./merge";
+export {
+  CURRENT_JOURNAL_SCHEMA_VERSION,
+  JOURNAL_MIGRATIONS,
+  JournalEntrySchema,
+  JournalLinkSchema,
+  dedupeJournalLinks,
+  isNewerJournalEntry,
+  journalLinkKey,
+  normalizeJournalEntry,
+  parseJournalEntry,
+  sortJournalEntries,
+} from "./journal";
+export type { JournalEntry, JournalEntryReadResult, JournalLink } from "./journal";
 export {
   CURRENT_STATE_VERSION,
   StateReadResultSchema,

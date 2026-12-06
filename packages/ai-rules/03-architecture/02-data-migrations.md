@@ -37,20 +37,24 @@ forward. Silent fallbacks are treated as data loss.
 
 ## Current versioned stores registry
 
-| Store                                                 | Constant                | Location                             |
-| ----------------------------------------------------- | ----------------------- | ------------------------------------ |
-| OKR document (`okr-web` → `state` → `current`)        | `CURRENT_STATE_VERSION` | `packages/okr-shared/src/schema.ts`  |
-| Legacy localStorage document (`okr-web.state.v1`)     | `CURRENT_STATE_VERSION` | `packages/okr-shared/src/storage.ts` |
-| Saved sync room (`sync-room`)                         | `SYNC_ROOM_VERSION`     | `apps/okr-web/src/storage.ts`        |
-| Saved period/sort filters (`view`)                    | `VIEW_VERSION`          | `apps/okr-web/src/storage.ts`        |
-| First-run onboarding + privacy consent (`onboarding`) | `ONBOARDING_VERSION`    | `apps/okr-web/src/onboarding.ts`     |
-| Durable Object room record (`room`)                   | `ROOM_RECORD_VERSION`   | `apps/okr-realtime/src/room.ts`      |
-| IndexedDB database itself                             | `OKR_DATABASE_VERSION`  | `apps/okr-web/src/storage.ts`        |
+| Store                                                 | Constant                         | Location                                   |
+| ----------------------------------------------------- | -------------------------------- | ------------------------------------------ |
+| OKR document (`okr-web` → `state` → `current`)        | `CURRENT_STATE_VERSION`          | `packages/okr-shared/src/schema.ts`        |
+| Journal entry (`OKRState.journals[]`)                 | `CURRENT_JOURNAL_SCHEMA_VERSION` | `packages/okr-shared/src/journal/types.ts` |
+| Legacy localStorage document (`okr-web.state.v1`)     | `CURRENT_STATE_VERSION`          | `packages/okr-shared/src/storage.ts`       |
+| Saved sync room (`sync-room`)                         | `SYNC_ROOM_VERSION`              | `apps/okr-web/src/storage.ts`              |
+| Saved period/sort filters (`view`)                    | `VIEW_VERSION`                   | `apps/okr-web/src/storage.ts`              |
+| First-run onboarding + privacy consent (`onboarding`) | `ONBOARDING_VERSION`             | `apps/okr-web/src/onboarding.ts`           |
+| Durable Object room record (`room`)                   | `ROOM_RECORD_VERSION`            | `apps/okr-realtime/src/room.ts`            |
+| IndexedDB database itself                             | `OKR_DATABASE_VERSION`           | `apps/okr-web/src/storage.ts`              |
 
 Notes for encrypted sync payloads and derived values:
 
 - `KeyResult.step` (progress-control increment) is an additive optional field on the OKR document;
   records written before it was introduced read as `5` and no version bump is needed.
+- `OKRState.journals` and `DeletedItems.journals` are additive optional fields on state version 2;
+  each `JournalEntry` carries its own `schemaVersion` (`CURRENT_JOURNAL_SCHEMA_VERSION = 1`) parsed
+  by `parseJournalEntry` so future journal formats stay read-only instead of being overwritten.
 - State version 2 removed the `unit` field from key results: values are plain numbers and any unit
   is written in the title. Version 1 records migrate on read by dropping `unit`, then the app writes
   the upgraded document back once.

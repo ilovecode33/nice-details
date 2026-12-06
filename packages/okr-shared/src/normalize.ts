@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseJournalEntry, type JournalEntry } from "./journal";
 import { addMonths, quarterLabel, quarterRange, toDateOnly, todayIso } from "./period";
 import {
   UserProfileSchema,
@@ -50,11 +51,26 @@ function normalizeDeleted(value: unknown): DeletedItems | undefined {
   if (!parsed.success) return undefined;
   const objectives = normalizeTombstones(parsed.data.objectives);
   const keyResults = normalizeTombstones(parsed.data.keyResults);
-  if (!objectives && !keyResults) return undefined;
+  const journals = normalizeTombstones(parsed.data.journals);
+  if (!objectives && !keyResults && !journals) return undefined;
   return {
     ...(objectives ? { objectives } : {}),
     ...(keyResults ? { keyResults } : {}),
+    ...(journals ? { journals } : {}),
   };
+}
+
+/** Normalizes valid journal entries while preserving newer-schema entries untouched. */
+function normalizeJournals(value: unknown): JournalEntry[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const entries: JournalEntry[] = [];
+  for (const raw of value) {
+    const parsed = parseJournalEntry(raw);
+    if (parsed.status === "ok" || parsed.status === "newer") {
+      entries.push(parsed.entry);
+    }
+  }
+  return entries.length > 0 ? entries : undefined;
 }
 
 /** Keeps a valid shared profile; an empty name is meaningful (cleared). */
@@ -67,14 +83,16 @@ function normalizeProfile(value: unknown): UserProfile | undefined {
   };
 }
 
-/** Normalizes every objective in a persisted state. */
+/** Normalizes every objective and journal entry in a persisted state. */
 export function normalizeState(state: StoredOKRState): OKRState {
-  const { deleted: rawDeleted, profile: rawProfile, ...rest } = state;
+  const { deleted: rawDeleted, profile: rawProfile, journals: rawJournals, ...rest } = state;
   const deleted = normalizeDeleted(rawDeleted);
   const profile = normalizeProfile(rawProfile);
+  const journals = normalizeJournals(rawJournals);
   return {
     ...rest,
     objectives: rest.objectives.map(normalizeObjective),
+    ...(journals ? { journals } : {}),
     ...(deleted ? { deleted } : {}),
     ...(profile ? { profile } : {}),
   };

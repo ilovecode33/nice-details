@@ -1,5 +1,6 @@
 import type { Objective, OKRState, UserProfile } from "../types";
 import { stableCompare } from "./canonical";
+import { mergeJournalEntries } from "./journals";
 import { mergeObjective, mergeSingleObjective } from "./objectives";
 import { mergeDeleted } from "./tombstones";
 
@@ -48,10 +49,12 @@ export function mergeStates(local: OKRState, remote: OKRState): OKRState {
   });
 
   const profile = mergeProfile(local.profile, remote.profile);
+  const journals = mergeJournalEntries(local.journals, remote.journals, deleted);
 
   return {
     version: 2,
     objectives: merged,
+    ...(journals ? { journals } : {}),
     ...(deleted ? { deleted } : {}),
     ...(profile ? { profile } : {}),
   };
