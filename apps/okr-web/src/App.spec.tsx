@@ -436,4 +436,39 @@ describe("App", () => {
       );
     });
   });
+
+  test("copies active OKRs as an AI prompt and reports success or clipboard errors", async () => {
+    const originalClipboard = navigator.clipboard;
+    const writeText = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("no"));
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    try {
+      renderApp({
+        ...createTestStorage(),
+        load: async () => activeState(),
+      });
+
+      const copyButton = await screen.findByRole("button", {
+        name: "Copy active OKRs for AI optimization suggestions",
+      });
+      fireEvent.click(copyButton);
+
+      expect(await screen.findByText("Active OKRs copied")).toBeTruthy();
+      expect(writeText.mock.calls[0]?.[0]).toContain("Ship the mobile layout");
+
+      fireEvent.click(copyButton);
+      expect(await screen.findByText("Couldn't copy to clipboard.")).toBeTruthy();
+    } finally {
+      Object.defineProperty(navigator, "clipboard", {
+        value: originalClipboard,
+        configurable: true,
+      });
+    }
+  });
 });

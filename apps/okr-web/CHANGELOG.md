@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0
+
+### Minor Changes
+
+- 2dba065: Add an AI-ready prompt formatter (`formatActiveOkrsPrompt`) and a Dashboard action
+  (`Copy for AI`) so users can copy all currently active-period objectives and key results to the
+  clipboard for LLM optimization suggestions.
+
+### Patch Changes
+
+- Updated dependencies [2dba065]
+  - @ilovecode33/okr-shared@1.3.0
+
 ## 0.11.6
 
 ### Patch Changes

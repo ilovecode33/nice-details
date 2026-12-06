@@ -24,6 +24,7 @@ import {
   NotebookPen,
   Settings,
 } from "lucide-react";
+import { copyActiveOkrsForAi } from "./aiCopy";
 import { AppOverlays, type AppConfirmation } from "./components/AppOverlays";
 import { DashboardView } from "./components/DashboardView";
 import { OkrsView } from "./components/OkrsView";
@@ -103,6 +104,16 @@ export function App({ storage }: AppProps = {}) {
   async function handleExportBackup() {
     const ok = await store.exportBackup(appVersion);
     toast.show(t(ok ? "backup.done" : "backup.failed"), ok ? "success" : "danger");
+  }
+
+  async function handleCopyActiveOkrs() {
+    const result = await copyActiveOkrsForAi(store.objectives, {
+      ownerName: store.sharedName,
+      locale: intlLocale,
+      t,
+    });
+    if (result === "copied") toast.show(t("toast.activeOkrsCopied"), "success");
+    else if (result === "failed") toast.show(t("toast.copyFailed"), "danger");
   }
 
   function askToDeleteObjective(objective: Objective) {
@@ -213,6 +224,7 @@ export function App({ storage }: AppProps = {}) {
               focus={store.focus}
               onViewAllOkrs={() => nav.goToPage("okrs")}
               onEditObjective={setEditing}
+              onCopyActiveOkrs={() => void handleCopyActiveOkrs()}
             />
           )}
           {nav.page === "okrs" && (
