@@ -1,3 +1,9 @@
+import {
+  CURRENT_JOURNAL_SCHEMA_VERSION,
+  dedupeJournalLinks,
+  isNewerJournalEntry,
+  type JournalEntry,
+} from "../journal";
 import { collectPeriods } from "../math";
 import type { StoredView } from "../syncSchemas";
 import type { KeyResult, Objective, ObjectiveSort, OKRState } from "../types";
@@ -85,5 +91,31 @@ export function mergeEditedObjective(state: OKRState, next: Objective, now: stri
     objectives: existing
       ? state.objectives.map((objective) => (objective.id === saved.id ? saved : objective))
       : [...state.objectives, saved],
+  };
+}
+
+/** Upserts a journal entry while refusing to overwrite a newer-schema record. */
+export function mergeEditedJournalEntry(
+  state: OKRState,
+  next: JournalEntry,
+  now: string,
+): OKRState {
+  const current = state.journals ?? [];
+  const existing = current.find((entry) => entry.id === next.id);
+  if (existing && isNewerJournalEntry(existing)) return state;
+  if (isNewerJournalEntry(next)) return state;
+
+  const saved: JournalEntry = {
+    ...next,
+    schemaVersion: CURRENT_JOURNAL_SCHEMA_VERSION,
+    links: dedupeJournalLinks(next.links),
+    createdAt: existing?.createdAt ?? next.createdAt ?? now,
+    updatedAt: now,
+  };
+  return {
+    ...state,
+    journals: existing
+      ? current.map((entry) => (entry.id === saved.id ? saved : entry))
+      : [...current, saved],
   };
 }

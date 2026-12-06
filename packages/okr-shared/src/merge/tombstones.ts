@@ -24,17 +24,19 @@ function mergeStamps(
   return Object.keys(merged).length > 0 ? merged : undefined;
 }
 
-/** Combines objective and key-result tombstone maps, keeping the newest timestamp per id. */
+/** Combines objective, key-result, and journal tombstone maps, keeping the newest timestamp per id. */
 export function mergeDeleted(
   local: DeletedItems | undefined,
   remote: DeletedItems | undefined,
 ): DeletedItems | undefined {
   const objectives = mergeStamps(local?.objectives, remote?.objectives);
   const keyResults = mergeStamps(local?.keyResults, remote?.keyResults);
-  if (!objectives && !keyResults) return undefined;
+  const journals = mergeStamps(local?.journals, remote?.journals);
+  if (!objectives && !keyResults && !journals) return undefined;
   return {
     ...(objectives ? { objectives } : {}),
     ...(keyResults ? { keyResults } : {}),
+    ...(journals ? { journals } : {}),
   };
 }
 
@@ -80,6 +82,25 @@ export function deleteKeyResult(
         ...deleted.keyResults,
         [`${objectiveId}/${keyResultId}`]: at,
       },
+    },
+  };
+}
+
+/** Removes a journal entry and remembers the deletion for later merges. */
+export function deleteJournalEntry(
+  state: OKRState,
+  journalId: string,
+  at: string = new Date().toISOString(),
+): OKRState {
+  const deleted = state.deleted ?? {};
+  const nextJournals = (state.journals ?? []).filter((item) => item.id !== journalId);
+  const { journals: _previous, ...rest } = state;
+  return {
+    ...rest,
+    ...(nextJournals.length > 0 ? { journals: nextJournals } : {}),
+    deleted: {
+      ...deleted,
+      journals: { ...deleted.journals, [journalId]: at },
     },
   };
 }

@@ -1,4 +1,5 @@
 export { addMonths, toDateOnly, todayIso } from "./dates";
+export { isoWeekLabel } from "./weeks";
 export {
   formatQuarterSpan,
   objectiveQuarters,

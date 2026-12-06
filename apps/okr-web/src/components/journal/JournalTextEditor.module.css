@@ -1,0 +1,117 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.surfaceWrap {
+  position: relative;
+  min-width: 0;
+}
+
+.placeholder {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: var(--space-3);
+  color: var(--text-dim);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  pointer-events: none;
+  user-select: none;
+}
+
+.surface {
+  min-height: 220px;
+  padding: var(--space-3);
+  color: var(--text);
+  /* Keep 16px base font size to prevent iOS Safari auto-zoom on focus. */
+  font-size: var(--text-base);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.surface:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.readonly {
+  background: var(--surface-2);
+  color: var(--text-dim);
+}
+
+.surface :global(p) {
+  margin: 0 0 var(--space-2);
+}
+
+.surface :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+.surface :global([data-editor-ref="true"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px var(--space-2);
+  margin-inline: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  line-height: 1.45;
+  vertical-align: baseline;
+  user-select: none;
+  cursor: pointer;
+}
+
+.surface :global([data-editor-ref="true"][data-ref-kind="objective"]::before) {
+  content: "🎯";
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.surface :global([data-editor-ref="true"][data-ref-kind="keyResult"]::before) {
+  content: "✨";
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.surface :global([data-editor-ref="true"][data-selected="true"]) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.surface :global([data-editor-ref="true"][data-ref-kind="keyResult"]) {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+@media (min-width: 768px) {
+  .surface {
+    min-height: 280px;
+    padding: var(--space-4);
+  }
+
+  .placeholder {
+    top: var(--space-4);
+    left: var(--space-4);
+    right: var(--space-4);
+  }
+}

@@ -35,6 +35,9 @@ Every component keeps its implementation, CSS Module, and spec together with the
   cards
 - `src/components/OkrsView.tsx`, `.module.css`, `.spec.tsx` — period/sort toolbar and lazy
   `ObjectiveCard` list
+- `src/components/journal/` (`JournalView`, `JournalEditorView`, `JournalTextEditor`, `JournalCard`,
+  `OkrLinkPicker`, `plugins/okrLinkPlugin.tsx`, `journalLinks.ts`) — Journal route with
+  feature-switchable `@ilovecode33/editor-core` plugins and inline Objective / Key Result links
 - `src/components/SettingsView.tsx`, `.module.css`, `.spec.tsx` — profile, preferences, install,
   updates, legal documents, and backup cards
 - `src/components/ObjectiveCard.tsx`, `.module.css`, `.spec.tsx`

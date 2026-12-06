@@ -1,3 +1,3 @@
 export { canonicalJson } from "./canonical";
 export { mergeStates } from "./states";
-export { deleteKeyResult, deleteObjective } from "./tombstones";
+export { deleteJournalEntry, deleteKeyResult, deleteObjective } from "./tombstones";

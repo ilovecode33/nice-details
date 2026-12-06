@@ -4,30 +4,56 @@ import { $createHeadingNode, HeadingNode, registerRichText } from "@lexical/rich
 import { $setBlocksType } from "@lexical/selection";
 import {
   $createParagraphNode,
+  $createTextNode,
   $getRoot,
   $getSelection,
   $isRangeSelection,
   createEditor as createLexicalEditor,
+  type Klass,
   type LexicalEditor,
+  type LexicalNode,
   type RangeSelection,
 } from "lexical";
 import type { EditorController, EditorOptions, HeadingLevel } from "../types";
+import {
+  bindControllerEditor,
+  getPluginSpec,
+  unbindControllerEditor,
+  type EditorPluginSpec,
+} from "./pluginHost";
 import { readEditorState, readHeading, readSnapshot } from "./state";
 
 /**
  * Create a Lexical-backed editor mounted on `options.element` and return its
  * controller. `initialHTML` seeds the document (also in readonly mode);
+ * `plugins` registers optional extensions (such as `referencePlugin`);
  * `onChange` reports HTML/text snapshots and `onStateChange` reports bold,
  * italic, and heading at the selection. Formatting commands are ignored when
  * readonly; getters read committed state synchronously, and `destroy` removes
  * listeners and detaches the root element.
  */
 export function createEditor(options: EditorOptions): EditorController {
-  const { element, readonly = false, initialHTML = "", onChange, onStateChange } = options;
+  const {
+    element,
+    readonly = false,
+    initialHTML = "",
+    plugins = [],
+    onChange,
+    onStateChange,
+  } = options;
+
+  const pluginSpecs: EditorPluginSpec[] = [];
+  const nodeSet = new Set<Klass<LexicalNode>>([HeadingNode]);
+  for (const plugin of plugins) {
+    const spec = getPluginSpec(plugin);
+    if (!spec) continue;
+    pluginSpecs.push(spec);
+    for (const node of spec.nodes ?? []) nodeSet.add(node);
+  }
 
   const editor: LexicalEditor = createLexicalEditor({
     namespace: "ilovecode33-editor",
-    nodes: [HeadingNode],
+    nodes: Array.from(nodeSet),
     onError: (error) => {
       throw error;
     },
@@ -35,12 +61,14 @@ export function createEditor(options: EditorOptions): EditorController {
 
   element.setAttribute("role", "textbox");
   element.setAttribute("aria-multiline", "true");
+  element.contentEditable = readonly ? "false" : "true";
   if (readonly) element.setAttribute("aria-readonly", "true");
+  else element.removeAttribute("aria-readonly");
 
   editor.setRootElement(element);
   editor.setEditable(!readonly);
 
-  const unregister = [
+  const unregister: Array<() => void> = [
     registerRichText(editor),
     registerHistory(editor, createEmptyHistoryState(), 300),
     editor.registerUpdateListener(({ editorState }) => {
@@ -48,6 +76,11 @@ export function createEditor(options: EditorOptions): EditorController {
       onStateChange?.(readEditorState(editorState));
     }),
   ];
+
+  for (const spec of pluginSpecs) {
+    const cleanup = spec.setup?.(editor);
+    if (cleanup) unregister.push(cleanup);
+  }
 
   function updateSelection(fn: (selection: RangeSelection) => void): void {
     if (readonly) return;
@@ -72,9 +105,23 @@ export function createEditor(options: EditorOptions): EditorController {
     );
   }
 
-  if (initialHTML) setHTML(initialHTML);
+  function setText(text: string): void {
+    editor.update(
+      () => {
+        const root = $getRoot();
+        root.clear();
+        const lines = text.split(/\r?\n/);
+        for (const line of lines) {
+          const paragraph = $createParagraphNode();
+          if (line.length > 0) paragraph.append($createTextNode(line));
+          root.append(paragraph);
+        }
+      },
+      { discrete: true },
+    );
+  }
 
-  return {
+  const controller: EditorController = {
     bold: () => updateSelection((selection) => selection.formatText("bold")),
     italic: () => updateSelection((selection) => selection.formatText("italic")),
     setHeading: (level: HeadingLevel) =>
@@ -88,12 +135,19 @@ export function createEditor(options: EditorOptions): EditorController {
     getHTML: () => readSnapshot(editor, editor.getEditorState()).html,
     setHTML,
     getText: () => readSnapshot(editor, editor.getEditorState()).text,
+    setText,
     getState: () => readEditorState(editor.getEditorState()),
     isReadonly: () => readonly,
     focus: () => editor.focus(),
     destroy: () => {
+      unbindControllerEditor(controller);
       for (const unregisterFn of unregister) unregisterFn();
       editor.setRootElement(null);
+      element.removeAttribute("contenteditable");
     },
   };
+
+  bindControllerEditor(controller, editor);
+  if (initialHTML) setHTML(initialHTML);
+  return controller;
 }

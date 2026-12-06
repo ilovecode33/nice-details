@@ -59,6 +59,9 @@ jobs:
           # Use the Worker hostname for previews so custom-domain DNS changes
           # cannot block a PR preview. Production uses sync.ilovecode33.fyi.
           PUBLIC_SYNC_URL: https://ilovecode33-okr-realtime.2y6ddt55g7.workers.dev
+          PUBLIC_PR_NUMBER: ${{ github.event.pull_request.number }}
+          PUBLIC_BUILD_BRANCH: ${{ github.head_ref }}
+          PUBLIC_BUILD_COMMIT: ${{ github.event.pull_request.head.sha }}
         run: bunx turbo run build --filter=@ilovecode33/okr-web
 
       - name: Ensure Pages project exists

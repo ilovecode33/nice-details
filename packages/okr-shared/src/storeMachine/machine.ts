@@ -1,8 +1,9 @@
 import { createMachine, type Machine } from "@ilovecode33/state-machine";
-import { deleteObjective } from "../merge";
+import { deleteJournalEntry, deleteObjective } from "../merge";
 import { createSampleState } from "../sample";
 import type { OKRState } from "../types";
 import {
+  mergeEditedJournalEntry,
   mergeEditedObjective,
   patchKeyResultValue,
   resetContext,
@@ -128,6 +129,27 @@ export const okrStoreMachine: Machine<OkrStoreStatus, OkrStoreContext, OkrStoreE
             action: (context, event) => ({
               ...context,
               state: deleteObjective(context.state as OKRState, event.id),
+              stateRevision: context.stateRevision + 1,
+            }),
+          },
+          saveJournalEntry: {
+            guard: (context) => context.state !== null,
+            action: (context, event) => {
+              const prev = context.state as OKRState;
+              const next = mergeEditedJournalEntry(prev, event.entry, event.now);
+              if (next === prev) return context;
+              return {
+                ...context,
+                state: next,
+                stateRevision: context.stateRevision + 1,
+              };
+            },
+          },
+          removeJournalEntry: {
+            guard: (context) => context.state !== null,
+            action: (context, event) => ({
+              ...context,
+              state: deleteJournalEntry(context.state as OKRState, event.id),
               stateRevision: context.stateRevision + 1,
             }),
           },

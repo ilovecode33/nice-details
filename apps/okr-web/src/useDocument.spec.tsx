@@ -1,9 +1,14 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { act, fireEvent, renderHook, screen, waitFor } from "@testing-library/react";
 import { UIFoundation, useLocale } from "@ilovecode33/ui";
 import type { ReactNode } from "react";
 import { DICTIONARIES } from "./i18n";
-import { useDocument } from "./useDocument";
+import { clearQueryCache } from "./query";
+import { prefetchDocumentQueries, useDocument } from "./useDocument";
+
+afterEach(() => {
+  clearQueryCache();
+});
 
 function wrapper({ children }: { children: ReactNode }) {
   return <UIFoundation dictionaries={DICTIONARIES}>{children}</UIFoundation>;
@@ -60,5 +65,12 @@ describe("useDocument", () => {
 
     act(() => result.current.reload());
     await waitFor(() => expect(result.current.failed).toBe(true));
+  });
+
+  test("renders prefetched documents synchronously without a loading flash", async () => {
+    await prefetchDocumentQueries("en");
+    const { result } = renderHook(() => useDocument("help"), { wrapper });
+    expect(result.current.text).toContain("What an OKR is");
+    expect(result.current.failed).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import type { JournalEntry } from "../journal";
 import type { KeyResult, Objective, ObjectiveSort, OKRState } from "../types";
 import type { OnboardingRead, StoredOnboarding } from "../onboarding";
 import type { StoredView } from "../syncSchemas";
@@ -36,6 +37,8 @@ export type OkrStoreEvent =
   | { type: "updateKeyResult"; objectiveId: string; krId: string; current: number; now: string }
   | { type: "saveObjective"; objective: Objective; now: string }
   | { type: "removeObjective"; id: string }
+  | { type: "saveJournalEntry"; entry: JournalEntry; now: string }
+  | { type: "removeJournalEntry"; id: string }
   | { type: "saveUserName"; name: string; now: string }
   | { type: "resetToSample" }
   | { type: "saveSucceeded" }

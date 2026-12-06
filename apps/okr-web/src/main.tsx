@@ -3,10 +3,13 @@ import { createRoot } from "react-dom/client";
 import { UIFoundation } from "@ilovecode33/ui";
 import { App } from "./App";
 import { DICTIONARIES } from "./i18n";
+import { prefetchOkrStore } from "./useOkrStore";
 import { clearUpdateMarker, registerServiceWorker } from "@ilovecode33/app-updates";
 
 clearUpdateMarker();
 registerServiceWorker({ enabled: Boolean(import.meta.env.PROD) });
+// Start warming IndexedDB in parallel with React mount so first paint avoids a spinner.
+void prefetchOkrStore();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
