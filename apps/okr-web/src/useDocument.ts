@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { loadDocument, type DocumentKind } from "./documents";
 import { useOkrI18n, type Locale } from "./i18n";
-import { prefetchQuery, useQuery } from "./query";
+import { prefetchQuery, useQuery } from "@ilovecode33/query";
 
 export interface DocumentState {
   /** Localized HTML, or `null` while the chunk is loading. */

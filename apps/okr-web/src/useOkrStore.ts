@@ -22,7 +22,13 @@ import {
   type StoredView,
 } from "@ilovecode33/okr-shared";
 import { createBackup } from "./backup";
-import { getQuerySnapshot, prefetchQuery, setQueryData, useQuery, type QueryKey } from "./query";
+import {
+  getQuerySnapshot,
+  prefetchQuery,
+  setQueryData,
+  useQuery,
+  type QueryKey,
+} from "@ilovecode33/query";
 import { getOkrStorage, type OkrStorage } from "./storage";
 
 export { ALL_PERIODS };

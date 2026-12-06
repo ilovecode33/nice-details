@@ -48,7 +48,7 @@ function resolveChunkName(id: string): string | undefined {
     return "lib-ui";
   }
   if (
-    /(packages[\\/](okr-shared|persistence|app-updates|browser-export)|node_modules[\\/]@ilovecode33[\\/](okr-shared|persistence|app-updates|browser-export))[\\/]dist[\\/]/.test(
+    /(packages[\\/](okr-shared|persistence|query|app-updates|browser-export)|node_modules[\\/]@ilovecode33[\\/](okr-shared|persistence|query|app-updates|browser-export))[\\/]dist[\\/]/.test(
       id,
     )
   ) {

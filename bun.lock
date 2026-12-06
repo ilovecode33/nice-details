@@ -90,6 +90,7 @@
         "@ilovecode33/editor-core": "workspace:*",
         "@ilovecode33/okr-shared": "workspace:*",
         "@ilovecode33/persistence": "workspace:*",
+        "@ilovecode33/query": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
         "@ilovecode33/ui-tokens": "workspace:*",
         "@ilovecode33/ui-types": "workspace:*",
@@ -244,6 +245,22 @@
       "peerDependencies": {
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
+      },
+    },
+    "packages/query": {
+      "name": "@ilovecode33/query",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@testing-library/react": "^16.3.3",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "happy-dom": "^21.0.4",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "typescript": "^7.0.2",
+      },
+      "peerDependencies": {
+        "react": "^19.0.0",
       },
     },
     "packages/state-machine": {
@@ -471,6 +488,8 @@
     "@ilovecode33/persistence": ["@ilovecode33/persistence@workspace:packages/persistence"],
 
     "@ilovecode33/photo-wall": ["@ilovecode33/photo-wall@workspace:packages/photo-wall"],
+
+    "@ilovecode33/query": ["@ilovecode33/query@workspace:packages/query"],
 
     "@ilovecode33/state-machine": ["@ilovecode33/state-machine@workspace:packages/state-machine"],
 

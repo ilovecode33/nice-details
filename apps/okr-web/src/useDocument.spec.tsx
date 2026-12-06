@@ -3,7 +3,7 @@ import { act, fireEvent, renderHook, screen, waitFor } from "@testing-library/re
 import { UIFoundation, useLocale } from "@ilovecode33/ui";
 import type { ReactNode } from "react";
 import { DICTIONARIES } from "./i18n";
-import { clearQueryCache } from "./query";
+import { clearQueryCache } from "@ilovecode33/query";
 import { prefetchDocumentQueries, useDocument } from "./useDocument";
 
 afterEach(() => {

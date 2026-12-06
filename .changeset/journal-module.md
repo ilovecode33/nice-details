@@ -3,6 +3,7 @@
 "@ilovecode33/editor-core": minor
 "@ilovecode33/okr-shared": minor
 "@ilovecode33/okr-web": minor
+"@ilovecode33/query": minor
 ---
 
 Add a Journal module and route to `okr-web` backed by `@ilovecode33/editor-core/react`
