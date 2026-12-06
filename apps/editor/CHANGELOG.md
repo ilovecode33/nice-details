@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9
+
+### Patch Changes
+
+- Updated dependencies [4abdf69]
+  - @ilovecode33/editor-core@0.2.0
+
 ## 0.1.8
 
 ### Patch Changes
