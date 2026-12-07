@@ -14,6 +14,7 @@ export interface ActiveOkrPromptLabels {
   asOf?: string;
   owner?: string;
   activeCount?: string;
+  id?: string;
   period?: string;
   daysLeft?: string;
   timeElapsed?: string;
@@ -27,6 +28,8 @@ export interface ActiveOkrPromptLabels {
   reviewPrompt1?: string;
   reviewPrompt2?: string;
   reviewPrompt3?: string;
+  jsonIntro?: string;
+  jsonRules?: string;
 }
 
 /** Options for formatting active OKRs into an AI-ready Markdown prompt. */
@@ -48,6 +51,7 @@ const DEFAULT_LABELS: Required<ActiveOkrPromptLabels> = {
   asOf: "Date",
   owner: "Owner",
   activeCount: "Active objectives",
+  id: "ID",
   period: "Period",
   daysLeft: "days left",
   timeElapsed: "time elapsed",
@@ -63,7 +67,47 @@ const DEFAULT_LABELS: Required<ActiveOkrPromptLabels> = {
     "Are any key results missing measurable criteria, realistic targets, or leading indicators?",
   reviewPrompt3:
     "Given the current progress vs. elapsed time, which key results are at risk and what concrete adjustments do you recommend?",
+  jsonIntro:
+    "If you propose creating, updating, or deleting objectives or key results, include a ```json code block in the following format so it can be imported directly:",
+  jsonRules:
+    "Reuse the exact `id` shown above when updating or deleting an existing objective or key result, and omit unchanged fields.",
 };
+
+const SMART_IMPORT_JSON_TEMPLATE = [
+  "```json",
+  "{",
+  '  "operations": [',
+  "    {",
+  '      "action": "create",',
+  '      "title": "New objective title",',
+  '      "note": "Optional context",',
+  '      "startDate": "YYYY-MM-DD",',
+  '      "endDate": "YYYY-MM-DD",',
+  '      "keyResults": [',
+  '        { "title": "Key result title", "description": "How it is measured", "start": 0, "target": 100, "current": 0, "weight": 5, "step": 5 }',
+  "      ]",
+  "    },",
+  "    {",
+  '      "action": "update",',
+  '      "id": "<objective-id>",',
+  '      "title": "Updated title",',
+  '      "note": "Updated note",',
+  '      "startDate": "YYYY-MM-DD",',
+  '      "endDate": "YYYY-MM-DD",',
+  '      "keyResults": [',
+  '        { "action": "add", "title": "New KR", "description": "Optional", "start": 0, "target": 100, "current": 0, "weight": 5, "step": 5 },',
+  '        { "action": "update", "id": "<kr-id>", "title": "Updated KR", "target": 100, "current": 50 },',
+  '        { "action": "delete", "id": "<kr-id>" }',
+  "      ]",
+  "    },",
+  "    {",
+  '      "action": "delete",',
+  '      "id": "<objective-id>"',
+  "    }",
+  "  ]",
+  "}",
+  "```",
+].join("\n");
 
 /** Selects objectives whose date window is active on `now`, sorted by fewest days left. */
 export function selectActiveObjectives(
@@ -90,7 +134,7 @@ function formatKeyResultLines(
   const target = formatValue(kr.target, locale);
   const start = formatValue(kr.start, locale);
   const lines = [
-    `  ${index + 1}. ${kr.title} — ${current} / ${target} (${labels.start}: ${start}, ${labels.weight}: ${kr.weight}, ${labels.progress}: ${pct}%)`,
+    `  ${index + 1}. ${kr.title} [${labels.id}: \`${kr.id}\`] — ${current} / ${target} (${labels.start}: ${start}, ${labels.weight}: ${kr.weight}, ${labels.progress}: ${pct}%)`,
   ];
   const description = kr.description?.trim();
   if (description) lines.push(`     - ${labels.measurement}: ${description}`);
@@ -110,6 +154,7 @@ function formatObjectiveBlock(
 
   const lines = [
     `## ${index + 1}. ${objective.title}`,
+    `- ${labels.id}: \`${objective.id}\``,
     `- ${labels.period}: ${periodLabel} · ${timing.daysLeft} ${labels.daysLeft} · ${timing.percent}% ${labels.timeElapsed}`,
     `- ${labels.progress}: ${pct}%`,
   ];
@@ -156,6 +201,11 @@ export function formatActiveOkrsPrompt(
     `1. ${labels.reviewPrompt1}`,
     `2. ${labels.reviewPrompt2}`,
     `3. ${labels.reviewPrompt3}`,
+    "",
+    labels.jsonIntro,
+    `- ${labels.jsonRules}`,
+    "",
+    SMART_IMPORT_JSON_TEMPLATE,
   ].join("\n");
 
   return [header.join("\n"), ...blocks, reviewSection].join("\n\n");

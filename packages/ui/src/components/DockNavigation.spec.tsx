@@ -674,6 +674,47 @@ describe("DockNavigation", () => {
     }
   });
 
+  test("activates and deactivates the pill thumb highlight state during a drag gesture", () => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this instanceof HTMLElement && this.dataset.index !== undefined) {
+        const index = Number(this.dataset.index);
+        return new DOMRect(index * 60, 0, 60, 44);
+      }
+      if (this instanceof HTMLElement && this.dataset.ui === "dock") {
+        return new DOMRect(0, 0, 120, 44);
+      }
+      return original.call(this);
+    };
+
+    try {
+      render(<DockNavigation items={items} activeId="posts" onSelect={() => {}} />);
+      const dock = document.querySelector<HTMLElement>('[data-ui="dock"]');
+      const shift = document.querySelector<HTMLElement>('[data-ui="dock__thumb-shift"]');
+      if (!dock || !shift) throw new Error("dock parts missing");
+
+      expect(shift.className).not.toContain("is-active");
+
+      fireEvent.pointerDown(dock, {
+        pointerId: 12,
+        pointerType: "touch",
+        clientX: 30,
+        clientY: 20,
+      });
+      expect(shift.className).toContain("is-active");
+
+      fireEvent.pointerUp(dock, {
+        pointerId: 12,
+        pointerType: "touch",
+        clientX: 30,
+        clientY: 20,
+      });
+      expect(shift.className).not.toContain("is-active");
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+
   test("the imperative handle toggles the dock", () => {
     const ref = createRef<DockNavigationHandle>();
     render(<DockNavigation ref={ref} label="Dock" items={items} />);

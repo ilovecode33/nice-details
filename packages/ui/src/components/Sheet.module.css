@@ -58,6 +58,10 @@
   transform: translate3d(0, 0, 0);
 }
 
+.ui-sheet[data-phase="closing"] {
+  pointer-events: none;
+}
+
 .ui-sheet[data-phase="closing"] .ui-sheet__scrim {
   opacity: 0;
 }

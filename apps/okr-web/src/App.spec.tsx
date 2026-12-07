@@ -461,6 +461,9 @@ describe("App", () => {
 
       expect(await screen.findByText("Active OKRs copied")).toBeTruthy();
       expect(writeText.mock.calls[0]?.[0]).toContain("Ship the mobile layout");
+      expect(writeText.mock.calls[0]?.[0]).toContain("`active`");
+      expect(writeText.mock.calls[0]?.[0]).toContain("`kr`");
+      expect(writeText.mock.calls[0]?.[0]).toContain("```json");
 
       fireEvent.click(copyButton);
       expect(await screen.findByText("Couldn't copy to clipboard.")).toBeTruthy();
@@ -470,5 +473,57 @@ describe("App", () => {
         configurable: true,
       });
     }
+  });
+
+  test("smart imports AI JSON after preview and second confirmation", async () => {
+    const save = vi.fn(async (next: OKRState) => {
+      void next;
+    });
+    renderApp({
+      ...createTestStorage(),
+      load: async () => activeState(),
+      save,
+    });
+
+    const importButton = await screen.findByRole("button", {
+      name: "Smart import OKR changes from AI JSON",
+    });
+    fireEvent.click(importButton);
+
+    const textarea = await screen.findByLabelText("AI JSON text");
+    fireEvent.change(textarea, {
+      target: {
+        value: JSON.stringify({
+          operations: [
+            {
+              action: "update",
+              id: "active",
+              title: "Ship the mobile layout v2",
+              keyResults: [{ action: "update", id: "kr", current: 8 }],
+            },
+            {
+              action: "create",
+              title: "Add smart import",
+              startDate: addMonths(todayIso(), -1),
+              endDate: addMonths(todayIso(), 1),
+            },
+          ],
+        }),
+      },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Preview changes" }));
+    expect(await screen.findByText("Changes to apply")).toBeTruthy();
+    expect(screen.getAllByText("Ship the mobile layout v2").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Add smart import")).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm import" }));
+    expect(await screen.findByText("Smart import applied")).toBeTruthy();
+    await waitFor(() => {
+      expect(save).toHaveBeenCalled();
+    });
+    expect(screen.getByText("Ship the mobile layout v2")).toBeTruthy();
+    expect(screen.getByText("Add smart import")).toBeTruthy();
   });
 });

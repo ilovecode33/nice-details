@@ -14,6 +14,8 @@ export const de: Record<string, string> = {
   "dashboard.viewAll": "Alle Ziele ansehen",
   "dashboard.copyForAi": "Für KI kopieren",
   "dashboard.copyForAiAria": "Aktive OKRs für KI-Optimierungsvorschläge kopieren",
+  "dashboard.smartImport": "Smart-Import",
+  "dashboard.smartImportAria": "OKR-Änderungen aus KI-JSON per Smart-Import übernehmen",
   "settings.syncHint": "Synchronisiere zwei Geräte über einen verschlüsselten Raum.",
   "install.title": "Installieren",
   "install.hint": "Füge My OKRs zum Home-Bildschirm hinzu und nutze die App im Vollbild.",
@@ -57,6 +59,7 @@ export const de: Record<string, string> = {
   "toolbar.sort": "Sortieren nach",
   "toolbar.allPeriods": "Alle Zeiträume",
   "toolbar.newObjective": "Neues Ziel",
+  "toolbar.smartImport": "Smart-Import",
   "toolbar.reset": "Beispieldaten zurücksetzen",
   "toolbar.filterAria": "Nach Zeitraum filtern",
   "toolbar.sortAria": "Ziele sortieren",
@@ -96,6 +99,7 @@ export const de: Record<string, string> = {
   "toast.progressSaved": "Fortschritt gespeichert",
   "toast.nameSaved": "Name gespeichert",
   "toast.activeOkrsCopied": "Aktive OKRs kopiert",
+  "toast.smartImportApplied": "Smart-Import angewendet",
   "toast.copyFailed": "Konnte nicht in die Zwischenablage kopiert werden.",
   "toast.repeat": "{message} × {count}",
 
@@ -103,6 +107,7 @@ export const de: Record<string, string> = {
   "aiPrompt.asOf": "Datum",
   "aiPrompt.owner": "Eigentümer",
   "aiPrompt.activeCount": "Aktive Ziele",
+  "aiPrompt.id": "ID",
   "aiPrompt.period": "Zeitraum",
   "aiPrompt.daysLeft": "Tage übrig",
   "aiPrompt.timeElapsed": "Zeit verstrichen",
@@ -119,6 +124,79 @@ export const de: Record<string, string> = {
     "Fehlen bei Schlüsselergebnissen klare Messkriterien, realistische Zielwerte oder Frühindikatoren?",
   "aiPrompt.reviewPrompt3":
     "Welche Schlüsselergebnisse sind gemessen an Fortschritt und verstrichener Zeit gefährdet und welche konkreten Anpassungen empfiehlst du?",
+  "aiPrompt.jsonIntro":
+    "Wenn du das Erstellen, Ändern oder Löschen von Zielen oder Schlüsselergebnissen vorschlägst, füge einen ```json-Codeblock im folgenden Format hinzu, damit er direkt importiert werden kann:",
+  "aiPrompt.jsonRules":
+    "Verwende beim Ändern oder Löschen bestehender Ziele und Schlüsselergebnisse genau die oben angegebene `id` und lasse unveränderte Felder weg.",
+
+  // Smart-Import
+  "smartImport.title": "Smart-Import",
+  "smartImport.hint":
+    "Füge die von deiner KI erzeugte JSON-Antwort ein, um OKRs hinzuzufügen, zu ändern oder zu löschen. Markdown-Codeblöcke werden unterstützt.",
+  "smartImport.inputLabel": "KI-JSON-Text",
+  "smartImport.inputPlaceholder": '{\n  "operations": [\n    ...\n  ]\n}',
+  "smartImport.previewAction": "Änderungen prüfen",
+  "smartImport.previewHeading": "Geplante Änderungen",
+  "smartImport.previewHint": "Prüfe alle Änderungen unten vor der Bestätigung.",
+  "smartImport.backToEdit": "Text bearbeiten",
+  "smartImport.confirmAction": "Import bestätigen",
+  "smartImport.deleteWarning":
+    "Dieser Import löscht bestehende Einträge. Bitte vor der Bestätigung sorgfältig prüfen.",
+  "smartImport.summary.created": "{count} neu",
+  "smartImport.summary.updated": "{count} geändert",
+  "smartImport.summary.deleted": "{count} gelöscht",
+  "smartImport.badge.create": "Neu",
+  "smartImport.badge.update": "Geändert",
+  "smartImport.badge.delete": "Löschen",
+  "smartImport.kr.add": "KR hinzufügen",
+  "smartImport.kr.update": "KR ändern",
+  "smartImport.kr.delete": "KR löschen",
+  "smartImport.field.title": "Titel",
+  "smartImport.field.note": "Notiz",
+  "smartImport.field.dates": "Zeitraum",
+  "smartImport.field.description": "Beschreibung",
+  "smartImport.field.start": "Start",
+  "smartImport.field.target": "Ziel",
+  "smartImport.field.current": "Aktuell",
+  "smartImport.field.weight": "Gewichtung",
+  "smartImport.field.step": "Schrittweite",
+  "smartImport.emptyValue": "(leer)",
+  "smartImport.krCountOne": "1 Schlüsselergebnis",
+  "smartImport.krCount": "{count} Schlüsselergebnisse",
+  "smartImport.error.empty": "Füge zuerst den JSON-Text deiner KI ein.",
+  "smartImport.error.invalidJson": "Im eingefügten Text wurde kein gültiges JSON gefunden.",
+  "smartImport.error.invalidFormat": "Erwartet wird ein JSON-Objekt mit einem „operations“-Array.",
+  "smartImport.error.emptyOperations": "Die Liste der Operationen ist leer.",
+  "smartImport.error.invalidOperation": "Operation #{index} muss ein JSON-Objekt sein.",
+  "smartImport.error.unknownAction":
+    "Operation #{index} verwendet eine unbekannte Aktion (erlaubt: create, update, delete).",
+  "smartImport.error.missingObjectiveId": "Operation #{index} fehlt eine Ziel-ID.",
+  "smartImport.error.objectiveNotFound": "Operation #{index}: Ziel-ID „{id}“ wurde nicht gefunden.",
+  "smartImport.error.duplicateObjectiveTarget":
+    "Operation #{index}: Ziel-ID „{id}“ wird mehrfach angesprochen.",
+  "smartImport.error.missingTitle": "Operation #{index}: Der Titel darf nicht leer sein.",
+  "smartImport.error.missingKrTitle":
+    "Operation #{index}, Schlüsselergebnis #{krIndex}: Der Titel darf nicht leer sein.",
+  "smartImport.error.invalidDate":
+    "Operation #{index}: Ungültiges Datumsformat (erwartet YYYY-MM-DD).",
+  "smartImport.error.invalidDateOrder":
+    "Operation #{index}: Das Enddatum muss am oder nach dem Startdatum liegen.",
+  "smartImport.error.invalidKeyResults":
+    "Operation #{index}: keyResults muss eine Liste aus Objekten sein.",
+  "smartImport.error.invalidKeyResultAction":
+    "Operation #{index}, Schlüsselergebnis #{krIndex}: Unbekannte Aktion (erlaubt: add, update, delete).",
+  "smartImport.error.missingKeyResultId":
+    "Operation #{index}, Schlüsselergebnis #{krIndex}: Schlüsselergebnis-ID fehlt.",
+  "smartImport.error.keyResultNotFound":
+    "Operation #{index}, Schlüsselergebnis #{krIndex}: Schlüsselergebnis-ID „{id}“ wurde nicht gefunden.",
+  "smartImport.error.duplicateKeyResultTarget":
+    "Operation #{index}, Schlüsselergebnis #{krIndex}: Schlüsselergebnis-ID „{id}“ wird mehrfach angesprochen.",
+  "smartImport.error.invalidNumber":
+    "Operation #{index}: Feld „{field}“ muss eine gültige Zahl sein.",
+  "smartImport.error.invalidKrNumber":
+    "Operation #{index}, Schlüsselergebnis #{krIndex}: Feld „{field}“ muss eine gültige Zahl sein.",
+  "smartImport.error.noChanges":
+    "Keine Änderungen erkannt — alles entspricht bereits deinen aktuellen OKRs.",
 
   "objective.created": "Erstellt am {date}",
   "objective.updated": "Aktualisiert am {date}",

@@ -86,13 +86,23 @@ describe("formatActiveOkrsPrompt", () => {
     expect(output).toContain("- Owner: Alex");
     expect(output).toContain("- Active objectives: 1");
     expect(output).toContain("## 1. Ship mobile experience");
+    expect(output).toContain("- ID: `obj-1`");
     expect(output).toContain("2026 Q4 (2026-10-01 – 2026-12-31) · 27 days left");
     expect(output).toContain("- Progress: 60%");
     expect(output).toContain("- Note: Focus on core daily flows first.");
-    expect(output).toContain("1. Core screens ready — 7 / 10 (Start: 0, Weight: 5, Progress: 70%)");
+    expect(output).toContain(
+      "1. Core screens ready [ID: `kr-1`] — 7 / 10 (Start: 0, Weight: 5, Progress: 70%)",
+    );
     expect(output).toContain("- Measurement: Verified at 375px");
-    expect(output).toContain("2. Lighthouse score — 80 / 90 (Start: 70, Weight: 5, Progress: 50%)");
+    expect(output).toContain(
+      "2. Lighthouse score [ID: `kr-2`] — 80 / 90 (Start: 70, Weight: 5, Progress: 50%)",
+    );
     expect(output).toContain("Please review these active OKRs and suggest improvements:");
+    expect(output).toContain("```json");
+    expect(output).toContain('"operations"');
+    expect(output).toContain('"action": "create"');
+    expect(output).toContain('"action": "update"');
+    expect(output).toContain('"action": "delete"');
   });
 
   test("supports custom labels and omits optional lines when blank", () => {

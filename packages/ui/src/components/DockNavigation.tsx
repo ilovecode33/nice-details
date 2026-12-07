@@ -154,6 +154,7 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
                 ref={pill.shiftRef}
                 className={[
                   styles["ui-dock__thumb-shift"],
+                  pill.dragging ? styles["is-active"] : "",
                   pill.dragging || pill.hoveredIndex === pill.highlightedIndex
                     ? styles["is-hovered"]
                     : "",

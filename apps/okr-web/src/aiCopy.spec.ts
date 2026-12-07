@@ -55,7 +55,11 @@ describe("copyActiveOkrsForAi", () => {
     const payload = writeText.mock.calls[0]?.[0] as string;
     expect(payload).toContain("# Active OKRs");
     expect(payload).toContain("## 1. Ship mobile experience");
+    expect(payload).toContain("- ID: `obj-1`");
+    expect(payload).toContain("[ID: `kr-1`]");
     expect(payload).toContain("- Owner: Alex");
+    expect(payload).toContain("```json");
+    expect(payload).toContain('"operations"');
   });
 
   test("returns empty when no objectives are active", async () => {

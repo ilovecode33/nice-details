@@ -68,8 +68,16 @@
 .ui-dock__thumb-shift {
   position: absolute;
   inset: 0;
+}
+
+/* The visible pill surface lives on ::before so scale and highlight transitions
+   run independently of the inline drag translate/transition on .ui-dock__thumb-shift. */
+.ui-dock__thumb-shift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   /* The second, lighter accent weight: translucent fill instead of the solid
-     pill the appearance switcher uses, so the dock stays quiet. */
+     pill the appearance switcher uses, so the dock stays quiet at rest. */
   border-radius: var(--radius-pill);
   border: 1px solid var(--seg-thumb-stroke);
   background: var(--seg-thumb-fill);
@@ -78,14 +86,31 @@
     inset 0 1px 0 var(--glass-highlight);
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
-  transition: box-shadow var(--glow-dur) var(--glow-ease);
+  transform: scale(1);
+  will-change: transform;
+  transition:
+    transform calc(var(--spring-dur) * 2) var(--spring-ease),
+    background var(--glow-dur) var(--ease),
+    border-color var(--glow-dur) var(--ease),
+    box-shadow var(--glow-dur) var(--glow-ease);
 }
 
-.ui-dock__thumb-shift.is-hovered {
+.ui-dock__thumb-shift.is-hovered::before {
   box-shadow:
     var(--shadow-sm),
     inset 0 1px 0 var(--glass-highlight),
     0 0 var(--space-1) var(--seg-thumb-halo);
+}
+
+.ui-dock__thumb-shift.is-active::before {
+  transform: scale(1.12, 1.15);
+  border-color: var(--glass-highlight);
+  background: color-mix(in srgb, var(--accent) 42%, var(--glass-highlight));
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 1px var(--glass-highlight),
+    0 0 var(--space-3) var(--btn-glow),
+    0 0 var(--space-5) var(--btn-glow-soft);
 }
 
 .ui-dock.is-collapsed {
@@ -121,6 +146,14 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-dock--enter {
     animation: none;
+  }
+
+  .ui-dock__thumb-shift::before {
+    transition: none;
+  }
+
+  .ui-dock__thumb-shift.is-active::before {
+    transform: none;
   }
 }
 

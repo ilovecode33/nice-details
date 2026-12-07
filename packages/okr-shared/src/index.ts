@@ -129,3 +129,18 @@ export type {
   ActiveOkrPromptLabels,
   FormatActiveOkrsOptions,
 } from "./aiPrompt";
+
+export { extractJsonFromText, planSmartImport } from "./smartImport";
+export type {
+  ExtractJsonResult,
+  KeyResultFieldChange,
+  KeyResultImportChange,
+  ObjectiveFieldChange,
+  ObjectiveImportChange,
+  PlanSmartImportOptions,
+  SmartImportIssue,
+  SmartImportIssueCode,
+  SmartImportPlan,
+  SmartImportPlanResult,
+  SmartImportSummary,
+} from "./smartImport";

@@ -9,7 +9,7 @@ import {
   useThemeChrome,
   useToast,
 } from "@ilovecode33/ui";
-import type { JournalEntry, Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
+import type { JournalEntry, OKRState, Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
 import {
   formatBuildTime,
   runWhenIdle,
@@ -64,6 +64,7 @@ export function App({ storage }: AppProps = {}) {
   const nav = useAppNavigation({ sharedName: store.sharedName, locale, t });
 
   const [editing, setEditing] = useState<Objective | null | undefined>(undefined);
+  const [smartImportOpen, setSmartImportOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<AppConfirmation | null>(null);
   const [syncStatus, setSyncStatus] = useState<RealtimeStatus | "idle">("idle");
 
@@ -87,6 +88,12 @@ export function App({ storage }: AppProps = {}) {
     store.saveObjective(next);
     setEditing(undefined);
     toast.show(t("toast.objectiveSaved"), "success");
+  }
+
+  function handleConfirmSmartImport(nextState: OKRState) {
+    store.replaceState(nextState);
+    setSmartImportOpen(false);
+    toast.show(t("toast.smartImportApplied"), "success");
   }
 
   function handleSaveJournalEntry(next: JournalEntry) {
@@ -225,6 +232,7 @@ export function App({ storage }: AppProps = {}) {
               onViewAllOkrs={() => nav.goToPage("okrs")}
               onEditObjective={setEditing}
               onCopyActiveOkrs={() => void handleCopyActiveOkrs()}
+              onSmartImport={() => setSmartImportOpen(true)}
             />
           )}
           {nav.page === "okrs" && (
@@ -237,6 +245,7 @@ export function App({ storage }: AppProps = {}) {
               onChangePeriod={store.setPeriod}
               onChangeSort={store.setSort}
               onNewObjective={() => setEditing(null)}
+              onSmartImport={() => setSmartImportOpen(true)}
               onEditObjective={setEditing}
               onDeleteObjective={askToDeleteObjective}
               onUpdateKeyResult={handleUpdateKeyResult}
@@ -344,6 +353,9 @@ export function App({ storage }: AppProps = {}) {
         editing={editing}
         onSaveObjective={handleSaveObjective}
         onCloseEditor={() => setEditing(undefined)}
+        smartImportOpen={smartImportOpen}
+        onConfirmSmartImport={handleConfirmSmartImport}
+        onCloseSmartImport={() => setSmartImportOpen(false)}
         toast={toast}
         confirmation={confirmation}
         onCloseConfirmation={() => setConfirmation(null)}

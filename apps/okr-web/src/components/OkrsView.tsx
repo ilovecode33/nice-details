@@ -1,7 +1,7 @@
 import { Suspense, lazy } from "react";
 import { ActivityIndicator, Button, Card, EmptyState, Select } from "@ilovecode33/ui";
 import type { Objective, ObjectiveSort } from "@ilovecode33/okr-shared";
-import { Plus, RotateCcw, Target } from "lucide-react";
+import { FileInput, Plus, RotateCcw, Target } from "lucide-react";
 import { useOkrI18n } from "../i18n";
 import { ALL_PERIODS } from "../useOkrStore";
 import styles from "./OkrsView.module.css";
@@ -21,6 +21,7 @@ export interface OkrsViewProps {
   onChangePeriod: (period: string) => void;
   onChangeSort: (sort: ObjectiveSort) => void;
   onNewObjective: () => void;
+  onSmartImport?: () => void;
   onEditObjective: (objective: Objective) => void;
   onDeleteObjective: (objective: Objective) => void;
   onUpdateKeyResult: (objectiveId: string, krId: string, current: number) => void;
@@ -37,6 +38,7 @@ export function OkrsView({
   onChangePeriod,
   onChangeSort,
   onNewObjective,
+  onSmartImport,
   onEditObjective,
   onDeleteObjective,
   onUpdateKeyResult,
@@ -78,6 +80,11 @@ export function OkrsView({
         <Button variant="primary" onClick={onNewObjective} icon={<Plus />}>
           {t("toolbar.newObjective")}
         </Button>
+        {onSmartImport && (
+          <Button variant="secondary" onClick={onSmartImport} icon={<FileInput />}>
+            {t("toolbar.smartImport")}
+          </Button>
+        )}
         {import.meta.env.DEV && onResetSample && (
           <Button variant="plain" onClick={onResetSample} icon={<RotateCcw />}>
             {t("toolbar.reset")}

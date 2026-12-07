@@ -32,6 +32,9 @@ describe("AppOverlays", () => {
           editing={undefined}
           onSaveObjective={vi.fn()}
           onCloseEditor={vi.fn()}
+          smartImportOpen={false}
+          onConfirmSmartImport={vi.fn()}
+          onCloseSmartImport={vi.fn()}
           toast={fakeToast}
           confirmation={{
             title: "Reset workspace?",

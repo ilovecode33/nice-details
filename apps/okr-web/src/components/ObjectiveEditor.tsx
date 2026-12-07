@@ -16,10 +16,12 @@ import {
 import styles from "./ObjectiveEditor.module.css";
 
 export function ObjectiveEditor({
+  open = true,
   objective,
   onSave,
   onClose,
 }: {
+  open?: boolean;
   objective: Objective | null;
   onSave: (objective: Objective) => void;
   onClose: () => void;
@@ -93,7 +95,7 @@ export function ObjectiveEditor({
 
   return (
     <Sheet
-      open
+      open={open}
       onClose={onClose}
       title={objective ? t("editor.title.edit") : t("editor.title.new")}
       closeLabel={t("common.close")}
