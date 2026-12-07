@@ -97,6 +97,18 @@ describe("extractJsonFromText", () => {
       value: { operations: [{ action: "delete", id: "obj-2" }] },
     });
   });
+  test("handles escaped quotes inside embedded JSON and non-operations fallback objects", () => {
+    const escaped = extractJsonFromText(
+      'Prefix {"operations":[{"action":"create","title":"Say \\"hello\\""}]} suffix',
+    );
+    expect(escaped).toEqual({
+      ok: true,
+      value: { operations: [{ action: "create", title: 'Say "hello"' }] },
+    });
+
+    const fallback = extractJsonFromText('Only metadata: {"foo": 1}');
+    expect(fallback).toEqual({ ok: true, value: { foo: 1 } });
+  });
 });
 
 describe("planSmartImport", () => {
@@ -368,5 +380,111 @@ describe("planSmartImport", () => {
     expect(planned.ok).toBe(true);
     if (!planned.ok) throw new Error("expected valid plan");
     expect(planned.plan.nextState.objectives[0]?.keyResults[0]?.target).toBe(15);
+  });
+
+  test("covers date/KR defaults and exhaustive validation branches", () => {
+    // Unparseable raw text
+    expect(planSmartImport(BASE_STATE, "not json")).toEqual({
+      ok: false,
+      issues: [{ code: "invalidJson" }],
+    });
+
+    // Create with only startDate or only endDate, plus KR updates on title/start/weight/step
+    const partialDates = planSmartImport(
+      BASE_STATE,
+      JSON.stringify({
+        operations: [
+          { action: "create", title: "Only start", startDate: "2026-12-01" },
+          { action: "create", title: "Only end", endDate: "2027-01-15" },
+          {
+            action: "update",
+            id: "obj-1",
+            startDate: "2026-10-05",
+            keyResults: [
+              {
+                action: "update",
+                id: "kr-1",
+                title: "Renamed KR",
+                start: 1,
+                weight: 7,
+                step: 10,
+              },
+            ],
+          },
+        ],
+      }),
+      { now: "2026-12-06T12:00:00.000Z", createId: makeIdFactory() },
+    );
+    expect(partialDates.ok).toBe(true);
+    if (!partialDates.ok) throw new Error("expected ok");
+    const krUpdated = partialDates.plan.nextState.objectives[0]?.keyResults[0];
+    expect(krUpdated?.title).toBe("Renamed KR");
+    expect(krUpdated?.start).toBe(1);
+    expect(krUpdated?.weight).toBe(7);
+    expect(krUpdated?.step).toBe(10);
+
+    // Exhaustive invalid operation shapes
+    const invalid = planSmartImport(
+      BASE_STATE,
+      JSON.stringify({
+        operations: [
+          "not-an-object",
+          { action: "explode" },
+          { action: "update", title: "Missing ID" },
+          { action: "create", title: "Bad start", startDate: "2026-02-30" },
+          { action: "create", title: "Bad end", endDate: "not-a-date" },
+          { action: "create", title: "Bad KR list", keyResults: "nope" },
+          { action: "create", title: "Bad KR item", keyResults: ["bad", { title: "" }] },
+          {
+            action: "update",
+            id: "obj-1",
+            title: "",
+            startDate: "bad",
+            endDate: "bad",
+            keyResults: "not-array",
+          },
+          {
+            action: "update",
+            id: "obj-2",
+            startDate: "2026-12-20",
+            endDate: "2026-12-01",
+            keyResults: ["bad-kr", { action: "weird", id: "x" }, { action: "delete" }],
+          },
+        ],
+      }),
+    );
+    expect(invalid.ok).toBe(false);
+    if (invalid.ok) throw new Error("expected errors");
+    const codes = invalid.issues.map((i) => i.code);
+    expect(codes).toContain("invalidOperation");
+    expect(codes).toContain("unknownAction");
+    expect(codes).toContain("missingObjectiveId");
+    expect(codes).toContain("invalidDate");
+    expect(codes).toContain("invalidDateOrder");
+    expect(codes).toContain("invalidKeyResults");
+    expect(codes).toContain("invalidKeyResultAction");
+    expect(codes).toContain("missingKeyResultId");
+    expect(codes).toContain("missingTitle");
+
+    // Duplicate KR target and blank KR title on update
+    const krDup = planSmartImport(
+      BASE_STATE,
+      JSON.stringify({
+        operations: [
+          {
+            action: "update",
+            id: "obj-1",
+            keyResults: [
+              { action: "update", id: "kr-1", title: "" },
+              { action: "delete", id: "kr-1" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(krDup.ok).toBe(false);
+    if (krDup.ok) throw new Error("expected kr duplicate error");
+    expect(krDup.issues.map((i) => i.code)).toContain("duplicateKeyResultTarget");
+    expect(krDup.issues.map((i) => i.code)).toContain("missingTitle");
   });
 });
