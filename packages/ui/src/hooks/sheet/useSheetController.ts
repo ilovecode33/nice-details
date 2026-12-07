@@ -30,9 +30,11 @@ export function useSheetController(open: boolean, onClose: () => void) {
   const restoreRef = useRef<HTMLElement | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
   const onCloseRef = useRef(onClose);
+  const openRef = useRef(open);
   const reducedMotion = usePrefersReducedMotion();
   const reducedMotionRef = useRef(reducedMotion);
   onCloseRef.current = onClose;
+  openRef.current = open;
   reducedMotionRef.current = reducedMotion;
 
   const machineRef = useRef<{ state: SheetPhase; context: SheetMachineContext } | null>(null);
@@ -58,11 +60,19 @@ export function useSheetController(open: boolean, onClose: () => void) {
 
   useEffect(() => {
     const current = machineRef.current!.state;
-    if (open && current === "closed") {
+    if (open && (current === "closed" || current === "closing")) {
+      if (current === "closing") {
+        dispatch({ type: "close" });
+        resetDragStyles();
+      }
       dispatch({ type: "open", reducedMotion: reducedMotionRef.current });
-    } else if (!open && current !== "closed") {
-      dispatch({ type: "close" });
-      resetDragStyles();
+    } else if (!open && current !== "closed" && current !== "closing") {
+      if (reducedMotionRef.current || isDesktopViewport()) {
+        dispatch({ type: "close" });
+        resetDragStyles();
+      } else {
+        dispatch({ type: "dismiss", reducedMotion: false });
+      }
     }
   }, [open, dispatch, resetDragStyles]);
 
@@ -77,7 +87,7 @@ export function useSheetController(open: boolean, onClose: () => void) {
       else if (phase === "settling") dispatch({ type: "settled" });
       else if (phase === "closing") {
         dispatch({ type: "exited" });
-        onCloseRef.current();
+        if (openRef.current) onCloseRef.current();
       }
     }, PHASE_FALLBACK_MS);
     return () => window.clearTimeout(timer);
@@ -184,13 +194,14 @@ export function useSheetController(open: boolean, onClose: () => void) {
     const currentPhase = machineRef.current!.state;
     if (currentPhase === "closing") {
       dispatch({ type: "exited" });
-      onCloseRef.current();
+      if (openRef.current) onCloseRef.current();
     } else if (currentPhase === "settling") {
       dispatch({ type: "settled" });
     }
   };
 
   return {
+    mounted: open || phase !== "closed",
     phase,
     closeRef,
     sheetRef,

@@ -1,6 +1,6 @@
 import { Button, Card, EmptyState, ProgressBar, Stat } from "@ilovecode33/ui";
 import { objectiveProgress, type Objective } from "@ilovecode33/okr-shared";
-import { Pencil, Sparkles, Target } from "lucide-react";
+import { FileInput, Pencil, Sparkles, Target } from "lucide-react";
 import { useOkrI18n } from "../i18n";
 import type { FocusObjective } from "../useOkrStore";
 import styles from "./DashboardView.module.css";
@@ -13,6 +13,7 @@ export interface DashboardViewProps {
   onViewAllOkrs: () => void;
   onEditObjective: (objective: Objective) => void;
   onCopyActiveOkrs?: () => void;
+  onSmartImport?: () => void;
 }
 
 /** Shows high-level OKR summary stats and active focus objectives. */
@@ -24,6 +25,7 @@ export function DashboardView({
   onViewAllOkrs,
   onEditObjective,
   onCopyActiveOkrs,
+  onSmartImport,
 }: DashboardViewProps) {
   const { t } = useOkrI18n();
 
@@ -52,6 +54,17 @@ export function DashboardView({
                 onClick={onCopyActiveOkrs}
               >
                 {t("dashboard.copyForAi")}
+              </Button>
+            )}
+            {onSmartImport && (
+              <Button
+                size="compact"
+                variant="secondary"
+                icon={<FileInput />}
+                aria-label={t("dashboard.smartImportAria")}
+                onClick={onSmartImport}
+              >
+                {t("dashboard.smartImport")}
               </Button>
             )}
             <Button variant="plain" onClick={onViewAllOkrs}>

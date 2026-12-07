@@ -27,6 +27,7 @@ export function Sheet({
   closeLabel?: string;
 }) {
   const {
+    mounted,
     phase,
     closeRef,
     sheetRef,
@@ -38,7 +39,7 @@ export function Sheet({
     onPanelTransitionEnd,
   } = useSheetController(open, onClose);
 
-  if (!open) return null;
+  if (!mounted) return null;
   const semantics = sheetSemantics(
     { presented: open },
     typeof title === "string" ? title : undefined,
@@ -74,7 +75,7 @@ export function Sheet({
               .filter(Boolean)
               .join(" ")}
             aria-label={closeLabel}
-            onClick={onClose}
+            onClick={requestClose}
           >
             <span className={buttonClasses["ui-btn__icon"]} aria-hidden="true">
               <X />

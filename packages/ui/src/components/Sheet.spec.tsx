@@ -229,6 +229,63 @@ describe("Sheet", () => {
     );
   });
 
+  test("animates out on mobile when open becomes false without re-invoking onClose", () => {
+    mockMobileViewport();
+    const onClose = vi.fn(() => undefined);
+    const { rerender } = render(
+      <Sheet open title="Details" onClose={onClose}>
+        <p>Body</p>
+      </Sheet>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Details" });
+    const panel = dialog.querySelector("header")!.parentElement as HTMLDivElement;
+    fireEvent.animationEnd(panel);
+    expect(dialog.getAttribute("data-phase")).toBe("open");
+
+    rerender(
+      <Sheet open={false} title="Details" onClose={onClose}>
+        <p>Body</p>
+      </Sheet>,
+    );
+    expect(screen.getByRole("dialog", { name: "Details" }).getAttribute("data-phase")).toBe(
+      "closing",
+    );
+    expect(onClose).not.toHaveBeenCalled();
+
+    dispatchTransitionEnd(panel);
+    expect(screen.queryByRole("dialog", { name: "Details" })).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  test("unmounts immediately when open becomes false on desktop", () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      configurable: true,
+      value: (query: string) => ({
+        matches: query.includes("min-width: 768px"),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+    const { rerender } = render(
+      <Sheet open title="Details" onClose={() => {}}>
+        <p>Body</p>
+      </Sheet>,
+    );
+    rerender(
+      <Sheet open={false} title="Details" onClose={() => {}}>
+        <p>Body</p>
+      </Sheet>,
+    );
+    expect(screen.queryByRole("dialog", { name: "Details" })).toBeNull();
+  });
+
   test("matches its structural snapshot", () => {
     mockMobileViewport();
     expectComponentSnapshot(

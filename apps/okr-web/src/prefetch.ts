@@ -14,6 +14,7 @@ export function prefetchLazyViews(locale: Locale): Promise<void> {
     import("./components/journal/JournalEditorView"),
     import("./components/ObjectiveCard"),
     import("./components/ObjectiveEditor"),
+    import("./components/SmartImportSheet"),
     import("./components/SyncPanel"),
     import("./components/QrCode"),
     import("./components/QrScanner"),

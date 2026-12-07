@@ -167,6 +167,24 @@ describe("createSheetMachine", () => {
     expect(afterDragStart.state).toBe("closing");
   });
 
+  test("dismisses cleanly from dragging into closing or closed under reducedMotion", () => {
+    const dragging = machine.transition("open", machine.createContext(), {
+      type: "dragStart",
+      startY: 100,
+      startTime: 0,
+      panelHeight: 400,
+    });
+    expect(machine.transition(dragging.state, dragging.context, { type: "dismiss" }).state).toBe(
+      "closing",
+    );
+    expect(
+      machine.transition(dragging.state, dragging.context, {
+        type: "dismiss",
+        reducedMotion: true,
+      }).state,
+    ).toBe("closed");
+  });
+
   test("never re-enters opening from any interactive event once past opening", () => {
     const states = ["open", "dragging", "settling", "closing"] as const;
     const events: SheetMachineEvent[] = [

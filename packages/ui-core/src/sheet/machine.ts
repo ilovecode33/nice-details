@@ -166,6 +166,14 @@ export function createSheetMachine({
             },
             { target: "settling", action: () => IDLE_CONTEXT },
           ],
+          dismiss: [
+            {
+              guard: (_, event) => Boolean(event.reducedMotion),
+              target: "closed",
+              action: () => IDLE_CONTEXT,
+            },
+            { target: "closing" },
+          ],
           close: { target: "closed", action: () => IDLE_CONTEXT },
         },
       },

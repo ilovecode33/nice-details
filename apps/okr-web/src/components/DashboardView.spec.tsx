@@ -31,10 +31,11 @@ describe("DashboardView", () => {
     expect(onViewAllOkrs).toHaveBeenCalledOnce();
   });
 
-  test("renders singular/plural days left and forwards edit and copy-for-AI actions", () => {
+  test("renders singular/plural days left and forwards edit, copy-for-AI, and smart-import actions", () => {
     const [first, second] = createSampleState().objectives;
     const onEditObjective = vi.fn();
     const onCopyActiveOkrs = vi.fn();
+    const onSmartImport = vi.fn();
 
     render(
       <UIFoundation dictionaries={DICTIONARIES}>
@@ -49,6 +50,7 @@ describe("DashboardView", () => {
           onViewAllOkrs={vi.fn()}
           onEditObjective={onEditObjective}
           onCopyActiveOkrs={onCopyActiveOkrs}
+          onSmartImport={onSmartImport}
         />
       </UIFoundation>,
     );
@@ -63,5 +65,8 @@ describe("DashboardView", () => {
       screen.getByRole("button", { name: "Copy active OKRs for AI optimization suggestions" }),
     );
     expect(onCopyActiveOkrs).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole("button", { name: "Smart import OKR changes from AI JSON" }));
+    expect(onSmartImport).toHaveBeenCalledOnce();
   });
 });

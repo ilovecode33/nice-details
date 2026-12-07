@@ -15,6 +15,7 @@ export function buildAiPromptLabels(t: Translate): ActiveOkrPromptLabels {
     asOf: t("aiPrompt.asOf"),
     owner: t("aiPrompt.owner"),
     activeCount: t("aiPrompt.activeCount"),
+    id: t("aiPrompt.id"),
     period: t("aiPrompt.period"),
     daysLeft: t("aiPrompt.daysLeft"),
     timeElapsed: t("aiPrompt.timeElapsed"),
@@ -28,6 +29,8 @@ export function buildAiPromptLabels(t: Translate): ActiveOkrPromptLabels {
     reviewPrompt1: t("aiPrompt.reviewPrompt1"),
     reviewPrompt2: t("aiPrompt.reviewPrompt2"),
     reviewPrompt3: t("aiPrompt.reviewPrompt3"),
+    jsonIntro: t("aiPrompt.jsonIntro"),
+    jsonRules: t("aiPrompt.jsonRules"),
   };
 }
 

@@ -4,6 +4,7 @@ import styles from "./ActionSheet.module.css";
 import { sheetSemantics } from "@ilovecode33/ui-core";
 
 import { useEscape } from "../hooks/useEscape";
+import { useModalExitPhase } from "../hooks/sheet/useModalExitPhase";
 
 /**
  * Renders a bottom sheet of actions with a separate cancel button.
@@ -26,17 +27,19 @@ export function ActionSheet({
   cancelLabel?: string;
 }) {
   useEscape(open, onClose);
-  if (!open) return null;
-  const semantics = sheetSemantics({ presented: true }, title);
+  const { mounted, closing, onPanelTransitionEnd } = useModalExitPhase(open);
+  if (!mounted) return null;
+  const semantics = sheetSemantics({ presented: open }, title);
   return (
     <div
       className={sheetClasses["ui-sheet"]}
+      data-phase={closing ? "closing" : undefined}
       role={semantics.role}
       aria-modal={semantics.modal}
       aria-label={semantics.label}
     >
       <div className={sheetClasses["ui-sheet__scrim"]} onClick={onClose} />
-      <div className={sheetClasses["ui-sheet__panel"]}>
+      <div className={sheetClasses["ui-sheet__panel"]} onTransitionEnd={onPanelTransitionEnd}>
         <div className={sheetClasses["ui-sheet__grabber"]} aria-hidden="true" />
         <header className={sheetClasses["ui-sheet__head"]}>
           <h2>{title}</h2>

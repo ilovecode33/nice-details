@@ -56,6 +56,7 @@ describe("OkrsView", () => {
     const onEditObjective = vi.fn();
     const onDeleteObjective = vi.fn();
     const onResetSample = vi.fn();
+    const onSmartImport = vi.fn();
 
     render(
       <UIFoundation dictionaries={DICTIONARIES}>
@@ -68,6 +69,7 @@ describe("OkrsView", () => {
           onChangePeriod={onChangePeriod}
           onChangeSort={onChangeSort}
           onNewObjective={vi.fn()}
+          onSmartImport={onSmartImport}
           onEditObjective={onEditObjective}
           onDeleteObjective={onDeleteObjective}
           onUpdateKeyResult={vi.fn()}
@@ -77,6 +79,9 @@ describe("OkrsView", () => {
     );
 
     expect(await screen.findByText(sample.objectives[0].title)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Smart import" }));
+    expect(onSmartImport).toHaveBeenCalledOnce();
 
     fireEvent.click(screen.getByRole("button", { name: `Edit ${sample.objectives[0].title}` }));
     expect(onEditObjective).toHaveBeenCalledWith(sample.objectives[0]);
