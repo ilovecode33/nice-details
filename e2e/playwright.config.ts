@@ -22,26 +22,59 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
+      testMatch: /reference-.*\.spec\.ts/,
       use: {
         browserName: "chromium",
+        baseURL: "http://127.0.0.1:4173",
         viewport: { width: 1280, height: 800 },
       },
     },
     {
       name: "mobile",
+      testMatch: /reference-.*\.spec\.ts/,
       use: {
         browserName: "chromium",
+        baseURL: "http://127.0.0.1:4173",
+        viewport: { width: 375, height: 812 },
+        hasTouch: true,
+        isMobile: true,
+      },
+    },
+    {
+      name: "okr-desktop",
+      testMatch: /okr-.*\.spec\.ts/,
+      use: {
+        browserName: "chromium",
+        baseURL: "http://127.0.0.1:4175",
+        viewport: { width: 1280, height: 800 },
+      },
+    },
+    {
+      name: "okr-mobile",
+      testMatch: /okr-.*\.spec\.ts/,
+      use: {
+        browserName: "chromium",
+        baseURL: "http://127.0.0.1:4175",
         viewport: { width: 375, height: 812 },
         hasTouch: true,
         isMobile: true,
       },
     },
   ],
-  webServer: {
-    command: "bun run preview --host 127.0.0.1 --port 4173 --strict-port",
-    cwd: path.resolve(__dirname, "../apps/ui-landing"),
-    url: "http://127.0.0.1:4173",
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  webServer: [
+    {
+      command: "bun run preview --host 127.0.0.1 --port 4173 --strict-port",
+      cwd: path.resolve(__dirname, "../apps/ui-landing"),
+      url: "http://127.0.0.1:4173",
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      command: "bun run preview --host 127.0.0.1 --port 4175 --strict-port",
+      cwd: path.resolve(__dirname, "../apps/okr-web"),
+      url: "http://127.0.0.1:4175",
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+  ],
 });

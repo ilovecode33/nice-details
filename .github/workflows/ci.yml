@@ -94,7 +94,7 @@ jobs:
       - name: Restore toolchain caches
         uses: ./.github/actions/turbo-cache
         with:
-          scope: ui-landing
+          scope: e2e
           remote: ${{ env.TURBO_TOKEN != '' }}
 
       - name: Set up Node.js
@@ -105,13 +105,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build UI landing
-        run: bunx turbo run build --filter=@ilovecode33/ui-landing
+      - name: Build UI landing and OKR web
+        run: bunx turbo run build --filter=@ilovecode33/ui-landing --filter=@ilovecode33/okr-web
 
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
 
-      - name: Run component behavioral E2E
+      - name: Run behavioral E2E
         run: bun run test:e2e:behavior
 
       - name: Upload Playwright report on failure
