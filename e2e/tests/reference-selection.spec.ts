@@ -193,4 +193,70 @@ test.describe("Reference selection & input controls", () => {
     await slider.fill("100");
     await expect(sliderPreview.getByText("100%")).toBeVisible();
   });
+
+  test("AccentSwitcher personalizes a theme color and prompts keep vs regenerate next time", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("gallery.locale", "en");
+    });
+    await page.goto("/");
+
+    const accentTrigger = page.getByRole("combobox", { name: "Accent color" });
+    await expect(accentTrigger).toBeVisible();
+
+    // First click opens the 4-question builder directly.
+    await accentTrigger.click();
+    await page.getByRole("option", { name: "Personalized" }).click();
+    const builderDialog = page.getByRole("dialog", { name: "Personalize theme color" });
+    await expect(builderDialog).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+
+    await builderDialog.getByRole("radio", { name: "Forest" }).click();
+    await builderDialog.getByRole("radio", { name: "Vivid" }).click();
+    await builderDialog.getByRole("radio", { name: "Cool" }).click();
+    await builderDialog.getByRole("button", { name: "Generate color" }).click();
+    await expect(builderDialog.getByText("Generated palette")).toBeVisible();
+    await builderDialog.getByRole("button", { name: "Apply color" }).click();
+    await expect(builderDialog).toBeHidden();
+
+    const firstAccent = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute("data-accent"),
+      hex: document.documentElement.style.getPropertyValue("--accent"),
+    }));
+    expect(firstAccent.attr).toBe("custom");
+    expect(firstAccent.hex).toMatch(/^#[0-9a-f]{6}$/);
+
+    // Switch to a preset, then click Personalized again to see Use current vs Regenerate prompt.
+    await accentTrigger.click();
+    await page.getByRole("option", { name: "Serenity" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-accent", "serenity");
+
+    await accentTrigger.click();
+    await page.getByRole("option", { name: "Personalized" }).click();
+    const existingDialog = page.getByRole("dialog", { name: "Your personalized color" });
+    await expect(existingDialog).toBeVisible();
+    await existingDialog.getByRole("button", { name: "Use current color" }).click();
+    await expect(existingDialog).toBeHidden();
+    await expect(page.locator("html")).toHaveAttribute("data-accent", "custom");
+
+    // Re-open Personalized and regenerate a different color.
+    await accentTrigger.click();
+    await page.getByRole("option", { name: "Personalized" }).click();
+    await existingDialog.getByRole("button", { name: "Generate new color" }).click();
+    const regenDialog = page.getByRole("dialog", { name: "Personalize theme color" });
+    await regenDialog.getByRole("radio", { name: "Dawn" }).click();
+    await regenDialog.getByRole("button", { name: "Generate color" }).click();
+    await regenDialog.getByRole("button", { name: "Apply color" }).click();
+    await expect(regenDialog).toBeHidden();
+
+    const regeneratedHex = await page.evaluate(() =>
+      document.documentElement.style.getPropertyValue("--accent"),
+    );
+    expect(regeneratedHex).not.toBe(firstAccent.hex);
+  });
 });
