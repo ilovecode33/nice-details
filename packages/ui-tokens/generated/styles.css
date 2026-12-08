@@ -160,6 +160,7 @@
   --radius-sm: 0px;
   --radius: 0px;
   --radius-lg: 0px;
+  --radius-pill: 0px;
 }
 
 :root[data-radius="rounded"] {

@@ -63,14 +63,14 @@ export type RadiusPreset = (typeof RADIUS_PRESETS)[number];
 
 export const DEFAULT_RADIUS_PRESET: RadiusPreset = "default";
 
-/** Three-tier corner-radius scales (circular pill tokens stay `999px` across all presets). */
+/** Three-tier corner-radius scales (`sharp` removes all rounding including pills). */
 export const RADIUS_SCALES = {
   sharp: {
     xs: "0px",
     sm: "0px",
     md: "0px",
     lg: "0px",
-    pill: "999px",
+    pill: "0px",
   },
   default: {
     xs: "6px",

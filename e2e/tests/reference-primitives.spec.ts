@@ -223,18 +223,20 @@ test.describe("Reference primitives & forms", () => {
     await preview.getByRole("tab", { name: "Sharp" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-radius", "sharp");
     const sharpState = await page.evaluate(() => {
-      const rootRadius = getComputedStyle(document.documentElement)
-        .getPropertyValue("--radius")
-        .trim();
+      const rootStyle = getComputedStyle(document.documentElement);
+      const rootRadius = rootStyle.getPropertyValue("--radius").trim();
+      const pillRadius = rootStyle.getPropertyValue("--radius-pill").trim();
       const themeThumb = document.querySelector('[data-ui="theme__thumb-shift"]');
       const segThumb = document.querySelector('[data-ui="segmented__thumb-shift"]');
       return {
         rootRadius,
+        pillRadius,
         themeThumbRadius: themeThumb ? getComputedStyle(themeThumb).borderRadius : null,
         segThumbRadius: segThumb ? getComputedStyle(segThumb).borderRadius : null,
       };
     });
     expect(sharpState.rootRadius).toBe("0px");
+    expect(sharpState.pillRadius).toBe("0px");
     expect(sharpState.themeThumbRadius).toBe("0px");
     if (sharpState.segThumbRadius !== null) {
       expect(sharpState.segThumbRadius).toBe("0px");

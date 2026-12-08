@@ -97,11 +97,9 @@ export function buildCssVariables(): string {
     "",
     cssBlock(
       ":root[data-radius='sharp']",
-      Object.entries(RADIUS_SCALES.sharp)
-        .filter(([key]) => key !== "pill")
-        .map(
-          ([key, value]) => [`--radius${key === "md" ? "" : `-${key}`}`, value] as [string, string],
-        ),
+      Object.entries(RADIUS_SCALES.sharp).map(
+        ([key, value]) => [`--radius${key === "md" ? "" : `-${key}`}`, value] as [string, string],
+      ),
     ),
     "",
     cssBlock(
