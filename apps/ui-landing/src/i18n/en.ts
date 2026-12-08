@@ -264,6 +264,11 @@ export const en = {
   "theme.light": "Light",
   "theme.dark": "Dark",
 
+  "radius.group": "Corner radius",
+  "radius.sharp": "Sharp",
+  "radius.default": "Default",
+  "radius.rounded": "Rounded",
+
   "accent.group": "Accent color",
   "accent.warmth": "Warmth",
   "accent.serenity": "Serenity",

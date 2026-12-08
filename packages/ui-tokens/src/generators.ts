@@ -5,6 +5,7 @@ import {
   GLASS_METRICS,
   MOTION,
   RADII,
+  RADIUS_SCALES,
   SAFE_AREA,
   SPACING,
   TOUCH,
@@ -94,6 +95,24 @@ export function buildCssVariables(): string {
       ...derivedEntries(),
     ]),
     "",
+    cssBlock(
+      ":root[data-radius='sharp']",
+      Object.entries(RADIUS_SCALES.sharp)
+        .filter(([key]) => key !== "pill")
+        .map(
+          ([key, value]) => [`--radius${key === "md" ? "" : `-${key}`}`, value] as [string, string],
+        ),
+    ),
+    "",
+    cssBlock(
+      ":root[data-radius='rounded']",
+      Object.entries(RADIUS_SCALES.rounded)
+        .filter(([key]) => key !== "pill")
+        .map(
+          ([key, value]) => [`--radius${key === "md" ? "" : `-${key}`}`, value] as [string, string],
+        ),
+    ),
+    "",
     cssBlock(":root[data-theme='light']", derivedLightEntries()),
     "",
     "@media (prefers-color-scheme: light) {",
@@ -117,6 +136,7 @@ export function buildTokensJson(): string {
       glassMetrics: GLASS_METRICS,
       spacing: SPACING,
       radii: RADII,
+      radiusScales: RADIUS_SCALES,
       typography: TYPOGRAPHY,
       motion: MOTION,
       touch: TOUCH,

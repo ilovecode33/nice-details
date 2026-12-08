@@ -155,6 +155,20 @@
   --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
+:root[data-radius="sharp"] {
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius: 0px;
+  --radius-lg: 0px;
+}
+
+:root[data-radius="rounded"] {
+  --radius-xs: 10px;
+  --radius-sm: 16px;
+  --radius: 22px;
+  --radius-lg: 28px;
+}
+
 :root[data-theme="light"] {
   --seg-thumb-stroke: color-mix(in srgb, var(--accent) 55%, transparent);
   --btn-danger-stroke: color-mix(in srgb, var(--danger) 55%, transparent);

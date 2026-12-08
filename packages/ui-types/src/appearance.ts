@@ -1,4 +1,4 @@
-import type { AccentChoice, CustomAccentConfig } from "@ilovecode33/ui-tokens";
+import type { AccentChoice, CustomAccentConfig, RadiusPreset } from "@ilovecode33/ui-tokens";
 
 export type Theme = "system" | "light" | "dark";
 
@@ -7,6 +7,9 @@ export interface ThemeValue {
   setTheme: (t: Theme) => void;
   /** The theme actually displayed (system is resolved to light/dark). */
   resolved: "light" | "dark";
+  /** Global corner-radius tier (`sharp`, `default`, or `rounded`). */
+  radius: RadiusPreset;
+  setRadius: (r: RadiusPreset) => void;
 }
 
 export interface AccentValue {

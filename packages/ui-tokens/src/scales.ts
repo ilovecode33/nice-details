@@ -56,14 +56,43 @@ export const SPACING = {
   s8: "32px",
 } as const;
 
-/** Corner-radius scale tokens. */
-export const RADII = {
-  xs: "6px",
-  sm: "10px",
-  md: "14px",
-  lg: "20px",
-  pill: "999px",
-} as const;
+/** Supported global corner-radius presets (`sharp`, `default`, `rounded`). */
+export const RADIUS_PRESETS = ["sharp", "default", "rounded"] as const;
+
+export type RadiusPreset = (typeof RADIUS_PRESETS)[number];
+
+export const DEFAULT_RADIUS_PRESET: RadiusPreset = "default";
+
+/** Three-tier corner-radius scales (circular pill tokens stay `999px` across all presets). */
+export const RADIUS_SCALES = {
+  sharp: {
+    xs: "0px",
+    sm: "0px",
+    md: "0px",
+    lg: "0px",
+    pill: "999px",
+  },
+  default: {
+    xs: "6px",
+    sm: "10px",
+    md: "14px",
+    lg: "20px",
+    pill: "999px",
+  },
+  rounded: {
+    xs: "10px",
+    sm: "16px",
+    md: "22px",
+    lg: "28px",
+    pill: "999px",
+  },
+} as const satisfies Record<
+  RadiusPreset,
+  { xs: string; sm: string; md: string; lg: string; pill: string }
+>;
+
+/** Default corner-radius scale tokens. */
+export const RADII = RADIUS_SCALES.default;
 
 /** Font stacks and type-size tokens. */
 export const TYPOGRAPHY = {

@@ -1,11 +1,19 @@
-import { Button, useTheme } from "@ilovecode33/ui";
+import { Button, Row, useTheme } from "@ilovecode33/ui";
 
 export function UseThemeExample() {
-  const { resolved, setTheme } = useTheme();
+  const { resolved, setTheme, radius, setRadius } = useTheme();
 
   return (
-    <Button variant="secondary" onClick={() => setTheme("system")}>
-      Theme: {resolved}
-    </Button>
+    <Row>
+      <Button variant="secondary" onClick={() => setTheme("system")}>
+        Theme: {resolved}
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => setRadius(radius === "rounded" ? "sharp" : "rounded")}
+      >
+        Radius: {radius}
+      </Button>
+    </Row>
   );
 }

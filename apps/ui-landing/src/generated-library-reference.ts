@@ -3598,12 +3598,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "ThemeProvider",
     "kind": "component",
-    "description": "Provides theme context, applying the saved/default theme to `data-theme`\nin a layout effect so dark mode is set before paint. Reads saved preferences\non mount, follows system changes for `system`, and persists to localStorage.",
+    "description": "Provides theme and global corner-radius context, applying the saved/default\ntheme (`data-theme`) and radius tier (`data-radius`: `sharp`, `default`, or\n`rounded`) in a layout effect before paint. Follows OS changes for `system`,\nand persists preferences to localStorage.",
     "returnType": "JSX.Element",
     "parameters": [
       {
         "name": "options",
-        "type": "{ children: ReactNode; defaultTheme?: Theme; }",
+        "type": "{ children: ReactNode; defaultTheme?: Theme; defaultRadius?: RadiusPreset; }",
         "optional": false,
         "description": "",
         "options": [
@@ -3618,6 +3618,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "type": "Theme | undefined",
             "optional": true,
             "description": ""
+          },
+          {
+            "name": "defaultRadius",
+            "type": "\"default\" | \"sharp\" | \"rounded\" | undefined",
+            "optional": true,
+            "description": "Global corner-radius tier: `sharp` (0px), `default`, or `rounded` (larger)."
           }
         ]
       }
@@ -3634,9 +3640,15 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "type": "Theme | undefined",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "defaultRadius",
+        "type": "\"default\" | \"sharp\" | \"rounded\" | undefined",
+        "optional": true,
+        "description": "Global corner-radius tier: `sharp` (0px), `default`, or `rounded` (larger)."
       }
     ],
-    "example": "import { ThemeProvider, ThemeSwitcher } from \"@ilovecode33/ui\";\n\nexport function ThemeProviderExample() {\n  return (\n    <ThemeProvider defaultTheme=\"system\">\n      <ThemeSwitcher />\n    </ThemeProvider>\n  );\n}"
+    "example": "import { Button, ThemeProvider, ThemeSwitcher } from \"@ilovecode33/ui\";\n\nexport function ThemeProviderExample() {\n  return (\n    <ThemeProvider defaultTheme=\"system\" defaultRadius=\"rounded\">\n      <ThemeSwitcher />\n      <Button variant=\"primary\">Save changes</Button>\n    </ThemeProvider>\n  );\n}"
   },
   {
     "name": "ThemeSwitcher",
@@ -3870,6 +3882,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "description": ""
           },
           {
+            "name": "defaultRadius",
+            "type": "\"default\" | \"sharp\" | \"rounded\" | undefined",
+            "optional": true,
+            "description": "Global corner-radius preset (`sharp`, `default`, or `rounded`)."
+          },
+          {
             "name": "locale",
             "type": "string | undefined",
             "optional": true,
@@ -3932,6 +3950,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "type": "\"warmth\" | \"serenity\" | \"growth\" | \"gentle\" | \"vitality\" | undefined",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "defaultRadius",
+        "type": "\"default\" | \"sharp\" | \"rounded\" | undefined",
+        "optional": true,
+        "description": "Global corner-radius preset (`sharp`, `default`, or `rounded`)."
       },
       {
         "name": "locale",
@@ -4212,11 +4236,11 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "useTheme",
     "kind": "hook",
-    "description": "Return the theme context: `theme`, the resolved `light`/`dark` value, and\n`setTheme`. Throws when used outside `<ThemeProvider>`.",
+    "description": "Return the theme context: `theme`, the resolved `light`/`dark` value,\n`setTheme`, and the global corner-radius preset (`radius` / `setRadius`).\nThrows when used outside `<ThemeProvider>`.",
     "returnType": "ThemeValue",
     "parameters": [],
     "props": [],
-    "example": "import { Button, useTheme } from \"@ilovecode33/ui\";\n\nexport function UseThemeExample() {\n  const { resolved, setTheme } = useTheme();\n\n  return (\n    <Button variant=\"secondary\" onClick={() => setTheme(\"system\")}>\n      Theme: {resolved}\n    </Button>\n  );\n}"
+    "example": "import { Button, Row, useTheme } from \"@ilovecode33/ui\";\n\nexport function UseThemeExample() {\n  const { resolved, setTheme, radius, setRadius } = useTheme();\n\n  return (\n    <Row>\n      <Button variant=\"secondary\" onClick={() => setTheme(\"system\")}>\n        Theme: {resolved}\n      </Button>\n      <Button\n        variant=\"secondary\"\n        onClick={() => setRadius(radius === \"rounded\" ? \"sharp\" : \"rounded\")}\n      >\n        Radius: {radius}\n      </Button>\n    </Row>\n  );\n}"
   },
   {
     "name": "useThemeChrome",

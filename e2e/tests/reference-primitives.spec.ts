@@ -202,4 +202,35 @@ test.describe("Reference primitives & forms", () => {
     await trail.getByRole("button", { name: "Library" }).click();
     await expect(preview.getByRole("status")).toHaveText("Library");
   });
+
+  test("ThemeProvider reference switches global corner radius across sharp, default, and rounded tiers", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("ui-landing.locale", "en");
+      window.localStorage.removeItem("gallery.radius");
+    });
+    await page.goto("/reference/ThemeProvider");
+    await expect(page.getByRole("heading", { level: 2, name: "ThemeProvider" })).toBeVisible();
+
+    const preview = page.getByTestId("reference-preview");
+    await expect(page.locator("html")).toHaveAttribute("data-radius", "default");
+
+    await preview.getByRole("tab", { name: "Sharp" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-radius", "sharp");
+    const sharpRadius = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--radius").trim(),
+    );
+    expect(sharpRadius).toBe("0px");
+
+    await preview.getByRole("tab", { name: "Rounded" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-radius", "rounded");
+    const roundedRadius = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--radius").trim(),
+    );
+    expect(roundedRadius).toBe("22px");
+
+    await preview.getByRole("tab", { name: "Default" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-radius", "default");
+  });
 });

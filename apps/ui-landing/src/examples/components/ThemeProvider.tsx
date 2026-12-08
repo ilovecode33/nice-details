@@ -1,9 +1,10 @@
-import { ThemeProvider, ThemeSwitcher } from "@ilovecode33/ui";
+import { Button, ThemeProvider, ThemeSwitcher } from "@ilovecode33/ui";
 
 export function ThemeProviderExample() {
   return (
-    <ThemeProvider defaultTheme="system">
+    <ThemeProvider defaultTheme="system" defaultRadius="rounded">
       <ThemeSwitcher />
+      <Button variant="primary">Save changes</Button>
     </ThemeProvider>
   );
 }

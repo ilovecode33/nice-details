@@ -5,7 +5,7 @@ import "../styles.css";
 import type { UIFoundationProps } from "@ilovecode33/ui-types";
 import styles from "./UIFoundation.module.css";
 import { useEffect, useMemo, useState } from "react";
-import { DEFAULT_THEME } from "../hooks/useTheme";
+import { DEFAULT_RADIUS, DEFAULT_THEME } from "../hooks/useTheme";
 
 import { DEFAULT_ACCENT } from "@ilovecode33/ui-tokens";
 import { LocaleContext, readSavedLocale } from "../hooks/useLocale";
@@ -24,6 +24,7 @@ export function UIFoundation({
   children,
   defaultTheme = DEFAULT_THEME,
   defaultAccent = DEFAULT_ACCENT,
+  defaultRadius = DEFAULT_RADIUS,
   locale: controlledLocale,
   defaultLocale = "en",
   onLocaleChange,
@@ -65,7 +66,7 @@ export function UIFoundation({
   );
 
   return (
-    <ThemeProvider defaultTheme={defaultTheme}>
+    <ThemeProvider defaultTheme={defaultTheme} defaultRadius={defaultRadius}>
       <AccentProvider defaultAccent={defaultAccent}>
         <LocaleContext.Provider value={value}>
           <div className={[styles["ui-foundation"], className].filter(Boolean).join(" ")}>
