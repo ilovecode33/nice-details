@@ -272,7 +272,10 @@ export function PersonalizedAccentSheet({
         value: item,
         label: momentLabels[item],
         selected: answers.moment === item,
-        onSelect: () => setAnswers((prev) => ({ ...prev, moment: item })),
+        onSelect: () => {
+          setAnswers((prev) => ({ ...prev, moment: item }));
+          setStepIndex(1);
+        },
       })),
     },
     {
@@ -282,7 +285,10 @@ export function PersonalizedAccentSheet({
         value: item,
         label: energyLabels[item],
         selected: answers.energy === item,
-        onSelect: () => setAnswers((prev) => ({ ...prev, energy: item })),
+        onSelect: () => {
+          setAnswers((prev) => ({ ...prev, energy: item }));
+          setStepIndex(2);
+        },
       })),
     },
     {
@@ -292,7 +298,10 @@ export function PersonalizedAccentSheet({
         value: item,
         label: toneLabels[item],
         selected: answers.tone === item,
-        onSelect: () => setAnswers((prev) => ({ ...prev, tone: item })),
+        onSelect: () => {
+          setAnswers((prev) => ({ ...prev, tone: item }));
+          setStepIndex(3);
+        },
       })),
     },
     {
@@ -302,7 +311,10 @@ export function PersonalizedAccentSheet({
         value: item,
         label: focusLabels[item],
         selected: answers.focus === item,
-        onSelect: () => setAnswers((prev) => ({ ...prev, focus: item })),
+        onSelect: () => {
+          setAnswers((prev) => ({ ...prev, focus: item }));
+          setStepIndex(PREVIEW_STEP_INDEX);
+        },
       })),
     },
   ] as const;

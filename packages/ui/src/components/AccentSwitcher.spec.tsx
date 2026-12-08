@@ -37,7 +37,6 @@ describe("AccentSwitcher", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Twilight" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("button", { name: "Generate color" }));
     fireEvent.click(screen.getByRole("button", { name: "Apply color" }));
 
@@ -64,7 +63,6 @@ describe("AccentSwitcher", () => {
     fireEvent.click(screen.getByRole("option", { name: "Personalized" }));
     fireEvent.click(screen.getByRole("button", { name: "Generate new color" }));
     fireEvent.click(screen.getByRole("radio", { name: "Forest" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("button", { name: "Generate color" }));
