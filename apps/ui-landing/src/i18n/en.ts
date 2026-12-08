@@ -114,6 +114,10 @@ export const en = {
   "floating.hideDemo": "Hide floating dock",
   "floating.demoBody":
     "Floating surfaces use translucent material and safe-area insets. The host reserves space so content is never covered.",
+  "watermark.demoText": "PREVIEW · v1.0",
+  "watermark.demoBadge": "Preview",
+  "watermark.demoBody":
+    "Non-interactive diagonal watermarks mark preview builds or sensitive screens without blocking clicks or scrolling.",
   "floating.dragHint": "Drag me — the surface follows your direction",
   "deform.axisX": "Horizontal",
   "deform.axisY": "Vertical",

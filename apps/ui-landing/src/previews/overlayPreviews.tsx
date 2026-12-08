@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionSheet, AlertDialog, Button, Popover, Sheet } from "@ilovecode33/ui";
+import { ActionSheet, AlertDialog, Button, Popover, Sheet, Watermark } from "@ilovecode33/ui";
 import type { Translate } from "../i18n";
 import styles from "../ComponentReference.module.css";
 
@@ -116,6 +116,25 @@ export function PopoverPreview({ t }: { t: Translate }) {
       <Popover open={open} onClose={() => setOpen(false)} label={t("progress.popover")}>
         <p>{t("progress.popoverBody")}</p>
       </Popover>
+    </div>
+  );
+}
+
+export function WatermarkPreview({ t }: { t: Translate }) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        minHeight: "140px",
+        padding: "var(--space-4)",
+        borderRadius: "var(--radius)",
+        border: "1px solid var(--border)",
+        background: "var(--bg-elevated)",
+      }}
+    >
+      <Watermark text={t("watermark.demoText")} badge={t("watermark.demoBadge")} rows={2} />
+      <p className={styles["reference__preview-note-text"]}>{t("watermark.demoBody")}</p>
     </div>
   );
 }

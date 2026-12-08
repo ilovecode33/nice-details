@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Watermark > matches its structural snapshot 1`] = `"<body><div><div class="watermark" data-ui="watermark" aria-hidden="true"><div class="grid"><span class="label">PREVIEW · v1.0</span><span class="label">PREVIEW · v1.0</span><span class="label">PREVIEW · v1.0</span></div><div class="badge" data-ui="watermark-badge">Preview</div></div></div></body>"`;

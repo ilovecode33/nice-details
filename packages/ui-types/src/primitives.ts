@@ -22,3 +22,14 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">
   actions?: ReactNode;
   padded?: boolean;
 }
+
+export interface WatermarkProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  /** Text repeated diagonally across the watermark surface. */
+  text: string;
+  /** Number of diagonal rows rendered across the overlay (defaults to `3`). */
+  rows?: number;
+  /** Pin the watermark across the viewport (`fixed`) instead of the nearest positioned parent. */
+  fixed?: boolean;
+  /** Optional compact status pill displayed in the top-right corner of the overlay. */
+  badge?: ReactNode;
+}

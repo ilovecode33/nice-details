@@ -52,4 +52,5 @@ export * from "./ThemeProvider";
 export * from "./ThemeSwitcher";
 export * from "./Thumbnail";
 export * from "./Toast";
+export * from "./Watermark";
 export * from "./UIFoundation";

@@ -83,7 +83,7 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
     id: "floating",
     title: "toc.floating",
     subtitle: "demo.floating.subtitle",
-    components: ["GlassSurface", "FloatingBar", "DockNavigation", "Deformable"],
+    components: ["GlassSurface", "FloatingBar", "DockNavigation", "Deformable", "Watermark"],
   },
   {
     id: "media",

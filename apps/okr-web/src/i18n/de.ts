@@ -43,9 +43,9 @@ export const de: Record<string, string> = {
   "settings.updateHint":
     "Updates werden automatisch gesucht. Du entscheidest, wann du aktualisierst.",
   "settings.updateReady": "Ein Update ist bereit.",
-  "settings.updateAvailable": "Ein neuer Build ist verfügbar. Neueste Version: {version}.",
-  "settings.updateCurrent": "Neueste Version: {version}.",
-  "settings.updateLastKnown": "Prüfung fehlgeschlagen. Zuletzt erkannt: {version}.",
+  "settings.updateAvailable": "Ein neuer Build ist verfügbar. Neueste Version: {version}",
+  "settings.updateCurrent": "Neueste Version: {version}",
+  "settings.updateLastKnown": "Prüfung fehlgeschlagen. Zuletzt erkannt: {version}",
   "settings.updateFailed": "Updates konnten nicht geprüft werden.",
   "settings.updateNow": "Jetzt aktualisieren",
   "settings.updateChecking": "Wird geprüft …",

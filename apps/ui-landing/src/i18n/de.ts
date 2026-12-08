@@ -114,6 +114,10 @@ export const de: Dictionary = {
   "floating.hideDemo": "Leiste ausblenden",
   "floating.demoBody":
     "Schwebende Flächen nutzen transluzentes Material und Safe-Area-Insets. Der Host reserviert Platz, damit Inhalte nie verdeckt werden.",
+  "watermark.demoText": "VORSCHAU · v1.0",
+  "watermark.demoBadge": "Vorschau",
+  "watermark.demoBody":
+    "Nicht-interaktive diagonale Wasserzeichen kennzeichnen Vorschau-Builds oder geschützte Ansichten, ohne Klicks oder Scrollen zu blockieren.",
   "floating.dragHint": "Zieh mich — die Fläche folgt deiner Richtung",
   "deform.axisX": "Horizontal",
   "deform.axisY": "Vertikal",

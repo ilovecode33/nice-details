@@ -3936,6 +3936,73 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "example": "import { Button, UIFoundation } from '@ilovecode33/ui';\n\n<UIFoundation defaultTheme=\"system\" defaultAccent=\"warmth\">\n  <Button variant=\"primary\">Save changes</Button>\n</UIFoundation>"
   },
   {
+    "name": "Watermark",
+    "kind": "component",
+    "description": "Non-interactive diagonal repeating text watermark overlay with an optional corner badge.\nDefaults to filling its nearest positioned parent; pass `fixed` to span the full viewport.\nAlways marked `aria-hidden=\"true\"` and `pointer-events: none` so underlying controls stay usable.",
+    "returnType": "JSX.Element | null",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "WatermarkProps",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "text",
+            "type": "string",
+            "optional": false,
+            "description": "Text repeated diagonally across the watermark surface."
+          },
+          {
+            "name": "rows",
+            "type": "number | undefined",
+            "optional": true,
+            "description": "Number of diagonal rows rendered across the overlay (defaults to `3`)."
+          },
+          {
+            "name": "fixed",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": "Pin the watermark across the viewport (`fixed`) instead of the nearest positioned parent."
+          },
+          {
+            "name": "badge",
+            "type": "ReactNode",
+            "optional": true,
+            "description": "Optional compact status pill displayed in the top-right corner of the overlay."
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "description": "Text repeated diagonally across the watermark surface."
+      },
+      {
+        "name": "rows",
+        "type": "number | undefined",
+        "optional": true,
+        "description": "Number of diagonal rows rendered across the overlay (defaults to `3`)."
+      },
+      {
+        "name": "fixed",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": "Pin the watermark across the viewport (`fixed`) instead of the nearest positioned parent."
+      },
+      {
+        "name": "badge",
+        "type": "ReactNode",
+        "optional": true,
+        "description": "Optional compact status pill displayed in the top-right corner of the overlay."
+      }
+    ],
+    "example": "<Watermark text={t(\"watermark.demoText\")} badge={t(\"watermark.demoBadge\")} rows={2}/>"
+  },
+  {
     "name": "useAccent",
     "kind": "hook",
     "description": "Return the accent context (`accent`, `setAccent`, `customAccent`, and `setCustomAccent`)\nsupplied by `<AccentProvider>`. Throws when called outside that provider so consumers\nalways receive a non-null value.",

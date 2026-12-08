@@ -48,7 +48,7 @@ describe("SettingsView", () => {
     expect(prompt).toHaveBeenCalledOnce();
 
     expect(
-      screen.getByText("A newer build is available. Latest version: 1.1.0."),
+      screen.getByText("A newer build is available. Latest version: 1.1.0"),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Update now" }));
     expect(update).toHaveBeenCalledOnce();
@@ -90,7 +90,7 @@ describe("SettingsView", () => {
 
     expect(screen.getByText("Installed")).toBeInTheDocument();
     expect(
-      screen.getByText("Couldn't check now. Last detected version: 1.0.0."),
+      screen.getByText("Couldn't check now. Last detected version: 1.0.0"),
     ).toBeInTheDocument();
 
     rerender(

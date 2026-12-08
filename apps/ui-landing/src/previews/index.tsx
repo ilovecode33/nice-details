@@ -21,6 +21,7 @@ import {
   AlertDialogPreview,
   PopoverPreview,
   SheetPreview,
+  WatermarkPreview,
 } from "./overlayPreviews";
 import {
   CheckboxPreview,
@@ -54,6 +55,7 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   ActionSheet: ActionSheetPreview,
   AlertDialog: AlertDialogPreview,
   Popover: PopoverPreview,
+  Watermark: WatermarkPreview,
   DockNavigation: DockNavigationPreview,
   PhotoGrid: PhotoGridPreview,
   Carousel: CarouselPreview,
