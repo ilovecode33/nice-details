@@ -1,5 +1,6 @@
 export * from "./AccentProvider";
 export * from "./AccentSwitcher";
+export * from "./PersonalizedAccentSheet";
 export * from "./ActionSheet";
 export * from "./ActivityIndicator";
 export * from "./AlertDialog";

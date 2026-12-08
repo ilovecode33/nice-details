@@ -184,10 +184,10 @@ svg.lucide {
 [data-ui~="inline-select"] [data-ui~="select"] {
   width: auto;
   min-width: 96px;
-  max-width: 160px;
+  max-width: 220px;
   min-height: var(--touch);
-  padding-left: 10px;
-  padding-right: 30px;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
   font-size: var(--text-sm);
   background-color: var(--bg-elevated);
 }

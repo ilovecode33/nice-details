@@ -6,7 +6,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "AccentProvider",
     "kind": "component",
-    "description": "Provides the active accent to descendants via context.\nRestores a saved accent on mount (falling back to `defaultAccent`) and persists\nchanges to localStorage and the `data-accent` attribute. Palette variables are set\non <html> before paint so a restored accent never flashes the default color.",
+    "description": "Provides the active accent and optional personalized custom accent to descendants via context.\nRestores a saved accent on mount (falling back to `defaultAccent`) and persists\nchanges to localStorage and the `data-accent` attribute. Palette variables are set\non <html> before paint so a restored accent never flashes the default color.",
     "returnType": "JSX.Element",
     "parameters": [
       {
@@ -49,7 +49,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "AccentSwitcher",
     "kind": "component",
-    "description": "Renders a Select for choosing an accent by meaning, bound to AccentProvider state.\nEach option shows a swatch from the palette of the currently resolved theme.\nAll visible labels come from `labels`, with English defaults.",
+    "description": "Renders a Select for choosing an accent by meaning or building a personalized palette,\nbound to AccentProvider state. Each preset shows a swatch from the currently resolved theme,\nand choosing Personalized opens the guided palette builder modal.\nAll visible labels come from `labels`, with English defaults.",
     "returnType": "JSX.Element",
     "parameters": [
       {
@@ -75,7 +75,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<AccentSwitcher labels={{\n        group: t(\"accent.group\"),\n        warmth: t(\"accent.warmth\"),\n        serenity: t(\"accent.serenity\"),\n        growth: t(\"accent.growth\"),\n        gentle: t(\"accent.gentle\"),\n        vitality: t(\"accent.vitality\"),\n    }}/>"
+    "example": "<AccentSwitcher labels={{\n        group: t(\"accent.group\"),\n        warmth: t(\"accent.warmth\"),\n        serenity: t(\"accent.serenity\"),\n        growth: t(\"accent.growth\"),\n        gentle: t(\"accent.gentle\"),\n        vitality: t(\"accent.vitality\"),\n        custom: t(\"accent.custom\"),\n        builder: {\n            title: t(\"accent.builder.title\"),\n            existingTitle: t(\"accent.builder.existingTitle\"),\n            existingMessage: t(\"accent.builder.existingMessage\"),\n            useCurrent: t(\"accent.builder.useCurrent\"),\n            regenerate: t(\"accent.builder.regenerate\"),\n            hint: t(\"accent.builder.hint\"),\n            momentLabel: t(\"accent.builder.momentLabel\"),\n            momentDawn: t(\"accent.builder.momentDawn\"),\n            momentCoast: t(\"accent.builder.momentCoast\"),\n            momentForest: t(\"accent.builder.momentForest\"),\n            momentTwilight: t(\"accent.builder.momentTwilight\"),\n            momentGolden: t(\"accent.builder.momentGolden\"),\n            energyLabel: t(\"accent.builder.energyLabel\"),\n            energyCalm: t(\"accent.builder.energyCalm\"),\n            energyBalanced: t(\"accent.builder.energyBalanced\"),\n            energyVivid: t(\"accent.builder.energyVivid\"),\n            toneLabel: t(\"accent.builder.toneLabel\"),\n            toneWarm: t(\"accent.builder.toneWarm\"),\n            toneNeutral: t(\"accent.builder.toneNeutral\"),\n            toneCool: t(\"accent.builder.toneCool\"),\n            focusLabel: t(\"accent.builder.focusLabel\"),\n            focusDeep: t(\"accent.builder.focusDeep\"),\n            focusFresh: t(\"accent.builder.focusFresh\"),\n            focusBold: t(\"accent.builder.focusBold\"),\n            previewHeading: t(\"accent.builder.previewHeading\"),\n            previewLight: t(\"accent.builder.previewLight\"),\n            previewDark: t(\"accent.builder.previewDark\"),\n            previewSampleButton: t(\"accent.builder.previewSampleButton\"),\n            previewSampleBadge: t(\"accent.builder.previewSampleBadge\"),\n            generate: t(\"accent.builder.generate\"),\n            backToQuestions: t(\"accent.builder.backToQuestions\"),\n            confirm: t(\"accent.builder.confirm\"),\n            cancel: t(\"accent.builder.cancel\"),\n            close: t(\"accent.builder.close\"),\n        },\n    }}/>"
   },
   {
     "name": "ActionSheet",
@@ -1998,6 +1998,109 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "example": "<NumberField value={budget} min={0} onChange={(event) => setBudget(event.target.value)}/>"
   },
   {
+    "name": "PersonalizedAccentSheet",
+    "kind": "component",
+    "description": "Interactive modal sheet that guides the user through four mood questions to craft and\nconfirm a personalized accent palette, or choose between keeping or regenerating an existing one.",
+    "returnType": "JSX.Element",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "{ open: boolean; existingConfig: CustomAccentConfig | null; resolvedTheme: \"light\" | \"dark\"; labels?: AccentBuilderLabels; onUseExisting: () => void; onConfirm: (config: CustomAccentConfig) => void; onClose: () => void; }",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "existingConfig",
+            "type": "CustomAccentConfig | null",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "resolvedTheme",
+            "type": "\"light\" | \"dark\"",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "labels",
+            "type": "AccentBuilderLabels | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "onUseExisting",
+            "type": "() => void",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "onConfirm",
+            "type": "(config: CustomAccentConfig) => void",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "onClose",
+            "type": "() => void",
+            "optional": false,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "existingConfig",
+        "type": "CustomAccentConfig | null",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "resolvedTheme",
+        "type": "\"light\" | \"dark\"",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "AccentBuilderLabels | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "onUseExisting",
+        "type": "() => void",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "onConfirm",
+        "type": "(config: CustomAccentConfig) => void",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "example": ""
+  },
+  {
     "name": "PhotoGrid",
     "kind": "component",
     "description": "Grid of photo buttons rendered from `items`. In selection mode the buttons\nexpose `aria-pressed` and call `onToggle`; otherwise they call `onOpen` with\nthe item's index. `label` and the per-button accessible names use English\ndefaults built from `item.alt`.",
@@ -3835,7 +3938,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "useAccent",
     "kind": "hook",
-    "description": "Return the accent context (`accent` and `setAccent`) supplied by\n`<AccentProvider>`. Throws when called outside that provider so consumers\nalways receive a non-null value.",
+    "description": "Return the accent context (`accent`, `setAccent`, `customAccent`, and `setCustomAccent`)\nsupplied by `<AccentProvider>`. Throws when called outside that provider so consumers\nalways receive a non-null value.",
     "returnType": "AccentValue",
     "parameters": [],
     "props": [],
