@@ -1,6 +1,7 @@
 export { extractJsonFromText } from "./extractJson";
 export type { ExtractJsonResult } from "./extractJson";
 export { planSmartImport } from "./plan";
+export { filterSmartImportPlan, smartImportChangeKey } from "./select";
 export type {
   KeyResultFieldChange,
   KeyResultImportChange,

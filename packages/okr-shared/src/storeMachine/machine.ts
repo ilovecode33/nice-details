@@ -112,6 +112,7 @@ export const okrStoreMachine: Machine<OkrStoreStatus, OkrStoreContext, OkrStoreE
                 event.krId,
                 event.current,
                 event.now,
+                event.confidence,
               ),
               stateRevision: context.stateRevision + 1,
             }),

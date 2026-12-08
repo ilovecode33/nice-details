@@ -1,6 +1,21 @@
 import { z } from "zod";
 import { JournalEntrySchema } from "./journal";
 
+/** Self-reported confidence level recorded alongside a key result check-in. */
+export const KeyResultConfidenceSchema = z.enum(["on_track", "at_risk", "off_track"]);
+export type KeyResultConfidence = z.infer<typeof KeyResultConfidenceSchema>;
+
+/** Historical progress snapshot recorded when a key result's value changes. */
+export const KeyResultCheckInSchema = z.object({
+  /** ISO 8601 timestamp when the check-in was recorded. */
+  at: z.string(),
+  /** Key result current value at that point in time. */
+  value: z.number(),
+  /** Optional confidence indicator. */
+  confidence: KeyResultConfidenceSchema.optional(),
+});
+export type KeyResultCheckIn = z.infer<typeof KeyResultCheckInSchema>;
+
 /** A measurable result that contributes to an objective. Values are plain
  * numbers; write any unit (%, $, days) in the title. State version 2 removed
  * the old `unit` field. */
@@ -17,6 +32,8 @@ export const KeyResultSchema = z
     weight: z.number(),
     /** Increment for the progress controls; older records without it use 5. */
     step: z.number().optional(),
+    /** Optional chronological progress check-ins for trend and pace diagnostics. */
+    checkIns: z.array(KeyResultCheckInSchema).optional(),
     /** Last local edit, used to merge concurrent changes; older data falls back to the objective. */
     updatedAt: z.string().optional(),
   })

@@ -1,3 +1,4 @@
+import { mergeKeyResultCheckIns } from "../checkIn";
 import type { DeletedItems, KeyResult, Objective } from "../types";
 import { stableCompare } from "./canonical";
 import { tombstoneTime } from "./tombstones";
@@ -46,7 +47,12 @@ function mergeKeyResults(
 
     const tombstone = tombstoneTime(deleted, "keyResults", `${chosenOwner.id}/${chosen.id}`);
     if (tombstone && tombstone >= keyResultStamp(chosen, chosenOwner)) return;
-    merged.push(chosen);
+    if (rival) {
+      const mergedCheckIns = mergeKeyResultCheckIns(keyResult.checkIns, rival.checkIns);
+      merged.push(mergedCheckIns ? { ...chosen, checkIns: mergedCheckIns } : chosen);
+    } else {
+      merged.push(chosen);
+    }
   }
 
   for (const keyResult of preferred.keyResults) {
