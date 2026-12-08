@@ -18,11 +18,18 @@ export interface RoadmapPageProps {
   t: Translate;
   onBack: () => void;
   onGoToGallery: () => void;
+  onOpenT0Showcase: () => void;
   onOpenReference: (name: string) => void;
 }
 
 /** Renders the localized T0/T1/T2 component library roadmap through `@ilovecode33/md-render`. */
-export function RoadmapPage({ t, onBack, onGoToGallery, onOpenReference }: RoadmapPageProps) {
+export function RoadmapPage({
+  t,
+  onBack,
+  onGoToGallery,
+  onOpenT0Showcase,
+  onOpenReference,
+}: RoadmapPageProps) {
   const { locale } = useLocale();
   const source = ROADMAP_BY_LOCALE[locale as Locale] ?? roadmapEn;
 
@@ -33,12 +40,20 @@ export function RoadmapPage({ t, onBack, onGoToGallery, onOpenReference }: Roadm
   );
 
   function handleContentClick(event: MouseEvent<HTMLDivElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
     const target = event.target;
     if (!(target instanceof Element)) return;
     const anchor = target.closest("a");
     if (!anchor) return;
     const href = anchor.getAttribute("href");
     if (!href) return;
+    if (/^\/roadmap\/t0\/?$/.test(href)) {
+      event.preventDefault();
+      onOpenT0Showcase();
+      return;
+    }
     const match = href.match(/^\/reference\/([^/?#]+)$/);
     if (!match) return;
     event.preventDefault();

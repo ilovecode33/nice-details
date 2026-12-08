@@ -15,7 +15,8 @@ Click any component name to jump straight to its live API reference.
 ## T0 — Core Essentials
 
 Foundational building blocks shared across every application. Most T0 components are already stable;
-remaining items close the highest-impact usability gaps.
+remaining items close the highest-impact usability gaps. Explore all ready components interactively
+in the [T0 Live Showcase →](/roadmap/t0).
 
 ### Ready Today
 

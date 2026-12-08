@@ -22,6 +22,9 @@ const ComponentReference = lazy(() =>
 const RoadmapPage = lazy(() =>
   import("./roadmap/RoadmapPage").then((module) => ({ default: module.RoadmapPage })),
 );
+const T0ShowcasePage = lazy(() =>
+  import("./roadmap/T0ShowcasePage").then((module) => ({ default: module.T0ShowcasePage })),
+);
 
 function App() {
   const { t } = useLocale();
@@ -40,8 +43,10 @@ function App() {
     openReference,
     selectReference,
     openRoadmap,
+    openT0Showcase,
     goToGallery,
     goToRoadmap,
+    goToT0Showcase,
     goBack,
     viewComponentExample,
   } = useLandingState();
@@ -64,8 +69,25 @@ function App() {
               onBack={goBack}
               onGoToGallery={goToGallery}
               onGoToRoadmap={goToRoadmap}
+              onGoToT0Showcase={goToT0Showcase}
               onSelect={selectReference}
               onViewExample={viewComponentExample}
+            />
+          </Suspense>
+        ) : route.kind === "t0-showcase" ? (
+          <Suspense
+            fallback={
+              <div className="landing__section" aria-busy="true">
+                {t("roadmap.t0ShowcaseTitle")}
+              </div>
+            }
+          >
+            <T0ShowcasePage
+              t={t as ComponentReferenceProps["t"]}
+              onBack={goBack}
+              onGoToGallery={goToGallery}
+              onGoToRoadmap={goToRoadmap}
+              onOpenReference={openReference}
             />
           </Suspense>
         ) : route.kind === "roadmap" ? (
@@ -80,6 +102,7 @@ function App() {
               t={t as ComponentReferenceProps["t"]}
               onBack={goBack}
               onGoToGallery={goToGallery}
+              onOpenT0Showcase={openT0Showcase}
               onOpenReference={openReference}
             />
           </Suspense>

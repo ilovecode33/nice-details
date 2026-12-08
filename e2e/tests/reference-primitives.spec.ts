@@ -135,7 +135,7 @@ test.describe("Reference primitives & forms", () => {
     await page.getByRole("button", { name: "Roadmap" }).click();
     await expect(page).toHaveURL(/\/roadmap$/);
     await expect(page.getByRole("heading", { level: 1, name: "Component Roadmap" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: /T0/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /T0 —/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: /T1/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: /T2/ })).toBeVisible();
 
@@ -148,6 +148,42 @@ test.describe("Reference primitives & forms", () => {
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(1);
+
+    // Clicking the T0 link navigates to the dedicated /roadmap/t0 showcase route.
+    await page.getByRole("link", { name: /T0 Live Showcase/ }).click();
+    await expect(page).toHaveURL(/\/roadmap\/t0$/);
+    await expect(page.getByRole("heading", { level: 1, name: "T0 Live Showcase" })).toBeVisible();
+    const showcaseGrid = page.getByTestId("roadmap-t0-showcase");
+    await expect(showcaseGrid).toBeVisible();
+    await expect(showcaseGrid.getByRole("heading", { name: "Button" })).toBeVisible();
+
+    const showcaseOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(showcaseOverflow).toBeLessThanOrEqual(1);
+
+    const t0Breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(t0Breadcrumb.getByRole("link", { name: "Gallery" })).toBeVisible();
+    await expect(t0Breadcrumb.getByRole("link", { name: "Roadmap" })).toBeVisible();
+    await expect(t0Breadcrumb.getByText("T0 Showcase")).toHaveAttribute("aria-current", "page");
+
+    // Category filter narrows the showcase grid and restores all cards.
+    await page.getByRole("button", { name: "Overlays" }).click();
+    await expect(showcaseGrid.getByRole("heading", { name: "Sheet" })).toBeVisible();
+    await expect(showcaseGrid.getByRole("heading", { name: "Button" })).toHaveCount(0);
+    await page.getByRole("button", { name: "All" }).click();
+    await expect(showcaseGrid.getByRole("heading", { name: "Button" })).toBeVisible();
+
+    // Opening a card's API reference preserves the T0 Showcase origin in breadcrumb & back action.
+    await showcaseGrid.getByRole("button", { name: "API" }).first().click();
+    await expect(page).toHaveURL(/\/reference\/Button$/);
+    const refFromT0Breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(refFromT0Breadcrumb.getByRole("link", { name: "T0 Showcase" })).toBeVisible();
+    await page.getByRole("button", { name: "Back to T0 showcase" }).click();
+    await expect(page).toHaveURL(/\/roadmap\/t0$/);
+
+    await page.getByRole("button", { name: "Back to roadmap" }).click();
+    await expect(page).toHaveURL(/\/roadmap$/);
 
     // Clicking a component link inside the md-render output navigates to its API reference
     // with contextual Back to roadmap and a Gallery > Roadmap > Watermark breadcrumb trail.

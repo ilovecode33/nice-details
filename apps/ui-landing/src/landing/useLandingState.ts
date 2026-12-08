@@ -8,6 +8,7 @@ import {
   referencePath,
   resolveBackTarget,
   ROADMAP_PATH,
+  T0_SHOWCASE_PATH,
   type LandingBackOrigin,
   type LandingHistoryState,
   type LandingRoute,
@@ -76,7 +77,11 @@ export function useLandingState() {
 
   const openReference = (name: string) => {
     const from: LandingBackOrigin =
-      route.kind === "roadmap" ? { kind: "roadmap" } : { kind: "gallery" };
+      route.kind === "t0-showcase"
+        ? { kind: "t0-showcase" }
+        : route.kind === "roadmap"
+          ? { kind: "roadmap" }
+          : { kind: "gallery" };
     const state: LandingHistoryState = { from };
     window.history.pushState(state, "", referencePath(name));
     setRoute({ kind: "reference", name });
@@ -96,6 +101,15 @@ export function useLandingState() {
     const state: LandingHistoryState = { from };
     window.history.pushState(state, "", ROADMAP_PATH);
     setRoute({ kind: "roadmap" });
+    setBackOrigin(from);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const openT0Showcase = () => {
+    const from: LandingBackOrigin = { kind: "roadmap" };
+    const state: LandingHistoryState = { from };
+    window.history.pushState(state, "", T0_SHOWCASE_PATH);
+    setRoute({ kind: "t0-showcase" });
     setBackOrigin(from);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
@@ -121,10 +135,26 @@ export function useLandingState() {
     openRoadmap();
   };
 
+  const goToT0Showcase = () => {
+    if (route.kind === "t0-showcase") return;
+    if (backOrigin?.kind === "t0-showcase") {
+      window.history.back();
+      return;
+    }
+    openT0Showcase();
+  };
+
   const goBack = () => {
     if (route.kind === "gallery") return;
     if (backOrigin) {
       window.history.back();
+      return;
+    }
+    if (backTarget?.kind === "roadmap") {
+      window.history.pushState(null, "", ROADMAP_PATH);
+      setRoute({ kind: "roadmap" });
+      setBackOrigin(null);
+      window.scrollTo({ top: 0, behavior: "auto" });
       return;
     }
     window.history.pushState(null, "", "/");
@@ -165,8 +195,10 @@ export function useLandingState() {
     openReference,
     selectReference,
     openRoadmap,
+    openT0Showcase,
     goToGallery,
     goToRoadmap,
+    goToT0Showcase,
     goBack,
     viewComponentExample,
   };

@@ -13,11 +13,17 @@ export const en = {
   "roadmap.badge": "T0 / T1 / T2",
   "roadmap.tocLabel": "Roadmap sections",
   "roadmap.contentLabel": "Component library roadmap",
+  "roadmap.t0ShowcaseTitle": "T0 Live Showcase",
+  "roadmap.t0ShowcaseSubtitle":
+    "Interactive previews for ready T0 components. Open any card to view its full API reference.",
+  "roadmap.openReference": "API",
   "nav.breadcrumb": "Breadcrumb",
   "nav.gallery": "Gallery",
   "nav.roadmap": "Roadmap",
+  "nav.t0Showcase": "T0 Showcase",
   "nav.reference": "API reference",
   "nav.backToRoadmap": "Back to roadmap",
+  "nav.backToT0Showcase": "Back to T0 showcase",
 
   "details.title": "Component details",
   "details.subtitle": "How each component looks in a real situation.",

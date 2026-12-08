@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { LIBRARY_REFERENCE } from "./generated-library-reference";
 import type { TranslationKey } from "./i18n";
 import { hasComponentDemo } from "./component-groups";
-import type { LandingBackOrigin } from "./landing/routing";
+import { ROADMAP_PATH, T0_SHOWCASE_PATH, type LandingBackOrigin } from "./landing/routing";
 import { hasReferencePreview, ReferencePreview } from "./previews";
 import { PropRows } from "./reference/PropRows";
 import { ReferenceSidebar } from "./reference/ReferenceSidebar";
@@ -22,6 +22,7 @@ export type ComponentReferenceProps = {
   onBack: () => void;
   onGoToGallery: () => void;
   onGoToRoadmap: () => void;
+  onGoToT0Showcase: () => void;
   onSelect: (name: string) => void;
   onViewExample: (name: string) => void;
 };
@@ -39,6 +40,7 @@ export function ComponentReference({
   onBack,
   onGoToGallery,
   onGoToRoadmap,
+  onGoToT0Showcase,
   onSelect,
   onViewExample,
 }: ComponentReferenceProps) {
@@ -74,7 +76,7 @@ export function ComponentReference({
   };
 
   const breadcrumbs: BreadcrumbItem[] =
-    backTarget.kind === "roadmap"
+    backTarget.kind === "t0-showcase"
       ? [
           {
             id: "gallery",
@@ -85,23 +87,50 @@ export function ComponentReference({
           {
             id: "roadmap",
             label: t("nav.roadmap"),
-            href: "/roadmap",
+            href: ROADMAP_PATH,
             onClick: handleLinkClick(onGoToRoadmap),
+          },
+          {
+            id: "t0-showcase",
+            label: t("nav.t0Showcase"),
+            href: T0_SHOWCASE_PATH,
+            onClick: handleLinkClick(onGoToT0Showcase),
           },
           { id: "current", label: selected.name },
         ]
-      : [
-          {
-            id: "gallery",
-            label: t("nav.gallery"),
-            href: "/",
-            onClick: handleLinkClick(onGoToGallery),
-          },
-          { id: "reference", label: t("nav.reference") },
-          { id: "current", label: selected.name },
-        ];
+      : backTarget.kind === "roadmap"
+        ? [
+            {
+              id: "gallery",
+              label: t("nav.gallery"),
+              href: "/",
+              onClick: handleLinkClick(onGoToGallery),
+            },
+            {
+              id: "roadmap",
+              label: t("nav.roadmap"),
+              href: ROADMAP_PATH,
+              onClick: handleLinkClick(onGoToRoadmap),
+            },
+            { id: "current", label: selected.name },
+          ]
+        : [
+            {
+              id: "gallery",
+              label: t("nav.gallery"),
+              href: "/",
+              onClick: handleLinkClick(onGoToGallery),
+            },
+            { id: "reference", label: t("nav.reference") },
+            { id: "current", label: selected.name },
+          ];
 
-  const backLabel = backTarget.kind === "roadmap" ? t("nav.backToRoadmap") : t("reference.back");
+  const backLabel =
+    backTarget.kind === "t0-showcase"
+      ? t("nav.backToT0Showcase")
+      : backTarget.kind === "roadmap"
+        ? t("nav.backToRoadmap")
+        : t("reference.back");
 
   return (
     <section className={styles["reference"]} aria-labelledby="reference-title">

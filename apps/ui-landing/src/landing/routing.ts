@@ -1,12 +1,14 @@
 export const DEFAULT_REFERENCE_NAME = "TextInput";
 export const ROADMAP_PATH = "/roadmap";
+export const T0_SHOWCASE_PATH = "/roadmap/t0";
 
 export type LandingRoute =
   | { kind: "gallery" }
   | { kind: "roadmap" }
+  | { kind: "t0-showcase" }
   | { kind: "reference"; name: string };
 
-export type LandingBackOrigin = { kind: "gallery" } | { kind: "roadmap" };
+export type LandingBackOrigin = { kind: "gallery" } | { kind: "roadmap" } | { kind: "t0-showcase" };
 
 export interface LandingHistoryState {
   from?: LandingBackOrigin;
@@ -18,6 +20,7 @@ export function referencePath(name: string): string {
 
 export function routePath(route: LandingRoute): string {
   if (route.kind === "roadmap") return ROADMAP_PATH;
+  if (route.kind === "t0-showcase") return T0_SHOWCASE_PATH;
   if (route.kind === "reference") return referencePath(route.name);
   return "/";
 }
@@ -25,6 +28,9 @@ export function routePath(route: LandingRoute): string {
 export function readRouteFromLocation(
   location: Pick<Location, "pathname" | "search">,
 ): LandingRoute {
+  if (/^\/roadmap\/t0\/?$/.test(location.pathname)) {
+    return { kind: "t0-showcase" };
+  }
   if (/^\/roadmap\/?$/.test(location.pathname)) {
     return { kind: "roadmap" };
   }
@@ -51,7 +57,9 @@ export function readBackOriginFromState(state: unknown): LandingBackOrigin | nul
   if (!state || typeof state !== "object") return null;
   const from = (state as LandingHistoryState).from;
   if (!from || typeof from !== "object") return null;
-  if (from.kind === "gallery" || from.kind === "roadmap") return from;
+  if (from.kind === "gallery" || from.kind === "roadmap" || from.kind === "t0-showcase") {
+    return from;
+  }
   return null;
 }
 
@@ -67,5 +75,6 @@ export function resolveBackTarget(
 ): LandingBackOrigin | null {
   if (route.kind === "gallery") return null;
   if (route.kind === "roadmap") return { kind: "gallery" };
+  if (route.kind === "t0-showcase") return { kind: "roadmap" };
   return origin ?? { kind: "gallery" };
 }

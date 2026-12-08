@@ -15,7 +15,8 @@ wird. Klicke auf einen Komponentennamen, um direkt zur Live-API-Referenz zu spri
 ## T0 — Kernbausteine
 
 Die täglichen Grundlagen jeder Anwendung. Die meisten T0-Komponenten sind bereits stabil; die
-offenen Punkte schließen die wichtigsten Lücken im Alltag.
+offenen Punkte schließen die wichtigsten Lücken im Alltag. Alle verfügbaren T0-Komponenten lassen
+sich direkt in der [T0-Live-Vorschau →](/roadmap/t0) interaktiv ausprobieren.
 
 ### Heute einsatzbereit
 
