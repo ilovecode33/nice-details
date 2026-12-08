@@ -571,6 +571,49 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "example": "import { Banner } from \"@ilovecode33/ui\";\n\nexport function BannerExample() {\n  return (\n    <Banner\n      tone=\"info\"\n      message=\"Offline mode active. Changes will sync when reconnected.\"\n      actionLabel=\"Retry\"\n      onAction={() => {}}\n    />\n  );\n}"
   },
   {
+    "name": "Breadcrumb",
+    "kind": "component",
+    "description": "Hierarchical location trail displaying ancestor routes and the current page.\nRenders links when `href` is provided, buttons when only `onClick` is provided,\nand marks the final item with `aria-current=\"page\"`.",
+    "returnType": "JSX.Element | null",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "BreadcrumbProps",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "items",
+            "type": "readonly BreadcrumbItem[]",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Accessible label for the `<nav>` landmark. Defaults to `\"Breadcrumb\"`."
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly BreadcrumbItem[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Accessible label for the `<nav>` landmark. Defaults to `\"Breadcrumb\"`."
+      }
+    ],
+    "example": "import { Breadcrumb } from \"@ilovecode33/ui\";\n\nexport function BreadcrumbExample() {\n  return (\n    <Breadcrumb\n      label=\"Page path\"\n      items={[\n        { id: \"gallery\", label: \"Gallery\", href: \"/\" },\n        { id: \"roadmap\", label: \"Roadmap\", href: \"/roadmap\" },\n        { id: \"current\", label: \"UIFoundation\" },\n      ]}\n    />\n  );\n}"
+  },
+  {
     "name": "Button",
     "kind": "component",
     "description": "Renders a pressable button with optional icon, variants, and deformation feedback.\nWith `haloPortal`, the whole button is portalled to `document.body` and tethered to a\ntransparent anchor placeholder so its glow cannot be clipped; `deform` keeps vertical\nscrolling while still allowing horizontal drag feedback. Text comes from `children`.",

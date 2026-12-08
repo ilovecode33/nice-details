@@ -1,6 +1,6 @@
 import { useMemo, type MouseEvent } from "react";
 import { renderMarkdownDocument } from "@ilovecode33/md-render";
-import { Badge, Button, useLocale } from "@ilovecode33/ui";
+import { Badge, Breadcrumb, Button, useLocale } from "@ilovecode33/ui";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import type { Locale, Translate } from "../i18n";
 import roadmapDe from "./roadmap.de.md";
@@ -16,12 +16,13 @@ const ROADMAP_BY_LOCALE: Record<Locale, string> = {
 
 export interface RoadmapPageProps {
   t: Translate;
-  onClose: () => void;
+  onBack: () => void;
+  onGoToGallery: () => void;
   onOpenReference: (name: string) => void;
 }
 
 /** Renders the localized T0/T1/T2 component library roadmap through `@ilovecode33/md-render`. */
-export function RoadmapPage({ t, onClose, onOpenReference }: RoadmapPageProps) {
+export function RoadmapPage({ t, onBack, onGoToGallery, onOpenReference }: RoadmapPageProps) {
   const { locale } = useLocale();
   const source = ROADMAP_BY_LOCALE[locale as Locale] ?? roadmapEn;
 
@@ -44,13 +45,40 @@ export function RoadmapPage({ t, onClose, onOpenReference }: RoadmapPageProps) {
     onOpenReference(decodeURIComponent(match[1]));
   }
 
+  function handleGalleryLink(event: MouseEvent<HTMLElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    onGoToGallery();
+  }
+
   return (
     <article className={styles.page}>
       <div className={styles.topbar}>
-        <Button variant="secondary" icon={<ArrowLeft />} onClick={onClose}>
-          {t("reference.back")}
-        </Button>
-        <Button variant="plain" icon={<BookOpen />} onClick={() => onOpenReference("Button")}>
+        <div className={styles.topbarNav}>
+          <Button variant="secondary" size="compact" icon={<ArrowLeft />} onClick={onBack}>
+            {t("reference.back")}
+          </Button>
+          <Breadcrumb
+            label={t("nav.breadcrumb")}
+            items={[
+              {
+                id: "gallery",
+                label: t("nav.gallery"),
+                href: "/",
+                onClick: handleGalleryLink,
+              },
+              { id: "roadmap", label: t("nav.roadmap") },
+            ]}
+          />
+        </div>
+        <Button
+          variant="plain"
+          size="compact"
+          icon={<BookOpen />}
+          onClick={() => onOpenReference("Button")}
+        >
           {t("hero.ctaReference")}
         </Button>
       </div>

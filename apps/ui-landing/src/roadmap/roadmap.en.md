@@ -29,10 +29,10 @@ remaining items close the highest-impact usability gaps.
   [SearchBar](/reference/SearchBar), [Segmented](/reference/Segmented), [Switch](/reference/Switch),
   [Checkbox](/reference/Checkbox), [RadioGroup](/reference/RadioGroup)
 - **Navigation & Feedback**: [DockNavigation](/reference/DockNavigation),
-  [TabBar](/reference/TabBar), [List](/reference/List), [ListRow](/reference/ListRow),
-  [Disclosure](/reference/Disclosure), [AlertDialog](/reference/AlertDialog),
-  [Banner](/reference/Banner), [Badge](/reference/Badge), [ProgressBar](/reference/ProgressBar),
-  [EmptyState](/reference/EmptyState)
+  [Breadcrumb](/reference/Breadcrumb), [TabBar](/reference/TabBar), [List](/reference/List),
+  [ListRow](/reference/ListRow), [Disclosure](/reference/Disclosure),
+  [AlertDialog](/reference/AlertDialog), [Banner](/reference/Banner), [Badge](/reference/Badge),
+  [ProgressBar](/reference/ProgressBar), [EmptyState](/reference/EmptyState)
 
 ### Next T0 Improvements
 

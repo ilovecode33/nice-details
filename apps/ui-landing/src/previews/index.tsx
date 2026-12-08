@@ -10,6 +10,7 @@ import {
 import { CarouselPreview, PhotoGridPreview } from "./mediaPreviews";
 import {
   BannerPreview,
+  BreadcrumbPreview,
   DisclosurePreview,
   DockNavigationPreview,
   ListPreview,
@@ -46,6 +47,7 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   Chip: ChipPreview,
   Stepper: StepperPreview,
   SliderRow: SliderRowPreview,
+  Breadcrumb: BreadcrumbPreview,
   TabBar: TabBarPreview,
   List: ListPreview,
   Disclosure: DisclosurePreview,

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Breadcrumb,
   Button,
   Card,
   Deformable,
@@ -140,8 +141,7 @@ export function App({ storage }: AppProps = {}) {
   }
 
   function handleOpenJournal(entry: JournalEntry) {
-    nav.goToPage("journal");
-    nav.setJournalEditingId(entry.id);
+    nav.openJournalEntry(entry.id);
   }
 
   function askToRestoreHistory(entry: HistoryEntry) {
@@ -233,9 +233,6 @@ export function App({ storage }: AppProps = {}) {
     );
   }
 
-  const showSettingsBack = nav.page === "settings" && nav.settingsSubpage !== "home";
-  const showJournalBack = nav.page === "journal" && nav.journalEditingId !== null;
-  const showHeaderBack = showSettingsBack || showJournalBack;
   const activeJournalEntry =
     nav.journalEditingId && nav.journalEditingId !== "new"
       ? (store.journals.find((item) => item.id === nav.journalEditingId) ?? null)
@@ -243,22 +240,22 @@ export function App({ storage }: AppProps = {}) {
 
   return (
     <main className={styles.shell}>
+      {nav.breadcrumbs.length > 0 && (
+        <Breadcrumb label={t("nav.breadcrumb")} items={nav.breadcrumbs} />
+      )}
       <header
-        className={showHeaderBack ? `${styles.header} ${styles.headerWithBack}` : styles.header}
+        className={nav.canGoBack ? `${styles.header} ${styles.headerWithBack}` : styles.header}
       >
-        {showHeaderBack && (
+        {nav.canGoBack && (
           <Button
             className={styles.headerBack}
             variant="plain"
             size="compact"
             icon={<ArrowLeft />}
-            aria-label={showSettingsBack ? t("settings.back") : t("journal.back")}
-            onClick={() => {
-              if (showSettingsBack) nav.setSettingsSubpage("home");
-              else nav.setJournalEditingId(null);
-            }}
+            aria-label={nav.backLabel}
+            onClick={nav.goBack}
           >
-            {showSettingsBack ? t("settings.back") : t("journal.back")}
+            {nav.backLabel}
           </Button>
         )}
         <div

@@ -4,6 +4,7 @@ export const en: Record<string, string> = {
   "app.titleWithName": "{name}'s OKRs",
   "app.language": "Language",
   "nav.label": "Primary",
+  "nav.breadcrumb": "Breadcrumb",
   "nav.dashboard": "Dashboard",
   "nav.okrs": "OKRs",
   "nav.settings": "Settings",

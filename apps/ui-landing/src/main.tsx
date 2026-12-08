@@ -28,8 +28,8 @@ function App() {
   const {
     sheetOpen,
     setSheetOpen,
-    referenceName,
-    roadmapOpen,
+    route,
+    backTarget,
     dockCollapsed,
     setDockCollapsed,
     activeGroup,
@@ -39,16 +39,17 @@ function App() {
     goToGroup,
     openReference,
     selectReference,
-    closeReference,
     openRoadmap,
-    closeRoadmap,
+    goToGallery,
+    goToRoadmap,
+    goBack,
     viewComponentExample,
   } = useLandingState();
 
   return (
     <>
       <main id="top" className="landing__container">
-        {referenceName ? (
+        {route.kind === "reference" ? (
           <Suspense
             fallback={
               <div className="landing__section" aria-busy="true">
@@ -57,14 +58,17 @@ function App() {
             }
           >
             <ComponentReference
-              selectedName={referenceName}
+              selectedName={route.name}
+              backTarget={backTarget ?? { kind: "gallery" }}
               t={t as ComponentReferenceProps["t"]}
-              onClose={closeReference}
+              onBack={goBack}
+              onGoToGallery={goToGallery}
+              onGoToRoadmap={goToRoadmap}
               onSelect={selectReference}
               onViewExample={viewComponentExample}
             />
           </Suspense>
-        ) : roadmapOpen ? (
+        ) : route.kind === "roadmap" ? (
           <Suspense
             fallback={
               <div className="landing__section" aria-busy="true">
@@ -74,7 +78,8 @@ function App() {
           >
             <RoadmapPage
               t={t as ComponentReferenceProps["t"]}
-              onClose={closeRoadmap}
+              onBack={goBack}
+              onGoToGallery={goToGallery}
               onOpenReference={openReference}
             />
           </Suspense>
@@ -96,7 +101,7 @@ function App() {
         )}
       </main>
 
-      {!referenceName && !roadmapOpen && !heroInView && (
+      {route.kind === "gallery" && !heroInView && (
         <DockNavigation
           ref={dockRef}
           label={t("floating.footer")}

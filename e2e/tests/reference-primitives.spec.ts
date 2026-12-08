@@ -144,9 +144,53 @@ test.describe("Reference primitives & forms", () => {
     );
     expect(overflow).toBeLessThanOrEqual(1);
 
-    // Clicking a component link inside the md-render output navigates to its API reference.
+    // Clicking a component link inside the md-render output navigates to its API reference
+    // with contextual Back to roadmap and a Gallery > Roadmap > Watermark breadcrumb trail.
     await page.getByRole("link", { name: "Watermark" }).click();
     await expect(page).toHaveURL(/\/reference\/Watermark$/);
     await expect(page.getByRole("heading", { level: 2, name: "Watermark" })).toBeVisible();
+
+    const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(breadcrumb).toBeVisible();
+    await expect(breadcrumb.getByRole("link", { name: "Gallery" })).toBeVisible();
+    await expect(breadcrumb.getByRole("link", { name: "Roadmap" })).toBeVisible();
+    await expect(breadcrumb.getByText("Watermark")).toHaveAttribute("aria-current", "page");
+
+    // Switching component in the reference sidebar preserves the Roadmap return origin.
+    await page.getByRole("button", { name: /^UIFoundation/ }).click();
+    await expect(page).toHaveURL(/\/reference\/UIFoundation$/);
+    await expect(breadcrumb.getByText("UIFoundation")).toHaveAttribute("aria-current", "page");
+
+    // Contextual back returns directly to Roadmap.
+    await page.getByRole("button", { name: "Back to roadmap" }).click();
+    await expect(page).toHaveURL(/\/roadmap$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Component Roadmap" })).toBeVisible();
+
+    // Breadcrumb on Roadmap returns directly to Gallery.
+    await page
+      .getByRole("navigation", { name: "Breadcrumb" })
+      .getByRole("link", { name: "Gallery" })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: "@ilovecode33/ui" })).toBeVisible();
+  });
+
+  test("Breadcrumb reference renders live preview and interactive ancestor trail", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("ui-landing.locale", "en");
+    });
+    await page.goto("/reference/Breadcrumb");
+    await expect(page.getByRole("heading", { level: 2, name: "Breadcrumb" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Back to gallery" })).toBeVisible();
+
+    const preview = page.getByTestId("reference-preview");
+    const trail = preview.getByRole("navigation", { name: "Library path" });
+    await expect(trail).toBeVisible();
+    await expect(trail.getByText("Travel album")).toHaveAttribute("aria-current", "page");
+
+    await trail.getByRole("button", { name: "Library" }).click();
+    await expect(preview.getByRole("status")).toHaveText("Library");
   });
 });

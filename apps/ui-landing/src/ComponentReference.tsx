@@ -1,8 +1,11 @@
-import { useMemo, useState } from "react";
-import { Button } from "@ilovecode33/ui";
+import { useMemo, useState, type MouseEvent } from "react";
+import { Breadcrumb, Button } from "@ilovecode33/ui";
+import type { BreadcrumbItem } from "@ilovecode33/ui-types";
+import { ArrowLeft } from "lucide-react";
 import { LIBRARY_REFERENCE } from "./generated-library-reference";
 import type { TranslationKey } from "./i18n";
 import { hasComponentDemo } from "./component-groups";
+import type { LandingBackOrigin } from "./landing/routing";
 import { hasReferencePreview, ReferencePreview } from "./previews";
 import { PropRows } from "./reference/PropRows";
 import { ReferenceSidebar } from "./reference/ReferenceSidebar";
@@ -14,8 +17,11 @@ type Translate = (key: TranslationKey) => string;
 
 export type ComponentReferenceProps = {
   selectedName: string;
+  backTarget: LandingBackOrigin;
   t: Translate;
-  onClose: () => void;
+  onBack: () => void;
+  onGoToGallery: () => void;
+  onGoToRoadmap: () => void;
   onSelect: (name: string) => void;
   onViewExample: (name: string) => void;
 };
@@ -28,8 +34,11 @@ function usageCode(entry: ReferenceEntry): string {
 
 export function ComponentReference({
   selectedName,
+  backTarget,
   t,
-  onClose,
+  onBack,
+  onGoToGallery,
+  onGoToRoadmap,
   onSelect,
   onViewExample,
 }: ComponentReferenceProps) {
@@ -56,12 +65,53 @@ export function ComponentReference({
     }
   };
 
+  const handleLinkClick = (action: () => void) => (event: MouseEvent<HTMLElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    action();
+  };
+
+  const breadcrumbs: BreadcrumbItem[] =
+    backTarget.kind === "roadmap"
+      ? [
+          {
+            id: "gallery",
+            label: t("nav.gallery"),
+            href: "/",
+            onClick: handleLinkClick(onGoToGallery),
+          },
+          {
+            id: "roadmap",
+            label: t("nav.roadmap"),
+            href: "/roadmap",
+            onClick: handleLinkClick(onGoToRoadmap),
+          },
+          { id: "current", label: selected.name },
+        ]
+      : [
+          {
+            id: "gallery",
+            label: t("nav.gallery"),
+            href: "/",
+            onClick: handleLinkClick(onGoToGallery),
+          },
+          { id: "reference", label: t("nav.reference") },
+          { id: "current", label: selected.name },
+        ];
+
+  const backLabel = backTarget.kind === "roadmap" ? t("nav.backToRoadmap") : t("reference.back");
+
   return (
     <section className={styles["reference"]} aria-labelledby="reference-title">
       <header className={styles["reference__header"]}>
-        <Button variant="plain" onClick={onClose}>
-          {t("reference.back")}
-        </Button>
+        <div className={styles["reference__nav"]}>
+          <Button variant="secondary" size="compact" icon={<ArrowLeft />} onClick={onBack}>
+            {backLabel}
+          </Button>
+          <Breadcrumb label={t("nav.breadcrumb")} items={breadcrumbs} />
+        </div>
         <div>
           <h1 id="reference-title">{t("reference.title")}</h1>
           <p>{t("reference.subtitle")}</p>

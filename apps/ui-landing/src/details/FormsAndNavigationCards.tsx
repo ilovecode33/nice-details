@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Badge,
+  Breadcrumb,
   Button,
   Card,
   DatePicker,
@@ -136,8 +137,45 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
             title={t("library.navTitle")}
             subtitle={t("library.navSubtitle")}
             backLabel={t("library.back")}
-            onBack={() => setLibraryTab("albums")}
+            onBack={() => {
+              if (selectedAlbumId) setSelectedAlbumId(undefined);
+              else setLibraryTab("albums");
+            }}
             actions={<Badge tone="accent">{t("library.plan")}</Badge>}
+          />
+          <span id="component-breadcrumb" className="component-anchor" aria-hidden="true" />
+          <Breadcrumb
+            label={t("library.breadcrumbLabel")}
+            items={[
+              {
+                id: "root",
+                label: t("library.breadcrumbRoot"),
+                onClick: () => {
+                  setLibraryTab("albums");
+                  setSelectedAlbumId(undefined);
+                },
+              },
+              {
+                id: "section",
+                label:
+                  libraryTab === "albums"
+                    ? t("library.tabAlbums")
+                    : libraryTab === "shared"
+                      ? t("library.tabShared")
+                      : t("library.tabArchive"),
+                onClick: selectedAlbumId ? () => setSelectedAlbumId(undefined) : undefined,
+              },
+              ...(selectedAlbumId
+                ? [
+                    {
+                      id: `album-${selectedAlbumId}`,
+                      label:
+                        albums.find((item) => item.id === selectedAlbumId)?.title ??
+                        selectedAlbumId,
+                    },
+                  ]
+                : []),
+            ]}
           />
           <span id="component-tabbar" className="component-anchor" aria-hidden="true" />
           <TabBar

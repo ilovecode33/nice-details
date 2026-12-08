@@ -80,9 +80,11 @@ Reference:
   use Oxlint (`bun run lint:code`) + Oxfmt (`bun run format`). There is no standalone Storybook —
   component showcase lives in `apps/ui-landing`.
 - Every frontend project follows
-  [`01-frontend-project.md`](packages/ai-rules/03-architecture/01-frontend-project.md): component
-  styles are CSS Modules (no app-level global stylesheets), and each component keeps `Name.tsx`,
-  `Name.module.css`, and `Name.spec.tsx` together with the same base name.
+  [`01-frontend-project.md`](packages/ai-rules/03-architecture/01-frontend-project.md) (CSS Modules
+  only, same-name `Name.tsx` / `Name.module.css` / `Name.spec.tsx`) and
+  [`04-routing-and-navigation.md`](packages/ai-rules/03-architecture/04-routing-and-navigation.md)
+  (single route model, contextual Back with canonical parent fallback, and `<Breadcrumb>` trails on
+  nested views).
 - Every shared library and SDK under `packages/*` follows
   [`03-library-packages.md`](packages/ai-rules/03-architecture/03-library-packages.md) (single
   `src/index.ts` entry, app-independent boundaries, colocated specs, deterministic tests).

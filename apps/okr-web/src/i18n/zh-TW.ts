@@ -4,6 +4,7 @@ export const zhTW: Record<string, string> = {
   "app.titleWithName": "{name} 的 OKR",
   "app.language": "語言",
   "nav.label": "主要導覽",
+  "nav.breadcrumb": "頁面路徑",
   "nav.dashboard": "總覽",
   "nav.okrs": "OKR",
   "nav.settings": "設定",

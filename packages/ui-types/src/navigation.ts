@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 
 export interface NavigationState<T extends string = string> {
   active: T;
@@ -41,4 +41,19 @@ export interface TabItem<T extends string = string> {
   label: ReactNode;
   icon?: ReactNode;
   badge?: ReactNode;
+}
+
+export interface BreadcrumbItem {
+  id?: string;
+  label: ReactNode;
+  /** Optional destination URL for native link semantics and middle-click support. */
+  href?: string;
+  /** Click handler for client-side navigation (called alongside `href` when provided). */
+  onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
+}
+
+export interface BreadcrumbProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  items: readonly BreadcrumbItem[];
+  /** Accessible label for the `<nav>` landmark. Defaults to `"Breadcrumb"`. */
+  label?: string;
 }
