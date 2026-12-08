@@ -60,7 +60,7 @@
     },
     "apps/editor": {
       "name": "@ilovecode33/editor-app",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "dependencies": {
         "@ilovecode33/editor-core": "workspace:*",
       },
@@ -71,7 +71,7 @@
     },
     "apps/okr-realtime": {
       "name": "@ilovecode33/okr-realtime",
-      "version": "0.1.3",
+      "version": "0.1.5",
       "dependencies": {
         "@ilovecode33/okr-shared": "workspace:*",
       },
@@ -83,7 +83,7 @@
     },
     "apps/okr-web": {
       "name": "@ilovecode33/okr-web",
-      "version": "0.11.6",
+      "version": "0.13.0",
       "dependencies": {
         "@ilovecode33/app-updates": "workspace:*",
         "@ilovecode33/browser-export": "workspace:*",
@@ -118,6 +118,7 @@
       "name": "@ilovecode33/ui-landing",
       "version": "0.1.24",
       "dependencies": {
+        "@ilovecode33/md-render": "workspace:*",
         "@ilovecode33/photo-wall": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
         "@ilovecode33/ui-types": "workspace:*",
@@ -137,7 +138,7 @@
     },
     "packages/ai-rules": {
       "name": "@ilovecode33/ai-rules",
-      "version": "0.1.17",
+      "version": "0.1.18",
     },
     "packages/app-updates": {
       "name": "@ilovecode33/app-updates",
@@ -172,7 +173,7 @@
     },
     "packages/editor-core": {
       "name": "@ilovecode33/editor-core",
-      "version": "0.1.8",
+      "version": "0.2.0",
       "dependencies": {
         "@lexical/history": "^0.53.0",
         "@lexical/html": "^0.53.0",
@@ -212,7 +213,7 @@
     },
     "packages/okr-shared": {
       "name": "@ilovecode33/okr-shared",
-      "version": "1.2.0",
+      "version": "1.4.0",
       "dependencies": {
         "@ilovecode33/state-machine": "workspace:*",
         "zod": "^4.6.7",
@@ -249,7 +250,7 @@
     },
     "packages/query": {
       "name": "@ilovecode33/query",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@testing-library/react": "^16.3.3",
         "@types/react": "^19.3.3",

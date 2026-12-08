@@ -7,10 +7,12 @@ export function HeroSection({
   heroRef,
   onOpenIntro,
   onOpenReference,
+  onOpenRoadmap,
 }: {
   heroRef: RefObject<HTMLElement | null>;
   onOpenIntro: () => void;
   onOpenReference: (name: string) => void;
+  onOpenRoadmap: () => void;
 }) {
   const { locale, setLocale, t } = useLocale();
 
@@ -36,6 +38,9 @@ export function HeroSection({
           </Button>
           <Button variant="plain" onClick={() => onOpenReference("TextInput")}>
             {t("hero.ctaReference")}
+          </Button>
+          <Button variant="plain" onClick={onOpenRoadmap}>
+            {t("hero.ctaRoadmap")}
           </Button>
         </div>
         <div className="landing__preferences">

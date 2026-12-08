@@ -4,9 +4,15 @@ import { COMPONENT_GROUPS, componentDemoAnchor } from "../component-groups";
 import { installScrollPersistence } from "../scroll-restore";
 
 const DEFAULT_REFERENCE_NAME = "TextInput";
+const ROADMAP_PATH = "/roadmap";
 
 function referencePath(name: string): string {
   return `/reference/${encodeURIComponent(name)}`;
+}
+
+function readRoadmapFromUrl(): boolean {
+  if (typeof window === "undefined") return false;
+  return /^\/roadmap\/?$/.test(window.location.pathname);
 }
 
 function readReferenceFromUrl(): string | null {
@@ -21,14 +27,16 @@ function readReferenceFromUrl(): string | null {
 export function useLandingState() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [referenceName, setReferenceName] = useState(readReferenceFromUrl);
+  const [roadmapOpen, setRoadmapOpen] = useState(readRoadmapFromUrl);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [activeGroup, setActiveGroup] = useState(COMPONENT_GROUPS[0].id);
   const [heroInView, setHeroInView] = useState(true);
   const dockRef = useRef<DockNavigationHandle>(null);
   const heroRef = useRef<HTMLElement>(null);
+  const onSubpage = Boolean(referenceName) || roadmapOpen;
 
   useEffect(() => {
-    if (referenceName) return;
+    if (onSubpage) return;
     const onScroll = () => {
       let current = COMPONENT_GROUPS[0].id;
       for (const item of COMPONENT_GROUPS) {
@@ -44,15 +52,18 @@ export function useLandingState() {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, [referenceName]);
+  }, [onSubpage]);
 
   useEffect(() => {
-    if (referenceName) return;
+    if (onSubpage) return;
     return installScrollPersistence();
-  }, [referenceName]);
+  }, [onSubpage]);
 
   useEffect(() => {
-    const onPopState = () => setReferenceName(readReferenceFromUrl());
+    const onPopState = () => {
+      setReferenceName(readReferenceFromUrl());
+      setRoadmapOpen(readRoadmapFromUrl());
+    };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
@@ -75,17 +86,34 @@ export function useLandingState() {
 
   const openReference = (name: string) => {
     window.history.pushState(null, "", referencePath(name));
+    setRoadmapOpen(false);
     setReferenceName(name);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   const selectReference = (name: string) => {
     window.history.replaceState(null, "", referencePath(name));
+    setRoadmapOpen(false);
     setReferenceName(name);
   };
 
   const closeReference = () => {
     window.history.pushState(null, "", "/");
+    setReferenceName(null);
+    setRoadmapOpen(false);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const openRoadmap = () => {
+    window.history.pushState(null, "", ROADMAP_PATH);
+    setReferenceName(null);
+    setRoadmapOpen(true);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const closeRoadmap = () => {
+    window.history.pushState(null, "", "/");
+    setRoadmapOpen(false);
     setReferenceName(null);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
@@ -110,6 +138,7 @@ export function useLandingState() {
     sheetOpen,
     setSheetOpen,
     referenceName,
+    roadmapOpen,
     dockCollapsed,
     setDockCollapsed,
     activeGroup,
@@ -120,6 +149,8 @@ export function useLandingState() {
     openReference,
     selectReference,
     closeReference,
+    openRoadmap,
+    closeRoadmap,
     viewComponentExample,
   };
 }

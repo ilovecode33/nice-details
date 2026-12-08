@@ -124,4 +124,29 @@ test.describe("Reference primitives & forms", () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "@ilovecode33/ui" })).toBeVisible();
   });
+
+  test("Roadmap route renders T0/T1/T2 Markdown tiers and links to component references", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("ui-landing.locale", "en");
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Roadmap" }).click();
+    await expect(page).toHaveURL(/\/roadmap$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Component Roadmap" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /T0/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /T1/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /T2/ })).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+
+    // Clicking a component link inside the md-render output navigates to its API reference.
+    await page.getByRole("link", { name: "Watermark" }).click();
+    await expect(page).toHaveURL(/\/reference\/Watermark$/);
+    await expect(page.getByRole("heading", { level: 2, name: "Watermark" })).toBeVisible();
+  });
 });

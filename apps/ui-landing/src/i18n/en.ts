@@ -8,6 +8,11 @@ export const en = {
   "hero.ctaDemo": "Try it",
   "hero.ctaDetails": "View details",
   "hero.ctaReference": "API reference",
+  "hero.ctaRoadmap": "Roadmap",
+  "roadmap.title": "Component roadmap",
+  "roadmap.badge": "T0 / T1 / T2",
+  "roadmap.tocLabel": "Roadmap sections",
+  "roadmap.contentLabel": "Component library roadmap",
 
   "details.title": "Component details",
   "details.subtitle": "How each component looks in a real situation.",

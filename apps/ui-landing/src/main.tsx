@@ -19,6 +19,9 @@ registerServiceWorker();
 const ComponentReference = lazy(() =>
   import("./ComponentReference").then((module) => ({ default: module.ComponentReference })),
 );
+const RoadmapPage = lazy(() =>
+  import("./roadmap/RoadmapPage").then((module) => ({ default: module.RoadmapPage })),
+);
 
 function App() {
   const { t } = useLocale();
@@ -26,6 +29,7 @@ function App() {
     sheetOpen,
     setSheetOpen,
     referenceName,
+    roadmapOpen,
     dockCollapsed,
     setDockCollapsed,
     activeGroup,
@@ -36,6 +40,8 @@ function App() {
     openReference,
     selectReference,
     closeReference,
+    openRoadmap,
+    closeRoadmap,
     viewComponentExample,
   } = useLandingState();
 
@@ -58,12 +64,27 @@ function App() {
               onViewExample={viewComponentExample}
             />
           </Suspense>
+        ) : roadmapOpen ? (
+          <Suspense
+            fallback={
+              <div className="landing__section" aria-busy="true">
+                {t("roadmap.title")}
+              </div>
+            }
+          >
+            <RoadmapPage
+              t={t as ComponentReferenceProps["t"]}
+              onClose={closeRoadmap}
+              onOpenReference={openReference}
+            />
+          </Suspense>
         ) : (
           <>
             <HeroSection
               heroRef={heroRef}
               onOpenIntro={() => setSheetOpen(true)}
               onOpenReference={openReference}
+              onOpenRoadmap={openRoadmap}
             />
             <LazyComponentDetails
               onOpenIntro={() => setSheetOpen(true)}
@@ -75,7 +96,7 @@ function App() {
         )}
       </main>
 
-      {!referenceName && !heroInView && (
+      {!referenceName && !roadmapOpen && !heroInView && (
         <DockNavigation
           ref={dockRef}
           label={t("floating.footer")}
