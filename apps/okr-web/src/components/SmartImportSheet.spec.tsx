@@ -159,4 +159,41 @@ describe("SmartImportSheet", () => {
     expect(nextState.deleted?.objectives?.["obj-2"]).toBeTruthy();
     expect(nextState.deleted?.keyResults?.["obj-1/kr-2"]).toBeTruthy();
   });
+
+  test("lets the user uncheck specific changes before confirming", () => {
+    const { onConfirm } = renderSheet();
+
+    const json = JSON.stringify({
+      operations: [
+        { action: "create", title: "Keep this new objective" },
+        { action: "delete", id: "obj-2" },
+      ],
+    });
+
+    fireEvent.change(screen.getByLabelText("AI JSON text"), { target: { value: json } });
+    fireEvent.click(screen.getByRole("button", { name: "Preview changes" }));
+
+    // Uncheck the delete operation so obj-2 is preserved.
+    fireEvent.click(screen.getByRole("checkbox", { name: "Include change: Archive old docs" }));
+    expect(screen.queryByRole("note")).toBeNull();
+    expect(screen.getByText("1 of 2 selected")).toBeInTheDocument();
+
+    // Select all restores both items, then clicking it again unselects all and disables Confirm import.
+    const selectAll = screen.getByRole("checkbox", { name: "Select all" });
+    fireEvent.click(selectAll);
+    expect(screen.getByText("2 of 2 selected")).toBeInTheDocument();
+    fireEvent.click(selectAll);
+    expect(screen.getByRole("button", { name: "Confirm import" })).toBeDisabled();
+
+    // Select only the create operation and confirm.
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Include change: Keep this new objective" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirm import" }));
+
+    expect(onConfirm).toHaveBeenCalledOnce();
+    const nextState = onConfirm.mock.calls[0]?.[0] as OKRState;
+    expect(nextState.objectives.some((o) => o.id === "obj-2")).toBe(true);
+    expect(nextState.objectives.some((o) => o.title === "Keep this new objective")).toBe(true);
+  });
 });

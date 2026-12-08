@@ -278,4 +278,52 @@ describe("openOkrStorage", () => {
       expect(await readRaw(name, "onboarding")).toEqual(future);
     });
   });
+
+  describe("history persistence", () => {
+    test("saves and loads versioned history entries", async () => {
+      const name = uniqueName();
+      const storage = await openOkrStorage(name);
+      opened.push(storage);
+
+      expect(await storage.loadHistory?.()).toEqual([]);
+      const sample = createSampleState();
+      const entries = [
+        {
+          id: "h-1",
+          createdAt: "2026-11-29T10:00:00.000Z",
+          reason: "manual" as const,
+          objectiveCount: sample.objectives.length,
+          journalCount: 0,
+          state: sample,
+        },
+      ];
+      await storage.saveHistory?.(entries);
+      expect(await storage.loadHistory?.()).toEqual(entries);
+    });
+
+    test("backs up corrupt history data and returns empty list", async () => {
+      const name = uniqueName();
+      const corrupt = { version: 1, entries: "invalid" };
+      await seed(name, { history: corrupt });
+
+      const storage = await openOkrStorage(name);
+      opened.push(storage);
+
+      expect(await storage.loadHistory?.()).toEqual([]);
+      expect(await readRaw(name, "history.corrupt")).toEqual(corrupt);
+    });
+
+    test("refuses to overwrite history written by a newer version", async () => {
+      const name = uniqueName();
+      const future = { version: 99, entries: [] };
+      await seed(name, { history: future });
+
+      const storage = await openOkrStorage(name);
+      opened.push(storage);
+
+      expect(await storage.loadHistory?.()).toEqual([]);
+      await storage.saveHistory?.([]);
+      expect(await readRaw(name, "history")).toEqual(future);
+    });
+  });
 });

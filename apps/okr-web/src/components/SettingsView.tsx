@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
-import { AccentSwitcher, Button, Card, Select, TextInput, ThemeSwitcher } from "@ilovecode33/ui";
+import {
+  AccentSwitcher,
+  Badge,
+  Button,
+  Card,
+  Select,
+  TextInput,
+  ThemeSwitcher,
+} from "@ilovecode33/ui";
+import type { HistoryEntry } from "@ilovecode33/okr-shared";
 import { isNewerVersion, type useAppUpdate, type useInstallPrompt } from "@ilovecode33/app-updates";
-import { Check, Download, MonitorDown } from "lucide-react";
+import { Check, Download, History, MonitorDown, RotateCcw } from "lucide-react";
 import { LOCALES, LOCALE_NAMES, useOkrI18n } from "../i18n";
 import { DocumentPage } from "./DocumentPage";
 import styles from "./SettingsView.module.css";
@@ -19,6 +28,9 @@ export interface SettingsViewProps {
   install: ReturnType<typeof useInstallPrompt>;
   appUpdate: ReturnType<typeof useAppUpdate>;
   onExportBackup: () => void;
+  history?: readonly HistoryEntry[];
+  onSaveSnapshot?: () => void;
+  onRestoreHistory?: (entry: HistoryEntry) => void;
 }
 
 /** Formats the localized update-check status line using early returns. */
@@ -55,8 +67,11 @@ export function SettingsView({
   install,
   appUpdate,
   onExportBackup,
+  history = [],
+  onSaveSnapshot,
+  onRestoreHistory,
 }: SettingsViewProps) {
-  const { locale, setLocale, t } = useOkrI18n();
+  const { locale, intlLocale, setLocale, t } = useOkrI18n();
   const [nameDraft, setNameDraft] = useState(sharedName);
 
   useEffect(() => {
@@ -254,6 +269,63 @@ export function SettingsView({
               </div>
             </div>
           </Card>
+
+          {(onSaveSnapshot || onRestoreHistory) && (
+            <Card title={t("settings.history")}>
+              <div className={styles.settingsList}>
+                <div className={`${styles.settingsRow} ${styles.settingsRowWideAction}`}>
+                  <span className={styles.settingsDoc}>
+                    <span className={styles.settingsHint}>{t("settings.historyHint")}</span>
+                  </span>
+                  {onSaveSnapshot && (
+                    <Button variant="secondary" icon={<History />} onClick={onSaveSnapshot}>
+                      {t("settings.historySaveNow")}
+                    </Button>
+                  )}
+                </div>
+                {history.length === 0 ? (
+                  <div className={styles.settingsRow}>
+                    <span className={styles.settingsHint}>{t("settings.historyEmpty")}</span>
+                  </div>
+                ) : (
+                  history.map((entry) => {
+                    const timestamp = new Date(entry.createdAt).toLocaleString(intlLocale, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
+                    return (
+                      <div key={entry.id} className={styles.settingsRow}>
+                        <span className={styles.settingsDoc}>
+                          <span className={styles.historyMeta}>
+                            <span className={styles.historyTime}>{timestamp}</span>
+                            <Badge>{t(`history.reason.${entry.reason}`)}</Badge>
+                          </span>
+                          <span className={styles.settingsHint}>
+                            {t("settings.historyMeta", {
+                              objectives: entry.objectiveCount,
+                              journals: entry.journalCount,
+                            })}
+                          </span>
+                        </span>
+                        {onRestoreHistory && (
+                          <Button
+                            size="compact"
+                            variant="secondary"
+                            icon={<RotateCcw />}
+                            onClick={() => onRestoreHistory(entry)}
+                          >
+                            {t("common.restore")}
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </Card>
+          )}
         </>
       ) : (
         <div className={styles.settingsSubpage}>

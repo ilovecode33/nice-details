@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   StoredSyncRoomSchema,
   StoredViewSchema,
+  type HistoryEntry,
   type OKRState,
   type OnboardingRead,
   type StoredOnboarding,
@@ -26,6 +27,10 @@ export const DEVICE_NAME_KEY = "device-name";
 export const ONBOARDING_KEY = "onboarding";
 /** Corrupt onboarding values are copied here before falling back. */
 export const ONBOARDING_BACKUP_KEY = "onboarding.corrupt";
+/** Local version history (up to 20 snapshots), stored strictly on this device. */
+export const HISTORY_KEY = "history";
+/** Corrupt history values are copied here before falling back. */
+export const HISTORY_BACKUP_KEY = "history.corrupt";
 /**
  * Display name from the release that stored it only on this device.
  * The next successful load copies it into the document profile, then
@@ -62,6 +67,10 @@ export interface OkrStorage {
   loadOnboarding(): Promise<OnboardingRead>;
   /** Persists explicit privacy acceptance; refuses to overwrite a newer record. */
   saveOnboarding(onboarding: Omit<StoredOnboarding, "version">): Promise<void>;
+  /** Reads local version snapshots (newest first, up to 20). */
+  loadHistory?(): Promise<HistoryEntry[]>;
+  /** Persists local version snapshots; refuses to overwrite a newer-format record. */
+  saveHistory?(entries: HistoryEntry[]): Promise<void>;
   close(): void;
   destroy(): Promise<void>;
 }

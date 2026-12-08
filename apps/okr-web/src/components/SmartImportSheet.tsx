@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Button, Sheet, TextArea } from "@ilovecode33/ui";
 import {
+  filterSmartImportPlan,
   planSmartImport,
+  smartImportChangeKey,
   type OKRState,
   type SmartImportIssue,
   type SmartImportPlan,
@@ -18,7 +20,7 @@ export interface SmartImportSheetProps {
   onClose: () => void;
 }
 
-/** Two-step sheet to paste AI JSON, preview upcoming OKR changes, and confirm applying them. */
+/** Two-step sheet to paste AI JSON, preview & cherry-pick OKR changes, and confirm applying them. */
 export function SmartImportSheet({
   open = true,
   state,
@@ -29,21 +31,40 @@ export function SmartImportSheet({
   const [rawText, setRawText] = useState("");
   const [issues, setIssues] = useState<SmartImportIssue[]>([]);
   const [plan, setPlan] = useState<SmartImportPlan | null>(null);
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
 
   function handlePreview() {
     const result = planSmartImport(state, rawText);
     if (!result.ok) {
       setIssues(result.issues);
       setPlan(null);
+      setSelectedKeys(new Set());
       return;
     }
     setIssues([]);
     setPlan(result.plan);
+    setSelectedKeys(new Set(result.plan.changes.map(smartImportChangeKey)));
+  }
+
+  function handleToggleKey(key: string, checked: boolean) {
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  }
+
+  function handleToggleAll(checked: boolean) {
+    if (!plan) return;
+    setSelectedKeys(checked ? new Set(plan.changes.map(smartImportChangeKey)) : new Set());
   }
 
   function handleConfirm() {
     if (!plan) return;
-    onConfirm(plan.nextState);
+    const filtered = filterSmartImportPlan(state, plan, selectedKeys);
+    if (!filtered) return;
+    onConfirm(filtered.nextState);
   }
 
   return (
@@ -56,12 +77,17 @@ export function SmartImportSheet({
       <div className={styles.body}>
         {plan ? (
           <>
-            <SmartImportPreview plan={plan} />
+            <SmartImportPreview
+              plan={plan}
+              selectedKeys={selectedKeys}
+              onToggleKey={handleToggleKey}
+              onToggleAll={handleToggleAll}
+            />
             <div className={styles.actions}>
               <Button variant="secondary" onClick={() => setPlan(null)}>
                 {t("smartImport.backToEdit")}
               </Button>
-              <Button variant="primary" onClick={handleConfirm}>
+              <Button variant="primary" onClick={handleConfirm} disabled={selectedKeys.size === 0}>
                 {t("smartImport.confirmAction")}
               </Button>
             </div>

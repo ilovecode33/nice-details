@@ -91,6 +91,9 @@ export const en: Record<string, string> = {
   "common.remove": "Remove",
   "common.decrease": "Decrease",
   "common.increase": "Increase",
+  "common.undo": "Undo",
+  "common.restore": "Restore",
+  "common.copy": "Copy",
 
   "toast.objectiveSaved": "Objective saved",
   "toast.progressSaved": "Progress saved",
@@ -114,6 +117,8 @@ export const en: Record<string, string> = {
   "aiPrompt.measurement": "Measurement",
   "aiPrompt.start": "Start",
   "aiPrompt.weight": "Weight",
+  "aiPrompt.pace": "Pace",
+  "aiPrompt.linkedJournals": "Recent linked journal notes",
   "aiPrompt.reviewIntro": "Please review these active OKRs and suggest improvements:",
   "aiPrompt.reviewPrompt1":
     "Are the objectives clear, outcome-oriented, and aligned with their key results?",
@@ -121,10 +126,116 @@ export const en: Record<string, string> = {
     "Are any key results missing measurable criteria, realistic targets, or leading indicators?",
   "aiPrompt.reviewPrompt3":
     "Given the current progress vs. elapsed time, which key results are at risk and what concrete adjustments do you recommend?",
+  "aiPrompt.mode.weekly_review.intro": "Please review these active OKRs and suggest improvements:",
+  "aiPrompt.mode.weekly_review.p1":
+    "Are the objectives clear, outcome-oriented, and aligned with their key results?",
+  "aiPrompt.mode.weekly_review.p2":
+    "Are any key results missing measurable criteria, realistic targets, or leading indicators?",
+  "aiPrompt.mode.weekly_review.p3":
+    "Given the current progress vs. elapsed time, which key results are at risk and what concrete adjustments do you recommend?",
+  "aiPrompt.mode.quarter_planning.intro": "Help me plan and refine OKRs for this period:",
+  "aiPrompt.mode.quarter_planning.p1":
+    "Are the objectives ambitious yet focused on 2–3 high-leverage outcomes?",
+  "aiPrompt.mode.quarter_planning.p2":
+    "Propose concrete, measurable key results with realistic start/target numbers and weights.",
+  "aiPrompt.mode.quarter_planning.p3":
+    "Suggest any missing objective or cleanup of overlapping goals.",
+  "aiPrompt.mode.risk_focus.intro": "Audit these active OKRs for delivery risk and focus:",
+  "aiPrompt.mode.risk_focus.p1":
+    "Identify which key results are behind pace relative to elapsed time and linked notes.",
+  "aiPrompt.mode.risk_focus.p2":
+    "Recommend specific scope cuts, target resets, or removals to protect focus.",
+  "aiPrompt.mode.risk_focus.p3": "List the top 3 concrete actions for the coming week.",
   "aiPrompt.jsonIntro":
     "If you propose creating, updating, or deleting objectives or key results, include a ```json code block in the following format so it can be imported directly:",
   "aiPrompt.jsonRules":
     "Reuse the exact `id` shown above when updating or deleting an existing objective or key result, and omit unchanged fields.",
+
+  // Multi-mode AI export sheet
+  "aiExport.title": "Copy for AI",
+  "aiExport.hint":
+    "Choose a coaching scenario and optional linked journal context. The copied prompt includes exact IDs and the Smart Import JSON format.",
+  "aiExport.modeLabel": "Prompt mode",
+  "aiExport.mode.weekly_review": "Weekly review",
+  "aiExport.mode.quarter_planning": "Quarter planning",
+  "aiExport.mode.risk_focus": "Risk & focus audit",
+  "aiExport.journalLabel": "Linked journal context",
+  "aiExport.journal.off": "Don't include journals",
+  "aiExport.journal.7": "Last 7 days",
+  "aiExport.journal.14": "Last 14 days",
+  "aiExport.journal.all": "All linked entries",
+  "aiExport.summary": "{objectives} active objectives · {journals} linked journal notes",
+  "aiExport.emptyNotice":
+    "No active objectives right now. Switch to Quarter planning to draft new OKRs with AI.",
+  "aiExport.copyAction": "Copy prompt",
+
+  // Objective backlinks
+  "objective.backlinks": "Related journal entries",
+  "objective.openBacklinkAria": "Open journal entry {title}",
+
+  // Check-in history & pace
+  "pace.completed": "Done",
+  "pace.not_started": "Upcoming",
+  "pace.ahead": "Ahead",
+  "pace.on_track": "On track",
+  "pace.behind": "Behind",
+  "pace.at_risk": "At risk",
+  "kr.checkIns": "{count} check-ins",
+  "kr.checkInsOne": "1 check-in",
+  "kr.trendAria": "{title} progress trend",
+
+  // Smart import selection & undo
+  "smartImport.selectAll": "Select all",
+  "smartImport.selectedCount": "{selected} of {total} selected",
+  "smartImport.toggleChangeAria": "Include change: {title}",
+  "toast.smartImportUndone": "Smart import undone",
+
+  // Local version history (20 snapshots)
+  "settings.history": "Version history",
+  "settings.historyHint":
+    "Keeps up to 20 recent local snapshots on this device before major edits or imports.",
+  "settings.historyEmpty": "No saved snapshots yet.",
+  "settings.historySaveNow": "Save snapshot",
+  "settings.historyMeta": "{objectives} objectives · {journals} journal entries",
+  "history.reason.manual": "Manual",
+  "history.reason.edit": "Edit",
+  "history.reason.delete": "Delete",
+  "history.reason.smart_import": "Smart import",
+  "history.reason.quarter_review": "Quarter review",
+  "history.reason.restore": "Restore",
+  "history.reason.reset": "Reset",
+  "confirm.restoreHistory.title": "Restore this snapshot?",
+  "confirm.restoreHistory.message":
+    "Your current workspace will be saved to history first, then replaced with the snapshot from {time}.",
+  "toast.historySaved": "Snapshot saved",
+  "toast.historyRestored": "Snapshot restored",
+
+  // Quarter review & rollover
+  "toolbar.quarterReview": "Quarter review",
+  "quarterReview.title": "Quarter review & rollover",
+  "quarterReview.periodLabel": "Quarter to review",
+  "quarterReview.averageScore": "Avg score {score} / 1.0 · {completed}/{total} complete",
+  "quarterReview.score": "Score {score}",
+  "quarterReview.reflectionLabel": "Quarter reflection",
+  "quarterReview.reflectionPlaceholder": "What worked, what stalled, and what changes next?",
+  "quarterReview.saveJournal": "Save reflection as a linked journal entry",
+  "quarterReview.defaultTitle": "{period} review",
+  "quarterReview.rolloverHeading": "Carry incomplete objectives into {nextPeriod}",
+  "quarterReview.rolloverEmpty": "All objectives in this quarter are complete.",
+  "quarterReview.apply": "Finish review",
+  "quarterReview.empty": "No objectives in this quarter yet.",
+  "toast.quarterReviewSaved": "Quarter review completed",
+
+  // Global quick search
+  "search.open": "Search",
+  "search.openAria": "Quick search OKRs and journal entries",
+  "search.title": "Quick search",
+  "search.placeholder": "Search objectives, key results, or journal entries…",
+  "search.label": "Search workspace",
+  "search.empty": "No matching objectives, key results, or journal entries.",
+  "search.type.objective": "Objective",
+  "search.type.keyResult": "Key result",
+  "search.type.journal": "Journal",
 
   // Smart import
   "smartImport.title": "Smart import",

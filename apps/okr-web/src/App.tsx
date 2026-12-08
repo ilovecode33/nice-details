@@ -9,7 +9,13 @@ import {
   useThemeChrome,
   useToast,
 } from "@ilovecode33/ui";
-import type { JournalEntry, OKRState, Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
+import type {
+  HistoryEntry,
+  JournalEntry,
+  OKRState,
+  Objective,
+  RealtimeStatus,
+} from "@ilovecode33/okr-shared";
 import {
   formatBuildTime,
   runWhenIdle,
@@ -22,10 +28,12 @@ import {
   LayoutDashboard,
   ListChecks,
   NotebookPen,
+  Search,
   Settings,
 } from "lucide-react";
 import { copyActiveOkrsForAi } from "./aiCopy";
-import { AppOverlays, type AppConfirmation } from "./components/AppOverlays";
+import type { AiExportSelection } from "./components/AiExportSheet";
+import { AppOverlays, type AppConfirmation, type AppToastAction } from "./components/AppOverlays";
 import { DashboardView } from "./components/DashboardView";
 import { OkrsView } from "./components/OkrsView";
 import { SettingsView } from "./components/SettingsView";
@@ -65,6 +73,10 @@ export function App({ storage }: AppProps = {}) {
 
   const [editing, setEditing] = useState<Objective | null | undefined>(undefined);
   const [smartImportOpen, setSmartImportOpen] = useState(false);
+  const [aiExportOpen, setAiExportOpen] = useState(false);
+  const [quarterReviewOpen, setQuarterReviewOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [toastAction, setToastAction] = useState<AppToastAction | null>(null);
   const [confirmation, setConfirmation] = useState<AppConfirmation | null>(null);
   const [syncStatus, setSyncStatus] = useState<RealtimeStatus | "idle">("idle");
 
@@ -79,6 +91,17 @@ export function App({ storage }: AppProps = {}) {
 
   useEffect(() => runWhenIdle(() => prefetchLazyViews(locale)), [locale]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   function handleUpdateKeyResult(objectiveId: string, krId: string, current: number) {
     store.updateKeyResult(objectiveId, krId, current);
     toast.show(t("toast.progressSaved"), "success");
@@ -91,9 +114,56 @@ export function App({ storage }: AppProps = {}) {
   }
 
   function handleConfirmSmartImport(nextState: OKRState) {
+    const before = store.state;
+    if (before) store.recordHistory("smart_import", before);
     store.replaceState(nextState);
     setSmartImportOpen(false);
+    setToastAction(
+      before
+        ? {
+            label: t("common.undo"),
+            onAction: () => {
+              store.replaceState(before);
+              setToastAction(null);
+              toast.show(t("toast.smartImportUndone"), "success");
+            },
+          }
+        : null,
+    );
     toast.show(t("toast.smartImportApplied"), "success");
+  }
+
+  function handleApplyQuarterReview(nextState: OKRState) {
+    if (store.state) store.recordHistory("quarter_review", store.state);
+    store.replaceState(nextState);
+    setQuarterReviewOpen(false);
+    setToastAction(null);
+    toast.show(t("toast.quarterReviewSaved"), "success");
+  }
+
+  function handleOpenJournal(entry: JournalEntry) {
+    nav.goToPage("journal");
+    nav.setJournalEditingId(entry.id);
+  }
+
+  function handleSaveManualSnapshot() {
+    store.recordHistory("manual");
+    setToastAction(null);
+    toast.show(t("toast.historySaved"), "success");
+  }
+
+  function askToRestoreHistory(entry: HistoryEntry) {
+    const time = new Date(entry.createdAt).toLocaleString(intlLocale);
+    setConfirmation({
+      title: t("confirm.restoreHistory.title"),
+      message: t("confirm.restoreHistory.message", { time }),
+      confirmLabel: t("common.restore"),
+      onConfirm: () => {
+        store.restoreHistory(entry);
+        setToastAction(null);
+        toast.show(t("toast.historyRestored"), "success");
+      },
+    });
   }
 
   function handleSaveJournalEntry(next: JournalEntry) {
@@ -113,14 +183,22 @@ export function App({ storage }: AppProps = {}) {
     toast.show(t(ok ? "backup.done" : "backup.failed"), ok ? "success" : "danger");
   }
 
-  async function handleCopyActiveOkrs() {
+  async function handleCopyActiveOkrs(selection: AiExportSelection) {
     const result = await copyActiveOkrsForAi(store.objectives, {
       ownerName: store.sharedName,
       locale: intlLocale,
+      mode: selection.mode,
+      journals: store.journals,
+      journalDays: selection.journalDays,
       t,
     });
-    if (result === "copied") toast.show(t("toast.activeOkrsCopied"), "success");
-    else if (result === "failed") toast.show(t("toast.copyFailed"), "danger");
+    setToastAction(null);
+    if (result === "copied") {
+      setAiExportOpen(false);
+      toast.show(t("toast.activeOkrsCopied"), "success");
+    } else if (result === "failed") {
+      toast.show(t("toast.copyFailed"), "danger");
+    }
   }
 
   function askToDeleteObjective(objective: Objective) {
@@ -202,6 +280,18 @@ export function App({ storage }: AppProps = {}) {
           <h1>{nav.pageTitle}</h1>
           <p>{nav.pageSubtitle}</p>
         </div>
+        {store.state !== null && (
+          <Button
+            className={styles.headerSearch}
+            variant="plain"
+            size="compact"
+            icon={<Search />}
+            aria-label={t("search.openAria")}
+            onClick={() => setSearchOpen(true)}
+          >
+            {t("search.open")}
+          </Button>
+        )}
       </header>
 
       {store.state === null ? (
@@ -247,7 +337,7 @@ export function App({ storage }: AppProps = {}) {
                 focus={store.focus}
                 onViewAllOkrs={() => nav.goToPage("okrs")}
                 onEditObjective={setEditing}
-                onCopyActiveOkrs={() => void handleCopyActiveOkrs()}
+                onCopyActiveOkrs={() => setAiExportOpen(true)}
                 onSmartImport={() => setSmartImportOpen(true)}
               />
             )}
@@ -262,6 +352,9 @@ export function App({ storage }: AppProps = {}) {
                 onChangeSort={store.setSort}
                 onNewObjective={() => setEditing(null)}
                 onSmartImport={() => setSmartImportOpen(true)}
+                onQuarterReview={() => setQuarterReviewOpen(true)}
+                journals={store.journals}
+                onOpenJournal={handleOpenJournal}
                 onEditObjective={setEditing}
                 onDeleteObjective={askToDeleteObjective}
                 onUpdateKeyResult={handleUpdateKeyResult}
@@ -306,6 +399,9 @@ export function App({ storage }: AppProps = {}) {
                 install={install}
                 appUpdate={appUpdate}
                 onExportBackup={() => void handleExportBackup()}
+                history={store.history}
+                onSaveSnapshot={handleSaveManualSnapshot}
+                onRestoreHistory={askToRestoreHistory}
               />
             )}
           </div>
@@ -379,7 +475,19 @@ export function App({ storage }: AppProps = {}) {
         smartImportOpen={smartImportOpen}
         onConfirmSmartImport={handleConfirmSmartImport}
         onCloseSmartImport={() => setSmartImportOpen(false)}
+        aiExportOpen={aiExportOpen}
+        onCopyAiPrompt={(selection) => void handleCopyActiveOkrs(selection)}
+        onCloseAiExport={() => setAiExportOpen(false)}
+        quarterReviewOpen={quarterReviewOpen}
+        onApplyQuarterReview={handleApplyQuarterReview}
+        onCloseQuarterReview={() => setQuarterReviewOpen(false)}
+        searchOpen={searchOpen}
+        onSearchSelectObjective={(objective) => setEditing(objective)}
+        onSearchSelectJournal={handleOpenJournal}
+        onCloseSearch={() => setSearchOpen(false)}
         toast={toast}
+        toastAction={toastAction}
+        onToastExited={() => setToastAction(null)}
         confirmation={confirmation}
         onCloseConfirmation={() => setConfirmation(null)}
       />

@@ -1,8 +1,9 @@
 import { Suspense, lazy, useState } from "react";
 import { AlertDialog, Toast, type useToast } from "@ilovecode33/ui";
-import type { OKRState, Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
+import type { JournalEntry, OKRState, Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
 import { useOkrI18n } from "../i18n";
 import type { useOkrStore } from "../useOkrStore";
+import type { AiExportSelection } from "./AiExportSheet";
 
 const ObjectiveEditor = lazy(() =>
   import("./ObjectiveEditor").then((module) => ({
@@ -19,12 +20,43 @@ const SmartImportSheet = lazy(() =>
     default: module.SmartImportSheet,
   })),
 );
+const AiExportSheet = lazy(() =>
+  import("./AiExportSheet").then((module) => ({
+    default: module.AiExportSheet,
+  })),
+);
+const QuarterReviewSheet = lazy(() =>
+  import("./QuarterReviewSheet").then((module) => ({
+    default: module.QuarterReviewSheet,
+  })),
+);
+const QuickSearchSheet = lazy(() =>
+  import("./QuickSearchSheet").then((module) => ({
+    default: module.QuickSearchSheet,
+  })),
+);
 
 export interface AppConfirmation {
   title: string;
   message: string;
   confirmLabel: string;
   onConfirm: () => void;
+}
+
+export interface AppToastAction {
+  label: string;
+  onAction: () => void;
+}
+
+/** Tracks an open/close session key so a sheet mounts fresh on open and stays mounted while closing. */
+function useSheetSession(open: boolean): number {
+  const [session, setSession] = useState({ key: 0, wasOpen: false });
+  if (open && !session.wasOpen) {
+    setSession({ key: session.key + 1, wasOpen: true });
+  } else if (!open && session.wasOpen) {
+    setSession((prev) => ({ ...prev, wasOpen: false }));
+  }
+  return session.key;
 }
 
 /** Lazy sync/editor sheets, toast notifications, and destructive confirmation dialogs. */
@@ -41,7 +73,19 @@ export function AppOverlays({
   smartImportOpen,
   onConfirmSmartImport,
   onCloseSmartImport,
+  aiExportOpen = false,
+  onCopyAiPrompt,
+  onCloseAiExport,
+  quarterReviewOpen = false,
+  onApplyQuarterReview,
+  onCloseQuarterReview,
+  searchOpen = false,
+  onSearchSelectObjective,
+  onSearchSelectJournal,
+  onCloseSearch,
   toast,
+  toastAction,
+  onToastExited,
   confirmation,
   onCloseConfirmation,
 }: {
@@ -57,7 +101,19 @@ export function AppOverlays({
   smartImportOpen: boolean;
   onConfirmSmartImport: (nextState: OKRState) => void;
   onCloseSmartImport: () => void;
+  aiExportOpen?: boolean;
+  onCopyAiPrompt?: (selection: AiExportSelection) => void;
+  onCloseAiExport?: () => void;
+  quarterReviewOpen?: boolean;
+  onApplyQuarterReview?: (nextState: OKRState) => void;
+  onCloseQuarterReview?: () => void;
+  searchOpen?: boolean;
+  onSearchSelectObjective?: (objective: Objective) => void;
+  onSearchSelectJournal?: (entry: JournalEntry) => void;
+  onCloseSearch?: () => void;
   toast: ReturnType<typeof useToast>;
+  toastAction?: AppToastAction | null;
+  onToastExited?: () => void;
   confirmation: AppConfirmation | null;
   onCloseConfirmation: () => void;
 }) {
@@ -82,12 +138,10 @@ export function AppOverlays({
     setEditorSession((prev) => ({ ...prev, wasOpen: false }));
   }
 
-  const [smartImportSession, setSmartImportSession] = useState({ key: 0, wasOpen: false });
-  if (smartImportOpen && !smartImportSession.wasOpen) {
-    setSmartImportSession({ key: smartImportSession.key + 1, wasOpen: true });
-  } else if (!smartImportOpen && smartImportSession.wasOpen) {
-    setSmartImportSession((prev) => ({ ...prev, wasOpen: false }));
-  }
+  const smartImportKey = useSheetSession(smartImportOpen);
+  const aiExportKey = useSheetSession(aiExportOpen);
+  const quarterReviewKey = useSheetSession(quarterReviewOpen);
+  const searchKey = useSheetSession(searchOpen);
 
   const [lastConfirmation, setLastConfirmation] = useState<AppConfirmation | null>(null);
   if (confirmation && confirmation !== lastConfirmation) {
@@ -129,10 +183,10 @@ export function AppOverlays({
         </Suspense>
       )}
 
-      {state && smartImportSession.key > 0 && (
+      {state && smartImportKey > 0 && (
         <Suspense fallback={null}>
           <SmartImportSheet
-            key={smartImportSession.key}
+            key={smartImportKey}
             open={smartImportOpen}
             state={state}
             onConfirm={onConfirmSmartImport}
@@ -140,6 +194,50 @@ export function AppOverlays({
           />
         </Suspense>
       )}
+
+      {state && aiExportKey > 0 && onCopyAiPrompt && onCloseAiExport && (
+        <Suspense fallback={null}>
+          <AiExportSheet
+            key={aiExportKey}
+            open={aiExportOpen}
+            objectives={store.objectives}
+            journals={store.journals}
+            onCopy={onCopyAiPrompt}
+            onClose={onCloseAiExport}
+          />
+        </Suspense>
+      )}
+
+      {state && quarterReviewKey > 0 && onApplyQuarterReview && onCloseQuarterReview && (
+        <Suspense fallback={null}>
+          <QuarterReviewSheet
+            key={quarterReviewKey}
+            open={quarterReviewOpen}
+            state={state}
+            initialPeriod={store.period}
+            onApply={onApplyQuarterReview}
+            onClose={onCloseQuarterReview}
+          />
+        </Suspense>
+      )}
+
+      {state &&
+        searchKey > 0 &&
+        onSearchSelectObjective &&
+        onSearchSelectJournal &&
+        onCloseSearch && (
+          <Suspense fallback={null}>
+            <QuickSearchSheet
+              key={searchKey}
+              open={searchOpen}
+              objectives={store.objectives}
+              journals={store.journals}
+              onSelectObjective={onSearchSelectObjective}
+              onSelectJournal={onSearchSelectJournal}
+              onClose={onCloseSearch}
+            />
+          </Suspense>
+        )}
 
       {toast.toast && (
         <Toast
@@ -151,8 +249,13 @@ export function AppOverlays({
               : toast.toast.message
           }
           visible={toast.visible}
+          actionLabel={toastAction?.label}
+          onAction={toastAction?.onAction}
           onDismiss={toast.dismiss}
-          onExited={toast.handleExited}
+          onExited={() => {
+            toast.handleExited();
+            onToastExited?.();
+          }}
           dismissLabel={t("common.close")}
         />
       )}

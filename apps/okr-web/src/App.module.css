@@ -22,13 +22,22 @@
 
 .header {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: var(--space-3);
   min-width: 0;
 }
 
 .headerIntro {
+  flex: 1 1 220px;
   min-width: 0;
+}
+
+.headerSearch {
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .headerIntroEnter {

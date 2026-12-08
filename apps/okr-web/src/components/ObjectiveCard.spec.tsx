@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { Objective } from "@ilovecode33/okr-shared";
+import type { JournalEntry, Objective } from "@ilovecode33/okr-shared";
 import { UIFoundation } from "@ilovecode33/ui";
 import { DICTIONARIES } from "../i18n";
 import { ObjectiveCard } from "./ObjectiveCard";
@@ -20,6 +20,8 @@ const objective: Objective = {
 function renderCard(
   props: {
     objective?: Objective;
+    linkedJournals?: readonly JournalEntry[];
+    onOpenJournal?: (entry: JournalEntry) => void;
     onEdit?: () => void;
     onDelete?: () => void;
     onUpdateKr?: (krId: string, current: number) => void;
@@ -29,6 +31,8 @@ function renderCard(
     <UIFoundation dictionaries={DICTIONARIES}>
       <ObjectiveCard
         objective={props.objective ?? objective}
+        linkedJournals={props.linkedJournals}
+        onOpenJournal={props.onOpenJournal}
         onEdit={props.onEdit ?? (() => {})}
         onDelete={props.onDelete ?? (() => {})}
         onUpdateKr={props.onUpdateKr ?? (() => {})}
@@ -83,5 +87,27 @@ describe("ObjectiveCard", () => {
     renderCard();
 
     expect(screen.queryByRole("button", { name: /delete key result/i })).toBeNull();
+  });
+
+  test("renders linked journal backlinks and forwards click", () => {
+    const onOpenJournal = vi.fn();
+    const entry: JournalEntry = {
+      schemaVersion: 1,
+      id: "j-1",
+      date: "2026-11-25",
+      title: "Evening reading notes",
+      body: "Finished chapter 4",
+      links: [{ type: "objective", objectiveId: "o-1" }],
+      createdAt: "2026-11-25T10:00:00.000Z",
+      updatedAt: "2026-11-25T10:00:00.000Z",
+    };
+
+    renderCard({ linkedJournals: [entry], onOpenJournal });
+    expect(screen.getByText("Related journal entries")).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open journal entry Evening reading notes" }),
+    );
+    expect(onOpenJournal).toHaveBeenCalledWith(entry);
   });
 });

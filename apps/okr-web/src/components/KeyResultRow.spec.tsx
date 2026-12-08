@@ -79,4 +79,27 @@ describe("KeyResultRow", () => {
 
     expect(screen.queryByRole("button", { name: /delete key result/i })).toBeNull();
   });
+
+  test("renders pace badge and check-in sparkline when timing and checkIns are provided", () => {
+    render(
+      <UIFoundation dictionaries={DICTIONARIES}>
+        <KeyResultRow
+          kr={{
+            ...numericKr,
+            current: 20,
+            checkIns: [
+              { at: "2026-10-10T00:00:00.000Z", value: 10 },
+              { at: "2026-11-01T00:00:00.000Z", value: 20 },
+            ],
+          }}
+          timing={{ status: "active", percent: 70, daysLeft: 25 }}
+          onUpdate={() => {}}
+        />
+      </UIFoundation>,
+    );
+
+    expect(screen.getByText("At risk")).toBeTruthy();
+    expect(screen.getByText("2 check-ins")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Train progress trend" })).toBeTruthy();
+  });
 });
