@@ -34,6 +34,29 @@ offenen Punkte schließen die wichtigsten Lücken im Alltag.
   [AlertDialog](/reference/AlertDialog), [Banner](/reference/Banner), [Badge](/reference/Badge),
   [ProgressBar](/reference/ProgressBar), [EmptyState](/reference/EmptyState)
 
+### `UIFoundation`-Kompositionsfluss
+
+```mermaid
+flowchart TD
+  Entry["UIFoundation\nstyles.css Tokens + Basis-Reset"]:::primary
+  subgraph Composition["Verwaltete Kompositionsebenen"]
+    Theme["ThemeProvider\ngallery.theme → data-theme"]:::accent
+    Accent["AccentProvider\ngallery.accent → --accent* Tokens"]:::accent
+    Locale["LocaleContext.Provider\nui.locale + Wörterbücher → html lang"]:::accent
+  end
+  Surface["ui-foundation Container\nAuswahl- & Feld-Bereich"]
+  Hooks["Consumer-Hooks\nuseTheme · useAccent · useLocale"]:::accent
+  App(["App & @ilovecode33/ui Komponenten"]):::primary
+
+  Entry ==> Theme
+  Theme --> Accent
+  Accent --> Locale
+  Locale --> Surface
+  Surface ==> App
+  Locale -.->|Kontext| Hooks
+  Hooks -.-> App
+```
+
 ### Nächste T0-Verbesserungen
 
 | Komponente                                                          | Aktueller Stand                                         | Geplanter Ausbau                                                                                    |

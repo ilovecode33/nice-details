@@ -23,6 +23,29 @@
 - **表單與選擇**：[Field](/reference/Field)、[FormField](/reference/FormField)、[SearchBar](/reference/SearchBar)、[Segmented](/reference/Segmented)、[Switch](/reference/Switch)、[Checkbox](/reference/Checkbox)、[RadioGroup](/reference/RadioGroup)
 - **導覽與回饋**：[DockNavigation](/reference/DockNavigation)、[Breadcrumb](/reference/Breadcrumb)、[TabBar](/reference/TabBar)、[List](/reference/List)、[ListRow](/reference/ListRow)、[Disclosure](/reference/Disclosure)、[AlertDialog](/reference/AlertDialog)、[Banner](/reference/Banner)、[Badge](/reference/Badge)、[ProgressBar](/reference/ProgressBar)、[EmptyState](/reference/EmptyState)
 
+### `UIFoundation` 組合管理流程圖
+
+```mermaid
+flowchart TD
+  Entry["UIFoundation\nstyles.css 設計 Token 與基礎重設"]:::primary
+  subgraph Composition["組合管理層"]
+    Theme["ThemeProvider\ngallery.theme → data-theme"]:::accent
+    Accent["AccentProvider\ngallery.accent → --accent* 主題色"]:::accent
+    Locale["LocaleContext.Provider\nui.locale 與字典 → html lang"]:::accent
+  end
+  Surface["ui-foundation 容器\n文字選取與表單作用域"]
+  Hooks["消費端 Hooks\nuseTheme · useAccent · useLocale"]:::accent
+  App(["應用畫面與 @ilovecode33/ui 組件"]):::primary
+
+  Entry ==> Theme
+  Theme --> Accent
+  Accent --> Locale
+  Locale --> Surface
+  Surface ==> App
+  Locale -.->|context| Hooks
+  Hooks -.-> App
+```
+
 ### 下一階段 T0 打磨重點
 
 | 組件                                                                 | 目前狀態                           | 規劃完善方向                                             |

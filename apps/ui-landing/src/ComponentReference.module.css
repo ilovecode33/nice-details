@@ -199,6 +199,20 @@
   gap: var(--space-2);
 }
 
+.reference__preview-controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.reference__mermaid :global(.md-mermaid) {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  overflow-x: auto;
+}
+
 .reference__preview-anchor {
   position: relative;
   display: inline-block;

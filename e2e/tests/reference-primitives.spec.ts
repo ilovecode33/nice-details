@@ -139,6 +139,11 @@ test.describe("Reference primitives & forms", () => {
     await expect(page.getByRole("heading", { level: 2, name: /T1/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: /T2/ })).toBeVisible();
 
+    // Mermaid flowchart renders directly as a theme-tokenized inline SVG inside Roadmap.
+    const roadmapDiagram = page.locator('[data-md-mermaid="flowchart"] svg');
+    await expect(roadmapDiagram).toBeVisible();
+    await expect(roadmapDiagram.locator('[data-md-mermaid-node="Entry"]')).toBeVisible();
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
@@ -156,10 +161,14 @@ test.describe("Reference primitives & forms", () => {
     await expect(breadcrumb.getByRole("link", { name: "Roadmap" })).toBeVisible();
     await expect(breadcrumb.getByText("Watermark")).toHaveAttribute("aria-current", "page");
 
-    // Switching component in the reference sidebar preserves the Roadmap return origin.
+    // Switching component in the reference sidebar preserves the Roadmap return origin
+    // and renders UIFoundation's themed Mermaid composition preview.
     await page.getByRole("button", { name: /^UIFoundation/ }).click();
     await expect(page).toHaveURL(/\/reference\/UIFoundation$/);
     await expect(breadcrumb.getByText("UIFoundation")).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByTestId("reference-preview").locator('[data-md-mermaid="flowchart"] svg'),
+    ).toBeVisible();
 
     // Contextual back returns directly to Roadmap.
     await page.getByRole("button", { name: "Back to roadmap" }).click();

@@ -160,6 +160,15 @@
   line-height: 1.55;
 }
 
+.content :global(.md-mermaid) {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  overflow-x: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tocButton {
     transition: none;

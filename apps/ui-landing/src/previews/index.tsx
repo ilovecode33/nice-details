@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { Translate } from "../i18n";
+import { UIFoundationPreview } from "./foundationPreviews";
 import {
   ButtonPreview,
   FormFieldPreview,
@@ -58,6 +59,7 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   AlertDialog: AlertDialogPreview,
   Popover: PopoverPreview,
   Watermark: WatermarkPreview,
+  UIFoundation: UIFoundationPreview,
   DockNavigation: DockNavigationPreview,
   PhotoGrid: PhotoGridPreview,
   Carousel: CarouselPreview,

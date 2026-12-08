@@ -34,6 +34,29 @@ remaining items close the highest-impact usability gaps.
   [AlertDialog](/reference/AlertDialog), [Banner](/reference/Banner), [Badge](/reference/Badge),
   [ProgressBar](/reference/ProgressBar), [EmptyState](/reference/EmptyState)
 
+### `UIFoundation` Composition Flow
+
+```mermaid
+flowchart TD
+  Entry["UIFoundation\nstyles.css tokens + base reset"]:::primary
+  subgraph Composition["Managed Composition Layers"]
+    Theme["ThemeProvider\ngallery.theme → data-theme"]:::accent
+    Accent["AccentProvider\ngallery.accent → --accent* tokens"]:::accent
+    Locale["LocaleContext.Provider\nui.locale + dictionaries → html lang"]:::accent
+  end
+  Surface["ui-foundation container\nselection & field scope"]
+  Hooks["Consumer Hooks\nuseTheme · useAccent · useLocale"]:::accent
+  App(["App & @ilovecode33/ui Components"]):::primary
+
+  Entry ==> Theme
+  Theme --> Accent
+  Accent --> Locale
+  Locale --> Surface
+  Surface ==> App
+  Locale -.->|context| Hooks
+  Hooks -.-> App
+```
+
 ### Next T0 Improvements
 
 | Component                                                           | Current Status                                    | Planned Polish                                                                          |

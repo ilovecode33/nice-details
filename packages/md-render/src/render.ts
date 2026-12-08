@@ -1,5 +1,6 @@
 import { Marked, type Tokens } from "marked";
 import { highlightExtension } from "./highlight";
+import { renderMermaidFlowchart } from "./mermaid";
 import { collectHeadings, deriveReadingMinutesAndExcerpt } from "./metadata";
 import { escapeHtml, safeUrl, slugify } from "./sanitize";
 import type { MarkdownDocument, MarkdownHeading, MarkdownOptions } from "./types";
@@ -55,6 +56,15 @@ export function renderMarkdown(
       },
       html({ text }: Tokens.HTML | Tokens.Tag) {
         return escape ? escapeHtml(text) : text;
+      },
+      code({ text, lang }: Tokens.Code) {
+        const language = (lang ?? "").trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+        if (language === "mermaid") {
+          const rendered = renderMermaidFlowchart(text);
+          if (rendered) return `${rendered}\n`;
+        }
+        const classAttr = language ? ` class="language-${escapeHtml(language)}"` : "";
+        return `<pre><code${classAttr}>${escapeHtml(text)}</code></pre>\n`;
       },
     },
   });
