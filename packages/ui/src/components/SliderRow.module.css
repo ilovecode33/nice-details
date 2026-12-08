@@ -41,7 +41,7 @@
 
 .ui-slider input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: min(3px, var(--radius-xs));
   background: var(--track);
 }
 
@@ -58,7 +58,7 @@
 
 .ui-slider input[type="range"]::-moz-range-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: min(3px, var(--radius-xs));
   background: var(--track);
 }
 

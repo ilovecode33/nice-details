@@ -216,12 +216,29 @@ test.describe("Reference primitives & forms", () => {
     const preview = page.getByTestId("reference-preview");
     await expect(page.locator("html")).toHaveAttribute("data-radius", "default");
 
+    const themeGroup = preview.getByRole("group", { name: "Appearance" });
+    const themeBox = await themeGroup.boundingBox();
+    expect(themeBox?.width ?? 999).toBeLessThan(180);
+
     await preview.getByRole("tab", { name: "Sharp" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-radius", "sharp");
-    const sharpRadius = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue("--radius").trim(),
-    );
-    expect(sharpRadius).toBe("0px");
+    const sharpState = await page.evaluate(() => {
+      const rootRadius = getComputedStyle(document.documentElement)
+        .getPropertyValue("--radius")
+        .trim();
+      const themeThumb = document.querySelector('[data-ui="theme__thumb-shift"]');
+      const segThumb = document.querySelector('[data-ui="segmented__thumb-shift"]');
+      return {
+        rootRadius,
+        themeThumbRadius: themeThumb ? getComputedStyle(themeThumb).borderRadius : null,
+        segThumbRadius: segThumb ? getComputedStyle(segThumb).borderRadius : null,
+      };
+    });
+    expect(sharpState.rootRadius).toBe("0px");
+    expect(sharpState.themeThumbRadius).toBe("0px");
+    if (sharpState.segThumbRadius !== null) {
+      expect(sharpState.segThumbRadius).toBe("0px");
+    }
 
     await preview.getByRole("tab", { name: "Rounded" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-radius", "rounded");
