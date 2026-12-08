@@ -1,5 +1,4 @@
-import { useReducer, useState } from "react";
-import { selectionModeReducer } from "@ilovecode33/ui-core";
+import { useState } from "react";
 import {
   AspectImage,
   Avatar,
@@ -9,16 +8,14 @@ import {
   PhotoGrid,
   PhotoViewer,
   Thumbnail,
+  useSelectionMode,
 } from "@ilovecode33/ui";
 import { group } from "../component-groups";
 import { LazyPhotoWallDemo } from "../lazy-photo-wall";
 import { buildPhotoItems, type Translate } from "./shared";
 
 export function MediaAndWallCards({ t }: { t: Translate }) {
-  const [selection, dispatchSelection] = useReducer(selectionModeReducer, {
-    active: false,
-    selectedIds: [] as string[],
-  });
+  const selection = useSelectionMode();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const photoItems = buildPhotoItems(t);
@@ -35,7 +32,7 @@ export function MediaAndWallCards({ t }: { t: Translate }) {
             <Thumbnail emoji="🌅" />
             <Button
               variant="secondary"
-              onClick={() => dispatchSelection({ type: selection.active ? "exit" : "enter" })}
+              onClick={() => (selection.active ? selection.exit() : selection.enter())}
             >
               {selection.active ? t("gallery.done") : t("gallery.select")}
             </Button>
@@ -52,7 +49,7 @@ export function MediaAndWallCards({ t }: { t: Translate }) {
             label={t("gallery.gridLabel")}
             selectionMode={selection.active}
             selectedIds={selection.selectedIds}
-            onToggle={(id) => dispatchSelection({ type: "toggle", id })}
+            onToggle={selection.toggle}
             onOpen={setViewerIndex}
           />
           {selection.active && (

@@ -1819,7 +1819,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<List label={t(\"library.listLabel\")} items={albums} selectedId={listState.selectedId} expandedIds={listState.expandedIds} onSelect={(id) => dispatchList({ type: \"select\", value: id })} onToggleExpanded={(id) => dispatchList({ type: \"toggleExpanded\", value: id })}/>"
+    "example": "<List label={t(\"library.listLabel\")} items={albums} selectedId={selectedAlbumId} expandedIds={expandedAlbumIds} onSelect={setSelectedAlbumId} onToggleExpanded={(id) => setExpandedAlbumIds((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id])}/>"
   },
   {
     "name": "ListRow",
@@ -2189,7 +2189,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<PhotoGrid items={photoItems} label={t(\"gallery.gridLabel\")} selectionMode={selection.active} selectedIds={selection.selectedIds} onToggle={(id) => dispatchSelection({ type: \"toggle\", id })} onOpen={setViewerIndex}/>"
+    "example": "<PhotoGrid items={photoItems} label={t(\"gallery.gridLabel\")} selectionMode={selection.active} selectedIds={selection.selectedIds} onToggle={selection.toggle} onOpen={setViewerIndex}/>"
   },
   {
     "name": "PhotoViewer",

@@ -1,5 +1,4 @@
-import { useReducer, useState } from "react";
-import { listReducer } from "@ilovecode33/ui-core";
+import { useState } from "react";
 import {
   Badge,
   Button,
@@ -18,7 +17,7 @@ import {
 import type { ListItem } from "@ilovecode33/ui-types";
 import { CircleDot, Clock, LayoutGrid } from "lucide-react";
 import { group } from "../component-groups";
-import { ALBUM_IDS, TONES, type AlbumId, type LibraryTab, type Translate } from "./shared";
+import { TONES, type AlbumId, type LibraryTab, type Translate } from "./shared";
 
 export function FormsAndNavigationCards({ t }: { t: Translate }) {
   const [draftName, setDraftName] = useState("");
@@ -28,10 +27,8 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
   const [startDate, setStartDate] = useState("2026-11-21");
   const [budget, setBudget] = useState("12");
   const [libraryTab, setLibraryTab] = useState<LibraryTab>("albums");
-  const [listState, dispatchList] = useReducer(listReducer<AlbumId>, {
-    items: ALBUM_IDS,
-    expandedIds: [] as AlbumId[],
-  });
+  const [selectedAlbumId, setSelectedAlbumId] = useState<AlbumId | undefined>(undefined);
+  const [expandedAlbumIds, setExpandedAlbumIds] = useState<AlbumId[]>([]);
 
   const albums: Array<ListItem<AlbumId>> = [
     {
@@ -159,10 +156,14 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
           <List
             label={t("library.listLabel")}
             items={albums}
-            selectedId={listState.selectedId}
-            expandedIds={listState.expandedIds}
-            onSelect={(id) => dispatchList({ type: "select", value: id })}
-            onToggleExpanded={(id) => dispatchList({ type: "toggleExpanded", value: id })}
+            selectedId={selectedAlbumId}
+            expandedIds={expandedAlbumIds}
+            onSelect={setSelectedAlbumId}
+            onToggleExpanded={(id) =>
+              setExpandedAlbumIds((prev) =>
+                prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+              )
+            }
           />
           <span id="component-disclosure" className="component-anchor" aria-hidden="true" />
           <Disclosure title={t("library.details")} defaultOpen>
