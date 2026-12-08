@@ -384,6 +384,10 @@ export const zhTW: Record<string, string> = {
   "accent.builder.previewSampleButton": "主要按鈕",
   "accent.builder.previewSampleBadge": "已選取",
   "accent.builder.generate": "生成主題色",
+  "accent.builder.previous": "上一步",
+  "accent.builder.next": "下一步",
+  "accent.builder.stepsLabel": "個人化步驟",
+  "accent.builder.stepOf": "第 {current} / {total} 步",
   "accent.builder.backToQuestions": "重新調整問題",
   "accent.builder.confirm": "確認套用",
 

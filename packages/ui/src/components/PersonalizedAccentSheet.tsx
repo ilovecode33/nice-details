@@ -17,7 +17,7 @@ import {
   type Palette,
   type PersonalizedAccentAnswers,
 } from "@ilovecode33/ui-tokens";
-import { RefreshCw, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, RefreshCw, Sparkles } from "lucide-react";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Sheet } from "./Sheet";
@@ -55,13 +55,24 @@ const DEFAULT_BUILDER_LABELS: Required<AccentBuilderLabels> = {
   previewSampleButton: "Primary action",
   previewSampleBadge: "Selected",
   generate: "Generate color",
+  previous: "Back",
+  next: "Next",
+  stepsLabel: "Personalization steps",
+  stepOf: "Step {current} of {total}",
   backToQuestions: "Adjust answers",
   confirm: "Apply color",
   cancel: "Cancel",
   close: "Close",
 };
 
-type BuilderStep = "existing" | "questions" | "confirm";
+type BuilderMode = "existing" | "wizard";
+
+const TOTAL_WIZARD_STEPS = 5;
+const PREVIEW_STEP_INDEX = 4;
+
+function formatStepProgress(template: string, current: number, total: number): string {
+  return template.replace("{current}", String(current)).replace("{total}", String(total));
+}
 
 function previewVars(palette: Palette, resolved: "light" | "dark"): CSSProperties {
   return {
@@ -127,9 +138,68 @@ function PalettePreview({
   );
 }
 
+function WizardStepper({
+  activeStep,
+  stepLabels,
+  stepsLabel,
+  stepOfTemplate,
+  onSelectStep,
+}: {
+  activeStep: number;
+  stepLabels: readonly string[];
+  stepsLabel: string;
+  stepOfTemplate: string;
+  onSelectStep: (stepIndex: number) => void;
+}) {
+  return (
+    <div className={styles.stepper}>
+      <p className={styles.stepCounter}>
+        {formatStepProgress(stepOfTemplate, activeStep + 1, stepLabels.length)}
+      </p>
+      <ol className={styles.stepList} aria-label={stepsLabel}>
+        {stepLabels.map((stepName, index) => {
+          const isCurrent = index === activeStep;
+          const isCompleted = index < activeStep;
+          return (
+            <li key={stepName} className={styles.stepItem}>
+              <button
+                type="button"
+                className={[
+                  styles.stepButton,
+                  isCurrent ? styles.stepButtonCurrent : "",
+                  isCompleted ? styles.stepButtonCompleted : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-current={isCurrent ? "step" : undefined}
+                aria-label={stepName}
+                onClick={() => onSelectStep(index)}
+              >
+                <span className={styles.stepCircle} aria-hidden="true">
+                  {isCompleted ? <Check /> : index + 1}
+                </span>
+              </button>
+              {index < stepLabels.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className={
+                    isCompleted
+                      ? `${styles.stepConnector} ${styles.stepConnectorCompleted}`
+                      : styles.stepConnector
+                  }
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
 /**
- * Interactive modal sheet that guides the user through four mood questions to craft and
- * confirm a personalized accent palette, or choose between keeping or regenerating an existing one.
+ * Interactive modal sheet that guides the user step by step through four mood questions to craft
+ * and confirm a personalized accent palette, or choose between keeping or regenerating an existing one.
  */
 export function PersonalizedAccentSheet({
   open,
@@ -149,14 +219,16 @@ export function PersonalizedAccentSheet({
   onClose: () => void;
 }) {
   const l = { ...DEFAULT_BUILDER_LABELS, ...labels };
-  const [step, setStep] = useState<BuilderStep>(() => (existingConfig ? "existing" : "questions"));
+  const [mode, setMode] = useState<BuilderMode>(() => (existingConfig ? "existing" : "wizard"));
+  const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<PersonalizedAccentAnswers>(
     () => existingConfig?.answers ?? DEFAULT_PERSONALIZED_ACCENT_ANSWERS,
   );
 
   useEffect(() => {
     if (!open) return;
-    setStep(existingConfig ? "existing" : "questions");
+    setMode(existingConfig ? "existing" : "wizard");
+    setStepIndex(0);
     setAnswers(existingConfig?.answers ?? DEFAULT_PERSONALIZED_ACCENT_ANSWERS);
   }, [open, existingConfig]);
 
@@ -192,17 +264,77 @@ export function PersonalizedAccentSheet({
     bold: l.focusBold,
   };
 
-  const sheetTitle = step === "existing" ? l.existingTitle : l.title;
+  const questionSteps = [
+    {
+      key: "moment",
+      legend: l.momentLabel,
+      options: ACCENT_MOMENTS.map((item) => ({
+        value: item,
+        label: momentLabels[item],
+        selected: answers.moment === item,
+        onSelect: () => setAnswers((prev) => ({ ...prev, moment: item })),
+      })),
+    },
+    {
+      key: "energy",
+      legend: l.energyLabel,
+      options: ACCENT_ENERGIES.map((item) => ({
+        value: item,
+        label: energyLabels[item],
+        selected: answers.energy === item,
+        onSelect: () => setAnswers((prev) => ({ ...prev, energy: item })),
+      })),
+    },
+    {
+      key: "tone",
+      legend: l.toneLabel,
+      options: ACCENT_TONES.map((item) => ({
+        value: item,
+        label: toneLabels[item],
+        selected: answers.tone === item,
+        onSelect: () => setAnswers((prev) => ({ ...prev, tone: item })),
+      })),
+    },
+    {
+      key: "focus",
+      legend: l.focusLabel,
+      options: ACCENT_FOCUSES.map((item) => ({
+        value: item,
+        label: focusLabels[item],
+        selected: answers.focus === item,
+        onSelect: () => setAnswers((prev) => ({ ...prev, focus: item })),
+      })),
+    },
+  ] as const;
+
+  const stepLabels = [
+    l.momentLabel,
+    l.energyLabel,
+    l.toneLabel,
+    l.focusLabel,
+    l.previewHeading,
+  ] as const;
+
+  const sheetTitle = mode === "existing" ? l.existingTitle : l.title;
+  const activeQuestion = stepIndex < questionSteps.length ? questionSteps[stepIndex] : null;
+  const isFirstQuestion = stepIndex === 0;
+  const isLastQuestion = stepIndex === questionSteps.length - 1;
+  const isPreviewStep = stepIndex === PREVIEW_STEP_INDEX;
+
+  const startWizard = () => {
+    setMode("wizard");
+    setStepIndex(0);
+  };
 
   const content = (
     <Sheet open={open} onClose={onClose} title={sheetTitle} closeLabel={l.close}>
       <div className={styles.body}>
-        {step === "existing" && existingPalettes && (
+        {mode === "existing" && existingPalettes && (
           <>
             <p className={styles.hint}>{l.existingMessage}</p>
             <PalettePreview palettes={existingPalettes} resolved={resolvedTheme} labels={l} />
             <div className={styles.actions}>
-              <Button variant="secondary" icon={<RefreshCw />} onClick={() => setStep("questions")}>
+              <Button variant="secondary" icon={<RefreshCw />} onClick={startWizard}>
                 {l.regenerate}
               </Button>
               <Button variant="primary" onClick={onUseExisting}>
@@ -212,134 +344,104 @@ export function PersonalizedAccentSheet({
           </>
         )}
 
-        {step === "questions" && (
+        {mode === "wizard" && (
           <>
-            <p className={styles.hint}>{l.hint}</p>
-            <div className={styles.questions}>
-              <fieldset className={styles.question}>
-                <legend className={styles.questionLegend}>{l.momentLabel}</legend>
-                <div className={styles.choiceGrid} role="radiogroup" aria-label={l.momentLabel}>
-                  {ACCENT_MOMENTS.map((item) => {
-                    const selected = answers.moment === item;
-                    return (
+            <WizardStepper
+              activeStep={stepIndex}
+              stepLabels={stepLabels}
+              stepsLabel={l.stepsLabel}
+              stepOfTemplate={l.stepOf}
+              onSelectStep={(next) =>
+                setStepIndex(Math.max(0, Math.min(TOTAL_WIZARD_STEPS - 1, next)))
+              }
+            />
+
+            {activeQuestion && (
+              <div key={activeQuestion.key} className={styles.stepPanel}>
+                {isFirstQuestion && <p className={styles.hint}>{l.hint}</p>}
+                <fieldset className={styles.question}>
+                  <legend className={styles.questionLegend}>{activeQuestion.legend}</legend>
+                  <div
+                    className={styles.choiceGrid}
+                    role="radiogroup"
+                    aria-label={activeQuestion.legend}
+                  >
+                    {activeQuestion.options.map((option) => (
                       <button
-                        key={item}
+                        key={option.value}
                         type="button"
                         role="radio"
-                        aria-checked={selected}
+                        aria-checked={option.selected}
                         className={
-                          selected ? `${styles.choice} ${styles.choiceSelected}` : styles.choice
+                          option.selected
+                            ? `${styles.choice} ${styles.choiceSelected}`
+                            : styles.choice
                         }
-                        onClick={() => setAnswers((prev) => ({ ...prev, moment: item }))}
+                        onClick={option.onSelect}
                       >
-                        {momentLabels[item]}
+                        {option.label}
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
+                </fieldset>
+                <div className={styles.actions}>
+                  {isFirstQuestion ? (
+                    <Button variant="secondary" onClick={onClose}>
+                      {l.cancel}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      icon={<ArrowLeft />}
+                      onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
+                    >
+                      {l.previous}
+                    </Button>
+                  )}
+                  {isLastQuestion ? (
+                    <Button
+                      variant="primary"
+                      icon={<Sparkles />}
+                      onClick={() => setStepIndex(PREVIEW_STEP_INDEX)}
+                    >
+                      {l.generate}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      icon={<ChevronRight />}
+                      onClick={() => setStepIndex((prev) => Math.min(PREVIEW_STEP_INDEX, prev + 1))}
+                    >
+                      {l.next}
+                    </Button>
+                  )}
                 </div>
-              </fieldset>
+              </div>
+            )}
 
-              <fieldset className={styles.question}>
-                <legend className={styles.questionLegend}>{l.energyLabel}</legend>
-                <div className={styles.choiceGrid} role="radiogroup" aria-label={l.energyLabel}>
-                  {ACCENT_ENERGIES.map((item) => {
-                    const selected = answers.energy === item;
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        className={
-                          selected ? `${styles.choice} ${styles.choiceSelected}` : styles.choice
-                        }
-                        onClick={() => setAnswers((prev) => ({ ...prev, energy: item }))}
-                      >
-                        {energyLabels[item]}
-                      </button>
-                    );
-                  })}
+            {isPreviewStep && (
+              <div key="preview" className={styles.stepPanel}>
+                <PalettePreview palettes={generated.palette} resolved={resolvedTheme} labels={l} />
+                <div className={styles.actions}>
+                  <Button variant="secondary" icon={<ArrowLeft />} onClick={() => setStepIndex(0)}>
+                    {l.backToQuestions}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onClick={() =>
+                      onConfirm({
+                        version: generated.version,
+                        hue: generated.hue,
+                        saturation: generated.saturation,
+                        answers: generated.answers,
+                      })
+                    }
+                  >
+                    {l.confirm}
+                  </Button>
                 </div>
-              </fieldset>
-
-              <fieldset className={styles.question}>
-                <legend className={styles.questionLegend}>{l.toneLabel}</legend>
-                <div className={styles.choiceGrid} role="radiogroup" aria-label={l.toneLabel}>
-                  {ACCENT_TONES.map((item) => {
-                    const selected = answers.tone === item;
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        className={
-                          selected ? `${styles.choice} ${styles.choiceSelected}` : styles.choice
-                        }
-                        onClick={() => setAnswers((prev) => ({ ...prev, tone: item }))}
-                      >
-                        {toneLabels[item]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              <fieldset className={styles.question}>
-                <legend className={styles.questionLegend}>{l.focusLabel}</legend>
-                <div className={styles.choiceGrid} role="radiogroup" aria-label={l.focusLabel}>
-                  {ACCENT_FOCUSES.map((item) => {
-                    const selected = answers.focus === item;
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        className={
-                          selected ? `${styles.choice} ${styles.choiceSelected}` : styles.choice
-                        }
-                        onClick={() => setAnswers((prev) => ({ ...prev, focus: item }))}
-                      >
-                        {focusLabels[item]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            </div>
-            <div className={styles.actions}>
-              <Button variant="secondary" onClick={onClose}>
-                {l.cancel}
-              </Button>
-              <Button variant="primary" icon={<Sparkles />} onClick={() => setStep("confirm")}>
-                {l.generate}
-              </Button>
-            </div>
-          </>
-        )}
-
-        {step === "confirm" && (
-          <>
-            <PalettePreview palettes={generated.palette} resolved={resolvedTheme} labels={l} />
-            <div className={styles.actions}>
-              <Button variant="secondary" onClick={() => setStep("questions")}>
-                {l.backToQuestions}
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() =>
-                  onConfirm({
-                    version: generated.version,
-                    hue: generated.hue,
-                    saturation: generated.saturation,
-                    answers: generated.answers,
-                  })
-                }
-              >
-                {l.confirm}
-              </Button>
-            </div>
+              </div>
+            )}
           </>
         )}
       </div>

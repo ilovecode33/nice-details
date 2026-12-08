@@ -2043,7 +2043,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "PersonalizedAccentSheet",
     "kind": "component",
-    "description": "Interactive modal sheet that guides the user through four mood questions to craft and\nconfirm a personalized accent palette, or choose between keeping or regenerating an existing one.",
+    "description": "Interactive modal sheet that guides the user step by step through four mood questions to craft\nand confirm a personalized accent palette, or choose between keeping or regenerating an existing one.",
     "returnType": "JSX.Element",
     "parameters": [
       {

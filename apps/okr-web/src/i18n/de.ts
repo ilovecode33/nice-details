@@ -412,6 +412,10 @@ export const de: Record<string, string> = {
   "accent.builder.previewSampleButton": "Hauptaktion",
   "accent.builder.previewSampleBadge": "Ausgewählt",
   "accent.builder.generate": "Farbe erzeugen",
+  "accent.builder.previous": "Zurück",
+  "accent.builder.next": "Weiter",
+  "accent.builder.stepsLabel": "Personalisierungsschritte",
+  "accent.builder.stepOf": "Schritt {current} von {total}",
   "accent.builder.backToQuestions": "Antworten anpassen",
   "accent.builder.confirm": "Farbe anwenden",
 

@@ -216,10 +216,23 @@ test.describe("Reference selection & input controls", () => {
     );
     expect(overflow).toBeLessThanOrEqual(1);
 
+    // Step 1 shows only the first question with the stepper header.
+    await expect(builderDialog.getByText("Step 1 of 5")).toBeVisible();
+    await expect(builderDialog.getByRole("radio", { name: "Vivid" })).toHaveCount(0);
     await builderDialog.getByRole("radio", { name: "Forest" }).click();
+    await builderDialog.getByRole("button", { name: "Next" }).click();
+
+    await expect(builderDialog.getByText("Step 2 of 5")).toBeVisible();
     await builderDialog.getByRole("radio", { name: "Vivid" }).click();
+    await builderDialog.getByRole("button", { name: "Next" }).click();
+
+    await expect(builderDialog.getByText("Step 3 of 5")).toBeVisible();
     await builderDialog.getByRole("radio", { name: "Cool" }).click();
+    await builderDialog.getByRole("button", { name: "Next" }).click();
+
+    await expect(builderDialog.getByText("Step 4 of 5")).toBeVisible();
     await builderDialog.getByRole("button", { name: "Generate color" }).click();
+    await expect(builderDialog.getByText("Step 5 of 5")).toBeVisible();
     await expect(builderDialog.getByText("Generated palette")).toBeVisible();
     await builderDialog.getByRole("button", { name: "Apply color" }).click();
     await expect(builderDialog).toBeHidden();
@@ -250,6 +263,9 @@ test.describe("Reference selection & input controls", () => {
     await existingDialog.getByRole("button", { name: "Generate new color" }).click();
     const regenDialog = page.getByRole("dialog", { name: "Personalize theme color" });
     await regenDialog.getByRole("radio", { name: "Dawn" }).click();
+    await regenDialog.getByRole("button", { name: "Next" }).click();
+    await regenDialog.getByRole("button", { name: "Next" }).click();
+    await regenDialog.getByRole("button", { name: "Next" }).click();
     await regenDialog.getByRole("button", { name: "Generate color" }).click();
     await regenDialog.getByRole("button", { name: "Apply color" }).click();
     await expect(regenDialog).toBeHidden();

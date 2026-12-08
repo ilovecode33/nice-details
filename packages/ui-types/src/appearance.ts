@@ -57,6 +57,10 @@ export interface AccentBuilderLabels {
   previewSampleButton?: string;
   previewSampleBadge?: string;
   generate?: string;
+  previous?: string;
+  next?: string;
+  stepsLabel?: string;
+  stepOf?: string;
   backToQuestions?: string;
   confirm?: string;
   cancel?: string;
