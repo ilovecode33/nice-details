@@ -10,7 +10,7 @@ import {
 } from "@ilovecode33/ui";
 import type { HistoryEntry } from "@ilovecode33/okr-shared";
 import { isNewerVersion, type useAppUpdate, type useInstallPrompt } from "@ilovecode33/app-updates";
-import { Check, Download, History, MonitorDown, RotateCcw } from "lucide-react";
+import { Check, Download, MonitorDown, RotateCcw } from "lucide-react";
 import { LOCALES, LOCALE_NAMES, useOkrI18n } from "../i18n";
 import { DocumentPage } from "./DocumentPage";
 import styles from "./SettingsView.module.css";
@@ -29,7 +29,6 @@ export interface SettingsViewProps {
   appUpdate: ReturnType<typeof useAppUpdate>;
   onExportBackup: () => void;
   history?: readonly HistoryEntry[];
-  onSaveSnapshot?: () => void;
   onRestoreHistory?: (entry: HistoryEntry) => void;
 }
 
@@ -68,7 +67,6 @@ export function SettingsView({
   appUpdate,
   onExportBackup,
   history = [],
-  onSaveSnapshot,
   onRestoreHistory,
 }: SettingsViewProps) {
   const { locale, intlLocale, setLocale, t } = useOkrI18n();
@@ -307,18 +305,13 @@ export function SettingsView({
             </div>
           </Card>
 
-          {(onSaveSnapshot || onRestoreHistory) && (
+          {onRestoreHistory && (
             <Card title={t("settings.history")}>
               <div className={styles.settingsList}>
-                <div className={`${styles.settingsRow} ${styles.settingsRowWideAction}`}>
+                <div className={styles.settingsRow}>
                   <span className={styles.settingsDoc}>
                     <span className={styles.settingsHint}>{t("settings.historyHint")}</span>
                   </span>
-                  {onSaveSnapshot && (
-                    <Button variant="secondary" icon={<History />} onClick={onSaveSnapshot}>
-                      {t("settings.historySaveNow")}
-                    </Button>
-                  )}
                 </div>
                 {history.length === 0 ? (
                   <div className={styles.settingsRow}>

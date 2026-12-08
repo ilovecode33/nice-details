@@ -570,7 +570,7 @@ describe("App", () => {
     expect(await screen.findByRole("button", { name: "Back" })).toBeTruthy();
   });
 
-  test("supports quarter review rollover and manual snapshot restore in settings", async () => {
+  test("supports quarter review rollover and automatic snapshot restore in settings", async () => {
     const saveHistory = vi.fn(async () => {});
     renderApp({
       ...createTestStorage(),
@@ -589,8 +589,9 @@ describe("App", () => {
 
     await openPage("Settings");
     expect(await screen.findByRole("heading", { level: 2, name: "Version history" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Save snapshot" }));
-    expect(await screen.findByText("Snapshot saved")).toBeTruthy();
+    // Quarter review automatically captured a local snapshot with no manual save button.
+    expect(screen.queryByRole("button", { name: "Save snapshot" })).toBeNull();
+    expect(saveHistory).toHaveBeenCalled();
 
     const restoreButtons = await screen.findAllByRole("button", { name: "Restore" });
     fireEvent.click(restoreButtons[0]);

@@ -166,7 +166,7 @@ export function AppOverlays({
             clearStoredRoom={store.clearStoredRoom}
             loadStoredDeviceName={store.loadStoredDeviceName}
             saveStoredDeviceName={store.saveStoredDeviceName}
-            onRemoteState={store.replaceState}
+            onRemoteState={(next) => store.replaceState(next, "sync")}
           />
         </Suspense>
       )}

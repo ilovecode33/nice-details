@@ -195,24 +195,24 @@ export const de: Record<string, string> = {
   "smartImport.toggleChangeAria": "Änderung einschließen: {title}",
   "toast.smartImportUndone": "Smart-Import rückgängig gemacht",
 
-  // Lokaler Versionsverlauf (20 Stände)
+  // Lokaler Versionsverlauf (automatisch bis zu 20 Stände)
   "settings.history": "Versionsverlauf",
   "settings.historyHint":
-    "Speichert lokal bis zu 20 aktuelle Schnappschüsse vor größeren Änderungen oder Importen.",
-  "settings.historyEmpty": "Noch keine Schnappschüsse gespeichert.",
-  "settings.historySaveNow": "Schnappschuss sichern",
+    "Speichert automatisch bis zu 20 aktuelle lokale Schnappschüsse bei jeder Änderung oder Synchronisierung.",
+  "settings.historyEmpty":
+    "Schnappschüsse werden nach deiner ersten Änderung automatisch erstellt.",
   "settings.historyMeta": "{objectives} Ziele · {journals} Journaleinträge",
-  "history.reason.manual": "Manuell",
+  "history.reason.manual": "Schnappschuss",
   "history.reason.edit": "Bearbeitet",
   "history.reason.delete": "Gelöscht",
   "history.reason.smart_import": "Smart-Import",
   "history.reason.quarter_review": "Quartalsrückblick",
   "history.reason.restore": "Wiederherstellung",
   "history.reason.reset": "Zurücksetzen",
+  "history.reason.sync": "Sync",
   "confirm.restoreHistory.title": "Diesen Schnappschuss wiederherstellen?",
   "confirm.restoreHistory.message":
     "Dein aktueller Stand wird zuerst im Verlauf gesichert und danach durch den Stand vom {time} ersetzt.",
-  "toast.historySaved": "Schnappschuss gesichert",
   "toast.historyRestored": "Schnappschuss wiederhergestellt",
 
   // Quartalsrückblick & Übernahme

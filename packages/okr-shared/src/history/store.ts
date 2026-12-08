@@ -15,6 +15,7 @@ export const HistoryReasonSchema = z.enum([
   "quarter_review",
   "restore",
   "reset",
+  "sync",
 ]);
 export type HistoryReason = z.infer<typeof HistoryReasonSchema>;
 

@@ -107,6 +107,8 @@ export function useOkrStore(storage?: OkrStorage) {
   );
   const historyRef = useRef(history);
   historyRef.current = history;
+  const prevStateRef = useRef<OKRState | null>(context.state);
+  const pendingReasonRef = useRef<HistoryReason>("edit");
 
   const query = useQuery<OkrStorePayload>(
     queryKey,
@@ -128,6 +130,8 @@ export function useOkrStore(storage?: OkrStorage) {
     prevKeyRef.current = queryKey;
     storageRef.current = storage ?? null;
     lastPayloadRef.current = null;
+    prevStateRef.current = null;
+    pendingReasonRef.current = "edit";
     setHistory([]);
     dispatch({ type: "loadReset" });
   }, [queryKey, storage]);
@@ -136,6 +140,7 @@ export function useOkrStore(storage?: OkrStorage) {
   useEffect(() => {
     if (!query.data || query.data === lastPayloadRef.current) return;
     lastPayloadRef.current = query.data;
+    prevStateRef.current = query.data.state;
     setHistory(query.data.history);
     dispatch({
       type: "loadSucceeded",
@@ -199,11 +204,30 @@ export function useOkrStore(storage?: OkrStorage) {
   useEffect(() => {
     if (context.stateRevision === 0 || !context.state || !storageRef.current) return;
     const nextState = context.state;
+    const previousState = prevStateRef.current;
+    const reason = pendingReasonRef.current;
+    prevStateRef.current = nextState;
+    pendingReasonRef.current = "edit";
+
+    let nextHistory = historyRef.current;
+    if (previousState && previousState !== nextState) {
+      const updated = pushHistorySnapshot(historyRef.current, {
+        state: previousState,
+        reason,
+      });
+      if (updated !== historyRef.current) {
+        nextHistory = updated;
+        historyRef.current = updated;
+        setHistory(updated);
+        void storageRef.current.saveHistory?.(updated);
+      }
+    }
+
     const nextPayload: OkrStorePayload = {
       state: nextState,
       view: { period: context.period, sort: context.sort },
       onboarding: context.onboarding,
-      history: historyRef.current,
+      history: nextHistory,
     };
     lastPayloadRef.current = nextPayload;
     setQueryData(queryKey, nextPayload);
@@ -253,61 +277,31 @@ export function useOkrStore(storage?: OkrStorage) {
     (next: ObjectiveSort) => dispatch({ type: "setSort", sort: next }),
     [],
   );
-  const replaceState = useCallback(
-    (next: OKRState) => dispatch({ type: "replaceState", state: next }),
-    [],
-  );
-  const recordHistory = useCallback(
-    (reason: HistoryReason, snapshot?: OKRState) => {
-      const target = snapshot ?? state;
-      if (!target) return;
-      const nextEntries = pushHistorySnapshot(historyRef.current, {
-        state: target,
-        reason,
-      });
-      if (nextEntries === historyRef.current) return;
-      historyRef.current = nextEntries;
-      setHistory(nextEntries);
-      void storageRef.current?.saveHistory?.(nextEntries);
-      if (state) {
-        const nextPayload: OkrStorePayload = {
-          state,
-          view: { period, sort },
-          onboarding,
-          history: nextEntries,
-        };
-        lastPayloadRef.current = nextPayload;
-        setQueryData(queryKey, nextPayload);
-      }
-    },
-    [onboarding, period, queryKey, sort, state],
-  );
+  const replaceState = useCallback((next: OKRState, reason: HistoryReason = "edit") => {
+    pendingReasonRef.current = reason;
+    dispatch({ type: "replaceState", state: next });
+  }, []);
 
-  const restoreHistory = useCallback(
-    (entry: HistoryEntry) => {
-      if (state) recordHistory("restore", state);
-      dispatch({ type: "replaceState", state: entry.state });
-    },
-    [recordHistory, state],
-  );
+  const restoreHistory = useCallback((entry: HistoryEntry) => {
+    pendingReasonRef.current = "restore";
+    dispatch({ type: "replaceState", state: entry.state });
+  }, []);
 
   const retryLoad = useCallback(() => {
     dispatch({ type: "retry" });
     query.refetch();
   }, [query]);
   const resetToSample = useCallback(() => {
-    if (state) recordHistory("reset", state);
+    pendingReasonRef.current = "reset";
     dispatch({ type: "resetToSample" });
-  }, [recordHistory, state]);
-  const removeObjective = useCallback(
-    (id: string) => {
-      if (state) recordHistory("delete", state);
-      dispatch({ type: "removeObjective", id });
-    },
-    [recordHistory, state],
-  );
+  }, []);
+  const removeObjective = useCallback((id: string) => {
+    pendingReasonRef.current = "delete";
+    dispatch({ type: "removeObjective", id });
+  }, []);
 
   const updateKeyResult = useCallback((objectiveId: string, krId: string, current: number) => {
+    pendingReasonRef.current = "edit";
     dispatch({
       type: "updateKeyResult",
       objectiveId,
@@ -317,25 +311,20 @@ export function useOkrStore(storage?: OkrStorage) {
     });
   }, []);
 
-  const saveObjective = useCallback(
-    (objective: Objective) => {
-      if (state) recordHistory("edit", state);
-      dispatch({ type: "saveObjective", objective, now: new Date().toISOString() });
-    },
-    [recordHistory, state],
-  );
+  const saveObjective = useCallback((objective: Objective) => {
+    pendingReasonRef.current = "edit";
+    dispatch({ type: "saveObjective", objective, now: new Date().toISOString() });
+  }, []);
 
   const saveJournalEntry = useCallback((entry: JournalEntry) => {
+    pendingReasonRef.current = "edit";
     dispatch({ type: "saveJournalEntry", entry, now: new Date().toISOString() });
   }, []);
 
-  const removeJournalEntry = useCallback(
-    (id: string) => {
-      if (state) recordHistory("delete", state);
-      dispatch({ type: "removeJournalEntry", id });
-    },
-    [recordHistory, state],
-  );
+  const removeJournalEntry = useCallback((id: string) => {
+    pendingReasonRef.current = "delete";
+    dispatch({ type: "removeJournalEntry", id });
+  }, []);
 
   const saveUserName = useCallback(
     (rawName: string): { changed: boolean; normalized: string } => {
@@ -343,6 +332,7 @@ export function useOkrStore(storage?: OkrStorage) {
       if (!state || normalized === sharedName) {
         return { changed: false, normalized };
       }
+      pendingReasonRef.current = "edit";
       dispatch({ type: "saveUserName", name: normalized, now: new Date().toISOString() });
       return { changed: true, normalized };
     },
@@ -385,7 +375,6 @@ export function useOkrStore(storage?: OkrStorage) {
     state,
     replaceState,
     history,
-    recordHistory,
     restoreHistory,
     objectives,
     journals,

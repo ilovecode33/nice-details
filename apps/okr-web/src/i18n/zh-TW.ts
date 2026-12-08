@@ -180,22 +180,21 @@ export const zhTW: Record<string, string> = {
   "smartImport.toggleChangeAria": "是否套用改動：{title}",
   "toast.smartImportUndone": "已復原智能導入",
 
-  // 本地歷史版本（最多 20 版）
+  // 本地歷史版本（最多自動保留 20 版）
   "settings.history": "本地歷史版本",
-  "settings.historyHint": "在本機自動保留最多 20 個近期快照（重大編輯、刪除或導入前皆會記錄）。",
-  "settings.historyEmpty": "尚無歷史版本快照。",
-  "settings.historySaveNow": "立即建立快照",
+  "settings.historyHint": "每當資料有更新或同步時，會自動在本機保留最多 20 個近期快照供隨時還原。",
+  "settings.historyEmpty": "完成第一次更新後，系統會自動產生歷史快照。",
   "settings.historyMeta": "{objectives} 個目標 · {journals} 篇日記",
-  "history.reason.manual": "手動快照",
+  "history.reason.manual": "快照",
   "history.reason.edit": "編輯",
   "history.reason.delete": "刪除",
   "history.reason.smart_import": "智能導入",
   "history.reason.quarter_review": "季度復盤",
   "history.reason.restore": "還原前備份",
   "history.reason.reset": "重設",
+  "history.reason.sync": "同步",
   "confirm.restoreHistory.title": "還原此歷史版本？",
   "confirm.restoreHistory.message": "會先將目前狀態備份至歷史紀錄，再還原為 {time} 的快照。",
-  "toast.historySaved": "已儲存快照",
   "toast.historyRestored": "已還原歷史版本",
 
   // 季末結案與跨季延續

@@ -115,15 +115,14 @@ export function App({ storage }: AppProps = {}) {
 
   function handleConfirmSmartImport(nextState: OKRState) {
     const before = store.state;
-    if (before) store.recordHistory("smart_import", before);
-    store.replaceState(nextState);
+    store.replaceState(nextState, "smart_import");
     setSmartImportOpen(false);
     setToastAction(
       before
         ? {
             label: t("common.undo"),
             onAction: () => {
-              store.replaceState(before);
+              store.replaceState(before, "restore");
               setToastAction(null);
               toast.show(t("toast.smartImportUndone"), "success");
             },
@@ -134,8 +133,7 @@ export function App({ storage }: AppProps = {}) {
   }
 
   function handleApplyQuarterReview(nextState: OKRState) {
-    if (store.state) store.recordHistory("quarter_review", store.state);
-    store.replaceState(nextState);
+    store.replaceState(nextState, "quarter_review");
     setQuarterReviewOpen(false);
     setToastAction(null);
     toast.show(t("toast.quarterReviewSaved"), "success");
@@ -144,12 +142,6 @@ export function App({ storage }: AppProps = {}) {
   function handleOpenJournal(entry: JournalEntry) {
     nav.goToPage("journal");
     nav.setJournalEditingId(entry.id);
-  }
-
-  function handleSaveManualSnapshot() {
-    store.recordHistory("manual");
-    setToastAction(null);
-    toast.show(t("toast.historySaved"), "success");
   }
 
   function askToRestoreHistory(entry: HistoryEntry) {
@@ -400,7 +392,6 @@ export function App({ storage }: AppProps = {}) {
                 appUpdate={appUpdate}
                 onExportBackup={() => void handleExportBackup()}
                 history={store.history}
-                onSaveSnapshot={handleSaveManualSnapshot}
                 onRestoreHistory={askToRestoreHistory}
               />
             )}

@@ -190,24 +190,23 @@ export const en: Record<string, string> = {
   "smartImport.toggleChangeAria": "Include change: {title}",
   "toast.smartImportUndone": "Smart import undone",
 
-  // Local version history (20 snapshots)
+  // Local version history (20 automatic snapshots)
   "settings.history": "Version history",
   "settings.historyHint":
-    "Keeps up to 20 recent local snapshots on this device before major edits or imports.",
-  "settings.historyEmpty": "No saved snapshots yet.",
-  "settings.historySaveNow": "Save snapshot",
+    "Automatically saves up to 20 recent local snapshots on this device whenever your data updates.",
+  "settings.historyEmpty": "Snapshots are created automatically after your first edit.",
   "settings.historyMeta": "{objectives} objectives · {journals} journal entries",
-  "history.reason.manual": "Manual",
+  "history.reason.manual": "Snapshot",
   "history.reason.edit": "Edit",
   "history.reason.delete": "Delete",
   "history.reason.smart_import": "Smart import",
   "history.reason.quarter_review": "Quarter review",
   "history.reason.restore": "Restore",
   "history.reason.reset": "Reset",
+  "history.reason.sync": "Sync",
   "confirm.restoreHistory.title": "Restore this snapshot?",
   "confirm.restoreHistory.message":
     "Your current workspace will be saved to history first, then replaced with the snapshot from {time}.",
-  "toast.historySaved": "Snapshot saved",
   "toast.historyRestored": "Snapshot restored",
 
   // Quarter review & rollover

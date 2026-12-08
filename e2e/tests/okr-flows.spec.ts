@@ -162,11 +162,10 @@ test.describe("OKR web end-to-end flows", () => {
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(page.getByText("Smart import undone")).toBeVisible();
 
-    // Verify Settings > Version history captured the pre-import snapshot and supports manual save + restore.
+    // Verify Settings > Version history automatically captured snapshots and supports restore.
     await goToTab(page, "Settings");
     await expect(page.getByRole("heading", { level: 2, name: "Version history" })).toBeVisible();
-    await page.getByRole("button", { name: "Save snapshot" }).click();
-    await expect(page.getByText("Snapshot saved")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save snapshot" })).toHaveCount(0);
 
     await page.getByRole("button", { name: "Restore" }).first().click();
     const confirmDialog = page.getByRole("dialog", { name: "Restore this snapshot?" });
