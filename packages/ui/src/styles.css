@@ -124,7 +124,7 @@ svg.lucide {
   height: 20px;
   flex-shrink: 0;
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
 }
 
 [data-ui~="card__divider"] {
@@ -262,7 +262,7 @@ svg.lucide {
 [data-ui~="status-pill__dot"] {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: min(50%, var(--radius-pill));
   background: var(--danger);
 }
 [data-ui~="status-pill"][data-ui~="is-live"] [data-ui~="status-pill__dot"] {
