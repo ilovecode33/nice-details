@@ -73,7 +73,7 @@
 .blogPostContent code {
   padding: 1px var(--space-1);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: var(--bg-elevated-2);
   font-family: var(--font-mono);
   font-size: var(--text-sm);

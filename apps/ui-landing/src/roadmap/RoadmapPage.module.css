@@ -122,7 +122,7 @@
 }
 
 .content code {
-  padding: 1px var(--space-1);
+  padding: 2px var(--space-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   background: var(--bg-elevated-2);
@@ -130,6 +130,22 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
+}
+
+.content pre {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated-2);
+  overflow-x: auto;
+}
+
+.content pre code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .content table {

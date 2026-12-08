@@ -58,6 +58,7 @@ export const SPACING = {
 
 /** Corner-radius scale tokens. */
 export const RADII = {
+  xs: "6px",
   sm: "10px",
   md: "14px",
   lg: "20px",

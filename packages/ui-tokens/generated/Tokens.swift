@@ -42,6 +42,7 @@ public enum UITokens {
   }
 
   public enum Radius {
+    public static let xs: CGFloat = 6
     public static let sm: CGFloat = 10
     public static let md: CGFloat = 14
     public static let lg: CGFloat = 20

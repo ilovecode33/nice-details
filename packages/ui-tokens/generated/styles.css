@@ -99,6 +99,7 @@
   --space-6: 24px;
   --space-8: 32px;
   --gap: var(--space-4);
+  --radius-xs: 6px;
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 20px;
