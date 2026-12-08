@@ -2,14 +2,8 @@ import { resolve } from "node:path";
 import ts from "typescript-compiler-api";
 import type { ParameterDoc, PropDoc, ReferenceDoc } from "./types";
 
-export function commentText(checker: ts.TypeChecker, symbol: ts.Symbol, tagName?: string): string {
-  const tag = tagName && symbol.getJsDocTags(checker).find((item) => item.name === tagName);
-  if (tag?.text)
-    return tag.text
-      .map((part) => part.text)
-      .join("")
-      .trim();
-  return tagName ? "" : ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
+export function commentText(checker: ts.TypeChecker, symbol: ts.Symbol): string {
+  return ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
 }
 
 export function typeText(checker: ts.TypeChecker, type: ts.Type, location: ts.Node): string {
