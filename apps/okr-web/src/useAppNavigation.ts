@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SettingsSubpage } from "./components/SettingsView";
 import type { useOkrI18n } from "./i18n";
 import { parseSyncLink } from "./sync/realtime";
@@ -73,18 +73,51 @@ export function useAppNavigation({
           ? t("journal.subtitle")
           : t("settings.subtitle"));
 
+  const routeKey =
+    page === "settings"
+      ? `settings:${settingsSubpage}`
+      : page === "journal"
+        ? `journal:${journalEditingId ?? "list"}`
+        : page;
+
+  const prevRouteRef = useRef(routeKey);
+  const [hasNavigated, setHasNavigated] = useState(false);
+
+  useEffect(() => {
+    if (prevRouteRef.current === routeKey) return;
+    prevRouteRef.current = routeKey;
+    if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+      window.scrollTo(0, 0);
+    }
+  }, [routeKey]);
+
   function goToPage(next: AppPage) {
+    if (next !== page || settingsSubpage !== "home" || journalEditingId !== null) {
+      setHasNavigated(true);
+    }
     setPage(next);
     setSettingsSubpage("home");
     setJournalEditingId(null);
   }
 
+  function changeSettingsSubpage(next: SettingsSubpage) {
+    if (next !== settingsSubpage) setHasNavigated(true);
+    setSettingsSubpage(next);
+  }
+
+  function changeJournalEditingId(next: string | "new" | null) {
+    if (next !== journalEditingId) setHasNavigated(true);
+    setJournalEditingId(next);
+  }
+
   return {
     page,
+    routeKey,
+    hasNavigated,
     settingsSubpage,
-    setSettingsSubpage,
+    setSettingsSubpage: changeSettingsSubpage,
     journalEditingId,
-    setJournalEditingId,
+    setJournalEditingId: changeJournalEditingId,
     goToPage,
     syncOpen,
     setSyncOpen,

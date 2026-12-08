@@ -191,7 +191,14 @@ export function App({ storage }: AppProps = {}) {
             {showSettingsBack ? t("settings.back") : t("journal.back")}
           </Button>
         )}
-        <div className={styles.headerIntro}>
+        <div
+          key={nav.routeKey}
+          className={
+            nav.hasNavigated
+              ? `${styles.headerIntro} ${styles.headerIntroEnter}`
+              : styles.headerIntro
+          }
+        >
           <h1>{nav.pageTitle}</h1>
           <p>{nav.pageSubtitle}</p>
         </div>
@@ -223,69 +230,85 @@ export function App({ storage }: AppProps = {}) {
               {t("saveError", { error: store.saveError })}
             </p>
           )}
-          {nav.page === "dashboard" && (
-            <DashboardView
-              objectiveCount={store.objectives.length}
-              progress={store.progress}
-              completedKrs={store.completedKrs}
-              focus={store.focus}
-              onViewAllOkrs={() => nav.goToPage("okrs")}
-              onEditObjective={setEditing}
-              onCopyActiveOkrs={() => void handleCopyActiveOkrs()}
-              onSmartImport={() => setSmartImportOpen(true)}
-            />
-          )}
-          {nav.page === "okrs" && (
-            <OkrsView
-              totalObjectives={store.objectives.length}
-              visible={store.visible}
-              periods={store.periods}
-              period={store.period}
-              sort={store.sort}
-              onChangePeriod={store.setPeriod}
-              onChangeSort={store.setSort}
-              onNewObjective={() => setEditing(null)}
-              onSmartImport={() => setSmartImportOpen(true)}
-              onEditObjective={setEditing}
-              onDeleteObjective={askToDeleteObjective}
-              onUpdateKeyResult={handleUpdateKeyResult}
-              onResetSample={askToReset}
-            />
-          )}
-          {nav.page === "journal" && (
-            <Suspense fallback={<ActivityIndicator label={t("loading")} />}>
-              {nav.journalEditingId !== null ? (
-                <JournalEditorView
-                  key={nav.journalEditingId}
-                  entry={activeJournalEntry}
-                  objectives={store.objectives}
-                  onSave={handleSaveJournalEntry}
-                  onDelete={activeJournalEntry ? askToDeleteJournalEntry : undefined}
-                />
-              ) : (
-                <JournalView
-                  entries={store.journals}
-                  objectives={store.objectives}
-                  onNewEntry={() => nav.setJournalEditingId("new")}
-                  onOpenEntry={(entry) => nav.setJournalEditingId(entry.id)}
-                  onDeleteEntry={askToDeleteJournalEntry}
-                />
-              )}
-            </Suspense>
-          )}
-          {nav.page === "settings" && (
-            <SettingsView
-              subpage={nav.settingsSubpage}
-              onChangeSubpage={nav.setSettingsSubpage}
-              sharedName={store.sharedName}
-              onSaveUserName={handleSaveUserName}
-              appVersion={appVersion}
-              buildTime={buildTime}
-              install={install}
-              appUpdate={appUpdate}
-              onExportBackup={() => void handleExportBackup()}
-            />
-          )}
+          <div
+            key={nav.routeKey}
+            data-route={nav.routeKey}
+            className={
+              nav.hasNavigated
+                ? `${styles.routeStage} ${styles.routeStageEnter}`
+                : styles.routeStage
+            }
+          >
+            {nav.page === "dashboard" && (
+              <DashboardView
+                objectiveCount={store.objectives.length}
+                progress={store.progress}
+                completedKrs={store.completedKrs}
+                focus={store.focus}
+                onViewAllOkrs={() => nav.goToPage("okrs")}
+                onEditObjective={setEditing}
+                onCopyActiveOkrs={() => void handleCopyActiveOkrs()}
+                onSmartImport={() => setSmartImportOpen(true)}
+              />
+            )}
+            {nav.page === "okrs" && (
+              <OkrsView
+                totalObjectives={store.objectives.length}
+                visible={store.visible}
+                periods={store.periods}
+                period={store.period}
+                sort={store.sort}
+                onChangePeriod={store.setPeriod}
+                onChangeSort={store.setSort}
+                onNewObjective={() => setEditing(null)}
+                onSmartImport={() => setSmartImportOpen(true)}
+                onEditObjective={setEditing}
+                onDeleteObjective={askToDeleteObjective}
+                onUpdateKeyResult={handleUpdateKeyResult}
+                onResetSample={askToReset}
+              />
+            )}
+            {nav.page === "journal" && (
+              <Suspense
+                fallback={
+                  <div className={styles.routeFallback}>
+                    <ActivityIndicator label={t("loading")} />
+                  </div>
+                }
+              >
+                {nav.journalEditingId !== null ? (
+                  <JournalEditorView
+                    key={nav.journalEditingId}
+                    entry={activeJournalEntry}
+                    objectives={store.objectives}
+                    onSave={handleSaveJournalEntry}
+                    onDelete={activeJournalEntry ? askToDeleteJournalEntry : undefined}
+                  />
+                ) : (
+                  <JournalView
+                    entries={store.journals}
+                    objectives={store.objectives}
+                    onNewEntry={() => nav.setJournalEditingId("new")}
+                    onOpenEntry={(entry) => nav.setJournalEditingId(entry.id)}
+                    onDeleteEntry={askToDeleteJournalEntry}
+                  />
+                )}
+              </Suspense>
+            )}
+            {nav.page === "settings" && (
+              <SettingsView
+                subpage={nav.settingsSubpage}
+                onChangeSubpage={nav.setSettingsSubpage}
+                sharedName={store.sharedName}
+                onSaveUserName={handleSaveUserName}
+                appVersion={appVersion}
+                buildTime={buildTime}
+                install={install}
+                appUpdate={appUpdate}
+                onExportBackup={() => void handleExportBackup()}
+              />
+            )}
+          </div>
         </>
       )}
 

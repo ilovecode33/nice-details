@@ -526,4 +526,24 @@ describe("App", () => {
     expect(screen.getByText("Ship the mobile layout v2")).toBeTruthy();
     expect(screen.getByText("Add smart import")).toBeTruthy();
   });
+
+  test("applies route transition stage and resets scroll position on page switches", async () => {
+    const scrollSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    try {
+      const { container } = renderApp();
+      await screen.findByText("Current focus");
+
+      const initialStage = container.querySelector<HTMLElement>("[data-route]");
+      expect(initialStage?.dataset.route).toBe("dashboard");
+      expect(scrollSpy).not.toHaveBeenCalled();
+
+      await openPage("OKRs");
+      const okrsStage = container.querySelector<HTMLElement>("[data-route]");
+      expect(okrsStage?.dataset.route).toBe("okrs");
+      expect(okrsStage?.className).toContain("routeStageEnter");
+      expect(scrollSpy).toHaveBeenCalledWith(0, 0);
+    } finally {
+      scrollSpy.mockRestore();
+    }
+  });
 });
