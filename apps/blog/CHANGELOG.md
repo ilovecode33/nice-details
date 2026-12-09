@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2
+
+### Patch Changes
+
+- 042407b: List `ui-landing` (`https://ui-landing.ilovecode33.fyi`) in the production Services
+  directory of `@ilovecode33/blog`.
+
 ## 0.6.1
 
 ### Patch Changes
