@@ -25,6 +25,7 @@ const LOCAL_URLS: Record<ServiceItem["id"], string> = {
 
 const PROD_URLS: Partial<Record<ServiceItem["id"], string>> = {
   blog: "/",
+  "ui-landing": "https://ui-landing.ilovecode33.fyi",
   "okr-web": "https://okr.ilovecode33.fyi",
 };
 
