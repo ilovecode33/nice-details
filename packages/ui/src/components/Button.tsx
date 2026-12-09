@@ -80,7 +80,12 @@ export function Button({
     return (
       <>
         <span
-          className={styles["ui-btn-placeholder"]}
+          className={[
+            styles["ui-btn-placeholder"],
+            size === "compact" ? styles["ui-btn-placeholder--compact"] : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           style={{ anchorName } as CSSProperties}
           aria-hidden="true"
         />

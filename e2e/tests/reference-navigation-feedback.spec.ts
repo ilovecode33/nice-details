@@ -57,6 +57,17 @@ test.describe("Reference navigation & feedback", () => {
 
     const toast = page.getByRole("status").filter({ hasText: "Album uploaded" });
     await expect(toast).toBeVisible();
+
+    const viewport = page.viewportSize()!;
+    const box = await toast.boundingBox();
+    expect(box).not.toBeNull();
+    // Pinned near the top of the viewport on both mobile and desktop,
+    // and anchored to the top-right corner on desktop (>= 768px).
+    expect(box!.y).toBeLessThan(viewport.height / 3);
+    if (viewport.width >= 768) {
+      expect(box!.x).toBeGreaterThan(viewport.width / 2);
+    }
+
     await toast.getByRole("button", { name: "Undo" }).click();
     await expect(toast).toHaveCount(0);
     await expect(preview.getByRole("status")).toHaveText("Upload undone");

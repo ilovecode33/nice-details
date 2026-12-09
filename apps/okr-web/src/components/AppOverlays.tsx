@@ -1,40 +1,17 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, useState } from "react";
 import { AlertDialog, Toast, type useToast } from "@ilovecode33/ui";
 import type { JournalEntry, OKRState, Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
 import { useOkrI18n } from "../i18n";
+import {
+  AiExportSheet,
+  ObjectiveEditor,
+  QuarterReviewSheet,
+  QuickSearchSheet,
+  SmartImportSheet,
+  SyncPanel,
+} from "../lazyViews";
 import type { useOkrStore } from "../useOkrStore";
 import type { AiExportSelection } from "./AiExportSheet";
-
-const ObjectiveEditor = lazy(() =>
-  import("./ObjectiveEditor").then((module) => ({
-    default: module.ObjectiveEditor,
-  })),
-);
-const SyncPanel = lazy(() =>
-  import("./SyncPanel").then((module) => ({
-    default: module.SyncPanel,
-  })),
-);
-const SmartImportSheet = lazy(() =>
-  import("./SmartImportSheet").then((module) => ({
-    default: module.SmartImportSheet,
-  })),
-);
-const AiExportSheet = lazy(() =>
-  import("./AiExportSheet").then((module) => ({
-    default: module.AiExportSheet,
-  })),
-);
-const QuarterReviewSheet = lazy(() =>
-  import("./QuarterReviewSheet").then((module) => ({
-    default: module.QuarterReviewSheet,
-  })),
-);
-const QuickSearchSheet = lazy(() =>
-  import("./QuickSearchSheet").then((module) => ({
-    default: module.QuickSearchSheet,
-  })),
-);
 
 export interface AppConfirmation {
   title: string;

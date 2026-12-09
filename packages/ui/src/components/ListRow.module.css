@@ -62,12 +62,27 @@
 }
 
 .ui-list__chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   color: var(--text-faint);
   transition: transform var(--dur) var(--ease);
 }
 
+.ui-list__chevron svg:global(.lucide) {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
 .ui-list__chevron.is-open {
   transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-list__chevron {
+    transition: none;
+  }
 }
 
 .ui-list__expanded {

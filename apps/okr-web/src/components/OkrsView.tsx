@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
 import { ActivityIndicator, Button, Card, EmptyState, Select } from "@ilovecode33/ui";
 import {
   collectObjectiveBacklinks,
@@ -8,14 +8,9 @@ import {
 } from "@ilovecode33/okr-shared";
 import { CalendarCheck2, FileInput, Plus, RotateCcw, Target } from "lucide-react";
 import { useOkrI18n } from "../i18n";
+import { ObjectiveCard } from "../lazyViews";
 import { ALL_PERIODS } from "../useOkrStore";
 import styles from "./OkrsView.module.css";
-
-const ObjectiveCard = lazy(() =>
-  import("./ObjectiveCard").then((module) => ({
-    default: module.ObjectiveCard,
-  })),
-);
 
 export interface OkrsViewProps {
   totalObjectives: number;

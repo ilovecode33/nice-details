@@ -77,8 +77,11 @@ test.describe("Reference primitives & forms", () => {
     expect(overflow).toBeLessThanOrEqual(0);
 
     const primaryBox = await preview.getByRole("button", { name: "Primary action" }).boundingBox();
+    const compactBox = await preview.getByRole("button", { name: "Compact" }).boundingBox();
     expect(primaryBox).not.toBeNull();
+    expect(compactBox).not.toBeNull();
     expect(primaryBox!.height).toBeGreaterThanOrEqual(44);
+    expect(compactBox!.height).toBeLessThan(primaryBox!.height);
   });
 
   test("TextInput and TextArea reflect typed values", async ({ page }) => {
@@ -107,6 +110,45 @@ test.describe("Reference primitives & forms", () => {
     await input.fill("Mountain hike");
     await expect(preview.getByText("Please enter an album name first")).toHaveCount(0);
     await expect(input).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("FormField renders multiple validation errors and clears each rule live", async ({
+    page,
+  }) => {
+    const preview = await loadReference(page, "FormField");
+    const input = preview.getByRole("textbox", { name: /Album name/ });
+
+    await preview.getByRole("button", { name: "Multiple errors" }).click();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+
+    const alert = preview.getByRole("alert");
+    await expect(alert.getByRole("listitem")).toHaveCount(2);
+    await expect(alert).toContainText("Must be at least 4 characters");
+    await expect(alert).toContainText("Use letters, numbers, or spaces only");
+
+    // Satisfy length rule first — only the invalid-character rule remains.
+    await input.fill("Summer!");
+    await expect(alert).not.toContainText("Must be at least 4 characters");
+    await expect(alert).toContainText("Use letters, numbers, or spaces only");
+
+    // Satisfy both rules — alert disappears and field becomes valid.
+    await input.fill("Summer trip");
+    await expect(preview.getByRole("alert")).toHaveCount(0);
+    await expect(input).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("DatePicker opens a themed calendar and updates the selected date", async ({ page }) => {
+    const preview = await loadReference(page, "DatePicker");
+    const trigger = preview.getByRole("button", { name: /Start date/ });
+    await expect(trigger).toContainText("Aug 18, 2026");
+
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Start date" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: /August 24, 2026/ }).click();
+
+    await expect(dialog).toHaveCount(0);
+    await expect(preview.getByRole("status")).toHaveText("2026-08-24");
   });
 
   test("Reference routes support direct navigation, legacy redirect, and back to gallery", async ({
@@ -138,11 +180,7 @@ test.describe("Reference primitives & forms", () => {
     await expect(page.getByRole("heading", { level: 2, name: /T0 —/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: /T1/ })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: /T2/ })).toBeVisible();
-
-    // Mermaid flowchart renders directly as a theme-tokenized inline SVG inside Roadmap.
-    const roadmapDiagram = page.locator('[data-md-mermaid="flowchart"] svg');
-    await expect(roadmapDiagram).toBeVisible();
-    await expect(roadmapDiagram.locator('[data-md-mermaid-node="Entry"]')).toBeVisible();
+    await expect(page.locator('[data-md-mermaid="flowchart"]')).toHaveCount(0);
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
@@ -156,6 +194,9 @@ test.describe("Reference primitives & forms", () => {
     const showcaseGrid = page.getByTestId("roadmap-t0-showcase");
     await expect(showcaseGrid).toBeVisible();
     await expect(showcaseGrid.getByRole("heading", { name: "Button" })).toBeVisible();
+    await expect(showcaseGrid.getByRole("heading", { name: "NumberField" })).toBeVisible();
+    await expect(showcaseGrid.getByRole("heading", { name: "DatePicker" })).toBeVisible();
+    await expect(showcaseGrid.getByRole("heading", { name: "SearchBar" })).toBeVisible();
 
     const showcaseOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
@@ -202,9 +243,11 @@ test.describe("Reference primitives & forms", () => {
     await page.getByRole("button", { name: /^UIFoundation/ }).click();
     await expect(page).toHaveURL(/\/reference\/UIFoundation$/);
     await expect(breadcrumb.getByText("UIFoundation")).toHaveAttribute("aria-current", "page");
-    await expect(
-      page.getByTestId("reference-preview").locator('[data-md-mermaid="flowchart"] svg'),
-    ).toBeVisible();
+    const uiFoundationDiagram = page
+      .getByTestId("reference-preview")
+      .locator('[data-md-mermaid="flowchart"] svg');
+    await expect(uiFoundationDiagram).toBeVisible();
+    await expect(uiFoundationDiagram.locator('[data-md-mermaid-node="Entry"]')).toBeVisible();
 
     // Contextual back returns directly to Roadmap.
     await page.getByRole("button", { name: "Back to roadmap" }).click();

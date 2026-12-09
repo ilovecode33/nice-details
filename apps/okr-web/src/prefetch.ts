@@ -1,27 +1,28 @@
+import type { PreloadTarget } from "@ilovecode33/app-updates";
 import { prefetchDocuments } from "./documents";
 import type { Locale } from "./i18n";
+import { LAZY_VIEW_TARGETS } from "./lazyViews";
 import { prefetchDocumentQueries } from "./useDocument";
 
 /**
- * Imports the views behind `React.lazy` during idle time and warms the SWR
- * document cache so subpages open immediately without a loading flash.
+ * Ordered list of lazy chunks and cached queries to warm during browser idle
+ * slices so subpages, sheets, and documents open without a loading flash.
  */
+export function getIdlePreloadTargets(locale: Locale): readonly PreloadTarget[] {
+  return [
+    ...LAZY_VIEW_TARGETS,
+    () => import("@ilovecode33/editor-core"),
+    () => import("@ilovecode33/editor-core/react"),
+    () => prefetchDocuments(locale),
+    () => prefetchDocumentQueries(locale),
+  ];
+}
+
+/** Eagerly warms every lazy view and locale document query in parallel. */
 export function prefetchLazyViews(locale: Locale): Promise<void> {
-  return Promise.allSettled([
-    import("@ilovecode33/editor-core"),
-    import("@ilovecode33/editor-core/react"),
-    import("./components/journal/JournalView"),
-    import("./components/journal/JournalEditorView"),
-    import("./components/ObjectiveCard"),
-    import("./components/ObjectiveEditor"),
-    import("./components/AiExportSheet"),
-    import("./components/SmartImportSheet"),
-    import("./components/QuarterReviewSheet"),
-    import("./components/QuickSearchSheet"),
-    import("./components/SyncPanel"),
-    import("./components/QrCode"),
-    import("./components/QrScanner"),
-    prefetchDocuments(locale),
-    prefetchDocumentQueries(locale),
-  ]).then(() => undefined);
+  return Promise.allSettled(
+    getIdlePreloadTargets(locale).map((target) =>
+      typeof target === "function" ? target() : target.preload(),
+    ),
+  ).then(() => undefined);
 }

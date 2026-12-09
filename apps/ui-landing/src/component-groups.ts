@@ -59,6 +59,7 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
       "NumberField",
       "SearchBar",
       "DatePicker",
+      "Calendar",
     ],
   },
   {

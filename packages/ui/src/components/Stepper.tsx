@@ -1,3 +1,4 @@
+import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Stepper.module.css";
 
@@ -58,7 +59,7 @@ export function Stepper({
         disabled={value <= min}
         onClick={() => onChange(clamp(value - step))}
       >
-        −
+        <Minus aria-hidden="true" />
       </button>
       {editing ? (
         <input
@@ -99,7 +100,7 @@ export function Stepper({
         disabled={value >= max}
         onClick={() => onChange(clamp(value + step))}
       >
-        ＋
+        <Plus aria-hidden="true" />
       </button>
     </div>
   );

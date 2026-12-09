@@ -95,6 +95,11 @@ export const en: Record<string, string> = {
   "common.undo": "Undo",
   "common.restore": "Restore",
   "common.copy": "Copy",
+  "calendar.previousMonth": "Previous month",
+  "calendar.nextMonth": "Next month",
+  "calendar.today": "Today",
+  "calendar.clear": "Clear",
+  "calendar.selectDate": "Select date",
 
   "toast.objectiveSaved": "Objective saved",
   "toast.progressSaved": "Progress saved",

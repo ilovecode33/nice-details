@@ -7,6 +7,7 @@ export * from "./disclosure";
 export * from "./list";
 export * from "./sheet";
 export * from "./field";
+export * from "./calendar";
 export * from "./feedback";
 export * from "./media";
 export * from "./navigation";

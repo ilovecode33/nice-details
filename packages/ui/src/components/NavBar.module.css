@@ -11,15 +11,21 @@
 }
 
 .ui-navbar__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: var(--touch);
   min-height: var(--touch);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--accent);
-  font-size: 28px;
-  line-height: 1;
   cursor: pointer;
+}
+
+.ui-navbar__back svg:global(.lucide) {
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .ui-navbar__titles {

@@ -1,3 +1,4 @@
+import { Search, X } from "lucide-react";
 import styles from "./SearchBar.module.css";
 
 /**
@@ -24,7 +25,7 @@ export function SearchBar({
   return (
     <div className={styles["ui-searchbar"]}>
       <span className={styles["ui-searchbar__icon"]} aria-hidden="true">
-        ⌕
+        <Search />
       </span>
       <input
         type="search"
@@ -44,7 +45,7 @@ export function SearchBar({
             onClear?.();
           }}
         >
-          ✕
+          <X />
         </button>
       )}
     </div>

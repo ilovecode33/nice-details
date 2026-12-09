@@ -10,3 +10,13 @@
 .ui-alertdialog__actions {
   justify-content: flex-end;
 }
+
+.ui-alertdialog__cancel {
+  background: var(--bg-elevated-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.ui-alertdialog__cancel:hover:not(:disabled) {
+  border-color: var(--text-dim);
+}

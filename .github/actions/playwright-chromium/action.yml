@@ -1,0 +1,37 @@
+name: Install cached Playwright Chromium
+description: >
+  Restores Playwright's Chromium headless shell from the GitHub Actions cache keyed by the exact
+  `@playwright/test` version, installing it only on cache misses and installing OS libraries only
+  when missing.
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve Playwright version
+      id: pw_version
+      shell: bash
+      run: |
+        VERSION="$(node -p "require('./node_modules/@playwright/test/package.json').version")"
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Playwright Chromium headless shell
+      id: pw_cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-shell-${{ runner.os }}-${{ steps.pw_version.outputs.version }}
+
+    - name: Install Chromium headless shell on cache miss
+      if: steps.pw_cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: bunx playwright install --only-shell chromium
+
+    - name: Ensure Chromium system libraries are present
+      shell: bash
+      run: |
+        SHELL_BIN="$(find ~/.cache/ms-playwright -type f -name 'chrome-headless-shell' | head -n 1 || true)"
+        if [ -z "$SHELL_BIN" ] || ldd "$SHELL_BIN" | grep -q "not found"; then
+          bunx playwright install-deps chromium-headless-shell
+        else
+          echo "All shared libraries for $SHELL_BIN are already present."
+        fi

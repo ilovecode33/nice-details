@@ -95,6 +95,11 @@ export const zhTW: Record<string, string> = {
   "common.undo": "復原",
   "common.restore": "還原",
   "common.copy": "複製",
+  "calendar.previousMonth": "上個月",
+  "calendar.nextMonth": "下個月",
+  "calendar.today": "今天",
+  "calendar.clear": "清除",
+  "calendar.selectDate": "選擇日期",
 
   "toast.objectiveSaved": "目標已儲存",
   "toast.progressSaved": "進度已儲存",

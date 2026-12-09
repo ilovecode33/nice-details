@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "generate": "bun scripts/generate-library-reference.ts",
     "dev": "bun scripts/generate-library-reference.ts && vite",
-    "build": "bun scripts/generate-library-reference.ts && vite build",
+    "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "bun scripts/generate-library-reference.ts && tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@ilovecode33/app-updates": "workspace:*",
     "@ilovecode33/md-render": "workspace:*",
     "@ilovecode33/photo-wall": "workspace:*",
     "@ilovecode33/ui": "workspace:*",

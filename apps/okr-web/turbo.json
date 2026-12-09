@@ -12,6 +12,11 @@
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "!src/**/*.spec.*",
+        "!src/**/*.test.*",
+        "!src/**/__snapshots__/**",
+        "!README.md",
+        "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vite-plugins.mjs",
         "$TURBO_ROOT$/scripts/vite-plugins.d.mts",
@@ -23,6 +28,8 @@
     "typecheck": {
       "inputs": [
         "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/types/vitest.d.ts",
         "$TURBO_ROOT$/scripts/vite-plugins.d.mts",

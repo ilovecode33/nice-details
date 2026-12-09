@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import styles from "./Disclosure.module.css";
 import { disclosureReducer, disclosureSemantics } from "@ilovecode33/ui-core";
 import { useId, useState, type ReactNode } from "react";
@@ -53,7 +54,7 @@ export function Disclosure({
             .join(" ")}
           aria-hidden="true"
         >
-          ⌄
+          <ChevronDown />
         </span>
       </button>
       {current && (

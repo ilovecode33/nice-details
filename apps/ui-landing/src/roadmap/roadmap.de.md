@@ -30,33 +30,9 @@ sich direkt in der [T0-Live-Vorschau →](/roadmap/t0) interaktiv ausprobieren.
   [SearchBar](/reference/SearchBar), [Segmented](/reference/Segmented), [Switch](/reference/Switch),
   [Checkbox](/reference/Checkbox), [RadioGroup](/reference/RadioGroup)
 - **Navigation & Feedback**: [DockNavigation](/reference/DockNavigation),
-  [Breadcrumb](/reference/Breadcrumb), [TabBar](/reference/TabBar), [List](/reference/List),
-  [ListRow](/reference/ListRow), [Disclosure](/reference/Disclosure),
+  [Breadcrumb](/reference/Breadcrumb), [Disclosure](/reference/Disclosure),
   [AlertDialog](/reference/AlertDialog), [Banner](/reference/Banner), [Badge](/reference/Badge),
   [ProgressBar](/reference/ProgressBar), [EmptyState](/reference/EmptyState)
-
-### `UIFoundation`-Kompositionsfluss
-
-```mermaid
-flowchart TD
-  Entry["UIFoundation\nstyles.css Tokens + Basis-Reset"]:::primary
-  subgraph Composition["Verwaltete Kompositionsebenen"]
-    Theme["ThemeProvider\ngallery.theme → data-theme"]:::accent
-    Accent["AccentProvider\ngallery.accent → --accent* Tokens"]:::accent
-    Locale["LocaleContext.Provider\nui.locale + Wörterbücher → html lang"]:::accent
-  end
-  Surface["ui-foundation Container\nAuswahl- & Feld-Bereich"]
-  Hooks["Consumer-Hooks\nuseTheme · useAccent · useLocale"]:::accent
-  App(["App & @ilovecode33/ui Komponenten"]):::primary
-
-  Entry ==> Theme
-  Theme --> Accent
-  Accent --> Locale
-  Locale --> Surface
-  Surface ==> App
-  Locale -.->|Kontext| Hooks
-  Hooks -.-> App
-```
 
 ### Nächste T0-Verbesserungen
 
@@ -64,8 +40,8 @@ flowchart TD
 | ------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | [Sheet](/reference/Sheet)                                           | Stabil; Wisch-Schließen und animierter Ausstieg         | Desktop-Übergänge angleichen, Fokus-Wiederherstellung bei verschachtelten Sheets, fixer Footer-Slot |
 | [Select](/reference/Select)                                         | Stabil; eigene Listbox mit Ziehen und Tastatursteuerung | Tastatursuche beim Tippen, Optionsgruppen-Überschriften, Mehrfachauswahl                            |
-| [DatePicker](/reference/DatePicker)                                 | Einfacher nativer Datums-Wrapper                        | Eigener Kalender-Popover, Schnellbereich-Vorgaben, Zeitraumauswahl                                  |
-| [NumberField](/reference/NumberField)                               | Basis-Zahleneingabe                                     | Präfix-/Suffix-Einheiten, sprachabhängige Formatierung, klares Min/Max-Feedback                     |
+| [DatePicker](/reference/DatePicker)                                 | Eigener Kalender als Popover & mobiles Sheet            | Schnellbereich-Vorgaben, `DateRangePicker` und `TimePicker`                                         |
+| [NumberField](/reference/NumberField)                               | Zahleneingabe mit Minus-/Plus-Tasten                    | Präfix-/Suffix-Einheiten, sprachabhängige Formatierung, klares Min/Max-Feedback                     |
 | [TextInput](/reference/TextInput) & [TextArea](/reference/TextArea) | Stabile Basiseingaben                                   | Zeichenzähler, Passwort-Umschalter, automatisch wachsende `TextArea`                                |
 | [Toast](/reference/Toast)                                           | Einzelmeldung mit optionalem Rückgängig                 | Gestapelte Warteschlange und Wischen zum Schließen                                                  |
 
@@ -78,6 +54,8 @@ Komponenten für kontextuelle Overlays, feinfühlige Regler und visuelle Ebenen.
 | [Popover](/reference/Popover)                                                                                                                          | Verankertes Klick-Overlay                         | Automatisches Spiegeln am Bildschirmrand, Pfeilzeiger, `Tooltip`-Variante   |
 | [ActionSheet](/reference/ActionSheet)                                                                                                                  | Aktionsliste mit destruktivem Stil                | Gruppierte Abschnitte, Symbole je Aktion, Scroll-Container für lange Listen |
 | [NavBar](/reference/NavBar)                                                                                                                            | Statische Kopfleiste mit Zurück- und Aktions-Slot | Scroll-abhängige Titelkompaktierung und Breadcrumb-Unterstützung            |
+| [TabBar](/reference/TabBar)                                                                                                                            | Basis-Tab-Leiste, noch nicht in Apps im Einsatz   | Aktiv-Indikator-Übergang, Badge-Ausrichtung und horizontales Scrollen       |
+| [List](/reference/List) & [ListRow](/reference/ListRow)                                                                                                | Gruppierte Listen, noch nicht in Apps im Einsatz  | Wischaktionen, haftende Abschnittsüberschriften und Mehrfachauswahl         |
 | [Stepper](/reference/Stepper) & [SliderRow](/reference/SliderRow)                                                                                      | Einzelwert-Regler                                 | Halten zum Wiederholen, Zweifach-Bereichsregler, diskrete Skalenmarken      |
 | [Chip](/reference/Chip)                                                                                                                                | Umschaltbarer Filter-Chip                         | Entfernen-Aktion (`onRemove`), führendes Avatar-/Symbol-Slot                |
 | [Watermark](/reference/Watermark)                                                                                                                      | Diagonales Text-Wasserzeichen mit Eck-Badge       | Anpassbarer Drehwinkel, mehrspaltige Kacheldichte, Bild-/Logo-Wasserzeichen |
@@ -104,6 +82,6 @@ Spezialisierte Medienkomponenten sowie neue Bausteine für kommende Meilensteine
 - **DataTable** — Sortierbare, responsive Tabelle mit fixem Kopf, Zeilenauswahl und
   Leer-/Ladezustand.
 - **Accordion** — Abgestimmte Aufklapp-Gruppe im Einzel- oder Mehrfachmodus.
-- **Breadcrumbs & Pagination** — Orientierungshilfen für tiefere Hierarchien und Seitenwechsel.
+- **Pagination** — Strukturierte Seitennavigation für lange Listen und Sammlungen.
 - **ContextMenu** — Kontextmenü per Rechtsklick oder langem Drücken am Zeiger.
 - **FileDropzone** — Drag-and-Drop-Upload mit Typfilter, Größenprüfung und Fortschrittsanzeige.

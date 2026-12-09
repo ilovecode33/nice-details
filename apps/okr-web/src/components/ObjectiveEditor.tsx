@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Badge, Button, Select, Sheet, TextArea, TextInput } from "@ilovecode33/ui";
+import { Badge, Button, DatePicker, Select, Sheet, TextArea, TextInput } from "@ilovecode33/ui";
 import { addMonths, formatQuarterSpan, quarterSpan, type Objective } from "@ilovecode33/okr-shared";
 import { Calendar, Plus } from "lucide-react";
 import { useOkrI18n } from "../i18n";
@@ -26,8 +26,16 @@ export function ObjectiveEditor({
   onSave: (objective: Objective) => void;
   onClose: () => void;
 }) {
-  const { t } = useOkrI18n();
+  const { t, intlLocale } = useOkrI18n();
   const baseId = useId();
+  const startDateId = `${baseId}-start-date`;
+  const endDateId = `${baseId}-end-date`;
+  const calendarLabels = {
+    previousMonth: t("calendar.previousMonth"),
+    nextMonth: t("calendar.nextMonth"),
+    today: t("calendar.today"),
+    clear: t("calendar.clear"),
+  };
   const [draft, setDraft] = useState<Draft>(() => toDraft(objective));
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
     if (!objective || objective.keyResults.length === 0) {
@@ -131,14 +139,21 @@ export function ObjectiveEditor({
 
         <div className={styles.scheduleCard}>
           <div className={styles.datePair}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>{t("editor.startDate")}</span>
-              <TextInput
-                className={`${styles.input} ${styles.dateInput}`}
-                type="date"
+            <div className={styles.field}>
+              <label className={styles.fieldLabel} htmlFor={startDateId}>
+                {t("editor.startDate")}
+              </label>
+              <DatePicker
+                id={startDateId}
+                className={styles.input}
                 value={draft.startDate}
-                onChange={(event) => {
-                  const startDate = event.target.value;
+                clearable={false}
+                locale={intlLocale}
+                placeholder={t("calendar.selectDate")}
+                dialogLabel={t("editor.startDate")}
+                closeLabel={t("common.close")}
+                labels={calendarLabels}
+                onChange={(startDate) => {
                   setDraft((prev) => {
                     const keepLength = matchedLength(prev.startDate, prev.endDate);
                     return {
@@ -150,19 +165,28 @@ export function ObjectiveEditor({
                   if (error) setError("");
                 }}
               />
-            </label>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>{t("editor.endDate")}</span>
-              <TextInput
-                className={`${styles.input} ${styles.dateInput}`}
-                type="date"
+            </div>
+            <div className={styles.field}>
+              <label className={styles.fieldLabel} htmlFor={endDateId}>
+                {t("editor.endDate")}
+              </label>
+              <DatePicker
+                id={endDateId}
+                className={styles.input}
                 value={draft.endDate}
-                onChange={(event) => {
-                  setDraft((prev) => ({ ...prev, endDate: event.target.value }));
+                min={draft.startDate || undefined}
+                clearable={false}
+                locale={intlLocale}
+                placeholder={t("calendar.selectDate")}
+                dialogLabel={t("editor.endDate")}
+                closeLabel={t("common.close")}
+                labels={calendarLabels}
+                onChange={(endDate) => {
+                  setDraft((prev) => ({ ...prev, endDate }));
                   if (error) setError("");
                 }}
               />
-            </label>
+            </div>
           </div>
           <div className={styles.field}>
             <span className={styles.fieldLabel}>{t("editor.quickLength")}</span>

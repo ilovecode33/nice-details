@@ -12,9 +12,9 @@ export type FieldControlProps = {
 };
 
 /**
- * Wraps a control with a label, hint and error message, injecting `id`,
- * `aria-describedby` and `aria-invalid` into a cloned element or a render
- * callback. An error replaces the hint and is announced via `role="alert"`.
+ * Wraps a control with a label, hint and one or more error messages, injecting
+ * `id`, `aria-describedby` and `aria-invalid` into a cloned element or a render
+ * callback. Active errors replace the hint and are announced via `role="alert"`.
  * All text is passed in through props; no labels are built in.
  */
 export function FormField({
@@ -26,7 +26,7 @@ export function FormField({
 }: {
   label: string;
   hint?: string;
-  error?: string;
+  error?: string | readonly string[];
   id?: string;
   children: ReactNode | ((props: FieldControlProps) => ReactNode);
 }) {
@@ -34,7 +34,13 @@ export function FormField({
   const controlId = id ?? generated;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
-  const semantics = fieldSemantics({ value: "", touched: Boolean(error), error }, label, errorId);
+  const errorList = (Array.isArray(error) ? error : error ? [error] : []).filter(Boolean);
+  const primaryError = errorList[0];
+  const semantics = fieldSemantics(
+    { value: "", touched: Boolean(primaryError), error: primaryError },
+    label,
+    errorId,
+  );
   const describedBy = semantics.describedBy ?? (hint ? hintId : undefined);
   const controlProps: FieldControlProps = {
     id: controlId,
@@ -61,9 +67,23 @@ export function FormField({
         {label}
       </label>
       {control}
-      {error ? (
+      {errorList.length > 1 ? (
+        <ul id={errorId} className={styles["ui-formfield__errors"]} role="alert">
+          {errorList.map((message) => (
+            <li key={message} className={styles["ui-formfield__error-item"]}>
+              <span className={styles["ui-formfield__error-mark"]} aria-hidden="true">
+                ✕
+              </span>
+              <span>{message}</span>
+            </li>
+          ))}
+        </ul>
+      ) : errorList.length === 1 ? (
         <p id={errorId} className={styles["ui-formfield__error"]} role="alert">
-          <span aria-hidden="true">✕</span> {error}
+          <span className={styles["ui-formfield__error-mark"]} aria-hidden="true">
+            ✕
+          </span>
+          <span>{errorList[0]}</span>
         </p>
       ) : (
         hint && (

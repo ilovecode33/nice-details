@@ -118,6 +118,7 @@
       "name": "@ilovecode33/ui-landing",
       "version": "0.1.24",
       "dependencies": {
+        "@ilovecode33/app-updates": "workspace:*",
         "@ilovecode33/md-render": "workspace:*",
         "@ilovecode33/photo-wall": "workspace:*",
         "@ilovecode33/ui": "workspace:*",

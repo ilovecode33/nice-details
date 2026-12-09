@@ -106,6 +106,11 @@ the `CACHE` constant in `sw.js` when the worker contract changes.
 | `isStandalone()` / `isIOSSafari()`                      | Detects installed standalone PWA windows and iOS Safari / iPadOS touch devices.                                     |
 | `useInstallPrompt()`                                    | Tracks `beforeinstallprompt` and standalone state (`{ installed, canPrompt, ios, prompt }`).                        |
 | `runWhenIdle(task, timeout?)`                           | Runs non-urgent work in `requestIdleCallback` (with `setTimeout` fallback) and returns a cancel function.           |
+| `lazyWithPreload(loader, pick?)`                        | Wraps `React.lazy` with deduplicated `.preload()` and `.isLoaded()`, supporting named exports and retry on error.   |
+| `scheduleIdlePreload(targets, options?)`                | Warms lazy components or loaders in bounded batches across idle slices; skips Save-Data / 2G links by default.      |
+| `useIdlePreload(targets, options?)`                     | React hook wrapper around `scheduleIdlePreload` with automatic cleanup on unmount or `key` change.                  |
+| `useViewportReveal(options?)`                           | `IntersectionObserver` hook (`{ ref, visible }`) for mounting below-the-fold lazy sections near the viewport.       |
+| `shouldDeferIdlePreload()`                              | Returns `true` when `navigator.connection` signals Data Saver or `slow-2g` / `2g`.                                  |
 | `formatBuildTime(value, locale)`                        | Formats an injected ISO build timestamp for display, returning `null` if missing or invalid.                        |
 
 `react` is a peer dependency; the helpers and `sw.js` have no runtime dependencies.

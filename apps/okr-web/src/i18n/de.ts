@@ -98,6 +98,11 @@ export const de: Record<string, string> = {
   "common.undo": "Rückgängig",
   "common.restore": "Wiederherstellen",
   "common.copy": "Kopieren",
+  "calendar.previousMonth": "Vorheriger Monat",
+  "calendar.nextMonth": "Nächster Monat",
+  "calendar.today": "Heute",
+  "calendar.clear": "Löschen",
+  "calendar.selectDate": "Datum wählen",
 
   "toast.objectiveSaved": "Ziel gespeichert",
   "toast.progressSaved": "Fortschritt gespeichert",

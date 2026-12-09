@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { Button, FormField, Switch, TextArea, TextInput } from "@ilovecode33/ui";
+import {
+  Button,
+  Calendar,
+  DatePicker,
+  FormField,
+  NumberField,
+  SearchBar,
+  Switch,
+  TextArea,
+  TextInput,
+} from "@ilovecode33/ui";
 import styles from "../ComponentReference.module.css";
 import type { Translate } from "../i18n";
 
@@ -77,10 +87,140 @@ export function TextAreaPreview({ t }: { t: Translate }) {
   );
 }
 
+export function NumberFieldPreview({ t }: { t: Translate }) {
+  const [amount, setAmount] = useState("1200");
+  return (
+    <div className={styles["reference__preview-stack"]}>
+      <FormField label={t("create.price")} hint={t("reference.numberHint")}>
+        <NumberField
+          name="budget"
+          min={0}
+          max={10000}
+          step={50}
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+        />
+      </FormField>
+      <p className={styles["reference__preview-note-text"]} role="status">
+        {amount || "—"}
+      </p>
+    </div>
+  );
+}
+
+export function DatePickerPreview({ t }: { t: Translate }) {
+  const [date, setDate] = useState("2026-08-18");
+  return (
+    <div className={styles["reference__preview-stack"]}>
+      <FormField label={t("create.date")} hint={t("reference.dateHint")}>
+        <DatePicker
+          name="startDate"
+          value={date}
+          placeholder={t("calendar.selectDate")}
+          dialogLabel={t("create.date")}
+          closeLabel={t("reference.dismiss")}
+          labels={{
+            previousMonth: t("calendar.previousMonth"),
+            nextMonth: t("calendar.nextMonth"),
+            today: t("calendar.today"),
+            clear: t("calendar.clear"),
+          }}
+          onChange={setDate}
+        />
+      </FormField>
+      <p className={styles["reference__preview-note-text"]} role="status">
+        {date || "—"}
+      </p>
+    </div>
+  );
+}
+
+export function CalendarPreview({ t }: { t: Translate }) {
+  const [date, setDate] = useState("2026-08-18");
+  return (
+    <div className={styles["reference__preview-stack"]}>
+      <Calendar
+        value={date}
+        onSelect={setDate}
+        onClear={() => setDate("")}
+        aria-label={t("create.date")}
+        labels={{
+          previousMonth: t("calendar.previousMonth"),
+          nextMonth: t("calendar.nextMonth"),
+          today: t("calendar.today"),
+          clear: t("calendar.clear"),
+        }}
+      />
+      <p className={styles["reference__preview-note-text"]} role="status">
+        {date || "—"}
+      </p>
+    </div>
+  );
+}
+
+export function SearchBarPreview({ t }: { t: Translate }) {
+  const [query, setQuery] = useState("");
+  return (
+    <div className={styles["reference__preview-stack"]}>
+      <SearchBar
+        value={query}
+        onChange={setQuery}
+        label={t("create.search")}
+        placeholder={t("create.searchPlaceholder")}
+      />
+      <p className={styles["reference__preview-note-text"]} role="status">
+        {query || "—"}
+      </p>
+    </div>
+  );
+}
+
+function validateAlbumName(value: string, t: Translate): string[] {
+  const trimmed = value.trim();
+  const errors: string[] = [];
+  if (!trimmed) {
+    errors.push(t("create.error"));
+  }
+  if (trimmed.length < 4) {
+    errors.push(t("reference.errorMinLength"));
+  }
+  if (trimmed.length > 20) {
+    errors.push(t("reference.errorMaxLength"));
+  }
+  if (trimmed && !/^[\p{L}\p{N}\s]+$/u.test(trimmed)) {
+    errors.push(t("reference.errorInvalidChars"));
+  }
+  return errors;
+}
+
 export function FormFieldPreview({ t }: { t: Translate }) {
   const [value, setValue] = useState("");
-  const [showError, setShowError] = useState(false);
-  const error = showError && !value.trim() ? t("create.error") : undefined;
+  const [errorMode, setErrorMode] = useState<"none" | "single" | "multiple">("none");
+
+  const error =
+    errorMode === "single"
+      ? !value.trim()
+        ? t("create.error")
+        : undefined
+      : errorMode === "multiple"
+        ? validateAlbumName(value, t)
+        : undefined;
+
+  const toggleSingleError = () => {
+    setErrorMode((prev) => (prev === "single" ? "none" : "single"));
+  };
+
+  const toggleMultipleErrors = () => {
+    if (errorMode === "multiple") {
+      setErrorMode("none");
+      return;
+    }
+    if (!value.trim() || validateAlbumName(value, t).length < 2) {
+      setValue("a!");
+    }
+    setErrorMode("multiple");
+  };
+
   return (
     <div className={styles["reference__preview-stack"]}>
       <FormField label={t("create.name")} hint={t("create.nameHint")} error={error}>
@@ -92,8 +232,15 @@ export function FormFieldPreview({ t }: { t: Translate }) {
         />
       </FormField>
       <div className={styles["reference__preview-row"]}>
-        <Button size="compact" variant="secondary" onClick={() => setShowError((prev) => !prev)}>
+        <Button size="compact" variant="secondary" onClick={toggleSingleError}>
           {t("reference.toggleError")}
+        </Button>
+        <Button
+          size="compact"
+          variant={errorMode === "multiple" ? "destructive" : "secondary"}
+          onClick={toggleMultipleErrors}
+        >
+          {t("reference.toggleMultipleErrors")}
         </Button>
       </div>
     </div>

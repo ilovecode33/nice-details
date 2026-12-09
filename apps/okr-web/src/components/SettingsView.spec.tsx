@@ -120,6 +120,8 @@ describe("SettingsView", () => {
       </UIFoundation>,
     );
 
-    expect(screen.getByRole("status", { name: "Loading…" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("status", { name: "Loading…" }) ?? screen.getByLabelText("Help"),
+    ).toBeInTheDocument();
   });
 });

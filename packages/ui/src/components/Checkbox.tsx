@@ -1,5 +1,6 @@
 import styles from "./Checkbox.module.css";
 import { checkboxSemantics } from "@ilovecode33/ui-core";
+import { Check } from "lucide-react";
 import { Deformable } from "./Deformable";
 
 /**
@@ -34,7 +35,11 @@ export function Checkbox({
             .join(" ")}
           onClick={() => onChange(!checked)}
         >
-          {checked && <span aria-hidden="true">✓</span>}
+          {checked && (
+            <span className={styles["ui-checkbox__check"]} aria-hidden="true">
+              <Check strokeWidth={2.5} />
+            </span>
+          )}
         </button>
         <span>{label}</span>
       </label>

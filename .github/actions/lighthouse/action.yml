@@ -22,10 +22,21 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Set up Node.js for Lighthouse
-      uses: actions/setup-node@v4
+    - name: Cache Lighthouse CLI
+      id: lh_cache
+      uses: actions/cache@v4
       with:
-        node-version: "24"
+        path: ~/.cache/lighthouse-cli
+        key: lighthouse-cli-12-${{ runner.os }}
+
+    - name: Install Lighthouse CLI on cache miss
+      if: steps.lh_cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p ~/.cache/lighthouse-cli
+        # Run outside the repo root so npm does not reject devEngines.packageManager = "bun".
+        cd ~/.cache/lighthouse-cli
+        npm install --no-audit --no-fund --prefix ~/.cache/lighthouse-cli lighthouse@12
 
     - name: Wait for deployed URL
       id: wait
@@ -34,13 +45,13 @@ runs:
       env:
         TARGET_URL: ${{ inputs.url }}
       run: |
-        for i in $(seq 1 12); do
+        for i in $(seq 1 25); do
           if curl -sfL -o /dev/null "$TARGET_URL"; then
             echo "URL is ready: $TARGET_URL"
             exit 0
           fi
-          echo "Waiting for $TARGET_URL ($i/12)..."
-          sleep 5
+          echo "Waiting for $TARGET_URL ($i/25)..."
+          sleep 2
         done
         echo "Timed out waiting for $TARGET_URL"
         exit 1
@@ -57,14 +68,12 @@ runs:
       run: |
         CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
         if [ -z "$CHROME_BIN" ]; then
-          bunx playwright install --with-deps chromium
+          bunx playwright install --only-shell chromium
           CHROME_BIN="$(node -e "console.log(require('${REPO_DIR}/node_modules/@playwright/test').chromium.executablePath())")"
         fi
         export CHROME_PATH="$CHROME_BIN"
         echo "Using Chrome: $CHROME_PATH"
-        # Run outside the repo root so npm 11 does not reject devEngines.packageManager = "bun".
-        cd "$RUNNER_TEMP"
-        npx --yes lighthouse@12 "$TARGET_URL" \
+        ~/.cache/lighthouse-cli/node_modules/.bin/lighthouse "$TARGET_URL" \
           --output=json \
           --output=html \
           --output-path="$REPORT_BASE" \

@@ -19,8 +19,9 @@ type Phase = "shown" | "leaving" | "hidden";
  * under `prefers-reduced-motion`) and calls `onExited`, so a host can swap in
  * the next message without the two overlapping. Danger messages are announced
  * assertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')
- * come from props. Hosts that keep a floating bottom bar set `--toast-offset`
- * on the toast or an ancestor to lift it clear.
+ * come from props. Positioned at the top on mobile and top-right on desktop;
+ * hosts with a fixed top header can set `--toast-offset` on the toast or an
+ * ancestor to shift it clear.
  */
 export function Toast({
   tone = "info",

@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import styles from "./NavBar.module.css";
 import { navigationSemantics } from "@ilovecode33/ui-core";
 import { type ReactNode } from "react";
@@ -31,7 +32,7 @@ export function NavBar({
       <div className={styles["ui-navbar__row"]}>
         {onBack && (
           <button type="button" className={styles["ui-navbar__back"]} onClick={onBack}>
-            <span aria-hidden="true">‹</span>
+            <ChevronLeft aria-hidden="true" />
             <span className={"ui-sr-only"}>{backLabel}</span>
           </button>
         )}

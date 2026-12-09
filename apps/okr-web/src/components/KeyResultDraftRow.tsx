@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Button, NumberField, Stepper, TextArea, TextInput } from "@ilovecode33/ui";
 import { ChevronDown, Trash2 } from "lucide-react";
 import { useOkrI18n } from "../i18n";
@@ -25,6 +26,10 @@ export function KeyResultDraftRow({
   onRemove,
 }: KeyResultDraftRowProps) {
   const { t, intlLocale } = useOkrI18n();
+  const fieldId = useId();
+  const startId = `${fieldId}-start`;
+  const targetId = `${fieldId}-target`;
+  const currentId = `${fieldId}-current`;
   const titleText = kr.title.trim();
   const summary = summarizeKr(kr, intlLocale);
 
@@ -95,30 +100,45 @@ export function KeyResultDraftRow({
               placeholder={t("editor.descriptionPlaceholder")}
             />
           </label>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>{t("editor.start")}</span>
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor={startId}>
+              {t("editor.start")}
+            </label>
             <NumberField
+              id={startId}
               className={styles.input}
               value={kr.start}
+              decreaseLabel={t("common.decrease")}
+              increaseLabel={t("common.increase")}
               onChange={(event) => onPatch(kr.id, { start: event.target.value })}
             />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>{t("editor.target")}</span>
+          </div>
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor={targetId}>
+              {t("editor.target")}
+            </label>
             <NumberField
+              id={targetId}
               className={styles.input}
               value={kr.target}
+              decreaseLabel={t("common.decrease")}
+              increaseLabel={t("common.increase")}
               onChange={(event) => onPatch(kr.id, { target: event.target.value })}
             />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>{t("editor.current")}</span>
+          </div>
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor={currentId}>
+              {t("editor.current")}
+            </label>
             <NumberField
+              id={currentId}
               className={styles.input}
               value={kr.current}
+              decreaseLabel={t("common.decrease")}
+              increaseLabel={t("common.increase")}
               onChange={(event) => onPatch(kr.id, { current: event.target.value })}
             />
-          </label>
+          </div>
           <div className={styles.weightRow}>
             <span className={styles.fieldLabel}>{t("editor.weight")}</span>
             <Stepper

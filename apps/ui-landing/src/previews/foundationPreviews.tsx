@@ -232,11 +232,16 @@ export function UIFoundationPreview({ t }: { t: Translate }) {
         <ThemeSwitcher labels={themeSwitcherLabels(t)} />
         <AccentSwitcher labels={accentSwitcherLabels(t)} />
       </div>
-      <div
-        className={styles["reference__mermaid"]}
-        // md-render escapes raw HTML and produces deterministic theme-tokenized SVG.
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <Card
+        title={t("reference.uifoundationFlowTitle")}
+        subtitle={t("reference.uifoundationFlowSubtitle")}
+      >
+        <div
+          className={styles["reference__mermaid"]}
+          // md-render escapes raw HTML and produces deterministic theme-tokenized SVG.
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </Card>
     </div>
   );
 }

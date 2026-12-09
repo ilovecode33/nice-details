@@ -1,4 +1,5 @@
 import type { SelectProps } from "@ilovecode33/ui-types";
+import { Check, ChevronDown } from "lucide-react";
 import { createPortal } from "react-dom";
 import styles from "./Select.module.css";
 import { optionSemantics } from "@ilovecode33/ui-core";
@@ -114,7 +115,7 @@ export function Select<T extends string = string>({
                   {option.trailing ??
                     (optionState.selected ? (
                       <span className={styles["ui-select__check"]} aria-hidden="true">
-                        ✓
+                        <Check />
                       </span>
                     ) : null)}
                 </button>
@@ -172,7 +173,7 @@ export function Select<T extends string = string>({
               )}
             </span>
             <span className={styles["ui-select__chevron"]} aria-hidden="true">
-              ⌄
+              <ChevronDown />
             </span>
           </button>
 

@@ -62,23 +62,21 @@ describe("ObjectiveEditor", () => {
   test("saves the edited objective and calls onClose from cancel", () => {
     const onSave = vi.fn((_objective: Objective) => undefined);
     const onClose = vi.fn(() => undefined);
-    renderEditor(onSave, onClose);
+    renderEditor(onSave, onClose, SAMPLE_OBJECTIVE);
 
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New goal" } });
-    fireEvent.change(screen.getByLabelText("Start date"), {
-      target: { value: "2027-01-01" },
-    });
-    fireEvent.change(screen.getByLabelText("End date"), {
-      target: { value: "2027-03-01" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Start date" }));
+    fireEvent.click(screen.getByRole("button", { name: /October 5, 2026/ }));
+    fireEvent.click(screen.getByRole("button", { name: "End date" }));
+    fireEvent.click(screen.getByRole("button", { name: /December 20, 2026/ }));
     fireEvent.click(screen.getByRole("button", { name: "Save objective" }));
 
     expect(onSave).toHaveBeenCalledTimes(1);
     const saved = onSave.mock.calls[0][0];
     expect(saved.title).toBe("New goal");
-    expect(saved.startDate).toBe("2027-01-01");
-    expect(saved.endDate).toBe("2027-03-01");
-    expect(saved.period).toBe("2027 Q1");
+    expect(saved.startDate).toBe("2026-10-05");
+    expect(saved.endDate).toBe("2026-12-20");
+    expect(saved.period).toBe("2026 Q4");
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onClose).toHaveBeenCalledTimes(1);

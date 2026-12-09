@@ -21,4 +21,19 @@ export { isIOSSafari, isStandalone } from "./pwa";
 export { useInstallPrompt } from "./useInstallPrompt";
 export type { InstallPromptState } from "./useInstallPrompt";
 export { runWhenIdle } from "./idle";
+export {
+  lazyWithPreload,
+  scheduleIdlePreload,
+  shouldDeferIdlePreload,
+  useIdlePreload,
+  useViewportReveal,
+} from "./lazy";
+export type {
+  IdlePreloadHandle,
+  IdlePreloadOptions,
+  Preloadable,
+  PreloadableLazyComponent,
+  PreloadTarget,
+  ViewportRevealOptions,
+} from "./lazy";
 export { formatBuildTime } from "./buildInfo";

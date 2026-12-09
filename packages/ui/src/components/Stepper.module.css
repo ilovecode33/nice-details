@@ -9,14 +9,21 @@
 }
 
 .ui-stepper__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   min-width: var(--touch);
   min-height: var(--touch);
   border: 0;
   background: var(--bg-elevated-2);
   color: var(--text);
-  font-size: 20px;
   cursor: pointer;
+}
+
+.ui-stepper__button svg:global(.lucide) {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 .ui-stepper__button:disabled {

@@ -1,4 +1,5 @@
 import type { PhotoItem } from "@ilovecode33/ui-types";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./Carousel.module.css";
 import { mediaReducer } from "@ilovecode33/ui-core";
 import { useRef } from "react";
@@ -81,7 +82,7 @@ export function Carousel({
           disabled={index === 0}
           onClick={() => go("previous")}
         >
-          ‹
+          <ChevronLeft aria-hidden="true" />
         </button>
         <div className={styles["ui-carousel__dots"]} aria-hidden="true">
           {items.map((item, i) => (
@@ -103,7 +104,7 @@ export function Carousel({
           disabled={index === items.length - 1}
           onClick={() => go("next")}
         >
-          ›
+          <ChevronRight aria-hidden="true" />
         </button>
       </div>
     </section>

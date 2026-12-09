@@ -19,7 +19,7 @@
     "build": "tsdown",
     "dev": "tsdown --watch --no-dts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --config ../../vitest.shared.mts",
+    "test": "vitest run --config ../../vitest.shared.mts --environment node",
     "clean": "rm -rf dist"
   },
   "dependencies": {

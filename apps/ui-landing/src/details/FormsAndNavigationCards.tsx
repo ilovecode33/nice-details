@@ -104,21 +104,34 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
             <TextArea value={notes} rows={3} onChange={(event) => setNotes(event.target.value)} />
           </FormField>
           <div data-ui="stat-grid">
-            <FormField label={t("create.date")}>
+            <div>
               <span id="component-datepicker" className="component-anchor" aria-hidden="true" />
-              <DatePicker
-                value={startDate}
-                onChange={(event) => setStartDate(event.target.value)}
-              />
-            </FormField>
-            <FormField label={t("create.price")}>
+              <FormField label={t("create.date")}>
+                <DatePicker
+                  value={startDate}
+                  placeholder={t("calendar.selectDate")}
+                  dialogLabel={t("create.date")}
+                  closeLabel={t("reference.dismiss")}
+                  labels={{
+                    previousMonth: t("calendar.previousMonth"),
+                    nextMonth: t("calendar.nextMonth"),
+                    today: t("calendar.today"),
+                    clear: t("calendar.clear"),
+                  }}
+                  onChange={setStartDate}
+                />
+              </FormField>
+            </div>
+            <div>
               <span id="component-numberfield" className="component-anchor" aria-hidden="true" />
-              <NumberField
-                value={budget}
-                min={0}
-                onChange={(event) => setBudget(event.target.value)}
-              />
-            </FormField>
+              <FormField label={t("create.price")}>
+                <NumberField
+                  value={budget}
+                  min={0}
+                  onChange={(event) => setBudget(event.target.value)}
+                />
+              </FormField>
+            </div>
           </div>
           <Button variant="primary" type="submit" block>
             {t("create.submit")}

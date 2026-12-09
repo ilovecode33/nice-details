@@ -22,13 +22,15 @@ tasks. Doing so invalidates every shared package under `packages/*` and every un
 one app's preview PR metadata or env var changes.
 
 - **Root [`turbo.json`](../../../turbo.json)** declares only truly cross-workspace configuration:
-  - `build`: `dependsOn: ["^build"]`, `outputs: ["dist/**"]`, shared `inputs` (`$TURBO_DEFAULT$`,
-    `tsconfig.base.json`, `scripts/tsdown-lib.mjs`, `scripts/vite-plugins.*`). **No `env` keys on
-    root `build`.**
+  - `build`: `dependsOn: ["^build"]`, `outputs: ["dist/**"]`, shared `inputs` (`$TURBO_DEFAULT$`
+    excluding `src/**/*.spec.*`, `src/**/*.test.*`, `src/**/__snapshots__/**`, `README.md`, and
+    `CHANGELOG.md` so test/doc edits never invalidate builds, plus `tsconfig.base.json`,
+    `scripts/tsdown-lib.mjs`, `scripts/vite-plugins.*`). **No `env` keys on root `build`.**
   - `typecheck`: `dependsOn: ["^build"]`, `outputs: []`, shared `inputs` (`$TURBO_DEFAULT$`,
     `tsconfig.base.json`, `types/vitest.d.ts`).
   - `test`: `dependsOn: ["^build"]`, `outputs: ["coverage/**"]`, shared `inputs` (`$TURBO_DEFAULT$`,
-    `vitest.shared.mts`, `types/vitest.d.ts`, `scripts/vitest-setup.ts`).
+    `vitest.shared.mts`, `types/vitest.d.ts`, `scripts/vitest-setup.ts`,
+    `scripts/vitest-setup-node.ts`).
   - `dev` (`persistent: true`) and `clean` keep `"cache": false`.
 - **Package-level `turbo.json`** (`"extends": ["//"]`) isolates app-specific cache boundaries:
   - [`apps/blog/turbo.json`](../../../apps/blog/turbo.json): declares
@@ -37,8 +39,9 @@ one app's preview PR metadata or env var changes.
   - [`apps/okr-web/turbo.json`](../../../apps/okr-web/turbo.json): declares
     `env: ["PUBLIC_SYNC_URL", "PUBLIC_APP_VERSION"]` plus `resolve-app-version.*` and
     `$TURBO_ROOT$/.changeset/*.md` inputs.
-  - [`apps/ui-landing/turbo.json`](../../../apps/ui-landing/turbo.json): declares
-    `vite-plugins.d.mts` typecheck input alongside root inputs.
+  - [`apps/ui-landing/turbo.json`](../../../apps/ui-landing/turbo.json): defines a cached `generate`
+    task (`outputs: ["src/generated-library-reference.ts"]`) shared by both `build` and `typecheck`
+    via `dependsOn: ["^build", "generate"]` so reference generation runs once per change.
   - Note: in Turborepo package configs, declaring `inputs` replaces the task's `inputs` array for
     that package — always copy the required root entries into the package override.
 
@@ -56,6 +59,13 @@ one app's preview PR metadata or env var changes.
   stale CI fallback entries immediately.
 - **Accurate `outputs`:** Every cached build/test task must declare exact `outputs` (`dist/**`,
   `coverage/**`); otherwise a cache hit replays logs without restoring artifacts.
+- **CI tool caches & affected gating:** E2E runs in parallel per app (`ui` / `okr`) using
+  [`scripts/is-affected.mjs`](../../../scripts/is-affected.mjs) and caches Playwright's Chromium
+  headless shell via
+  [`./.github/actions/playwright-chromium`](../../../.github/actions/playwright-chromium/action.yml);
+  preview workflows skip untouched apps while keeping all required status check names green, and
+  [`./.github/actions/lighthouse`](../../../.github/actions/lighthouse/action.yml) caches the
+  Lighthouse CLI installation.
 
 ## 4. Browser / CDN HTTP caching contract
 

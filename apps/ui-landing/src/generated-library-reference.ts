@@ -706,6 +706,145 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "example": "import { Button, Row } from \"@ilovecode33/ui\";\n\nexport function ButtonExample() {\n  return (\n    <Row>\n      <Button variant=\"primary\">Save changes</Button>\n      <Button variant=\"secondary\">Cancel</Button>\n    </Row>\n  );\n}"
   },
   {
+    "name": "Calendar",
+    "kind": "component",
+    "description": "Month grid for picking a single date. Fully controlled through `value` /\n`onSelect`; `min`/`max` disable days outside the range. Roving focus follows\nthe WAI-ARIA grid pattern: arrows move by day or week, PageUp/PageDown by\nmonth (Shift for year), Home/End to the week edges. Month, weekday and date\nnames come from `Intl` for `locale`; chrome labels are props with English\ndefaults.",
+    "returnType": "JSX.Element",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "CalendarProps",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false,
+            "description": "Selected date as `YYYY-MM-DD`; empty string means no selection."
+          },
+          {
+            "name": "onSelect",
+            "type": "(value: string) => void",
+            "optional": false,
+            "description": "Called with the picked `YYYY-MM-DD` date."
+          },
+          {
+            "name": "min",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Inclusive lower bound as `YYYY-MM-DD`."
+          },
+          {
+            "name": "max",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Inclusive upper bound as `YYYY-MM-DD`."
+          },
+          {
+            "name": "locale",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "BCP 47 locale for month, weekday and date labels. Defaults to the `UIFoundation` locale, then `en`."
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "number | undefined",
+            "optional": true,
+            "description": "Override the locale's first weekday (`0` Sunday … `6` Saturday)."
+          },
+          {
+            "name": "onClear",
+            "type": "(() => void) | undefined",
+            "optional": true,
+            "description": "Shows a clear button that calls this handler."
+          },
+          {
+            "name": "autoFocus",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": "Focus the active day on mount (used when the calendar opens in an overlay)."
+          },
+          {
+            "name": "labels",
+            "type": "CalendarLabels | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-label",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Accessible name for the date grid."
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "description": "Selected date as `YYYY-MM-DD`; empty string means no selection."
+      },
+      {
+        "name": "onSelect",
+        "type": "(value: string) => void",
+        "optional": false,
+        "description": "Called with the picked `YYYY-MM-DD` date."
+      },
+      {
+        "name": "min",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Inclusive lower bound as `YYYY-MM-DD`."
+      },
+      {
+        "name": "max",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Inclusive upper bound as `YYYY-MM-DD`."
+      },
+      {
+        "name": "locale",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "BCP 47 locale for month, weekday and date labels. Defaults to the `UIFoundation` locale, then `en`."
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "number | undefined",
+        "optional": true,
+        "description": "Override the locale's first weekday (`0` Sunday … `6` Saturday)."
+      },
+      {
+        "name": "onClear",
+        "type": "(() => void) | undefined",
+        "optional": true,
+        "description": "Shows a clear button that calls this handler."
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": "Focus the active day on mount (used when the calendar opens in an overlay)."
+      },
+      {
+        "name": "labels",
+        "type": "CalendarLabels | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-label",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Accessible name for the date grid."
+      }
+    ],
+    "example": "import { useState } from \"react\";\nimport { Calendar } from \"@ilovecode33/ui\";\n\nexport function CalendarExample() {\n  const [date, setDate] = useState(\"2026-06-30\");\n\n  return <Calendar value={date} onSelect={setDate} onClear={() => setDate(\"\")} />;\n}"
+  },
+  {
     "name": "Card",
     "kind": "component",
     "description": "Renders a container surface with an optional header and a content body.\nThe header is skipped unless `title` or `actions` is provided, so a `subtitle`\nalone is not rendered. `padded` defaults to true; extra props reach the `<section>`.",
@@ -988,20 +1127,261 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "DatePicker",
     "kind": "component",
-    "description": "Renders a native date input with field-state styling.\nAll `InputHTMLAttributes` are forwarded to the underlying `<input type=\"date\">`,\nwith `className` appended after the component's own class. No labels are built in.",
+    "description": "Themed date picker: a field-style trigger that opens a month calendar. On\nwide viewports the calendar floats under the trigger; below 768px it opens in\na bottom `Sheet`. Controlled via `value` / `onChange` (`YYYY-MM-DD`, empty\nstring when cleared) or uncontrolled via `defaultValue`. Escape, outside\npress and picking a day close it and return focus to the trigger. `min` /\n`max` disable days; dates are formatted with `Intl` for `locale`, and all\nvisible chrome text comes from `placeholder`, `labels`, `dialogLabel` and\n`closeLabel` with English defaults.",
     "returnType": "JSX.Element",
     "parameters": [
       {
-        "name": "props",
-        "type": "InputHTMLAttributes<HTMLInputElement>",
+        "name": "options",
+        "type": "DatePickerProps",
         "optional": false,
         "description": "",
-        "options": []
+        "options": [
+          {
+            "name": "value",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Controlled value as `YYYY-MM-DD`."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Uncontrolled initial value as `YYYY-MM-DD`."
+          },
+          {
+            "name": "onChange",
+            "type": "((value: string) => void) | undefined",
+            "optional": true,
+            "description": "Called with the new `YYYY-MM-DD` value, or an empty string when cleared."
+          },
+          {
+            "name": "min",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "max",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Shown while no date is selected. Defaults to \"Select date\"."
+          },
+          {
+            "name": "clearable",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": "Allow clearing the selection from the calendar. Defaults to `true`."
+          },
+          {
+            "name": "id",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "name",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "locale",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "number | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "labels",
+            "type": "CalendarLabels | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "dialogLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Title of the mobile sheet and accessible name of the dialog. Defaults to \"Choose date\"."
+          },
+          {
+            "name": "closeLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Label for the mobile sheet close button. Defaults to \"Close\"."
+          },
+          {
+            "name": "aria-label",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-labelledby",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-describedby",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-invalid",
+            "type": "boolean | \"true\" | \"false\" | undefined",
+            "optional": true,
+            "description": ""
+          }
+        ]
       }
     ],
-    "props": [],
-    "nativeElement": "input",
-    "example": "import { DatePicker, FormField } from \"@ilovecode33/ui\";\n\nexport function DatePickerExample() {\n  return (\n    <FormField label=\"Target date\">\n      <DatePicker id=\"target-date\" name=\"targetDate\" defaultValue=\"2026-06-30\" />\n    </FormField>\n  );\n}"
+    "props": [
+      {
+        "name": "value",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Controlled value as `YYYY-MM-DD`."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Uncontrolled initial value as `YYYY-MM-DD`."
+      },
+      {
+        "name": "onChange",
+        "type": "((value: string) => void) | undefined",
+        "optional": true,
+        "description": "Called with the new `YYYY-MM-DD` value, or an empty string when cleared."
+      },
+      {
+        "name": "min",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Shown while no date is selected. Defaults to \"Select date\"."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": "Allow clearing the selection from the calendar. Defaults to `true`."
+      },
+      {
+        "name": "id",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "className",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "number | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "CalendarLabels | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "dialogLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Title of the mobile sheet and accessible name of the dialog. Defaults to \"Choose date\"."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Label for the mobile sheet close button. Defaults to \"Close\"."
+      },
+      {
+        "name": "aria-label",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-labelledby",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-describedby",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-invalid",
+        "type": "boolean | \"true\" | \"false\" | undefined",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "example": "import { useState } from \"react\";\nimport { DatePicker, FormField } from \"@ilovecode33/ui\";\n\nexport function DatePickerExample() {\n  const [date, setDate] = useState(\"2026-06-30\");\n\n  return (\n    <FormField label=\"Target date\">\n      <DatePicker id=\"target-date\" name=\"targetDate\" value={date} onChange={setDate} />\n    </FormField>\n  );\n}"
   },
   {
     "name": "Deformable",
@@ -1654,12 +2034,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "FormField",
     "kind": "component",
-    "description": "Wraps a control with a label, hint and error message, injecting `id`,\n`aria-describedby` and `aria-invalid` into a cloned element or a render\ncallback. An error replaces the hint and is announced via `role=\"alert\"`.\nAll text is passed in through props; no labels are built in.",
+    "description": "Wraps a control with a label, hint and one or more error messages, injecting\n`id`, `aria-describedby` and `aria-invalid` into a cloned element or a render\ncallback. Active errors replace the hint and are announced via `role=\"alert\"`.\nAll text is passed in through props; no labels are built in.",
     "returnType": "JSX.Element",
     "parameters": [
       {
         "name": "options",
-        "type": "{ label: string; hint?: string; error?: string; id?: string; children: ReactNode | ((props: FieldControlProps) => ReactNode); }",
+        "type": "{ label: string; hint?: string; error?: string | readonly string[]; id?: string; children: ReactNode | ((props: FieldControlProps) => ReactNode); }",
         "optional": false,
         "description": "",
         "options": [
@@ -1677,7 +2057,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
           },
           {
             "name": "error",
-            "type": "string | undefined",
+            "type": "string | readonly string[] | undefined",
             "optional": true,
             "description": ""
           },
@@ -1711,7 +2091,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       },
       {
         "name": "error",
-        "type": "string | undefined",
+        "type": "string | readonly string[] | undefined",
         "optional": true,
         "description": ""
       },
@@ -1728,7 +2108,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "import { FormField, TextInput } from \"@ilovecode33/ui\";\n\nexport function FormFieldExample() {\n  return (\n    <FormField label=\"Workspace name\" hint=\"Up to 32 characters\">\n      <TextInput id=\"workspace-name\" name=\"workspaceName\" placeholder=\"Design team\" />\n    </FormField>\n  );\n}"
+    "example": "import { FormField, TextInput } from \"@ilovecode33/ui\";\n\nexport function FormFieldExample() {\n  return (\n    <FormField\n      label=\"Workspace name\"\n      hint=\"Up to 32 characters\"\n      error={[\"Must be at least 4 characters\", \"Use letters, numbers, or spaces only\"]}\n    >\n      <TextInput id=\"workspace-name\" name=\"workspaceName\" placeholder=\"Design team\" />\n    </FormField>\n  );\n}"
   },
   {
     "name": "GlassSurface",
@@ -2025,19 +2405,44 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "NumberField",
     "kind": "component",
-    "description": "Native `type=\"number\"` input with `inputMode=\"decimal\"` and field-state\nstyling. Value and behaviour are governed entirely by the forwarded input\nattributes; the control supplies no text or label of its own.",
+    "description": "Number input with a decrement button on the left and an increment button on\nthe right. The centre is a native `type=\"number\"` input (`inputMode=\"decimal\"`)\nthat receives every forwarded attribute (`value`, `min`, `max`, `step`,\n`onChange`, …); `className` styles the whole control. Buttons honour `min`,\n`max` and `step`, disable at the bounds, and fire the same `onChange` event as\ntyping. `decreaseLabel` / `increaseLabel` default to English.",
     "returnType": "JSX.Element",
     "parameters": [
       {
-        "name": "props",
-        "type": "InputHTMLAttributes<HTMLInputElement>",
+        "name": "options",
+        "type": "NumberFieldProps",
         "optional": false,
         "description": "",
-        "options": []
+        "options": [
+          {
+            "name": "decreaseLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "increaseLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          }
+        ]
       }
     ],
-    "props": [],
-    "nativeElement": "input",
+    "props": [
+      {
+        "name": "decreaseLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "increaseLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      }
+    ],
     "example": "import { FormField, NumberField } from \"@ilovecode33/ui\";\n\nexport function NumberFieldExample() {\n  return (\n    <FormField label=\"Quarterly target\">\n      <NumberField id=\"target\" name=\"target\" min={0} max={100} defaultValue={80} />\n    </FormField>\n  );\n}"
   },
   {
@@ -3739,7 +4144,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "Toast",
     "kind": "component",
-    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. `visible` drives the transition: true animates the\ntoast in, false plays the leave animation and only then unmounts (instantly\nunder `prefers-reduced-motion`) and calls `onExited`, so a host can swap in\nthe next message without the two overlapping. Danger messages are announced\nassertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')\ncome from props. Hosts that keep a floating bottom bar set `--toast-offset`\non the toast or an ancestor to lift it clear.",
+    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. `visible` drives the transition: true animates the\ntoast in, false plays the leave animation and only then unmounts (instantly\nunder `prefers-reduced-motion`) and calls `onExited`, so a host can swap in\nthe next message without the two overlapping. Danger messages are announced\nassertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')\ncome from props. Positioned at the top on mobile and top-right on desktop;\nhosts with a fixed top header can set `--toast-offset` on the toast or an\nancestor to shift it clear.",
     "returnType": "JSX.Element | null",
     "parameters": [
       {

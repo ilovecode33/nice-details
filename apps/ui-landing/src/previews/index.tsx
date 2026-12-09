@@ -3,7 +3,11 @@ import type { Translate } from "../i18n";
 import { ThemeProviderPreview, UIFoundationPreview } from "./foundationPreviews";
 import {
   ButtonPreview,
+  CalendarPreview,
+  DatePickerPreview,
   FormFieldPreview,
+  NumberFieldPreview,
+  SearchBarPreview,
   SwitchPreview,
   TextAreaPreview,
   TextInputPreview,
@@ -39,6 +43,10 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   Button: ButtonPreview,
   TextInput: TextInputPreview,
   TextArea: TextAreaPreview,
+  NumberField: NumberFieldPreview,
+  DatePicker: DatePickerPreview,
+  Calendar: CalendarPreview,
+  SearchBar: SearchBarPreview,
   FormField: FormFieldPreview,
   Switch: SwitchPreview,
   Segmented: SegmentedPreview,

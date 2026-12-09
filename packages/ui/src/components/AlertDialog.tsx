@@ -57,7 +57,7 @@ export function AlertDialog({
         <div className={styles["ui-alertdialog__actions"]} data-ui="row">
           <button
             type="button"
-            className={[buttonClasses["ui-btn"], buttonClasses["ui-btn--secondary"]]
+            className={[buttonClasses["ui-btn"], styles["ui-alertdialog__cancel"]]
               .filter(Boolean)
               .join(" ")}
             onClick={onClose}
@@ -68,11 +68,7 @@ export function AlertDialog({
             type="button"
             className={[
               buttonClasses["ui-btn"],
-              styles[
-                destructive
-                  ? buttonClasses["ui-btn--destructive"]
-                  : buttonClasses["ui-btn--primary"]
-              ] || "",
+              destructive ? buttonClasses["ui-btn--destructive"] : buttonClasses["ui-btn--primary"],
             ]
               .filter(Boolean)
               .join(" ")}

@@ -22,41 +22,18 @@
 - **基礎與外觀主題**：[UIFoundation](/reference/UIFoundation)、[ThemeProvider](/reference/ThemeProvider)、[AccentProvider](/reference/AccentProvider)、[ThemeSwitcher](/reference/ThemeSwitcher)、[AccentSwitcher](/reference/AccentSwitcher)、[PersonalizedAccentSheet](/reference/PersonalizedAccentSheet)
 - **版面與動作**：[Button](/reference/Button)、[Card](/reference/Card)、[Stack](/reference/Stack)、[Row](/reference/Row)、[Divider](/reference/Divider)
 - **表單與選擇**：[Field](/reference/Field)、[FormField](/reference/FormField)、[SearchBar](/reference/SearchBar)、[Segmented](/reference/Segmented)、[Switch](/reference/Switch)、[Checkbox](/reference/Checkbox)、[RadioGroup](/reference/RadioGroup)
-- **導覽與回饋**：[DockNavigation](/reference/DockNavigation)、[Breadcrumb](/reference/Breadcrumb)、[TabBar](/reference/TabBar)、[List](/reference/List)、[ListRow](/reference/ListRow)、[Disclosure](/reference/Disclosure)、[AlertDialog](/reference/AlertDialog)、[Banner](/reference/Banner)、[Badge](/reference/Badge)、[ProgressBar](/reference/ProgressBar)、[EmptyState](/reference/EmptyState)
-
-### `UIFoundation` 組合管理流程圖
-
-```mermaid
-flowchart TD
-  Entry["UIFoundation\nstyles.css 設計 Token 與基礎重設"]:::primary
-  subgraph Composition["組合管理層"]
-    Theme["ThemeProvider\ngallery.theme → data-theme"]:::accent
-    Accent["AccentProvider\ngallery.accent → --accent* 主題色"]:::accent
-    Locale["LocaleContext.Provider\nui.locale 與字典 → html lang"]:::accent
-  end
-  Surface["ui-foundation 容器\n文字選取與表單作用域"]
-  Hooks["消費端 Hooks\nuseTheme · useAccent · useLocale"]:::accent
-  App(["應用畫面與 @ilovecode33/ui 組件"]):::primary
-
-  Entry ==> Theme
-  Theme --> Accent
-  Accent --> Locale
-  Locale --> Surface
-  Surface ==> App
-  Locale -.->|context| Hooks
-  Hooks -.-> App
-```
+- **導覽與回饋**：[DockNavigation](/reference/DockNavigation)、[Breadcrumb](/reference/Breadcrumb)、[Disclosure](/reference/Disclosure)、[AlertDialog](/reference/AlertDialog)、[Banner](/reference/Banner)、[Badge](/reference/Badge)、[ProgressBar](/reference/ProgressBar)、[EmptyState](/reference/EmptyState)
 
 ### 下一階段 T0 打磨重點
 
-| 組件                                                                 | 目前狀態                           | 規劃完善方向                                             |
-| -------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------- |
-| [Sheet](/reference/Sheet)                                            | 穩定；支援拖曳關閉與行動端收起動畫 | 補齊桌面端進出動畫、巢狀面板焦點回復、底部固定操作列插槽 |
-| [Select](/reference/Select)                                          | 穩定；支援拖曳展開與鍵盤操作       | 補齊鍵盤前綴搜尋、選項分組標頭（optgroup）與多選模式     |
-| [DatePicker](/reference/DatePicker)                                  | 基礎原生日期輸入封裝               | 自訂日曆彈層、快捷區間預設與日期範圍選擇                 |
-| [NumberField](/reference/NumberField)                                | 基礎數字輸入                       | 前後綴單位標籤、語系千分位格式化與邊界值提示             |
-| [TextInput](/reference/TextInput) 與 [TextArea](/reference/TextArea) | 穩定基礎輸入框                     | 字數計數器、密碼顯示切換、`TextArea` 隨內容自動增高      |
-| [Toast](/reference/Toast)                                            | 單筆提示訊息，支援復原動作         | 多筆堆疊佇列管理與滑動關閉手勢                           |
+| 組件                                                                 | 目前狀態                                 | 規劃完善方向                                             |
+| -------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------- |
+| [Sheet](/reference/Sheet)                                            | 穩定；支援拖曳關閉與行動端收起動畫       | 補齊桌面端進出動畫、巢狀面板焦點回復、底部固定操作列插槽 |
+| [Select](/reference/Select)                                          | 穩定；支援拖曳展開與鍵盤操作             | 補齊鍵盤前綴搜尋、選項分組標頭（optgroup）與多選模式     |
+| [DatePicker](/reference/DatePicker)                                  | 自訂月曆彈層（桌面）與底部抽屜（行動端） | 快捷區間預設、`DateRangePicker` 與 `TimePicker`          |
+| [NumberField](/reference/NumberField)                                | 左右加減按鈕＋中間直接輸入數字           | 前後綴單位標籤、語系千分位格式化與邊界值提示             |
+| [TextInput](/reference/TextInput) 與 [TextArea](/reference/TextArea) | 穩定基礎輸入框                           | 字數計數器、密碼顯示切換、`TextArea` 隨內容自動增高      |
+| [Toast](/reference/Toast)                                            | 單筆提示訊息，支援復原動作               | 多筆堆疊佇列管理與滑動關閉手勢                           |
 
 ## T1 — 進階互動與視覺表面
 
@@ -67,6 +44,8 @@ flowchart TD
 | [Popover](/reference/Popover)                                                                                                                          | 點擊觸發的錨點彈層             | 視窗邊界自動翻轉定位、指向箭頭、衍生 `Tooltip` 提示變體 |
 | [ActionSheet](/reference/ActionSheet)                                                                                                                  | 動作清單，支援破壞性項目樣式   | 分組區塊、項目圖示與長清單捲動容器                      |
 | [NavBar](/reference/NavBar)                                                                                                                            | 靜態頂部導覽列與返回／右側插槽 | 隨捲動收合標題過渡動畫、麵包屑與次要動作列支援          |
+| [TabBar](/reference/TabBar)                                                                                                                            | 基礎分頁列，尚未在實際應用落地 | 選中指示過渡動畫、徽章對齊與溢出捲動支援                |
+| [List](/reference/List) 與 [ListRow](/reference/ListRow)                                                                                               | 基礎清單列，尚未在實際應用落地 | 滑動操作列、吸頂分組標頭與多選模式                      |
 | [Stepper](/reference/Stepper) 與 [SliderRow](/reference/SliderRow)                                                                                     | 單一數值微調控制               | 長按連續加減、雙滑塊區間選擇與刻度標記                  |
 | [Chip](/reference/Chip)                                                                                                                                | 可切換選取狀態的標籤           | 可移除按鈕（`onRemove`）與前置頭像／圖示插槽            |
 | [Watermark](/reference/Watermark)                                                                                                                      | 斜向重複文字浮水印與角落徽章   | 自訂旋轉角度、多欄平鋪密度與圖片／標誌浮水印模式        |
@@ -91,6 +70,6 @@ flowchart TD
 - **CommandPalette** — 可重用的 `⌘K` / `Ctrl+K` 全局搜尋與指令啟動器，支援分組結果與鍵盤導覽。
 - **DataTable** — 支援排序、固定表頭、列選取與空白／載入狀態的響應式資料表。
 - **Accordion** — 支援單一展開或多重展開模式的折疊面板群組。
-- **Breadcrumbs 與 Pagination** — 協助深層頁面結構與分頁清單導覽。
+- **Pagination** — 協助長清單與分頁資料集進行結構化分頁導覽。
 - **ContextMenu** — 支援右鍵與長按觸發的游標錨點選單。
 - **FileDropzone** — 拖放上傳區塊，內建檔案類型篩選、容量驗證與上傳進度呈現。

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Breadcrumb,
@@ -19,8 +19,8 @@ import type {
 } from "@ilovecode33/okr-shared";
 import {
   formatBuildTime,
-  runWhenIdle,
   useAppUpdate,
+  useIdlePreload,
   useInstallPrompt,
 } from "@ilovecode33/app-updates";
 import {
@@ -42,22 +42,12 @@ import { SyncStatus } from "./components/SyncStatus";
 import { TestEnvBanner } from "./components/TestEnvBanner";
 import { WelcomePage } from "./components/WelcomePage";
 import { useOkrI18n } from "./i18n";
-import { prefetchLazyViews } from "./prefetch";
+import { JournalEditorView, JournalView } from "./lazyViews";
+import { getIdlePreloadTargets } from "./prefetch";
 import type { OkrStorage } from "./storage";
 import { useAppNavigation, type AppPage } from "./useAppNavigation";
 import { useOkrStore } from "./useOkrStore";
 import styles from "./App.module.css";
-
-const JournalView = lazy(() =>
-  import("./components/journal/JournalView").then((module) => ({
-    default: module.JournalView,
-  })),
-);
-const JournalEditorView = lazy(() =>
-  import("./components/journal/JournalEditorView").then((module) => ({
-    default: module.JournalEditorView,
-  })),
-);
 
 export interface AppProps {
   /** Injected in tests; the app normally opens IndexedDB lazily. */
@@ -90,7 +80,7 @@ export function App({ storage }: AppProps = {}) {
     enabled: Boolean(import.meta.env.PROD),
   });
 
-  useEffect(() => runWhenIdle(() => prefetchLazyViews(locale)), [locale]);
+  useIdlePreload(getIdlePreloadTargets(locale), { key: locale });
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

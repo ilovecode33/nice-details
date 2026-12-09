@@ -24,7 +24,7 @@ if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.m
 
 const parsedConfig = ts.parseJsonConfigFileContent(config.config, ts.sys, dirname(configPath));
 const program = ts.createProgram({
-  rootNames: parsedConfig.fileNames,
+  rootNames: [uiEntryPath],
   options: parsedConfig.options,
 });
 const checker = program.getTypeChecker();

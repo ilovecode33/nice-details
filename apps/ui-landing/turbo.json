@@ -2,7 +2,35 @@
   "$schema": "https://turbo.build/schema.json",
   "extends": ["//"],
   "tasks": {
+    "generate": {
+      "inputs": [
+        "scripts/generate-library-reference.ts",
+        "scripts/reference/**",
+        "src/examples/**",
+        "$TURBO_ROOT$/packages/ui/src/**",
+        "$TURBO_ROOT$/packages/ui-core/src/**",
+        "$TURBO_ROOT$/packages/ui-types/src/**",
+        "$TURBO_ROOT$/packages/ui-tokens/src/**"
+      ],
+      "outputs": ["src/generated-library-reference.ts"]
+    },
+    "build": {
+      "dependsOn": ["^build", "generate"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/**/*.spec.*",
+        "!src/**/*.test.*",
+        "!src/**/__snapshots__/**",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vite-plugins.mjs",
+        "$TURBO_ROOT$/scripts/vite-plugins.d.mts"
+      ],
+      "outputs": ["dist/**"]
+    },
     "typecheck": {
+      "dependsOn": ["^build", "generate"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/tsconfig.base.json",
