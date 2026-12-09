@@ -44,6 +44,7 @@
   background-image: none;
   text-align: left;
   cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
 }
 
 .ui-select--trigger:disabled {
@@ -88,12 +89,6 @@
   height: var(--icon-sm);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-select__chevron {
-    transition: none;
-  }
-}
-
 .ui-select--trigger.is-open .ui-select__chevron {
   transform: rotate(180deg);
 }
@@ -110,11 +105,23 @@
   box-shadow: var(--shadow-md);
   transform-origin: top center;
   user-select: none;
+  animation: ui-select-in var(--spring-dur) var(--spring-ease);
+}
+
+.ui-select__menu[data-phase="leaving"] {
+  pointer-events: none;
+  animation: ui-select-out var(--dur) var(--ease) forwards;
 }
 
 /* Drop-up: anchor above the trigger; the base menu supplies the surface tokens. */
 .ui-select__menu--up {
   transform-origin: bottom center;
+  animation: ui-select-up-in var(--spring-dur) var(--spring-ease);
+}
+
+.ui-select__menu--up[data-phase="leaving"] {
+  pointer-events: none;
+  animation: ui-select-up-out var(--dur) var(--ease) forwards;
 }
 
 .ui-select__option {
@@ -132,6 +139,9 @@
   font-size: var(--text-base);
   text-align: left;
   cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 
 .ui-select__option:hover,
@@ -180,6 +190,65 @@
   padding: var(--space-3);
   color: var(--text-faint);
   font-size: var(--text-sm);
+}
+
+@keyframes ui-select-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-select-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+}
+
+@keyframes ui-select-up-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-select-up-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-select--trigger,
+  .ui-select__chevron,
+  .ui-select__option {
+    transition: none;
+  }
+
+  .ui-select__menu,
+  .ui-select__menu[data-phase="leaving"],
+  .ui-select__menu--up,
+  .ui-select__menu--up[data-phase="leaving"] {
+    animation: none;
+  }
 }
 
 @media (min-width: 768px) {

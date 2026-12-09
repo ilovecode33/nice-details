@@ -3,6 +3,7 @@ import styles from "./PhotoViewer.module.css";
 import { mediaReducer, mediaSemantics } from "@ilovecode33/ui-core";
 import { useEffect, useRef } from "react";
 import { AspectImage } from "./AspectImage";
+import { renderInPortal } from "./renderInPortal";
 import type { PhotoItem } from "@ilovecode33/ui-types";
 
 /**
@@ -53,7 +54,7 @@ export function PhotoViewer({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [index, items.length, onClose, onIndexChange]);
 
-  return (
+  return renderInPortal(
     <div
       className={styles["ui-viewer"]}
       role="dialog"
@@ -123,6 +124,6 @@ export function PhotoViewer({
           <ChevronRight aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </div>,
   );
 }

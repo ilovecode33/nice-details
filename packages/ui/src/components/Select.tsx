@@ -5,6 +5,7 @@ import styles from "./Select.module.css";
 import { optionSemantics } from "@ilovecode33/ui-core";
 import { Deformable } from "./Deformable";
 import { SELECT_LONG_PRESS_MS } from "../press";
+import { useMenuExitPhase } from "../hooks/select/useMenuExitPhase";
 import { useSelectMenu } from "../hooks/select/useSelectMenu";
 
 /**
@@ -63,20 +64,26 @@ export function Select<T extends string = string>({
     children,
   });
 
+  const { mounted, phase, onMenuAnimationEnd } = useMenuExitPhase(state.open);
+  const leaving = phase === "leaving";
+
   const menu =
-    state.open && typeof document !== "undefined"
+    mounted && typeof document !== "undefined"
       ? createPortal(
           <div
             ref={listRef}
             id={listId}
             role="listbox"
+            aria-hidden={leaving || undefined}
             aria-label={accessibleLabel}
             className={[styles["ui-select__menu"], dropUp ? styles["ui-select__menu--up"] : ""]
               .filter(Boolean)
               .join(" ")}
             data-ui={dropUp ? "select__menu select__menu--up" : "select__menu"}
+            data-phase={phase}
             style={menuStyle}
-            onPointerDown={onMenuPointerDown}
+            onPointerDown={leaving ? undefined : onMenuPointerDown}
+            onAnimationEnd={onMenuAnimationEnd}
           >
             {list.length === 0 && <div className={styles["ui-select__empty"]}>No options</div>}
             {list.map((option, index) => {

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
 import type { AccentBuilderLabels } from "@ilovecode33/ui-types";
 import {
   ACCENT_ENERGIES,
@@ -460,6 +459,5 @@ export function PersonalizedAccentSheet({
     </Sheet>
   );
 
-  if (typeof document === "undefined") return content;
-  return createPortal(content, document.body);
+  return content;
 }

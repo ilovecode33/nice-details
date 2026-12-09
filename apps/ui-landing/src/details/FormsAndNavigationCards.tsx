@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   DatePicker,
+  DateRangePicker,
   Disclosure,
   FormField,
   List,
@@ -15,7 +16,7 @@ import {
   TextArea,
   TextInput,
 } from "@ilovecode33/ui";
-import type { ListItem } from "@ilovecode33/ui-types";
+import type { DateRange, ListItem } from "@ilovecode33/ui-types";
 import { CircleDot, Clock, LayoutGrid } from "lucide-react";
 import { group } from "../component-groups";
 import { TONES, type AlbumId, type LibraryTab, type Translate } from "./shared";
@@ -26,6 +27,10 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
   const [searchText, setSearchText] = useState("");
   const [notes, setNotes] = useState("");
   const [startDate, setStartDate] = useState("2026-11-21");
+  const [scheduleRange, setScheduleRange] = useState<DateRange>({
+    start: "2026-11-21",
+    end: "2026-12-20",
+  });
   const [budget, setBudget] = useState("12");
   const [libraryTab, setLibraryTab] = useState<LibraryTab>("albums");
   const [selectedAlbumId, setSelectedAlbumId] = useState<AlbumId | undefined>(undefined);
@@ -133,6 +138,29 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
               </FormField>
             </div>
           </div>
+          <span id="component-daterangepicker" className="component-anchor" aria-hidden="true" />
+          <FormField label={t("reference.dateRangeLabel")} hint={t("reference.dateRangeHint")}>
+            <DateRangePicker
+              value={scheduleRange}
+              presets={[
+                { id: "1w", label: t("calendar.preset1Week"), days: 7 },
+                { id: "1m", label: t("calendar.preset1Month"), months: 1 },
+                { id: "2m", label: t("calendar.preset2Months"), months: 2 },
+                { id: "3m", label: t("calendar.preset3Months"), months: 3 },
+              ]}
+              presetsLabel={t("calendar.quickRanges")}
+              placeholder={t("calendar.selectRange")}
+              dialogLabel={t("reference.dateRangeLabel")}
+              closeLabel={t("reference.dismiss")}
+              labels={{
+                previousMonth: t("calendar.previousMonth"),
+                nextMonth: t("calendar.nextMonth"),
+                today: t("calendar.today"),
+                clear: t("calendar.clear"),
+              }}
+              onChange={setScheduleRange}
+            />
+          </FormField>
           <Button variant="primary" type="submit" block>
             {t("create.submit")}
           </Button>

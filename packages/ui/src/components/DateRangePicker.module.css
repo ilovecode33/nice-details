@@ -1,0 +1,191 @@
+.ui-daterange {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ui-daterange__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.ui-daterange__trigger:hover:not(:disabled),
+.ui-daterange__trigger[data-open] {
+  border-color: var(--accent);
+}
+
+.ui-daterange__trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ui-daterange__trigger[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.ui-daterange__trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ui-daterange__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-daterange__placeholder {
+  color: var(--text-faint);
+}
+
+.ui-daterange__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+
+.ui-daterange__icon svg:global(.lucide) {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.ui-daterange__trigger[data-open] .ui-daterange__icon {
+  color: var(--accent);
+}
+
+.ui-daterange__panel {
+  position: fixed;
+  z-index: var(--z-portal);
+  width: min(calc(7 * var(--touch) + var(--space-4) * 2), calc(100vw - var(--space-4)));
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  transform-origin: top center;
+  animation: ui-daterange-in var(--spring-dur) var(--spring-ease);
+}
+
+.ui-daterange__panel[data-phase="leaving"] {
+  pointer-events: none;
+  animation: ui-daterange-out var(--dur) var(--ease) forwards;
+}
+
+.ui-daterange__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ui-daterange__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-daterange__preset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--glow-dur) var(--glow-ease),
+    transform var(--dur) var(--ease);
+}
+
+.ui-daterange__preset:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ui-daterange__preset:active {
+  transform: scale(0.96);
+}
+
+.ui-daterange__preset:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ui-daterange__preset.is-active {
+  border-color: var(--seg-thumb-stroke);
+  background: var(--seg-thumb-solid);
+  color: var(--seg-thumb-ink);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 var(--space-2) var(--seg-thumb-halo);
+}
+
+@keyframes ui-daterange-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-daterange-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-daterange__trigger,
+  .ui-daterange__preset {
+    transition: none;
+  }
+
+  .ui-daterange__preset:active {
+    transform: none;
+  }
+
+  .ui-daterange__panel,
+  .ui-daterange__panel[data-phase="leaving"] {
+    animation: none;
+  }
+}

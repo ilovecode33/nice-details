@@ -20,6 +20,7 @@ const ALL_T0_PREVIEW_ITEMS: readonly T0PreviewItem[] = [
   { name: "TextArea", category: "forms" },
   { name: "NumberField", category: "forms" },
   { name: "DatePicker", category: "forms" },
+  { name: "DateRangePicker", category: "forms" },
   { name: "SearchBar", category: "forms" },
   { name: "Segmented", category: "selection" },
   { name: "Switch", category: "selection" },

@@ -357,4 +357,24 @@ describe("Select", () => {
     fireEvent.pointerDown(document.body, pointer);
     expect(screen.queryByRole("listbox")).toBeNull();
   });
+
+  test("animates out in leaving phase on close and unmounts after animationend", () => {
+    renderSelect();
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
+
+    fireEvent.click(trigger);
+    const menu = screen.getByRole("listbox");
+    expect(menu).toHaveAttribute("data-phase", "open");
+
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(menu).toHaveAttribute("data-phase", "leaving");
+    expect(menu).toHaveAttribute("aria-hidden", "true");
+    expect(document.body.contains(menu)).toBe(true);
+
+    act(() => {
+      fireEvent.animationEnd(menu);
+    });
+    expect(document.body.contains(menu)).toBe(false);
+  });
 });

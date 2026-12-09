@@ -53,6 +53,29 @@ describe("Toast", () => {
     vi.useRealTimers();
   });
 
+  test("auto-dismisses after the default duration when onDismiss is provided", () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    render(<Toast visible message="Saved" onDismiss={onDismiss} />);
+
+    act(() => vi.advanceTimersByTime(2999));
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  test("stays open when duration is 0", () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    render(<Toast visible message="Pinned" duration={0} onDismiss={onDismiss} />);
+
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(onDismiss).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   test("matches its structural snapshot", () => {
     expectComponentSnapshot(<Toast visible message="Saved" onDismiss={snapNoop} />);
   });

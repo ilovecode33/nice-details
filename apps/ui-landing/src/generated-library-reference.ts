@@ -81,7 +81,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "name": "ActionSheet",
     "kind": "component",
     "description": "Renders a bottom sheet of actions with a separate cancel button.\nControlled by `open`; Escape, scrim click, cancel, and action selection all close\nit (the action's `onSelect` runs before `onClose`). Destructive actions are styled\ndistinctly. Labels come from props, with `cancelLabel` defaulting to \"Cancel\".",
-    "returnType": "JSX.Element | null",
+    "returnType": "ReactNode",
     "parameters": [
       {
         "name": "options",
@@ -191,7 +191,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "name": "AlertDialog",
     "kind": "component",
     "description": "Renders a modal confirmation dialog on the shared Sheet surface.\nControlled by `open`; Escape, scrim click, and cancel call `onClose`, while confirm\nruns `onConfirm` first. `destructive` switches the confirm button to the danger style.\nLabels come from props, with \"Confirm\" and \"Cancel\" as English defaults.",
-    "returnType": "JSX.Element | null",
+    "returnType": "ReactNode",
     "parameters": [
       {
         "name": "options",
@@ -730,6 +730,18 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "description": "Called with the picked `YYYY-MM-DD` date."
           },
           {
+            "name": "range",
+            "type": "DateRange | undefined",
+            "optional": true,
+            "description": "Optional highlighted inclusive date range (used by `DateRangePicker`)."
+          },
+          {
+            "name": "onHoverDate",
+            "type": "((iso: string | null) => void) | undefined",
+            "optional": true,
+            "description": "Called when pointer/focus hovers a day cell so range pickers can preview the span."
+          },
+          {
             "name": "min",
             "type": "string | undefined",
             "optional": true,
@@ -792,6 +804,18 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "type": "(value: string) => void",
         "optional": false,
         "description": "Called with the picked `YYYY-MM-DD` date."
+      },
+      {
+        "name": "range",
+        "type": "DateRange | undefined",
+        "optional": true,
+        "description": "Optional highlighted inclusive date range (used by `DateRangePicker`)."
+      },
+      {
+        "name": "onHoverDate",
+        "type": "((iso: string | null) => void) | undefined",
+        "optional": true,
+        "description": "Called when pointer/focus hovers a day cell so range pickers can preview the span."
       },
       {
         "name": "min",
@@ -1382,6 +1406,313 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "example": "import { useState } from \"react\";\nimport { DatePicker, FormField } from \"@ilovecode33/ui\";\n\nexport function DatePickerExample() {\n  const [date, setDate] = useState(\"2026-06-30\");\n\n  return (\n    <FormField label=\"Target date\">\n      <DatePicker id=\"target-date\" name=\"targetDate\" value={date} onChange={setDate} />\n    </FormField>\n  );\n}"
+  },
+  {
+    "name": "DateRangePicker",
+    "kind": "component",
+    "description": "Themed date-range picker: a field-style trigger that opens a range calendar\nwith optional caller-supplied quick-range presets (e.g. 1 week, 1 month,\n2 months, 3 months). On wide viewports the picker floats anchored under the\ntrigger; below 768px it opens in a bottom `Sheet`. Controlled via `value` /\n`onChange` (`{ start, end }` as `YYYY-MM-DD`) or uncontrolled via\n`defaultValue`. Picking two dates or clicking a preset commits the range and\ncloses; Escape, outside press, and Clear work cleanly with English defaults\nfor all visible chrome labels.",
+    "returnType": "JSX.Element",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "DateRangePickerProps",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "value",
+            "type": "DateRange | undefined",
+            "optional": true,
+            "description": "Controlled inclusive date range (`YYYY-MM-DD`)."
+          },
+          {
+            "name": "defaultValue",
+            "type": "DateRange | undefined",
+            "optional": true,
+            "description": "Uncontrolled initial range."
+          },
+          {
+            "name": "onChange",
+            "type": "((value: DateRange) => void) | undefined",
+            "optional": true,
+            "description": "Called when a complete range is picked, a preset is chosen, or the range is cleared."
+          },
+          {
+            "name": "presets",
+            "type": "readonly DateRangePreset[] | undefined",
+            "optional": true,
+            "description": "Optional quick-range shortcuts such as 1 week, 1 month, 2 months, or 3 months."
+          },
+          {
+            "name": "presetDirection",
+            "type": "\"future\" | \"past\" | undefined",
+            "optional": true,
+            "description": "Default direction for relative `days`/`months` presets. Defaults to `\"future\"`."
+          },
+          {
+            "name": "min",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "max",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Shown while no range is selected. Defaults to \"Select date range\"."
+          },
+          {
+            "name": "rangeSeparator",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Separator rendered between formatted start and end dates. Defaults to \"–\"."
+          },
+          {
+            "name": "clearable",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": "Allow clearing the range from the calendar. Defaults to `true`."
+          },
+          {
+            "name": "id",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "name",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Emits an ISO 8601 interval (`start/end`) in a hidden form input when set."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "locale",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "number | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "labels",
+            "type": "CalendarLabels | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "presetsLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Accessible label for the preset button group. Defaults to \"Quick ranges\"."
+          },
+          {
+            "name": "dialogLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Title of the mobile sheet and accessible name of the dialog. Defaults to \"Choose date range\"."
+          },
+          {
+            "name": "closeLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Label for the mobile sheet close button. Defaults to \"Close\"."
+          },
+          {
+            "name": "aria-label",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-labelledby",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-describedby",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-invalid",
+            "type": "boolean | \"true\" | \"false\" | undefined",
+            "optional": true,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "DateRange | undefined",
+        "optional": true,
+        "description": "Controlled inclusive date range (`YYYY-MM-DD`)."
+      },
+      {
+        "name": "defaultValue",
+        "type": "DateRange | undefined",
+        "optional": true,
+        "description": "Uncontrolled initial range."
+      },
+      {
+        "name": "onChange",
+        "type": "((value: DateRange) => void) | undefined",
+        "optional": true,
+        "description": "Called when a complete range is picked, a preset is chosen, or the range is cleared."
+      },
+      {
+        "name": "presets",
+        "type": "readonly DateRangePreset[] | undefined",
+        "optional": true,
+        "description": "Optional quick-range shortcuts such as 1 week, 1 month, 2 months, or 3 months."
+      },
+      {
+        "name": "presetDirection",
+        "type": "\"future\" | \"past\" | undefined",
+        "optional": true,
+        "description": "Default direction for relative `days`/`months` presets. Defaults to `\"future\"`."
+      },
+      {
+        "name": "min",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Shown while no range is selected. Defaults to \"Select date range\"."
+      },
+      {
+        "name": "rangeSeparator",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Separator rendered between formatted start and end dates. Defaults to \"–\"."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": "Allow clearing the range from the calendar. Defaults to `true`."
+      },
+      {
+        "name": "id",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Emits an ISO 8601 interval (`start/end`) in a hidden form input when set."
+      },
+      {
+        "name": "className",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "number | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "CalendarLabels | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "presetsLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Accessible label for the preset button group. Defaults to \"Quick ranges\"."
+      },
+      {
+        "name": "dialogLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Title of the mobile sheet and accessible name of the dialog. Defaults to \"Choose date range\"."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Label for the mobile sheet close button. Defaults to \"Close\"."
+      },
+      {
+        "name": "aria-label",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-labelledby",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-describedby",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-invalid",
+        "type": "boolean | \"true\" | \"false\" | undefined",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "example": "import { useState } from \"react\";\nimport { DateRangePicker } from \"@ilovecode33/ui\";\nimport type { DateRange, DateRangePreset } from \"@ilovecode33/ui-types\";\n\nconst RANGE_PRESETS: DateRangePreset[] = [\n  { label: \"1 week\", days: 7 },\n  { label: \"1 month\", months: 1 },\n  { label: \"2 months\", months: 2 },\n  { label: \"3 months\", months: 3 },\n];\n\nexport function DateRangePickerExample() {\n  const [range, setRange] = useState<DateRange>({\n    start: \"2026-08-18\",\n    end: \"2026-09-17\",\n  });\n\n  return (\n    <DateRangePicker\n      value={range}\n      onChange={setRange}\n      presets={RANGE_PRESETS}\n      placeholder=\"Select date range\"\n    />\n  );\n}"
   },
   {
     "name": "Deformable",
@@ -2643,7 +2974,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "name": "PhotoViewer",
     "kind": "component",
     "description": "Fullscreen dialog showing one photo with previous/next controls, a scrim and\nswipe/arrow-key navigation. `index` is controlled; steps are clamped by the\nshared media reducer. Escape or a downward swipe closes via `onClose`.\n`title` and the three button `labels` have English defaults.",
-    "returnType": "JSX.Element",
+    "returnType": "ReactNode",
     "parameters": [
       {
         "name": "options",
@@ -3329,7 +3660,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "name": "Sheet",
     "kind": "component",
     "description": "Modal sheet rendering a scrim, panel, title, close button, and children.\nControlled by `open`; the scrim, close button, and Escape call `onClose`.\nFocus moves to the close button on open and is restored on close.\n`title` and `closeLabel` come from props; the close label defaults to English.",
-    "returnType": "JSX.Element | null",
+    "returnType": "ReactNode",
     "parameters": [
       {
         "name": "options",
@@ -3923,7 +4254,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
           },
           {
             "name": "variant",
-            "type": "\"fixed\" | \"inline\" | undefined",
+            "type": "\"inline\" | \"fixed\" | undefined",
             "optional": true,
             "description": ""
           }
@@ -3957,7 +4288,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       },
       {
         "name": "variant",
-        "type": "\"fixed\" | \"inline\" | undefined",
+        "type": "\"inline\" | \"fixed\" | undefined",
         "optional": true,
         "description": ""
       }
@@ -4144,12 +4475,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "Toast",
     "kind": "component",
-    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. `visible` drives the transition: true animates the\ntoast in, false plays the leave animation and only then unmounts (instantly\nunder `prefers-reduced-motion`) and calls `onExited`, so a host can swap in\nthe next message without the two overlapping. Danger messages are announced\nassertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')\ncome from props. Positioned at the top on mobile and top-right on desktop;\nhosts with a fixed top header can set `--toast-offset` on the toast or an\nancestor to shift it clear.",
-    "returnType": "JSX.Element | null",
+    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. `visible` drives the transition: true animates the\ntoast in, false plays the leave animation and only then unmounts (instantly\nunder `prefers-reduced-motion`) and calls `onExited`, so a host can swap in\nthe next message without the two overlapping. Danger messages are announced\nassertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')\ncome from props. Positioned at the top on mobile and top-right on desktop;\nhosts with a fixed top header can set `--toast-offset` on `:root` or\n`document.body` to shift it clear. Portals to `document.body` so ancestor\n`backdrop-filter` or `transform` never traps its fixed positioning.\nAutomatically calls `onDismiss` after `duration` ms (default 3000ms); pass\n`duration={0}` when an external controller such as `useToast` owns the timer.",
+    "returnType": "ReactNode",
     "parameters": [
       {
         "name": "options",
-        "type": "{ tone?: FeedbackTone; message: string; visible: boolean; actionLabel?: string; onAction?: () => void; onDismiss?: () => void; onExited?: () => void; dismissLabel?: string; }",
+        "type": "{ tone?: FeedbackTone; message: string; visible: boolean; actionLabel?: string; onAction?: () => void; onDismiss?: () => void; onExited?: () => void; dismissLabel?: string; duration?: number; }",
         "optional": false,
         "description": "",
         "options": [
@@ -4200,6 +4531,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "type": "string | undefined",
             "optional": true,
             "description": ""
+          },
+          {
+            "name": "duration",
+            "type": "number | undefined",
+            "optional": true,
+            "description": "Auto-dismiss delay in milliseconds when `onDismiss` is provided; `0` disables it."
           }
         ]
       }
@@ -4252,6 +4589,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "type": "string | undefined",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "duration",
+        "type": "number | undefined",
+        "optional": true,
+        "description": "Auto-dismiss delay in milliseconds when `onDismiss` is provided; `0` disables it."
       }
     ],
     "example": "import { useState } from \"react\";\nimport { Button, Toast } from \"@ilovecode33/ui\";\n\nexport function ToastExample() {\n  const [visible, setVisible] = useState(false);\n\n  return (\n    <>\n      <Button variant=\"secondary\" onClick={() => setVisible(true)}>\n        Show toast\n      </Button>\n      <Toast\n        tone=\"success\"\n        message=\"Draft saved\"\n        visible={visible}\n        onDismiss={() => setVisible(false)}\n      />\n    </>\n  );\n}"
@@ -4671,6 +5014,6 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": "import { Button, Toast, useToast } from \"@ilovecode33/ui\";\n\nexport function UseToastExample() {\n  const { toast, visible, show, dismiss, handleExited } = useToast();\n\n  return (\n    <>\n      <Button onClick={() => show(\"Changes saved\", \"success\")}>Save</Button>\n      {toast && (\n        <Toast\n          key={toast.id}\n          tone={toast.tone}\n          message={toast.message}\n          visible={visible}\n          onDismiss={dismiss}\n          onExited={handleExited}\n        />\n      )}\n    </>\n  );\n}"
+    "example": "import { Button, Toast, useToast } from \"@ilovecode33/ui\";\n\nexport function UseToastExample() {\n  const { toast, visible, show, dismiss, handleExited } = useToast();\n\n  return (\n    <>\n      <Button onClick={() => show(\"Changes saved\", \"success\")}>Save</Button>\n      {toast && (\n        <Toast\n          key={toast.id}\n          tone={toast.tone}\n          message={toast.message}\n          visible={visible}\n          duration={0}\n          onDismiss={dismiss}\n          onExited={handleExited}\n        />\n      )}\n    </>\n  );\n}"
   }
 ];
