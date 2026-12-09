@@ -261,10 +261,14 @@
 }
 
 .reference__dock-pointer {
-  display: flex;
-  justify-content: center;
-  padding-top: var(--space-1);
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 84px);
+  z-index: 451;
+  transform: translateX(-50%);
+  pointer-events: none;
   color: var(--accent);
+  filter: drop-shadow(0 0 var(--space-2) var(--accent-glow));
 }
 
 .reference__dock-pointer svg {
