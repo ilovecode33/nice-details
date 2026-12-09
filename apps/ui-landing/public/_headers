@@ -3,6 +3,9 @@
 /static/*
   Cache-Control: public, max-age=31536000, immutable
 
+/static/404.html
+  Cache-Control: no-store
+
 # Revalidate the worker on every navigation so updates are always picked up.
 /sw.js
   Cache-Control: no-cache
