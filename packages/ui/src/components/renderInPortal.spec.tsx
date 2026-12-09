@@ -6,6 +6,7 @@ import { Card } from "./Card";
 import { PhotoViewer } from "./PhotoViewer";
 import { Sheet } from "./Sheet";
 import { Toast } from "./Toast";
+import foundationStyles from "./UIFoundation.module.css";
 
 const noop = () => {};
 
@@ -46,7 +47,10 @@ describe("overlay portals", () => {
     const viewer = screen.getByRole("dialog", { name: "Photo viewer" });
 
     for (const overlay of [toast, sheet, alertDialog, actionSheet, viewer]) {
-      expect(overlay.parentElement).toBe(document.body);
+      const wrapper = overlay.parentElement;
+      expect(wrapper).not.toBeNull();
+      expect(wrapper?.classList.contains(foundationStyles["ui-foundation"])).toBe(true);
+      expect(wrapper?.parentElement).toBe(document.body);
       expect(container.contains(overlay)).toBe(false);
     }
   });
