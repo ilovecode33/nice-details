@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Badge, Button, Stepper } from "@ilovecode33/ui";
+import { Badge, Button, NumberField } from "@ilovecode33/ui";
 import {
   clamp,
   evaluatePace,
@@ -131,15 +131,15 @@ export function KeyResultRow({
         <div style={{ width: `${percent}%` }} />
       </div>
       <div className={styles.update}>
-        <Stepper
-          value={clamp(Math.round(valid ? parsed : 0), 0, stageMax)}
-          onChange={(value) => setDraft(String(value))}
+        <NumberField
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
           min={0}
           max={stageMax}
           step={step}
-          label={t("kr.valueLabel", { title: kr.title })}
-          decreaseLabel={t("common.decrease")}
-          increaseLabel={t("common.increase")}
+          aria-label={t("kr.valueLabel", { title: kr.title })}
+          decreaseLabel={`${t("common.decrease")} ${t("kr.valueLabel", { title: kr.title })}`}
+          increaseLabel={`${t("common.increase")} ${t("kr.valueLabel", { title: kr.title })}`}
         />
         {dirty && (
           <Button size="compact" onClick={save}>

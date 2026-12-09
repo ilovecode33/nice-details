@@ -43,7 +43,6 @@ import {
   SegmentedPreview,
   SelectPreview,
   SliderRowPreview,
-  StepperPreview,
 } from "./selectionPreviews";
 
 const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
@@ -62,7 +61,6 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   Checkbox: CheckboxPreview,
   RadioGroup: RadioGroupPreview,
   Chip: ChipPreview,
-  Stepper: StepperPreview,
   SliderRow: SliderRowPreview,
   Breadcrumb: BreadcrumbPreview,
   TabBar: TabBarPreview,

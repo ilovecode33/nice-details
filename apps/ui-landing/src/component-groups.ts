@@ -36,16 +36,7 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
     id: "selection",
     title: "toc.selection",
     subtitle: "demo.selection.subtitle",
-    components: [
-      "Segmented",
-      "Switch",
-      "Select",
-      "SliderRow",
-      "Checkbox",
-      "RadioGroup",
-      "Chip",
-      "Stepper",
-    ],
+    components: ["Segmented", "Switch", "Select", "SliderRow", "Checkbox", "RadioGroup", "Chip"],
   },
   {
     id: "forms",

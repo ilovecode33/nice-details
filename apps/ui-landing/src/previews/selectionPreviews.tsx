@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Checkbox, Chip, RadioGroup, Segmented, Select, SliderRow, Stepper } from "@ilovecode33/ui";
+import { Checkbox, Chip, RadioGroup, Segmented, Select, SliderRow } from "@ilovecode33/ui";
 import styles from "../ComponentReference.module.css";
 import type { Translate } from "../i18n";
 
@@ -145,18 +145,6 @@ export function ChipPreview({ t }: PreviewProps) {
       </div>
       <p className={styles["reference__preview-note-text"]} role="status">
         {t("library.selected")}: {selected.length}
-      </p>
-    </div>
-  );
-}
-
-export function StepperPreview({ t }: PreviewProps) {
-  const [copies, setCopies] = useState(2);
-  return (
-    <div className={styles["reference__preview-stack"]}>
-      <Stepper label={t("create.copies")} min={1} max={5} value={copies} onChange={setCopies} />
-      <p className={styles["reference__preview-note-text"]} role="status">
-        {t("create.copies")}: {copies}
       </p>
     </div>
   );

@@ -1,10 +1,11 @@
 import { useMemo, useState, type MouseEvent } from "react";
-import { Breadcrumb, Button } from "@ilovecode33/ui";
+import { Badge, Breadcrumb, Button } from "@ilovecode33/ui";
 import type { BreadcrumbItem } from "@ilovecode33/ui-types";
 import { ArrowLeft } from "lucide-react";
 import { LIBRARY_REFERENCE } from "./generated-library-reference";
 import type { TranslationKey } from "./i18n";
 import { hasComponentDemo } from "./component-groups";
+import { COMPONENT_STATUS_META, getComponentStatuses, getComponentTier } from "./component-meta";
 import { ROADMAP_PATH, T0_SHOWCASE_PATH, type LandingBackOrigin } from "./landing/routing";
 import { hasReferencePreview, ReferencePreview } from "./previews";
 import { PropRows } from "./reference/PropRows";
@@ -165,7 +166,21 @@ export function ComponentReference({
                   selected.kind === "component" ? "reference.componentKind" : "reference.hookKind",
                 )}
               </p>
-              <h2>{selected.name}</h2>
+              <div className={styles["reference__title-heading"]}>
+                <h2>{selected.name}</h2>
+                {selected.kind === "component" && (
+                  <Badge tone="accent">{getComponentTier(selected.name)}</Badge>
+                )}
+                {selected.kind === "component" &&
+                  getComponentStatuses(selected.name).map((status) => {
+                    const meta = COMPONENT_STATUS_META[status];
+                    return (
+                      <Badge key={status} tone={meta.tone}>
+                        {`${meta.icon} ${t(meta.labelKey)}`}
+                      </Badge>
+                    );
+                  })}
+              </div>
             </div>
             {selected.kind === "component" && hasComponentDemo(selected.name) && (
               <Button variant="secondary" onClick={() => onViewExample(selected.name)}>

@@ -39,19 +39,19 @@
 
 提升日常操作流暢度與表現力的進階組件，持續強化變體、邊界定位與細膩手感。
 
-| 組件                                                                                                                                                   | 目前狀態                       | 規劃完善方向                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ------------------------------------------------------- |
-| [Popover](/reference/Popover)                                                                                                                          | 點擊觸發的錨點彈層             | 視窗邊界自動翻轉定位、指向箭頭、衍生 `Tooltip` 提示變體 |
-| [ActionSheet](/reference/ActionSheet)                                                                                                                  | 動作清單，支援破壞性項目樣式   | 分組區塊、項目圖示與長清單捲動容器                      |
-| [NavBar](/reference/NavBar)                                                                                                                            | 靜態頂部導覽列與返回／右側插槽 | 隨捲動收合標題過渡動畫、麵包屑與次要動作列支援          |
-| [TabBar](/reference/TabBar)                                                                                                                            | 基礎分頁列，尚未在實際應用落地 | 選中指示過渡動畫、徽章對齊與溢出捲動支援                |
-| [List](/reference/List) 與 [ListRow](/reference/ListRow)                                                                                               | 基礎清單列，尚未在實際應用落地 | 滑動操作列、吸頂分組標頭與多選模式                      |
-| [Stepper](/reference/Stepper) 與 [SliderRow](/reference/SliderRow)                                                                                     | 單一數值微調控制               | 長按連續加減、雙滑塊區間選擇與刻度標記                  |
-| [Chip](/reference/Chip)                                                                                                                                | 可切換選取狀態的標籤           | 可移除按鈕（`onRemove`）與前置頭像／圖示插槽            |
-| [Watermark](/reference/Watermark)                                                                                                                      | 斜向重複文字浮水印與角落徽章   | 自訂旋轉角度、多欄平鋪密度與圖片／標誌浮水印模式        |
-| [Stat](/reference/Stat) 與 [StatusStat](/reference/StatusStat)                                                                                         | 數據指標與狀態統計             | 增減趨勢箭頭與精簡橫向排版變體                          |
-| [ActivityIndicator](/reference/ActivityIndicator) 與 [Skeleton](/reference/Skeleton)                                                                   | 載入動畫與區塊骨架屏           | 可定值環形進度與卡片／清單預設骨架樣板                  |
-| [GlassSurface](/reference/GlassSurface)、[FloatingBar](/reference/FloatingBar)、[Deformable](/reference/Deformable)、[PressGlow](/reference/PressGlow) | 互動玻璃與動態表面             | 統一層級陰影預設與降低透明度環境的備援樣式              |
+| 組件                                                                                                                                                   | 目前狀態                               | 規劃完善方向                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ------------------------------------------------------- |
+| [Popover](/reference/Popover)                                                                                                                          | 點擊觸發的錨點彈層                     | 視窗邊界自動翻轉定位、指向箭頭、衍生 `Tooltip` 提示變體 |
+| [ActionSheet](/reference/ActionSheet) 🧪                                                                                                               | 實驗性；動作清單，支援破壞性項目樣式   | 分組區塊、項目圖示與長清單捲動容器                      |
+| [NavBar](/reference/NavBar) 🧪                                                                                                                         | 實驗性；靜態頂部導覽列與返回／右側插槽 | 隨捲動收合標題過渡動畫、麵包屑與次要動作列支援          |
+| [TabBar](/reference/TabBar) 🧪                                                                                                                         | 實驗性；基礎分頁列，尚未在實際應用落地 | 選中指示過渡動畫、徽章對齊與溢出捲動支援                |
+| [List](/reference/List) 🧪 與 [ListRow](/reference/ListRow) 🧪                                                                                         | 實驗性；基礎清單列，尚未在實際應用落地 | 滑動操作列、吸頂分組標頭與多選模式                      |
+| [SliderRow](/reference/SliderRow)                                                                                                                      | 單一數值滑桿控制                       | 雙滑塊區間選擇與刻度標記                                |
+| [Chip](/reference/Chip) 🧪                                                                                                                             | 實驗性；可切換選取狀態的標籤           | 可移除按鈕（`onRemove`）與前置頭像／圖示插槽            |
+| [Watermark](/reference/Watermark) 🧪                                                                                                                   | 實驗性；斜向重複文字浮水印與角落徽章   | 自訂旋轉角度、多欄平鋪密度與圖片／標誌浮水印模式        |
+| [Stat](/reference/Stat) 🧪 與 [StatusStat](/reference/StatusStat) 🧪                                                                                   | 實驗性；數據指標與狀態統計             | 增減趨勢箭頭與精簡橫向排版變體                          |
+| [ActivityIndicator](/reference/ActivityIndicator) 🧪 與 [Skeleton](/reference/Skeleton) 🧪                                                             | 實驗性；載入動畫與區塊骨架屏           | 可定值環形進度與卡片／清單預設骨架樣板                  |
+| [GlassSurface](/reference/GlassSurface)、[FloatingBar](/reference/FloatingBar)、[Deformable](/reference/Deformable)、[PressGlow](/reference/PressGlow) | 互動玻璃與動態表面                     | 統一層級陰影預設與降低透明度環境的備援樣式              |
 
 ## T2 — 媒體展示與未來新規劃
 

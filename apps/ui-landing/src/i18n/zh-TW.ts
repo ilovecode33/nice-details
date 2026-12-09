@@ -35,6 +35,7 @@ export const zhTW: Dictionary = {
   "reference.hooks": "Hooks",
   "reference.componentKind": "組件",
   "reference.hookKind": "Hook",
+  "reference.statusExperimental": "實驗性",
   "reference.back": "返回展示頁",
   "reference.preview": "即時預覽",
   "reference.uifoundationFlowTitle": "組合管理流程",

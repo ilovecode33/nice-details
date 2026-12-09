@@ -4,11 +4,11 @@ import {
   Checkbox,
   Chip,
   Field,
+  NumberField,
   RadioGroup,
   Segmented,
   Select,
   SliderRow,
-  Stepper,
   Switch,
 } from "@ilovecode33/ui";
 import { group } from "../component-groups";
@@ -113,7 +113,13 @@ export function SelectionCard({
           ))}
         </div>
         <span id="component-stepper" className="component-anchor" aria-hidden="true" />
-        <Stepper label={t("create.copies")} value={copies} min={1} max={5} onChange={setCopies} />
+        <NumberField
+          aria-label={t("create.copies")}
+          value={copies}
+          min={1}
+          max={5}
+          onValueChange={setCopies}
+        />
       </div>
     </Card>
   );
