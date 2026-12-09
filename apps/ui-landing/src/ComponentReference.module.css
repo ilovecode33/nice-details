@@ -254,6 +254,33 @@
     animation: none;
     opacity: 0.25;
   }
+
+  .reference__dock-pointer svg {
+    animation: none;
+  }
+}
+
+.reference__dock-pointer {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-1);
+  color: var(--accent);
+}
+
+.reference__dock-pointer svg {
+  animation: reference-dock-nudge 1.6s var(--ease) infinite;
+}
+
+@keyframes reference-dock-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
 }
 
 .reference__preview,

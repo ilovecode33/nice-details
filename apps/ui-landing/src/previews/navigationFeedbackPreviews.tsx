@@ -211,6 +211,24 @@ export function DockNavigationPreview({ t }: PreviewProps) {
       <p className={styles["reference__preview-note-text"]} role="status">
         {t("library.selected")}: {activeLabel}
       </p>
+      <div className={styles["reference__dock-pointer"]} aria-hidden="true">
+        <svg viewBox="0 0 36 44" width="36" height="44" fill="none">
+          <path
+            d="M18 4 C18 16, 18 24, 18 38"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeLinecap="round"
+            strokeDasharray="4 4"
+          />
+          <path
+            d="M10 30 L18 39 L26 30"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
       <DockNavigation
         items={items}
         activeId={activeId}
