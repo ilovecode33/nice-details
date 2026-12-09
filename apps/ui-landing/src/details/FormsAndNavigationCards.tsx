@@ -1,7 +1,7 @@
-import { useReducer, useState } from "react";
-import { listReducer } from "@ilovecode33/ui-core";
+import { useState } from "react";
 import {
   Badge,
+  Breadcrumb,
   Button,
   Card,
   DatePicker,
@@ -18,7 +18,7 @@ import {
 import type { ListItem } from "@ilovecode33/ui-types";
 import { CircleDot, Clock, LayoutGrid } from "lucide-react";
 import { group } from "../component-groups";
-import { ALBUM_IDS, TONES, type AlbumId, type LibraryTab, type Translate } from "./shared";
+import { TONES, type AlbumId, type LibraryTab, type Translate } from "./shared";
 
 export function FormsAndNavigationCards({ t }: { t: Translate }) {
   const [draftName, setDraftName] = useState("");
@@ -28,10 +28,8 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
   const [startDate, setStartDate] = useState("2026-11-21");
   const [budget, setBudget] = useState("12");
   const [libraryTab, setLibraryTab] = useState<LibraryTab>("albums");
-  const [listState, dispatchList] = useReducer(listReducer<AlbumId>, {
-    items: ALBUM_IDS,
-    expandedIds: [] as AlbumId[],
-  });
+  const [selectedAlbumId, setSelectedAlbumId] = useState<AlbumId | undefined>(undefined);
+  const [expandedAlbumIds, setExpandedAlbumIds] = useState<AlbumId[]>([]);
 
   const albums: Array<ListItem<AlbumId>> = [
     {
@@ -106,21 +104,34 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
             <TextArea value={notes} rows={3} onChange={(event) => setNotes(event.target.value)} />
           </FormField>
           <div data-ui="stat-grid">
-            <FormField label={t("create.date")}>
+            <div>
               <span id="component-datepicker" className="component-anchor" aria-hidden="true" />
-              <DatePicker
-                value={startDate}
-                onChange={(event) => setStartDate(event.target.value)}
-              />
-            </FormField>
-            <FormField label={t("create.price")}>
+              <FormField label={t("create.date")}>
+                <DatePicker
+                  value={startDate}
+                  placeholder={t("calendar.selectDate")}
+                  dialogLabel={t("create.date")}
+                  closeLabel={t("reference.dismiss")}
+                  labels={{
+                    previousMonth: t("calendar.previousMonth"),
+                    nextMonth: t("calendar.nextMonth"),
+                    today: t("calendar.today"),
+                    clear: t("calendar.clear"),
+                  }}
+                  onChange={setStartDate}
+                />
+              </FormField>
+            </div>
+            <div>
               <span id="component-numberfield" className="component-anchor" aria-hidden="true" />
-              <NumberField
-                value={budget}
-                min={0}
-                onChange={(event) => setBudget(event.target.value)}
-              />
-            </FormField>
+              <FormField label={t("create.price")}>
+                <NumberField
+                  value={budget}
+                  min={0}
+                  onChange={(event) => setBudget(event.target.value)}
+                />
+              </FormField>
+            </div>
           </div>
           <Button variant="primary" type="submit" block>
             {t("create.submit")}
@@ -139,8 +150,45 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
             title={t("library.navTitle")}
             subtitle={t("library.navSubtitle")}
             backLabel={t("library.back")}
-            onBack={() => setLibraryTab("albums")}
+            onBack={() => {
+              if (selectedAlbumId) setSelectedAlbumId(undefined);
+              else setLibraryTab("albums");
+            }}
             actions={<Badge tone="accent">{t("library.plan")}</Badge>}
+          />
+          <span id="component-breadcrumb" className="component-anchor" aria-hidden="true" />
+          <Breadcrumb
+            label={t("library.breadcrumbLabel")}
+            items={[
+              {
+                id: "root",
+                label: t("library.breadcrumbRoot"),
+                onClick: () => {
+                  setLibraryTab("albums");
+                  setSelectedAlbumId(undefined);
+                },
+              },
+              {
+                id: "section",
+                label:
+                  libraryTab === "albums"
+                    ? t("library.tabAlbums")
+                    : libraryTab === "shared"
+                      ? t("library.tabShared")
+                      : t("library.tabArchive"),
+                onClick: selectedAlbumId ? () => setSelectedAlbumId(undefined) : undefined,
+              },
+              ...(selectedAlbumId
+                ? [
+                    {
+                      id: `album-${selectedAlbumId}`,
+                      label:
+                        albums.find((item) => item.id === selectedAlbumId)?.title ??
+                        selectedAlbumId,
+                    },
+                  ]
+                : []),
+            ]}
           />
           <span id="component-tabbar" className="component-anchor" aria-hidden="true" />
           <TabBar
@@ -159,10 +207,14 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
           <List
             label={t("library.listLabel")}
             items={albums}
-            selectedId={listState.selectedId}
-            expandedIds={listState.expandedIds}
-            onSelect={(id) => dispatchList({ type: "select", value: id })}
-            onToggleExpanded={(id) => dispatchList({ type: "toggleExpanded", value: id })}
+            selectedId={selectedAlbumId}
+            expandedIds={expandedAlbumIds}
+            onSelect={setSelectedAlbumId}
+            onToggleExpanded={(id) =>
+              setExpandedAlbumIds((prev) =>
+                prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+              )
+            }
           />
           <span id="component-disclosure" className="component-anchor" aria-hidden="true" />
           <Disclosure title={t("library.details")} defaultOpen>

@@ -35,11 +35,12 @@ rules for developers and agents, not user-facing copy.
 
 ### 03 · Architecture & Packages
 
-| Rule                                                                           | Scope                                                                                |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| [01 · Frontend project conventions](03-architecture/01-frontend-project.md)    | CSS Modules only, same-name component/style/test files across apps and UI packages   |
-| [02 · Persisted data and migrations](03-architecture/02-data-migrations.md)    | Version every durable store; keep old records readable, back up corrupt, block newer |
-| [03 · Library and package conventions](03-architecture/03-library-packages.md) | Public entries, modularity, bundleless styles, type ownership, deterministic tests   |
+| Rule                                                                             | Scope                                                                                |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [01 · Frontend project conventions](03-architecture/01-frontend-project.md)      | CSS Modules only, same-name component/style/test files across apps and UI packages   |
+| [02 · Persisted data and migrations](03-architecture/02-data-migrations.md)      | Version every durable store; keep old records readable, back up corrupt, block newer |
+| [03 · Library and package conventions](03-architecture/03-library-packages.md)   | Public entries, modularity, bundleless styles, type ownership, deterministic tests   |
+| [04 · Routing and back navigation](03-architecture/04-routing-and-navigation.md) | Single route model, contextual Back with canonical fallback, and Breadcrumb trails   |
 
 ### 04 · Engineering Workflow & Releases
 

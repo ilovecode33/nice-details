@@ -41,7 +41,7 @@
 
 .ui-slider input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: min(3px, var(--radius-xs));
   background: var(--track);
 }
 
@@ -50,7 +50,7 @@
   width: 26px;
   height: 26px; /* 26pt thumb, easy to grab */
   margin-top: -10px;
-  border-radius: 50%;
+  border-radius: min(50%, var(--radius-pill));
   background: var(--accent);
   border: 3px solid var(--bg);
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -58,7 +58,7 @@
 
 .ui-slider input[type="range"]::-moz-range-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: min(3px, var(--radius-xs));
   background: var(--track);
 }
 
@@ -66,6 +66,6 @@
   width: 22px;
   height: 22px;
   border: 3px solid var(--bg);
-  border-radius: 50%;
+  border-radius: min(50%, var(--radius-pill));
   background: var(--accent);
 }

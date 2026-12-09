@@ -1,16 +1,12 @@
-import { Suspense, lazy, useId } from "react";
+import { Suspense, useId } from "react";
 import { ActivityIndicator, Badge, Button, Sheet, TextArea, TextInput } from "@ilovecode33/ui";
 import type { OKRState, RealtimeStatus, StoredSyncRoom } from "@ilovecode33/okr-shared";
 import { useOkrI18n } from "../i18n";
+import { QrCode, QrScanner } from "../lazyViews";
 import { createRealtimeSession } from "../sync/realtime";
 import { useSyncSession } from "../sync/useSyncSession";
 import { SYNC_URL } from "../syncConfig";
 import styles from "./SyncPanel.module.css";
-
-const QrCode = lazy(() => import("./QrCode").then((module) => ({ default: module.QrCode })));
-const QrScanner = lazy(() =>
-  import("./QrScanner").then((module) => ({ default: module.QrScanner })),
-);
 
 export interface SyncPanelProps {
   open: boolean;

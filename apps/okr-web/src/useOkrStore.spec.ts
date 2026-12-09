@@ -135,4 +135,51 @@ describe("useOkrStore", () => {
     expect(await result.current.loadStoredRoom()).toEqual({ room: "r1", role: "host", key: "k1" });
     expect(await result.current.loadStoredDeviceName()).toBe("Laptop");
   });
+
+  test("automatically captures local snapshots on every state update and sync replacement", async () => {
+    const sample = createSampleState();
+    const saveHistory = vi.fn(async () => {});
+    const storage = createFakeStorage({
+      load: async () => sample,
+      loadHistory: async () => [],
+      saveHistory,
+    });
+
+    const { result } = renderHook(() => useOkrStore(storage));
+    await waitFor(() => expect(result.current.state).not.toBeNull());
+    expect(result.current.history).toHaveLength(0);
+
+    // Updating a key result automatically snapshots the previous state.
+    const firstObj = sample.objectives[0];
+    const firstKr = firstObj.keyResults[0];
+    act(() => {
+      result.current.updateKeyResult(firstObj.id, firstKr.id, firstKr.current + 1);
+    });
+    await waitFor(() => expect(result.current.history).toHaveLength(1));
+    expect(result.current.history[0]?.reason).toBe("edit");
+    expect(result.current.history[0]?.state.objectives[0].keyResults[0].current).toBe(
+      firstKr.current,
+    );
+
+    // Incoming sync state automatically snapshots before applying the remote update.
+    const syncedState = {
+      ...result.current.state!,
+      profile: { name: "Remote Peer", updatedAt: "2026-12-08T12:00:00.000Z" },
+    };
+    act(() => {
+      result.current.replaceState(syncedState, "sync");
+    });
+    await waitFor(() => expect(result.current.history).toHaveLength(2));
+    expect(result.current.history[0]?.reason).toBe("sync");
+    expect(saveHistory).toHaveBeenCalled();
+
+    // Restoring the earliest snapshot brings back the original KR value and records a restore snapshot.
+    const earliest = result.current.history.at(-1)!;
+    act(() => {
+      result.current.restoreHistory(earliest);
+    });
+    await waitFor(() => expect(result.current.history).toHaveLength(3));
+    expect(result.current.history[0]?.reason).toBe("restore");
+    expect(result.current.objectives[0].keyResults[0].current).toBe(firstKr.current);
+  });
 });

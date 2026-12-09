@@ -1,0 +1,105 @@
+/* ── Breadcrumb ──────────────────────────────────────────────────────────── */
+.ui-breadcrumb {
+  min-width: 0;
+}
+
+.ui-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ui-breadcrumb__link,
+.ui-breadcrumb__label,
+.ui-breadcrumb__current {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--touch);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ui-breadcrumb__link {
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.ui-breadcrumb__item:first-child .ui-breadcrumb__link {
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+
+@media (hover: hover) {
+  .ui-breadcrumb__link:hover {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+}
+
+.ui-breadcrumb__link:active {
+  background: var(--accent-tint);
+  color: var(--accent);
+  transform: scale(0.98);
+}
+
+.ui-breadcrumb__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ui-breadcrumb__label {
+  padding: 0 var(--space-1);
+  color: var(--text-dim);
+}
+
+.ui-breadcrumb__current {
+  padding: 0 var(--space-1);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ui-breadcrumb__separator {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+
+.ui-breadcrumb__separator svg:global(.lucide) {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-breadcrumb__link {
+    transition: none;
+  }
+
+  .ui-breadcrumb__link:active {
+    transform: none;
+  }
+}

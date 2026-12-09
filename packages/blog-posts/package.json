@@ -21,7 +21,7 @@
     "build": "tsdown",
     "dev": "tsdown --watch --no-dts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --environment node",
     "clean": "rm -rf dist"
   },
   "devDependencies": {

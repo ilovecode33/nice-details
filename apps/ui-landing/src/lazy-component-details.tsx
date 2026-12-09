@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef } from "react";
+import { lazyWithPreload, useIdlePreload, useViewportReveal } from "@ilovecode33/app-updates";
 import type { ComponentDetailsProps } from "./component-details";
 import {
   initialDetailsHeight,
@@ -12,10 +13,9 @@ import {
  * of the first paint. The hero renders synchronously; this chunk is warmed
  * during idle time and mounted only once the detail section is near the view.
  */
-const loadComponentDetails = () => import("./component-details");
-
-const ComponentDetails = lazy(() =>
-  loadComponentDetails().then((module) => ({ default: module.ComponentDetails })),
+export const ComponentDetails = lazyWithPreload(
+  () => import("./component-details"),
+  (module) => module.ComponentDetails,
 );
 
 /**
@@ -35,55 +35,16 @@ function ComponentDetailsPlaceholder() {
 }
 
 export function LazyComponentDetails(props: ComponentDetailsProps) {
-  const ref = useRef<HTMLDivElement>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
   const restoredRef = useRef(false);
   // A deep saved position means the observer would never fire on reload, so
   // load the chunk immediately. A fresh visit keeps the hero-first behavior.
-  const [shouldLoad, setShouldLoad] = useState(() => initialScrollY > 0);
+  const { ref, visible } = useViewportReveal({
+    rootMargin: "600px",
+    initialVisible: initialScrollY > 0,
+  });
 
-  // Warm the browser cache during idle time so scrolling into the details
-  // section, or a later navigation, can use the already-downloaded chunk.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const prefetch = () => {
-      void loadComponentDetails();
-    };
-
-    if (typeof window.requestIdleCallback === "function") {
-      const handle = window.requestIdleCallback(prefetch);
-      return () => window.cancelIdleCallback(handle);
-    }
-
-    const timer = window.setTimeout(prefetch, 1200);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Only mount the real demos once they are close to the viewport, then stop
-  // observing. Falls back eagerly where IntersectionObserver is unavailable.
-  useEffect(() => {
-    if (shouldLoad || typeof window === "undefined") return;
-    const node = ref.current;
-    if (!node) return;
-
-    if (typeof IntersectionObserver === "undefined") {
-      setShouldLoad(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoad(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "600px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [shouldLoad]);
+  useIdlePreload([ComponentDetails], { timeout: 1200 });
 
   // Called by ComponentDetails after it mounts: cache the real height (and
   // keep it fresh on layout changes), then restore the saved position once.
@@ -115,7 +76,7 @@ export function LazyComponentDetails(props: ComponentDetailsProps) {
 
   return (
     <div ref={ref}>
-      {shouldLoad ? (
+      {visible ? (
         <Suspense fallback={<ComponentDetailsPlaceholder />}>
           <ComponentDetails {...props} onReady={handleReady} />
         </Suspense>

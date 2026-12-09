@@ -1,16 +1,16 @@
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
 import { ActivityIndicator, Button, Card, EmptyState, Select } from "@ilovecode33/ui";
-import type { Objective, ObjectiveSort } from "@ilovecode33/okr-shared";
-import { FileInput, Plus, RotateCcw, Target } from "lucide-react";
+import {
+  collectObjectiveBacklinks,
+  type JournalEntry,
+  type Objective,
+  type ObjectiveSort,
+} from "@ilovecode33/okr-shared";
+import { CalendarCheck2, FileInput, Plus, RotateCcw, Target } from "lucide-react";
 import { useOkrI18n } from "../i18n";
+import { ObjectiveCard } from "../lazyViews";
 import { ALL_PERIODS } from "../useOkrStore";
 import styles from "./OkrsView.module.css";
-
-const ObjectiveCard = lazy(() =>
-  import("./ObjectiveCard").then((module) => ({
-    default: module.ObjectiveCard,
-  })),
-);
 
 export interface OkrsViewProps {
   totalObjectives: number;
@@ -22,6 +22,9 @@ export interface OkrsViewProps {
   onChangeSort: (sort: ObjectiveSort) => void;
   onNewObjective: () => void;
   onSmartImport?: () => void;
+  onQuarterReview?: () => void;
+  journals?: readonly JournalEntry[];
+  onOpenJournal?: (entry: JournalEntry) => void;
   onEditObjective: (objective: Objective) => void;
   onDeleteObjective: (objective: Objective) => void;
   onUpdateKeyResult: (objectiveId: string, krId: string, current: number) => void;
@@ -39,6 +42,9 @@ export function OkrsView({
   onChangeSort,
   onNewObjective,
   onSmartImport,
+  onQuarterReview,
+  journals = [],
+  onOpenJournal,
   onEditObjective,
   onDeleteObjective,
   onUpdateKeyResult,
@@ -85,6 +91,11 @@ export function OkrsView({
             {t("toolbar.smartImport")}
           </Button>
         )}
+        {totalObjectives > 0 && onQuarterReview && (
+          <Button variant="secondary" onClick={onQuarterReview} icon={<CalendarCheck2 />}>
+            {t("toolbar.quarterReview")}
+          </Button>
+        )}
         {import.meta.env.DEV && onResetSample && (
           <Button variant="plain" onClick={onResetSample} icon={<RotateCcw />}>
             {t("toolbar.reset")}
@@ -112,6 +123,8 @@ export function OkrsView({
               <ObjectiveCard
                 key={objective.id}
                 objective={objective}
+                linkedJournals={collectObjectiveBacklinks(objective, journals)}
+                onOpenJournal={onOpenJournal}
                 onEdit={() => onEditObjective(objective)}
                 onDelete={() => onDeleteObjective(objective)}
                 onUpdateKr={(krId, current) => onUpdateKeyResult(objective.id, krId, current)}

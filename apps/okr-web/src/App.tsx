@@ -1,6 +1,7 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Breadcrumb,
   Button,
   Card,
   Deformable,
@@ -9,11 +10,17 @@ import {
   useThemeChrome,
   useToast,
 } from "@ilovecode33/ui";
-import type { JournalEntry, OKRState, Objective, RealtimeStatus } from "@ilovecode33/okr-shared";
+import type {
+  HistoryEntry,
+  JournalEntry,
+  OKRState,
+  Objective,
+  RealtimeStatus,
+} from "@ilovecode33/okr-shared";
 import {
   formatBuildTime,
-  runWhenIdle,
   useAppUpdate,
+  useIdlePreload,
   useInstallPrompt,
 } from "@ilovecode33/app-updates";
 import {
@@ -22,10 +29,12 @@ import {
   LayoutDashboard,
   ListChecks,
   NotebookPen,
+  Search,
   Settings,
 } from "lucide-react";
 import { copyActiveOkrsForAi } from "./aiCopy";
-import { AppOverlays, type AppConfirmation } from "./components/AppOverlays";
+import type { AiExportSelection } from "./components/AiExportSheet";
+import { AppOverlays, type AppConfirmation, type AppToastAction } from "./components/AppOverlays";
 import { DashboardView } from "./components/DashboardView";
 import { OkrsView } from "./components/OkrsView";
 import { SettingsView } from "./components/SettingsView";
@@ -33,22 +42,12 @@ import { SyncStatus } from "./components/SyncStatus";
 import { TestEnvBanner } from "./components/TestEnvBanner";
 import { WelcomePage } from "./components/WelcomePage";
 import { useOkrI18n } from "./i18n";
-import { prefetchLazyViews } from "./prefetch";
+import { JournalEditorView, JournalView } from "./lazyViews";
+import { getIdlePreloadTargets } from "./prefetch";
 import type { OkrStorage } from "./storage";
 import { useAppNavigation, type AppPage } from "./useAppNavigation";
 import { useOkrStore } from "./useOkrStore";
 import styles from "./App.module.css";
-
-const JournalView = lazy(() =>
-  import("./components/journal/JournalView").then((module) => ({
-    default: module.JournalView,
-  })),
-);
-const JournalEditorView = lazy(() =>
-  import("./components/journal/JournalEditorView").then((module) => ({
-    default: module.JournalEditorView,
-  })),
-);
 
 export interface AppProps {
   /** Injected in tests; the app normally opens IndexedDB lazily. */
@@ -65,6 +64,10 @@ export function App({ storage }: AppProps = {}) {
 
   const [editing, setEditing] = useState<Objective | null | undefined>(undefined);
   const [smartImportOpen, setSmartImportOpen] = useState(false);
+  const [aiExportOpen, setAiExportOpen] = useState(false);
+  const [quarterReviewOpen, setQuarterReviewOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [toastAction, setToastAction] = useState<AppToastAction | null>(null);
   const [confirmation, setConfirmation] = useState<AppConfirmation | null>(null);
   const [syncStatus, setSyncStatus] = useState<RealtimeStatus | "idle">("idle");
 
@@ -77,7 +80,18 @@ export function App({ storage }: AppProps = {}) {
     enabled: Boolean(import.meta.env.PROD),
   });
 
-  useEffect(() => runWhenIdle(() => prefetchLazyViews(locale)), [locale]);
+  useIdlePreload(getIdlePreloadTargets(locale), { key: locale });
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   function handleUpdateKeyResult(objectiveId: string, krId: string, current: number) {
     store.updateKeyResult(objectiveId, krId, current);
@@ -91,9 +105,47 @@ export function App({ storage }: AppProps = {}) {
   }
 
   function handleConfirmSmartImport(nextState: OKRState) {
-    store.replaceState(nextState);
+    const before = store.state;
+    store.replaceState(nextState, "smart_import");
     setSmartImportOpen(false);
+    setToastAction(
+      before
+        ? {
+            label: t("common.undo"),
+            onAction: () => {
+              store.replaceState(before, "restore");
+              setToastAction(null);
+              toast.show(t("toast.smartImportUndone"), "success");
+            },
+          }
+        : null,
+    );
     toast.show(t("toast.smartImportApplied"), "success");
+  }
+
+  function handleApplyQuarterReview(nextState: OKRState) {
+    store.replaceState(nextState, "quarter_review");
+    setQuarterReviewOpen(false);
+    setToastAction(null);
+    toast.show(t("toast.quarterReviewSaved"), "success");
+  }
+
+  function handleOpenJournal(entry: JournalEntry) {
+    nav.openJournalEntry(entry.id);
+  }
+
+  function askToRestoreHistory(entry: HistoryEntry) {
+    const time = new Date(entry.createdAt).toLocaleString(intlLocale);
+    setConfirmation({
+      title: t("confirm.restoreHistory.title"),
+      message: t("confirm.restoreHistory.message", { time }),
+      confirmLabel: t("common.restore"),
+      onConfirm: () => {
+        store.restoreHistory(entry);
+        setToastAction(null);
+        toast.show(t("toast.historyRestored"), "success");
+      },
+    });
   }
 
   function handleSaveJournalEntry(next: JournalEntry) {
@@ -113,14 +165,22 @@ export function App({ storage }: AppProps = {}) {
     toast.show(t(ok ? "backup.done" : "backup.failed"), ok ? "success" : "danger");
   }
 
-  async function handleCopyActiveOkrs() {
+  async function handleCopyActiveOkrs(selection: AiExportSelection) {
     const result = await copyActiveOkrsForAi(store.objectives, {
       ownerName: store.sharedName,
       locale: intlLocale,
+      mode: selection.mode,
+      journals: store.journals,
+      journalDays: selection.journalDays,
       t,
     });
-    if (result === "copied") toast.show(t("toast.activeOkrsCopied"), "success");
-    else if (result === "failed") toast.show(t("toast.copyFailed"), "danger");
+    setToastAction(null);
+    if (result === "copied") {
+      setAiExportOpen(false);
+      toast.show(t("toast.activeOkrsCopied"), "success");
+    } else if (result === "failed") {
+      toast.show(t("toast.copyFailed"), "danger");
+    }
   }
 
   function askToDeleteObjective(objective: Objective) {
@@ -163,9 +223,6 @@ export function App({ storage }: AppProps = {}) {
     );
   }
 
-  const showSettingsBack = nav.page === "settings" && nav.settingsSubpage !== "home";
-  const showJournalBack = nav.page === "journal" && nav.journalEditingId !== null;
-  const showHeaderBack = showSettingsBack || showJournalBack;
   const activeJournalEntry =
     nav.journalEditingId && nav.journalEditingId !== "new"
       ? (store.journals.find((item) => item.id === nav.journalEditingId) ?? null)
@@ -173,28 +230,47 @@ export function App({ storage }: AppProps = {}) {
 
   return (
     <main className={styles.shell}>
+      {nav.breadcrumbs.length > 0 && (
+        <Breadcrumb label={t("nav.breadcrumb")} items={nav.breadcrumbs} />
+      )}
       <header
-        className={showHeaderBack ? `${styles.header} ${styles.headerWithBack}` : styles.header}
+        className={nav.canGoBack ? `${styles.header} ${styles.headerWithBack}` : styles.header}
       >
-        {showHeaderBack && (
+        {nav.canGoBack && (
           <Button
             className={styles.headerBack}
             variant="plain"
             size="compact"
             icon={<ArrowLeft />}
-            aria-label={showSettingsBack ? t("settings.back") : t("journal.back")}
-            onClick={() => {
-              if (showSettingsBack) nav.setSettingsSubpage("home");
-              else nav.setJournalEditingId(null);
-            }}
+            aria-label={nav.backLabel}
+            onClick={nav.goBack}
           >
-            {showSettingsBack ? t("settings.back") : t("journal.back")}
+            {nav.backLabel}
           </Button>
         )}
-        <div className={styles.headerIntro}>
+        <div
+          key={nav.routeKey}
+          className={
+            nav.hasNavigated
+              ? `${styles.headerIntro} ${styles.headerIntroEnter}`
+              : styles.headerIntro
+          }
+        >
           <h1>{nav.pageTitle}</h1>
           <p>{nav.pageSubtitle}</p>
         </div>
+        {store.state !== null && (
+          <Button
+            className={styles.headerSearch}
+            variant="plain"
+            size="compact"
+            icon={<Search />}
+            aria-label={t("search.openAria")}
+            onClick={() => setSearchOpen(true)}
+          >
+            {t("search.open")}
+          </Button>
+        )}
       </header>
 
       {store.state === null ? (
@@ -223,69 +299,90 @@ export function App({ storage }: AppProps = {}) {
               {t("saveError", { error: store.saveError })}
             </p>
           )}
-          {nav.page === "dashboard" && (
-            <DashboardView
-              objectiveCount={store.objectives.length}
-              progress={store.progress}
-              completedKrs={store.completedKrs}
-              focus={store.focus}
-              onViewAllOkrs={() => nav.goToPage("okrs")}
-              onEditObjective={setEditing}
-              onCopyActiveOkrs={() => void handleCopyActiveOkrs()}
-              onSmartImport={() => setSmartImportOpen(true)}
-            />
-          )}
-          {nav.page === "okrs" && (
-            <OkrsView
-              totalObjectives={store.objectives.length}
-              visible={store.visible}
-              periods={store.periods}
-              period={store.period}
-              sort={store.sort}
-              onChangePeriod={store.setPeriod}
-              onChangeSort={store.setSort}
-              onNewObjective={() => setEditing(null)}
-              onSmartImport={() => setSmartImportOpen(true)}
-              onEditObjective={setEditing}
-              onDeleteObjective={askToDeleteObjective}
-              onUpdateKeyResult={handleUpdateKeyResult}
-              onResetSample={askToReset}
-            />
-          )}
-          {nav.page === "journal" && (
-            <Suspense fallback={<ActivityIndicator label={t("loading")} />}>
-              {nav.journalEditingId !== null ? (
-                <JournalEditorView
-                  key={nav.journalEditingId}
-                  entry={activeJournalEntry}
-                  objectives={store.objectives}
-                  onSave={handleSaveJournalEntry}
-                  onDelete={activeJournalEntry ? askToDeleteJournalEntry : undefined}
-                />
-              ) : (
-                <JournalView
-                  entries={store.journals}
-                  objectives={store.objectives}
-                  onNewEntry={() => nav.setJournalEditingId("new")}
-                  onOpenEntry={(entry) => nav.setJournalEditingId(entry.id)}
-                  onDeleteEntry={askToDeleteJournalEntry}
-                />
-              )}
-            </Suspense>
-          )}
-          {nav.page === "settings" && (
-            <SettingsView
-              subpage={nav.settingsSubpage}
-              onChangeSubpage={nav.setSettingsSubpage}
-              sharedName={store.sharedName}
-              onSaveUserName={handleSaveUserName}
-              appVersion={appVersion}
-              buildTime={buildTime}
-              install={install}
-              appUpdate={appUpdate}
-              onExportBackup={() => void handleExportBackup()}
-            />
-          )}
+          <div
+            key={nav.routeKey}
+            data-route={nav.routeKey}
+            className={
+              nav.hasNavigated
+                ? `${styles.routeStage} ${styles.routeStageEnter}`
+                : styles.routeStage
+            }
+          >
+            {nav.page === "dashboard" && (
+              <DashboardView
+                objectiveCount={store.objectives.length}
+                progress={store.progress}
+                completedKrs={store.completedKrs}
+                focus={store.focus}
+                onViewAllOkrs={() => nav.goToPage("okrs")}
+                onEditObjective={setEditing}
+                onCopyActiveOkrs={() => setAiExportOpen(true)}
+                onSmartImport={() => setSmartImportOpen(true)}
+              />
+            )}
+            {nav.page === "okrs" && (
+              <OkrsView
+                totalObjectives={store.objectives.length}
+                visible={store.visible}
+                periods={store.periods}
+                period={store.period}
+                sort={store.sort}
+                onChangePeriod={store.setPeriod}
+                onChangeSort={store.setSort}
+                onNewObjective={() => setEditing(null)}
+                onSmartImport={() => setSmartImportOpen(true)}
+                onQuarterReview={() => setQuarterReviewOpen(true)}
+                journals={store.journals}
+                onOpenJournal={handleOpenJournal}
+                onEditObjective={setEditing}
+                onDeleteObjective={askToDeleteObjective}
+                onUpdateKeyResult={handleUpdateKeyResult}
+                onResetSample={askToReset}
+              />
+            )}
+            {nav.page === "journal" && (
+              <Suspense
+                fallback={
+                  <div className={styles.routeFallback}>
+                    <ActivityIndicator label={t("loading")} />
+                  </div>
+                }
+              >
+                {nav.journalEditingId !== null ? (
+                  <JournalEditorView
+                    key={nav.journalEditingId}
+                    entry={activeJournalEntry}
+                    objectives={store.objectives}
+                    onSave={handleSaveJournalEntry}
+                    onDelete={activeJournalEntry ? askToDeleteJournalEntry : undefined}
+                  />
+                ) : (
+                  <JournalView
+                    entries={store.journals}
+                    objectives={store.objectives}
+                    onNewEntry={() => nav.setJournalEditingId("new")}
+                    onOpenEntry={(entry) => nav.setJournalEditingId(entry.id)}
+                    onDeleteEntry={askToDeleteJournalEntry}
+                  />
+                )}
+              </Suspense>
+            )}
+            {nav.page === "settings" && (
+              <SettingsView
+                subpage={nav.settingsSubpage}
+                onChangeSubpage={nav.setSettingsSubpage}
+                sharedName={store.sharedName}
+                onSaveUserName={handleSaveUserName}
+                appVersion={appVersion}
+                buildTime={buildTime}
+                install={install}
+                appUpdate={appUpdate}
+                onExportBackup={() => void handleExportBackup()}
+                history={store.history}
+                onRestoreHistory={askToRestoreHistory}
+              />
+            )}
+          </div>
         </>
       )}
 
@@ -356,7 +453,19 @@ export function App({ storage }: AppProps = {}) {
         smartImportOpen={smartImportOpen}
         onConfirmSmartImport={handleConfirmSmartImport}
         onCloseSmartImport={() => setSmartImportOpen(false)}
+        aiExportOpen={aiExportOpen}
+        onCopyAiPrompt={(selection) => void handleCopyActiveOkrs(selection)}
+        onCloseAiExport={() => setAiExportOpen(false)}
+        quarterReviewOpen={quarterReviewOpen}
+        onApplyQuarterReview={handleApplyQuarterReview}
+        onCloseQuarterReview={() => setQuarterReviewOpen(false)}
+        searchOpen={searchOpen}
+        onSearchSelectObjective={(objective) => setEditing(objective)}
+        onSearchSelectJournal={handleOpenJournal}
+        onCloseSearch={() => setSearchOpen(false)}
         toast={toast}
+        toastAction={toastAction}
+        onToastExited={() => setToastAction(null)}
         confirmation={confirmation}
         onCloseConfirmation={() => setConfirmation(null)}
       />

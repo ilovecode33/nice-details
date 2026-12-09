@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
+import type { JournalEntry } from "../journal";
 import type { Objective } from "../types";
-import { formatActiveOkrsPrompt, selectActiveObjectives } from "./formatActiveOkrs";
+import { collectObjectiveBacklinks, formatActiveOkrsPrompt, selectActiveObjectives } from "./index";
 
 function makeObjective(overrides: Partial<Objective>): Objective {
   return {
@@ -95,7 +96,7 @@ describe("formatActiveOkrsPrompt", () => {
     );
     expect(output).toContain("- Measurement: Verified at 375px");
     expect(output).toContain(
-      "2. Lighthouse score [ID: `kr-2`] — 80 / 90 (Start: 70, Weight: 5, Progress: 50%)",
+      "2. Lighthouse score [ID: `kr-2`] — 80 / 90 (Start: 70, Weight: 5, Progress: 50%, Pace: behind)",
     );
     expect(output).toContain("Please review these active OKRs and suggest improvements:");
     expect(output).toContain("```json");
@@ -123,5 +124,73 @@ describe("formatActiveOkrsPrompt", () => {
     expect(output).not.toContain("擁有者:");
     expect(output).not.toContain("- Note:");
     expect(output).not.toContain("- Key results:");
+  });
+
+  test("includes linked journal context within window, supports modes, and collects backlinks", () => {
+    const active = makeObjective({ id: "obj-1", title: "Ship mobile experience" });
+    const journals: JournalEntry[] = [
+      {
+        schemaVersion: 1,
+        id: "j-recent",
+        date: "2026-12-02",
+        title: "Mobile polish",
+        body: "Finished touch sheet gesture and verified 375px.",
+        links: [{ type: "objective", objectiveId: "obj-1" }],
+        createdAt: "2026-12-02T10:00:00.000Z",
+        updatedAt: "2026-12-02T10:00:00.000Z",
+      },
+      {
+        schemaVersion: 1,
+        id: "j-old",
+        date: "2026-10-05",
+        title: "Early kickoff",
+        body: "Initial scoping.",
+        links: [{ type: "keyResult", objectiveId: "obj-1", keyResultId: "kr-1" }],
+        createdAt: "2026-10-05T10:00:00.000Z",
+        updatedAt: "2026-10-05T10:00:00.000Z",
+      },
+      {
+        schemaVersion: 1,
+        id: "j-other",
+        date: "2026-12-03",
+        title: "Unrelated",
+        body: "Different goal.",
+        links: [{ type: "objective", objectiveId: "obj-2" }],
+        createdAt: "2026-12-03T10:00:00.000Z",
+        updatedAt: "2026-12-03T10:00:00.000Z",
+      },
+    ];
+
+    expect(collectObjectiveBacklinks(active, undefined)).toEqual([]);
+    expect(collectObjectiveBacklinks(active, journals).map((j) => j.id)).toEqual([
+      "j-recent",
+      "j-old",
+    ]);
+
+    const recentOnly = formatActiveOkrsPrompt([active], {
+      now: "2026-12-04",
+      mode: "risk_focus",
+      journals,
+      journalDays: 14,
+    });
+    expect(recentOnly).toContain("Audit these active OKRs for delivery risk and focus:");
+    expect(recentOnly).toContain("Recent linked journal notes:");
+    expect(recentOnly).toContain("Mobile polish");
+    expect(recentOnly).not.toContain("Early kickoff");
+    expect(recentOnly).not.toContain("Unrelated");
+
+    const allLinked = formatActiveOkrsPrompt([active], {
+      now: "2026-12-04",
+      journals,
+      journalDays: "all",
+    });
+    expect(allLinked).toContain("Early kickoff");
+
+    const planningEmpty = formatActiveOkrsPrompt([], {
+      now: "2026-12-04",
+      mode: "quarter_planning",
+    });
+    expect(planningEmpty).toContain("Help me plan and refine OKRs for this period:");
+    expect(planningEmpty).toContain("```json");
   });
 });

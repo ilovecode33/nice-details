@@ -1,0 +1,192 @@
+.page {
+  padding: var(--space-5) 0 var(--space-8);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.topbarNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.tocButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.tocButton:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tocButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.content {
+  line-height: 1.5;
+}
+
+.content h1 {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(28px, 6vw, 40px);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.content h2 {
+  margin: var(--space-7) 0 var(--space-3);
+  scroll-margin-top: var(--space-6);
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.content h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.content p {
+  margin: 0 0 var(--space-3);
+  color: var(--text-dim);
+  line-height: 1.75;
+}
+
+.content ul,
+.content ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+.content strong {
+  color: var(--text);
+}
+
+.content a {
+  color: var(--accent);
+  font-weight: 500;
+  text-underline-offset: 2px;
+}
+
+.content a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.content code {
+  padding: 2px var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.content pre {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated-2);
+  overflow-x: auto;
+}
+
+.content pre code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.content table {
+  display: block;
+  width: 100%;
+  margin: var(--space-4) 0;
+  border-collapse: collapse;
+  overflow-x: auto;
+  font-size: var(--text-sm);
+}
+
+.content th,
+.content td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.content th {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.content td {
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+
+.content :global(.md-mermaid) {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tocButton {
+    transition: none;
+  }
+}

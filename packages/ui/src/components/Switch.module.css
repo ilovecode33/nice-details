@@ -45,7 +45,7 @@
   left: 2px;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: min(50%, var(--radius-pill));
   background: #fff;
   box-shadow: var(--shadow-sm);
   transition: transform var(--dur) var(--ease);

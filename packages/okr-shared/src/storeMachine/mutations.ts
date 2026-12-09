@@ -1,3 +1,4 @@
+import { appendKeyResultCheckIn } from "../checkIn";
 import {
   CURRENT_JOURNAL_SCHEMA_VERSION,
   dedupeJournalLinks,
@@ -6,7 +7,7 @@ import {
 } from "../journal";
 import { collectPeriods } from "../math";
 import type { StoredView } from "../syncSchemas";
-import type { KeyResult, Objective, ObjectiveSort, OKRState } from "../types";
+import type { KeyResult, KeyResultConfidence, Objective, ObjectiveSort, OKRState } from "../types";
 import { ALL_PERIODS, type OkrStoreContext } from "./types";
 
 function sameKeyResult(left: KeyResult, right: KeyResult): boolean {
@@ -48,13 +49,14 @@ export function resolveViewFilters(
   return { period, sort: view?.sort ?? "updated" };
 }
 
-/** Updates one key result timestamp and value inside the matching objective. */
+/** Updates one key result timestamp, value, and check-in history inside the matching objective. */
 export function patchKeyResultValue(
   state: OKRState,
   objectiveId: string,
   krId: string,
   current: number,
   now: string,
+  confidence?: KeyResultConfidence,
 ): OKRState {
   return {
     ...state,
@@ -64,7 +66,18 @@ export function patchKeyResultValue(
             ...objective,
             updatedAt: now,
             keyResults: objective.keyResults.map((kr) =>
-              kr.id === krId ? { ...kr, current, updatedAt: now } : kr,
+              kr.id === krId
+                ? {
+                    ...kr,
+                    current,
+                    checkIns: appendKeyResultCheckIn(kr.checkIns, {
+                      at: now,
+                      value: current,
+                      confidence,
+                    }),
+                    updatedAt: now,
+                  }
+                : kr,
             ),
           }
         : objective,
@@ -80,10 +93,20 @@ export function mergeEditedObjective(state: OKRState, next: Objective, now: stri
     if (before && sameKeyResult(before, keyResult)) {
       return {
         ...keyResult,
+        ...(before.checkIns ? { checkIns: before.checkIns } : {}),
         updatedAt: before.updatedAt ?? existing?.updatedAt ?? now,
       };
     }
-    return { ...keyResult, updatedAt: now };
+    const existingCheckIns = keyResult.checkIns ?? before?.checkIns;
+    const checkIns =
+      before && before.current === keyResult.current
+        ? existingCheckIns
+        : appendKeyResultCheckIn(existingCheckIns, { at: now, value: keyResult.current });
+    return {
+      ...keyResult,
+      ...(checkIns ? { checkIns } : {}),
+      updatedAt: now,
+    };
   });
   const saved: Objective = { ...next, keyResults };
   return {

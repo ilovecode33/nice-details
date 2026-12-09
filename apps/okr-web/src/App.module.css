@@ -1,9 +1,12 @@
 /* App shell, header, loading status, and bottom dock layout.
    Base rules target a phone; desktop refinements live in media queries. */
 
+/* Reserve scrollbar space so switching between short and tall routes never shifts layout horizontally. */
+:global(html) {
+  scrollbar-gutter: stable;
+}
+
 .shell {
-  /* Lift transient feedback above the floating dock so navigation stays reachable. */
-  --toast-offset: calc(var(--touch) + var(--space-3));
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -17,13 +20,26 @@
 
 .header {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: var(--space-3);
   min-width: 0;
 }
 
 .headerIntro {
+  flex: 1 1 220px;
   min-width: 0;
+}
+
+.headerSearch {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.headerIntroEnter {
+  animation: routeFade var(--dur) var(--ease);
 }
 
 .headerWithBack {
@@ -72,6 +88,52 @@
   background: var(--danger-soft);
   color: var(--danger);
   font-size: var(--text-sm);
+}
+
+.routeStage {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-width: 0;
+}
+
+/* Omit forwards fill so resting transform stays `none` and fixed-position sheets inside routes
+   always anchor to the viewport instead of this wrapper. */
+.routeStageEnter {
+  animation: routeEnter var(--dur) var(--ease);
+}
+
+.routeFallback {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+}
+
+@keyframes routeEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--space-2), 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes routeFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .routeStageEnter,
+  .headerIntroEnter {
+    animation: none;
+  }
 }
 
 @media (min-width: 768px) {

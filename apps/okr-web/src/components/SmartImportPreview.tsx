@@ -1,6 +1,7 @@
-import { Badge } from "@ilovecode33/ui";
+import { Badge, Checkbox } from "@ilovecode33/ui";
 import {
   formatValue,
+  smartImportChangeKey,
   type KeyResult,
   type KeyResultFieldChange,
   type KeyResultImportChange,
@@ -132,18 +133,34 @@ function KeyResultChangeItem({
 
 function ObjectiveChangeCard({
   change,
+  selected,
+  onToggle,
   intlLocale,
 }: {
   change: ObjectiveImportChange;
+  selected: boolean;
+  onToggle: (checked: boolean) => void;
   intlLocale: string;
 }) {
   const { t } = useOkrI18n();
+  const title = change.kind === "update" ? change.after.title : change.objective.title;
+  const toggleControl = (
+    <Checkbox
+      checked={selected}
+      onChange={onToggle}
+      label={t("smartImport.toggleChangeAria", { title })}
+      deform={false}
+    />
+  );
 
   if (change.kind === "create") {
     const { objective } = change;
     return (
-      <li className={`${styles.changeCard} ${styles.changeCardCreate}`}>
+      <li
+        className={`${styles.changeCard} ${styles.changeCardCreate} ${selected ? "" : styles.changeCardUnselected}`}
+      >
         <div className={styles.cardHeader}>
+          {toggleControl}
           <Badge tone="success">{t("smartImport.badge.create")}</Badge>
           <p className={styles.cardTitle}>{objective.title}</p>
         </div>
@@ -170,8 +187,11 @@ function ObjectiveChangeCard({
     const { objective } = change;
     const krCount = objective.keyResults.length;
     return (
-      <li className={`${styles.changeCard} ${styles.changeCardDelete}`}>
+      <li
+        className={`${styles.changeCard} ${styles.changeCardDelete} ${selected ? "" : styles.changeCardUnselected}`}
+      >
         <div className={styles.cardHeader}>
+          {toggleControl}
           <Badge tone="danger">{t("smartImport.badge.delete")}</Badge>
           <p className={`${styles.cardTitle} ${styles.cardTitleDeleted}`}>{objective.title}</p>
         </div>
@@ -189,8 +209,11 @@ function ObjectiveChangeCard({
   }
 
   return (
-    <li className={`${styles.changeCard} ${styles.changeCardUpdate}`}>
+    <li
+      className={`${styles.changeCard} ${styles.changeCardUpdate} ${selected ? "" : styles.changeCardUnselected}`}
+    >
       <div className={styles.cardHeader}>
+        {toggleControl}
         <Badge tone="accent">{t("smartImport.badge.update")}</Badge>
         <p className={styles.cardTitle}>{change.after.title}</p>
       </div>
@@ -221,10 +244,30 @@ function ObjectiveChangeCard({
 }
 
 /** Structured change preview rendered before the user confirms a smart import. */
-export function SmartImportPreview({ plan }: { plan: SmartImportPlan }) {
+export function SmartImportPreview({
+  plan,
+  selectedKeys,
+  onToggleKey,
+  onToggleAll,
+}: {
+  plan: SmartImportPlan;
+  selectedKeys: ReadonlySet<string>;
+  onToggleKey: (key: string, checked: boolean) => void;
+  onToggleAll: (checked: boolean) => void;
+}) {
   const { t, intlLocale } = useOkrI18n();
-  const { summary } = plan;
-  const hasDeletions = summary.deletedObjectives > 0 || summary.deletedKeyResults > 0;
+  const activeChanges = plan.changes.filter((change) =>
+    selectedKeys.has(smartImportChangeKey(change)),
+  );
+  const createdCount = activeChanges.filter((c) => c.kind === "create").length;
+  const updatedCount = activeChanges.filter((c) => c.kind === "update").length;
+  const deletedCount = activeChanges.filter((c) => c.kind === "delete").length;
+  const hasDeletions =
+    deletedCount > 0 ||
+    activeChanges.some(
+      (c) => c.kind === "update" && c.keyResults.some((kr) => kr.kind === "delete"),
+    );
+  const allSelected = plan.changes.length > 0 && activeChanges.length === plan.changes.length;
 
   return (
     <section className={styles.preview} aria-label={t("smartImport.previewHeading")}>
@@ -232,24 +275,40 @@ export function SmartImportPreview({ plan }: { plan: SmartImportPlan }) {
         <div className={styles.headingRow}>
           <h3 className={styles.heading}>{t("smartImport.previewHeading")}</h3>
           <div className={styles.summaryBadges}>
-            {summary.createdObjectives > 0 && (
+            {createdCount > 0 && (
               <Badge tone="success">
-                {t("smartImport.summary.created", { count: summary.createdObjectives })}
+                {t("smartImport.summary.created", { count: createdCount })}
               </Badge>
             )}
-            {summary.updatedObjectives > 0 && (
+            {updatedCount > 0 && (
               <Badge tone="accent">
-                {t("smartImport.summary.updated", { count: summary.updatedObjectives })}
+                {t("smartImport.summary.updated", { count: updatedCount })}
               </Badge>
             )}
-            {summary.deletedObjectives > 0 && (
+            {deletedCount > 0 && (
               <Badge tone="danger">
-                {t("smartImport.summary.deleted", { count: summary.deletedObjectives })}
+                {t("smartImport.summary.deleted", { count: deletedCount })}
               </Badge>
             )}
           </div>
         </div>
         <p className={styles.hint}>{t("smartImport.previewHint")}</p>
+        {plan.changes.length > 1 && (
+          <div className={styles.selectionBar}>
+            <Checkbox
+              checked={allSelected}
+              onChange={onToggleAll}
+              label={t("smartImport.selectAll")}
+              deform={false}
+            />
+            <span className={styles.selectionCount}>
+              {t("smartImport.selectedCount", {
+                selected: activeChanges.length,
+                total: plan.changes.length,
+              })}
+            </span>
+          </div>
+        )}
       </div>
 
       {hasDeletions && (
@@ -260,17 +319,18 @@ export function SmartImportPreview({ plan }: { plan: SmartImportPlan }) {
       )}
 
       <ul className={styles.changeList}>
-        {plan.changes.map((change) => (
-          <ObjectiveChangeCard
-            key={
-              change.kind === "update"
-                ? `${change.kind}-${change.after.id}`
-                : `${change.kind}-${change.objective.id}`
-            }
-            change={change}
-            intlLocale={intlLocale}
-          />
-        ))}
+        {plan.changes.map((change) => {
+          const key = smartImportChangeKey(change);
+          return (
+            <ObjectiveChangeCard
+              key={key}
+              change={change}
+              selected={selectedKeys.has(key)}
+              onToggle={(checked) => onToggleKey(key, checked)}
+              intlLocale={intlLocale}
+            />
+          );
+        })}
       </ul>
     </section>
   );

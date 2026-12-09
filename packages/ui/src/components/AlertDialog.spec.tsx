@@ -26,8 +26,30 @@ describe("AlertDialog", () => {
       />,
     );
     expect(screen.getByText("Are you sure?")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    const confirmButton = screen.getByRole("button", { name: "Confirm" });
+    expect(confirmButton.className).toContain("ui-btn--primary");
+    fireEvent.click(confirmButton);
     expect(confirmed).toBe(true);
+  });
+
+  test("highlights the confirm button with destructive styling when destructive is true", () => {
+    render(
+      <AlertDialog
+        open
+        destructive
+        title="Delete album"
+        message="This cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        onClose={snapNoop}
+        onConfirm={snapNoop}
+      />,
+    );
+    const deleteButton = screen.getByRole("button", { name: "Delete" });
+    const cancelButton = screen.getByRole("button", { name: "Cancel" });
+    expect(deleteButton.className).toContain("ui-btn--destructive");
+    expect(cancelButton.className).toContain("ui-alertdialog__cancel");
+    expect(cancelButton.className).not.toContain("ui-btn--secondary");
   });
 
   test("enters closing phase on mobile when open flips false and unmounts on transitionend", () => {

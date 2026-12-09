@@ -1,4 +1,5 @@
 import type { ListItem } from "@ilovecode33/ui-types";
+import { ChevronDown } from "lucide-react";
 import styles from "./ListRow.module.css";
 
 import { useId } from "react";
@@ -57,7 +58,7 @@ export function ListRow<T extends string = string>({
               .join(" ")}
             aria-hidden="true"
           >
-            ⌄
+            <ChevronDown />
           </span>
         )}
       </button>

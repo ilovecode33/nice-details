@@ -99,6 +99,7 @@
   --space-6: 24px;
   --space-8: 32px;
   --gap: var(--space-4);
+  --radius-xs: 6px;
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 20px;
@@ -152,6 +153,21 @@
   --btn-danger-glow: color-mix(in srgb, var(--danger) 60%, transparent);
   --btn-danger-glow-soft: color-mix(in srgb, var(--danger) 32%, transparent);
   --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+:root[data-radius="sharp"] {
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius: 0px;
+  --radius-lg: 0px;
+  --radius-pill: 0px;
+}
+
+:root[data-radius="rounded"] {
+  --radius-xs: 10px;
+  --radius-sm: 16px;
+  --radius: 22px;
+  --radius-lg: 28px;
 }
 
 :root[data-theme="light"] {

@@ -93,6 +93,25 @@
   border-color: var(--danger);
 }
 
+.changeCardUnselected {
+  opacity: 0.52;
+  border-color: var(--border);
+}
+
+.selectionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.selectionCount {
+  color: var(--text-dim);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
 .cardHeader {
   display: flex;
   flex-wrap: wrap;

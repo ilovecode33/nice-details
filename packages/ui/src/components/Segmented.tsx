@@ -128,7 +128,7 @@ export function Segmented<T extends string>({
               .filter(Boolean)
               .join(" ")}
             onPointerEnter={(event) => {
-              if (event.pointerType !== "touch") setHoveredIndex(index);
+              if (event.pointerType !== "touch" && !o.disabled) setHoveredIndex(index);
             }}
             onPointerLeave={() => setHoveredIndex(null)}
             onClick={() => {

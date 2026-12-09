@@ -2,33 +2,32 @@ import { useEffect, useRef, useState } from "react";
 import type { DockNavigationHandle } from "@ilovecode33/ui-types";
 import { COMPONENT_GROUPS, componentDemoAnchor } from "../component-groups";
 import { installScrollPersistence } from "../scroll-restore";
-
-const DEFAULT_REFERENCE_NAME = "TextInput";
-
-function referencePath(name: string): string {
-  return `/reference/${encodeURIComponent(name)}`;
-}
-
-function readReferenceFromUrl(): string | null {
-  if (typeof window === "undefined") return null;
-  const match = window.location.pathname.match(/^\/reference(?:\/([^/]+))?\/?$/);
-  if (match) {
-    return match[1] ? decodeURIComponent(match[1]) : DEFAULT_REFERENCE_NAME;
-  }
-  return new URLSearchParams(window.location.search).get("reference");
-}
+import {
+  readBackOriginFromWindow,
+  readRouteFromWindow,
+  referencePath,
+  resolveBackTarget,
+  ROADMAP_PATH,
+  T0_SHOWCASE_PATH,
+  type LandingBackOrigin,
+  type LandingHistoryState,
+  type LandingRoute,
+} from "./routing";
 
 export function useLandingState() {
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [referenceName, setReferenceName] = useState(readReferenceFromUrl);
+  const [route, setRoute] = useState<LandingRoute>(readRouteFromWindow);
+  const [backOrigin, setBackOrigin] = useState<LandingBackOrigin | null>(readBackOriginFromWindow);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [activeGroup, setActiveGroup] = useState(COMPONENT_GROUPS[0].id);
   const [heroInView, setHeroInView] = useState(true);
   const dockRef = useRef<DockNavigationHandle>(null);
   const heroRef = useRef<HTMLElement>(null);
+  const onSubpage = route.kind !== "gallery";
+  const backTarget = resolveBackTarget(route, backOrigin);
 
   useEffect(() => {
-    if (referenceName) return;
+    if (onSubpage) return;
     const onScroll = () => {
       let current = COMPONENT_GROUPS[0].id;
       for (const item of COMPONENT_GROUPS) {
@@ -44,29 +43,32 @@ export function useLandingState() {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, [referenceName]);
+  }, [onSubpage]);
 
   useEffect(() => {
-    if (referenceName) return;
+    if (onSubpage) return;
     return installScrollPersistence();
-  }, [referenceName]);
+  }, [onSubpage]);
 
   useEffect(() => {
-    const onPopState = () => setReferenceName(readReferenceFromUrl());
+    const onPopState = () => {
+      setRoute(readRouteFromWindow());
+      setBackOrigin(readBackOriginFromWindow());
+    };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   useEffect(() => {
-    if (!referenceName) return;
-    const expected = referencePath(referenceName);
+    if (route.kind !== "reference") return;
+    const expected = referencePath(route.name);
     if (
       window.location.pathname !== expected ||
       new URLSearchParams(window.location.search).has("reference")
     ) {
-      window.history.replaceState(null, "", expected);
+      window.history.replaceState(window.history.state, "", expected);
     }
-  }, [referenceName]);
+  }, [route]);
 
   const goToGroup = (id: string) => {
     setActiveGroup(id);
@@ -74,26 +76,98 @@ export function useLandingState() {
   };
 
   const openReference = (name: string) => {
-    window.history.pushState(null, "", referencePath(name));
-    setReferenceName(name);
+    const from: LandingBackOrigin =
+      route.kind === "t0-showcase"
+        ? { kind: "t0-showcase" }
+        : route.kind === "roadmap"
+          ? { kind: "roadmap" }
+          : { kind: "gallery" };
+    const state: LandingHistoryState = { from };
+    window.history.pushState(state, "", referencePath(name));
+    setRoute({ kind: "reference", name });
+    setBackOrigin(from);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   const selectReference = (name: string) => {
-    window.history.replaceState(null, "", referencePath(name));
-    setReferenceName(name);
+    // Preserve the existing `from` origin so Back exits Reference in one step.
+    const state: LandingHistoryState = backOrigin ? { from: backOrigin } : {};
+    window.history.replaceState(state, "", referencePath(name));
+    setRoute({ kind: "reference", name });
   };
 
-  const closeReference = () => {
+  const openRoadmap = () => {
+    const from: LandingBackOrigin = { kind: "gallery" };
+    const state: LandingHistoryState = { from };
+    window.history.pushState(state, "", ROADMAP_PATH);
+    setRoute({ kind: "roadmap" });
+    setBackOrigin(from);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const openT0Showcase = () => {
+    const from: LandingBackOrigin = { kind: "roadmap" };
+    const state: LandingHistoryState = { from };
+    window.history.pushState(state, "", T0_SHOWCASE_PATH);
+    setRoute({ kind: "t0-showcase" });
+    setBackOrigin(from);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const goToGallery = () => {
+    if (route.kind === "gallery") return;
+    if (backOrigin?.kind === "gallery") {
+      window.history.back();
+      return;
+    }
     window.history.pushState(null, "", "/");
-    setReferenceName(null);
+    setRoute({ kind: "gallery" });
+    setBackOrigin(null);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const goToRoadmap = () => {
+    if (route.kind === "roadmap") return;
+    if (backOrigin?.kind === "roadmap") {
+      window.history.back();
+      return;
+    }
+    openRoadmap();
+  };
+
+  const goToT0Showcase = () => {
+    if (route.kind === "t0-showcase") return;
+    if (backOrigin?.kind === "t0-showcase") {
+      window.history.back();
+      return;
+    }
+    openT0Showcase();
+  };
+
+  const goBack = () => {
+    if (route.kind === "gallery") return;
+    if (backOrigin) {
+      window.history.back();
+      return;
+    }
+    if (backTarget?.kind === "roadmap") {
+      window.history.pushState(null, "", ROADMAP_PATH);
+      setRoute({ kind: "roadmap" });
+      setBackOrigin(null);
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    window.history.pushState(null, "", "/");
+    setRoute({ kind: "gallery" });
+    setBackOrigin(null);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   const viewComponentExample = (name: string) => {
     const anchor = componentDemoAnchor(name);
     window.history.pushState(null, "", `/#${anchor}`);
-    setReferenceName(null);
+    setRoute({ kind: "gallery" });
+    setBackOrigin(null);
     let attempts = 0;
     const scrollWhenReady = () => {
       const target = document.getElementById(anchor);
@@ -109,7 +183,8 @@ export function useLandingState() {
   return {
     sheetOpen,
     setSheetOpen,
-    referenceName,
+    route,
+    backTarget,
     dockCollapsed,
     setDockCollapsed,
     activeGroup,
@@ -119,7 +194,12 @@ export function useLandingState() {
     goToGroup,
     openReference,
     selectReference,
-    closeReference,
+    openRoadmap,
+    openT0Showcase,
+    goToGallery,
+    goToRoadmap,
+    goToT0Showcase,
+    goBack,
     viewComponentExample,
   };
 }

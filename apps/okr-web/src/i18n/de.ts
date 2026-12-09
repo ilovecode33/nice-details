@@ -4,6 +4,7 @@ export const de: Record<string, string> = {
   "app.titleWithName": "{name}s OKRs",
   "app.language": "Sprache",
   "nav.label": "Hauptnavigation",
+  "nav.breadcrumb": "Brotkrumenpfad",
   "nav.dashboard": "Übersicht",
   "nav.okrs": "OKRs",
   "nav.settings": "Einstellungen",
@@ -43,9 +44,9 @@ export const de: Record<string, string> = {
   "settings.updateHint":
     "Updates werden automatisch gesucht. Du entscheidest, wann du aktualisierst.",
   "settings.updateReady": "Ein Update ist bereit.",
-  "settings.updateAvailable": "Ein neuer Build ist verfügbar. Neueste Version: {version}.",
-  "settings.updateCurrent": "Neueste Version: {version}.",
-  "settings.updateLastKnown": "Prüfung fehlgeschlagen. Zuletzt erkannt: {version}.",
+  "settings.updateAvailable": "Ein neuer Build ist verfügbar. Neueste Version: {version}",
+  "settings.updateCurrent": "Neueste Version: {version}",
+  "settings.updateLastKnown": "Prüfung fehlgeschlagen. Zuletzt erkannt: {version}",
   "settings.updateFailed": "Updates konnten nicht geprüft werden.",
   "settings.updateNow": "Jetzt aktualisieren",
   "settings.updateChecking": "Wird geprüft …",
@@ -94,6 +95,14 @@ export const de: Record<string, string> = {
   "common.remove": "Entfernen",
   "common.decrease": "Verringern",
   "common.increase": "Erhöhen",
+  "common.undo": "Rückgängig",
+  "common.restore": "Wiederherstellen",
+  "common.copy": "Kopieren",
+  "calendar.previousMonth": "Vorheriger Monat",
+  "calendar.nextMonth": "Nächster Monat",
+  "calendar.today": "Heute",
+  "calendar.clear": "Löschen",
+  "calendar.selectDate": "Datum wählen",
 
   "toast.objectiveSaved": "Ziel gespeichert",
   "toast.progressSaved": "Fortschritt gespeichert",
@@ -117,6 +126,8 @@ export const de: Record<string, string> = {
   "aiPrompt.measurement": "Messung",
   "aiPrompt.start": "Start",
   "aiPrompt.weight": "Gewichtung",
+  "aiPrompt.pace": "Tempo",
+  "aiPrompt.linkedJournals": "Aktuelle verknüpfte Journalnotizen",
   "aiPrompt.reviewIntro": "Bitte prüfe diese aktiven OKRs und schlage Verbesserungen vor:",
   "aiPrompt.reviewPrompt1":
     "Sind die Ziele klar, ergebnisorientiert und gut auf ihre Schlüsselergebnisse abgestimmt?",
@@ -124,10 +135,119 @@ export const de: Record<string, string> = {
     "Fehlen bei Schlüsselergebnissen klare Messkriterien, realistische Zielwerte oder Frühindikatoren?",
   "aiPrompt.reviewPrompt3":
     "Welche Schlüsselergebnisse sind gemessen an Fortschritt und verstrichener Zeit gefährdet und welche konkreten Anpassungen empfiehlst du?",
+  "aiPrompt.mode.weekly_review.intro":
+    "Bitte prüfe diese aktiven OKRs und schlage Verbesserungen vor:",
+  "aiPrompt.mode.weekly_review.p1":
+    "Sind die Ziele klar, ergebnisorientiert und gut auf ihre Schlüsselergebnisse abgestimmt?",
+  "aiPrompt.mode.weekly_review.p2":
+    "Fehlen bei Schlüsselergebnissen klare Messkriterien, realistische Zielwerte oder Frühindikatoren?",
+  "aiPrompt.mode.weekly_review.p3":
+    "Welche Schlüsselergebnisse sind gemessen an Fortschritt und verstrichener Zeit gefährdet und welche konkreten Anpassungen empfiehlst du?",
+  "aiPrompt.mode.quarter_planning.intro": "Hilf mir, OKRs für diesen Zeitraum zu planen:",
+  "aiPrompt.mode.quarter_planning.p1":
+    "Sind die Ziele ambitioniert und dennoch auf 2–3 wirkungsvolle Ergebnisse fokussiert?",
+  "aiPrompt.mode.quarter_planning.p2":
+    "Schlage konkrete, messbare Schlüsselergebnisse mit realistischen Start-/Zielwerten und Gewichtungen vor.",
+  "aiPrompt.mode.quarter_planning.p3":
+    "Ergänze fehlende Ziele oder bereinige sich überschneidende Vorhaben.",
+  "aiPrompt.mode.risk_focus.intro": "Prüfe diese aktiven OKRs auf Lieferrisiken und Fokus:",
+  "aiPrompt.mode.risk_focus.p1":
+    "Welche Schlüsselergebnisse liegen gemessen an Zeitverlauf und verknüpften Notizen zurück?",
+  "aiPrompt.mode.risk_focus.p2":
+    "Empfiehl konkrete Kürzungen, Zielanpassungen oder Streichungen für mehr Fokus.",
+  "aiPrompt.mode.risk_focus.p3":
+    "Nenne die 3 wichtigsten konkreten Schritte für die kommende Woche.",
   "aiPrompt.jsonIntro":
     "Wenn du das Erstellen, Ändern oder Löschen von Zielen oder Schlüsselergebnissen vorschlägst, füge einen ```json-Codeblock im folgenden Format hinzu, damit er direkt importiert werden kann:",
   "aiPrompt.jsonRules":
     "Verwende beim Ändern oder Löschen bestehender Ziele und Schlüsselergebnisse genau die oben angegebene `id` und lasse unveränderte Felder weg.",
+
+  // KI-Export-Dialog
+  "aiExport.title": "Für KI kopieren",
+  "aiExport.hint":
+    "Wähle einen Prompt-Modus und optional verknüpfte Journalnotizen. Der Prompt enthält genaue IDs und das Smart-Import-JSON-Format.",
+  "aiExport.modeLabel": "Prompt-Modus",
+  "aiExport.mode.weekly_review": "Wochenrückblick",
+  "aiExport.mode.quarter_planning": "Quartalsplanung",
+  "aiExport.mode.risk_focus": "Risiko- & Fokus-Audit",
+  "aiExport.journalLabel": "Verknüpfte Journalnotizen",
+  "aiExport.journal.off": "Keine Notizen einbeziehen",
+  "aiExport.journal.7": "Letzte 7 Tage",
+  "aiExport.journal.14": "Letzte 14 Tage",
+  "aiExport.journal.all": "Alle verknüpften Einträge",
+  "aiExport.summary": "{objectives} aktive Ziele · {journals} verknüpfte Journalnotizen",
+  "aiExport.emptyNotice":
+    "Derzeit ist kein Ziel aktiv. Wechsle zu Quartalsplanung, um neue OKRs mit KI zu entwerfen.",
+  "aiExport.copyAction": "Prompt kopieren",
+
+  // Rückverknüpfungen
+  "objective.backlinks": "Verknüpfte Journaleinträge",
+  "objective.openBacklinkAria": "Journaleintrag {title} öffnen",
+
+  // Tempo & Check-in-Verlauf
+  "pace.completed": "Erledigt",
+  "pace.not_started": "Geplant",
+  "pace.ahead": "Voraus",
+  "pace.on_track": "Im Plan",
+  "pace.behind": "Zurück",
+  "pace.at_risk": "Gefährdet",
+  "kr.checkIns": "{count} Check-ins",
+  "kr.checkInsOne": "1 Check-in",
+  "kr.trendAria": "Fortschrittsverlauf von {title}",
+
+  // Smart-Import Auswahl & Rückgängig
+  "smartImport.selectAll": "Alle auswählen",
+  "smartImport.selectedCount": "{selected} von {total} ausgewählt",
+  "smartImport.toggleChangeAria": "Änderung einschließen: {title}",
+  "toast.smartImportUndone": "Smart-Import rückgängig gemacht",
+
+  // Lokaler Versionsverlauf (automatisch bis zu 20 Stände)
+  "settings.history": "Versionsverlauf",
+  "settings.historyHint":
+    "Speichert automatisch bis zu 20 aktuelle lokale Schnappschüsse bei jeder Änderung oder Synchronisierung.",
+  "settings.historyEmpty":
+    "Schnappschüsse werden nach deiner ersten Änderung automatisch erstellt.",
+  "settings.historyMeta": "{objectives} Ziele · {journals} Journaleinträge",
+  "history.reason.manual": "Schnappschuss",
+  "history.reason.edit": "Bearbeitet",
+  "history.reason.delete": "Gelöscht",
+  "history.reason.smart_import": "Smart-Import",
+  "history.reason.quarter_review": "Quartalsrückblick",
+  "history.reason.restore": "Wiederherstellung",
+  "history.reason.reset": "Zurücksetzen",
+  "history.reason.sync": "Sync",
+  "confirm.restoreHistory.title": "Diesen Schnappschuss wiederherstellen?",
+  "confirm.restoreHistory.message":
+    "Dein aktueller Stand wird zuerst im Verlauf gesichert und danach durch den Stand vom {time} ersetzt.",
+  "toast.historyRestored": "Schnappschuss wiederhergestellt",
+
+  // Quartalsrückblick & Übernahme
+  "toolbar.quarterReview": "Quartalsrückblick",
+  "quarterReview.title": "Quartalsrückblick & Übernahme",
+  "quarterReview.periodLabel": "Quartal",
+  "quarterReview.averageScore": "Ø Wertung {score} / 1.0 · {completed}/{total} erledigt",
+  "quarterReview.score": "Wertung {score}",
+  "quarterReview.reflectionLabel": "Reflexion",
+  "quarterReview.reflectionPlaceholder":
+    "Was lief gut, was hakte und was soll im nächsten Quartal anders laufen?",
+  "quarterReview.saveJournal": "Reflexion als verknüpften Journaleintrag speichern",
+  "quarterReview.defaultTitle": "Rückblick {period}",
+  "quarterReview.rolloverHeading": "Unvollständige Ziele nach {nextPeriod} übernehmen",
+  "quarterReview.rolloverEmpty": "Alle Ziele in diesem Quartal sind abgeschlossen.",
+  "quarterReview.apply": "Rückblick abschließen",
+  "quarterReview.empty": "In diesem Quartal gibt es noch keine Ziele.",
+  "toast.quarterReviewSaved": "Quartalsrückblick gespeichert",
+
+  // Globale Schnellsuche
+  "search.open": "Suche",
+  "search.openAria": "OKRs und Journaleinträge durchsuchen",
+  "search.title": "Schnellsuche",
+  "search.placeholder": "Ziele, Schlüsselergebnisse oder Journaleinträge suchen…",
+  "search.label": "Arbeitsbereich durchsuchen",
+  "search.empty": "Keine passenden Ziele, Schlüsselergebnisse oder Journaleinträge.",
+  "search.type.objective": "Ziel",
+  "search.type.keyResult": "Schlüsselergebnis",
+  "search.type.journal": "Journal",
 
   // Smart-Import
   "smartImport.title": "Smart-Import",
@@ -264,6 +384,45 @@ export const de: Record<string, string> = {
   "accent.growth": "Wachstum",
   "accent.gentle": "Sanft",
   "accent.vitality": "Vitalität",
+  "accent.custom": "Personalisiert",
+  "accent.builder.title": "Akzentfarbe personalisieren",
+  "accent.builder.existingTitle": "Deine personalisierte Farbe",
+  "accent.builder.existingMessage":
+    "Du hast bereits eine personalisierte Akzentfarbe erstellt. Möchtest du sie verwenden oder neu generieren?",
+  "accent.builder.useCurrent": "Aktuelle Farbe verwenden",
+  "accent.builder.regenerate": "Neu generieren",
+  "accent.builder.hint":
+    "Beantworte vier kurze Fragen, um eine passende Akzentfarbe für deine Stimmung zu erzeugen.",
+  "accent.builder.momentLabel": "1. Welche Atmosphäre passt gerade?",
+  "accent.builder.momentDawn": "Morgenrot",
+  "accent.builder.momentCoast": "Küste",
+  "accent.builder.momentForest": "Wald",
+  "accent.builder.momentTwilight": "Dämmerung",
+  "accent.builder.momentGolden": "Goldene Stunde",
+  "accent.builder.energyLabel": "2. Wie lebendig soll sie wirken?",
+  "accent.builder.energyCalm": "Ruhig",
+  "accent.builder.energyBalanced": "Ausgewogen",
+  "accent.builder.energyVivid": "Kräftig",
+  "accent.builder.toneLabel": "3. Welche Farbtemperatur bevorzugst du?",
+  "accent.builder.toneWarm": "Warm",
+  "accent.builder.toneNeutral": "Neutral",
+  "accent.builder.toneCool": "Kühl",
+  "accent.builder.focusLabel": "4. Welche Stimmung passt zu deinem Raum?",
+  "accent.builder.focusDeep": "Tiefer Fokus",
+  "accent.builder.focusFresh": "Frisch & luftig",
+  "accent.builder.focusBold": "Mutig & markant",
+  "accent.builder.previewHeading": "Erzeugte Palette",
+  "accent.builder.previewLight": "Hell",
+  "accent.builder.previewDark": "Dunkel",
+  "accent.builder.previewSampleButton": "Hauptaktion",
+  "accent.builder.previewSampleBadge": "Ausgewählt",
+  "accent.builder.generate": "Farbe erzeugen",
+  "accent.builder.previous": "Zurück",
+  "accent.builder.next": "Weiter",
+  "accent.builder.stepsLabel": "Personalisierungsschritte",
+  "accent.builder.stepOf": "Schritt {current} von {total}",
+  "accent.builder.backToQuestions": "Antworten anpassen",
+  "accent.builder.confirm": "Farbe anwenden",
 
   "sync.open": "Synchronisieren",
   "sync.title": "Geräte synchronisieren",

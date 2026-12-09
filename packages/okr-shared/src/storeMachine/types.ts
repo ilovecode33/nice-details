@@ -1,5 +1,5 @@
 import type { JournalEntry } from "../journal";
-import type { KeyResult, Objective, ObjectiveSort, OKRState } from "../types";
+import type { KeyResult, KeyResultConfidence, Objective, ObjectiveSort, OKRState } from "../types";
 import type { OnboardingRead, StoredOnboarding } from "../onboarding";
 import type { StoredView } from "../syncSchemas";
 
@@ -34,7 +34,14 @@ export type OkrStoreEvent =
   | { type: "setPeriod"; period: string }
   | { type: "setSort"; sort: ObjectiveSort }
   | { type: "replaceState"; state: OKRState }
-  | { type: "updateKeyResult"; objectiveId: string; krId: string; current: number; now: string }
+  | {
+      type: "updateKeyResult";
+      objectiveId: string;
+      krId: string;
+      current: number;
+      confidence?: KeyResultConfidence;
+      now: string;
+    }
   | { type: "saveObjective"; objective: Objective; now: string }
   | { type: "removeObjective"; id: string }
   | { type: "saveJournalEntry"; entry: JournalEntry; now: string }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Accent } from "@ilovecode33/ui-tokens";
+import type { Accent, RadiusPreset } from "@ilovecode33/ui-tokens";
 import type { Theme } from "./appearance";
 
 export interface LocaleValue {
@@ -13,6 +13,8 @@ export interface UIFoundationProps {
   children: ReactNode;
   defaultTheme?: Theme;
   defaultAccent?: Accent;
+  /** Global corner-radius preset (`sharp`, `default`, or `rounded`). */
+  defaultRadius?: RadiusPreset;
   /** Controlled locale. */
   locale?: string;
   defaultLocale?: string;

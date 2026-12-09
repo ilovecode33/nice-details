@@ -12,6 +12,7 @@ import {
   ProgressBar,
   Skeleton,
   Toast,
+  Watermark,
 } from "@ilovecode33/ui";
 import type { DockNavigationHandle } from "@ilovecode33/ui-types";
 import { group } from "../component-groups";
@@ -138,6 +139,15 @@ export function OverlaysAndFeedbackCards({
           <Button variant="secondary" onClick={() => dockRef.current?.toggle()}>
             {dockCollapsed ? t("floating.openDemo") : t("floating.hideDemo")}
           </Button>
+          <span id="component-watermark" className="component-anchor" aria-hidden="true" />
+          <GlassSurface
+            elevation="raised"
+            className="landing__glass-sample"
+            style={{ position: "relative", overflow: "hidden", minHeight: "120px" }}
+          >
+            <Watermark text={t("watermark.demoText")} badge={t("watermark.demoBadge")} rows={2} />
+            {t("watermark.demoBody")}
+          </GlassSurface>
         </div>
       </Card>
 

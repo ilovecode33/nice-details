@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
-import { AccentSwitcher, Button, Card, Select, TextInput, ThemeSwitcher } from "@ilovecode33/ui";
+import {
+  AccentSwitcher,
+  Badge,
+  Button,
+  Card,
+  Select,
+  TextInput,
+  ThemeSwitcher,
+} from "@ilovecode33/ui";
+import type { HistoryEntry } from "@ilovecode33/okr-shared";
 import { isNewerVersion, type useAppUpdate, type useInstallPrompt } from "@ilovecode33/app-updates";
-import { Check, Download, MonitorDown } from "lucide-react";
+import { Check, Download, MonitorDown, RotateCcw } from "lucide-react";
 import { LOCALES, LOCALE_NAMES, useOkrI18n } from "../i18n";
 import { DocumentPage } from "./DocumentPage";
 import styles from "./SettingsView.module.css";
@@ -19,6 +28,8 @@ export interface SettingsViewProps {
   install: ReturnType<typeof useInstallPrompt>;
   appUpdate: ReturnType<typeof useAppUpdate>;
   onExportBackup: () => void;
+  history?: readonly HistoryEntry[];
+  onRestoreHistory?: (entry: HistoryEntry) => void;
 }
 
 /** Formats the localized update-check status line using early returns. */
@@ -55,8 +66,10 @@ export function SettingsView({
   install,
   appUpdate,
   onExportBackup,
+  history = [],
+  onRestoreHistory,
 }: SettingsViewProps) {
-  const { locale, setLocale, t } = useOkrI18n();
+  const { locale, intlLocale, setLocale, t } = useOkrI18n();
   const [nameDraft, setNameDraft] = useState(sharedName);
 
   useEffect(() => {
@@ -126,6 +139,47 @@ export function SettingsView({
                       growth: t("accent.growth"),
                       gentle: t("accent.gentle"),
                       vitality: t("accent.vitality"),
+                      custom: t("accent.custom"),
+                      builder: {
+                        title: t("accent.builder.title"),
+                        existingTitle: t("accent.builder.existingTitle"),
+                        existingMessage: t("accent.builder.existingMessage"),
+                        useCurrent: t("accent.builder.useCurrent"),
+                        regenerate: t("accent.builder.regenerate"),
+                        hint: t("accent.builder.hint"),
+                        momentLabel: t("accent.builder.momentLabel"),
+                        momentDawn: t("accent.builder.momentDawn"),
+                        momentCoast: t("accent.builder.momentCoast"),
+                        momentForest: t("accent.builder.momentForest"),
+                        momentTwilight: t("accent.builder.momentTwilight"),
+                        momentGolden: t("accent.builder.momentGolden"),
+                        energyLabel: t("accent.builder.energyLabel"),
+                        energyCalm: t("accent.builder.energyCalm"),
+                        energyBalanced: t("accent.builder.energyBalanced"),
+                        energyVivid: t("accent.builder.energyVivid"),
+                        toneLabel: t("accent.builder.toneLabel"),
+                        toneWarm: t("accent.builder.toneWarm"),
+                        toneNeutral: t("accent.builder.toneNeutral"),
+                        toneCool: t("accent.builder.toneCool"),
+                        focusLabel: t("accent.builder.focusLabel"),
+                        focusDeep: t("accent.builder.focusDeep"),
+                        focusFresh: t("accent.builder.focusFresh"),
+                        focusBold: t("accent.builder.focusBold"),
+                        previewHeading: t("accent.builder.previewHeading"),
+                        previewLight: t("accent.builder.previewLight"),
+                        previewDark: t("accent.builder.previewDark"),
+                        previewSampleButton: t("accent.builder.previewSampleButton"),
+                        previewSampleBadge: t("accent.builder.previewSampleBadge"),
+                        generate: t("accent.builder.generate"),
+                        previous: t("accent.builder.previous"),
+                        next: t("accent.builder.next"),
+                        stepsLabel: t("accent.builder.stepsLabel"),
+                        stepOf: t("accent.builder.stepOf"),
+                        backToQuestions: t("accent.builder.backToQuestions"),
+                        confirm: t("accent.builder.confirm"),
+                        cancel: t("common.cancel"),
+                        close: t("common.close"),
+                      },
                     }}
                   />
                 </div>
@@ -254,6 +308,58 @@ export function SettingsView({
               </div>
             </div>
           </Card>
+
+          {onRestoreHistory && (
+            <Card title={t("settings.history")}>
+              <div className={styles.settingsList}>
+                <div className={styles.settingsRow}>
+                  <span className={styles.settingsDoc}>
+                    <span className={styles.settingsHint}>{t("settings.historyHint")}</span>
+                  </span>
+                </div>
+                {history.length === 0 ? (
+                  <div className={styles.settingsRow}>
+                    <span className={styles.settingsHint}>{t("settings.historyEmpty")}</span>
+                  </div>
+                ) : (
+                  history.map((entry) => {
+                    const timestamp = new Date(entry.createdAt).toLocaleString(intlLocale, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
+                    return (
+                      <div key={entry.id} className={styles.settingsRow}>
+                        <span className={styles.settingsDoc}>
+                          <span className={styles.historyMeta}>
+                            <span className={styles.historyTime}>{timestamp}</span>
+                            <Badge>{t(`history.reason.${entry.reason}`)}</Badge>
+                          </span>
+                          <span className={styles.settingsHint}>
+                            {t("settings.historyMeta", {
+                              objectives: entry.objectiveCount,
+                              journals: entry.journalCount,
+                            })}
+                          </span>
+                        </span>
+                        {onRestoreHistory && (
+                          <Button
+                            size="compact"
+                            variant="secondary"
+                            icon={<RotateCcw />}
+                            onClick={() => onRestoreHistory(entry)}
+                          >
+                            {t("common.restore")}
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </Card>
+          )}
         </>
       ) : (
         <div className={styles.settingsSubpage}>

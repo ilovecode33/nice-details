@@ -1,4 +1,4 @@
-// Generated from @ilovecode33/ui exports and their TSDoc/JSDoc. Do not edit by hand.
+// Generated from @ilovecode33/ui exports and standalone examples in src/examples/. Do not edit by hand.
 type LibraryPropDoc = { name: string; type: string; optional: boolean; description: string };
 type LibraryParameterDoc = LibraryPropDoc & { options: LibraryPropDoc[] };
 export type LibraryReferenceEntry = { name: string; kind: 'component' | 'hook'; description: string; returnType: string; parameters: LibraryParameterDoc[]; props: LibraryPropDoc[]; nativeElement?: 'button' | 'input' | 'textarea' | 'html'; example: string };
@@ -6,7 +6,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
   {
     "name": "AccentProvider",
     "kind": "component",
-    "description": "Provides the active accent to descendants via context.\nRestores a saved accent on mount (falling back to `defaultAccent`) and persists\nchanges to localStorage and the `data-accent` attribute. Palette variables are set\non <html> before paint so a restored accent never flashes the default color.",
+    "description": "Provides the active accent and optional personalized custom accent to descendants via context.\nRestores a saved accent on mount (falling back to `defaultAccent`) and persists\nchanges to localStorage and the `data-accent` attribute. Palette variables are set\non <html> before paint so a restored accent never flashes the default color.",
     "returnType": "JSX.Element",
     "parameters": [
       {
@@ -44,12 +44,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": ""
+    "example": "import { AccentProvider, AccentSwitcher } from \"@ilovecode33/ui\";\n\nexport function AccentProviderExample() {\n  return (\n    <AccentProvider defaultAccent=\"serenity\">\n      <AccentSwitcher />\n    </AccentProvider>\n  );\n}"
   },
   {
     "name": "AccentSwitcher",
     "kind": "component",
-    "description": "Renders a Select for choosing an accent by meaning, bound to AccentProvider state.\nEach option shows a swatch from the palette of the currently resolved theme.\nAll visible labels come from `labels`, with English defaults.",
+    "description": "Renders a Select for choosing an accent by meaning or building a personalized palette,\nbound to AccentProvider state. Each preset shows a swatch from the currently resolved theme,\nand choosing Personalized opens the guided palette builder modal.\nAll visible labels come from `labels`, with English defaults.",
     "returnType": "JSX.Element",
     "parameters": [
       {
@@ -75,7 +75,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<AccentSwitcher labels={{\n        group: t(\"accent.group\"),\n        warmth: t(\"accent.warmth\"),\n        serenity: t(\"accent.serenity\"),\n        growth: t(\"accent.growth\"),\n        gentle: t(\"accent.gentle\"),\n        vitality: t(\"accent.vitality\"),\n    }}/>"
+    "example": "import { AccentSwitcher } from \"@ilovecode33/ui\";\n\nexport function AccentSwitcherExample() {\n  return <AccentSwitcher />;\n}"
   },
   {
     "name": "ActionSheet",
@@ -154,7 +154,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ActionSheet open={actionOpen} onClose={() => setActionOpen(false)} title={t(\"progress.actionSheet\")} actions={[\n        { label: t(\"progress.action1\"), onSelect: () => undefined },\n        { label: t(\"progress.action2\"), onSelect: () => undefined, destructive: true },\n    ]}/>"
+    "example": "import { useState } from \"react\";\nimport { ActionSheet, Button } from \"@ilovecode33/ui\";\n\nexport function ActionSheetExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button variant=\"secondary\" onClick={() => setOpen(true)}>\n        More actions\n      </Button>\n      <ActionSheet\n        open={open}\n        onClose={() => setOpen(false)}\n        title=\"Album options\"\n        actions={[\n          { label: \"Share link\", onSelect: () => setOpen(false) },\n          { label: \"Delete album\", destructive: true, onSelect: () => setOpen(false) },\n        ]}\n      />\n    </>\n  );\n}"
   },
   {
     "name": "ActivityIndicator",
@@ -185,7 +185,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ActivityIndicator label={t(\"progress.loading\")}/>"
+    "example": "import { ActivityIndicator } from \"@ilovecode33/ui\";\n\nexport function ActivityIndicatorExample() {\n  return <ActivityIndicator label=\"Syncing changes\" />;\n}"
   },
   {
     "name": "AlertDialog",
@@ -300,7 +300,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<AlertDialog open={alertOpen} onClose={() => setAlertOpen(false)} title={t(\"confirm.title\")} message={t(\"confirm.body\")} cancelLabel={t(\"confirm.cancel\")} confirmLabel={t(\"confirm.confirm\")} destructive onConfirm={() => setAlertOpen(false)}/>"
+    "example": "import { useState } from \"react\";\nimport { AlertDialog, Button } from \"@ilovecode33/ui\";\n\nexport function AlertDialogExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button variant=\"destructive\" onClick={() => setOpen(true)}>\n        Delete draft\n      </Button>\n      <AlertDialog\n        open={open}\n        onClose={() => setOpen(false)}\n        title=\"Delete draft?\"\n        message=\"This removes the unsaved draft from your device.\"\n        confirmLabel=\"Delete\"\n        destructive\n        onConfirm={() => setOpen(false)}\n      />\n    </>\n  );\n}"
   },
   {
     "name": "AspectImage",
@@ -379,7 +379,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<AspectImage style={photoItems[0].style} alt={photoItems[0].alt}>\n  {/* content */}\n</AspectImage>"
+    "example": "import { AspectImage } from \"@ilovecode33/ui\";\n\nexport function AspectImageExample() {\n  return <AspectImage src=\"/photos/coast.jpg\" alt=\"Morning coastline\" ratio=\"16 / 9\" />;\n}"
   },
   {
     "name": "Avatar",
@@ -434,7 +434,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Avatar name=\"Ada Lovelace\"/>"
+    "example": "import { Avatar } from \"@ilovecode33/ui\";\n\nexport function AvatarExample() {\n  return <Avatar name=\"Alex Lin\" />;\n}"
   },
   {
     "name": "Badge",
@@ -477,7 +477,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Badge>\n  {/* content */}\n</Badge>"
+    "example": "import { Badge } from \"@ilovecode33/ui\";\n\nexport function BadgeExample() {\n  return <Badge tone=\"success\">Synced</Badge>;\n}"
   },
   {
     "name": "Banner",
@@ -568,7 +568,50 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Banner tone=\"info\" message={t(\"progress.banner\")} onDismiss={() => setBannerVisible(false)}/>"
+    "example": "import { Banner } from \"@ilovecode33/ui\";\n\nexport function BannerExample() {\n  return (\n    <Banner\n      tone=\"info\"\n      message=\"Offline mode active. Changes will sync when reconnected.\"\n      actionLabel=\"Retry\"\n      onAction={() => {}}\n    />\n  );\n}"
+  },
+  {
+    "name": "Breadcrumb",
+    "kind": "component",
+    "description": "Hierarchical location trail displaying ancestor routes and the current page.\nRenders links when `href` is provided, buttons when only `onClick` is provided,\nand marks the final item with `aria-current=\"page\"`.",
+    "returnType": "JSX.Element | null",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "BreadcrumbProps",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "items",
+            "type": "readonly BreadcrumbItem[]",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Accessible label for the `<nav>` landmark. Defaults to `\"Breadcrumb\"`."
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly BreadcrumbItem[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Accessible label for the `<nav>` landmark. Defaults to `\"Breadcrumb\"`."
+      }
+    ],
+    "example": "import { Breadcrumb } from \"@ilovecode33/ui\";\n\nexport function BreadcrumbExample() {\n  return (\n    <Breadcrumb\n      label=\"Page path\"\n      items={[\n        { id: \"gallery\", label: \"Gallery\", href: \"/\" },\n        { id: \"roadmap\", label: \"Roadmap\", href: \"/roadmap\" },\n        { id: \"current\", label: \"UIFoundation\" },\n      ]}\n    />\n  );\n}"
   },
   {
     "name": "Button",
@@ -660,7 +703,146 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "nativeElement": "button",
-    "example": "<Button variant=\"secondary\" onClick={() => onOpenReference(\"TextInput\")}>\n  {/* content */}\n</Button>"
+    "example": "import { Button, Row } from \"@ilovecode33/ui\";\n\nexport function ButtonExample() {\n  return (\n    <Row>\n      <Button variant=\"primary\">Save changes</Button>\n      <Button variant=\"secondary\">Cancel</Button>\n    </Row>\n  );\n}"
+  },
+  {
+    "name": "Calendar",
+    "kind": "component",
+    "description": "Month grid for picking a single date. Fully controlled through `value` /\n`onSelect`; `min`/`max` disable days outside the range. Roving focus follows\nthe WAI-ARIA grid pattern: arrows move by day or week, PageUp/PageDown by\nmonth (Shift for year), Home/End to the week edges. Month, weekday and date\nnames come from `Intl` for `locale`; chrome labels are props with English\ndefaults.",
+    "returnType": "JSX.Element",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "CalendarProps",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false,
+            "description": "Selected date as `YYYY-MM-DD`; empty string means no selection."
+          },
+          {
+            "name": "onSelect",
+            "type": "(value: string) => void",
+            "optional": false,
+            "description": "Called with the picked `YYYY-MM-DD` date."
+          },
+          {
+            "name": "min",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Inclusive lower bound as `YYYY-MM-DD`."
+          },
+          {
+            "name": "max",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Inclusive upper bound as `YYYY-MM-DD`."
+          },
+          {
+            "name": "locale",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "BCP 47 locale for month, weekday and date labels. Defaults to the `UIFoundation` locale, then `en`."
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "number | undefined",
+            "optional": true,
+            "description": "Override the locale's first weekday (`0` Sunday … `6` Saturday)."
+          },
+          {
+            "name": "onClear",
+            "type": "(() => void) | undefined",
+            "optional": true,
+            "description": "Shows a clear button that calls this handler."
+          },
+          {
+            "name": "autoFocus",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": "Focus the active day on mount (used when the calendar opens in an overlay)."
+          },
+          {
+            "name": "labels",
+            "type": "CalendarLabels | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-label",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Accessible name for the date grid."
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "description": "Selected date as `YYYY-MM-DD`; empty string means no selection."
+      },
+      {
+        "name": "onSelect",
+        "type": "(value: string) => void",
+        "optional": false,
+        "description": "Called with the picked `YYYY-MM-DD` date."
+      },
+      {
+        "name": "min",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Inclusive lower bound as `YYYY-MM-DD`."
+      },
+      {
+        "name": "max",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Inclusive upper bound as `YYYY-MM-DD`."
+      },
+      {
+        "name": "locale",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "BCP 47 locale for month, weekday and date labels. Defaults to the `UIFoundation` locale, then `en`."
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "number | undefined",
+        "optional": true,
+        "description": "Override the locale's first weekday (`0` Sunday … `6` Saturday)."
+      },
+      {
+        "name": "onClear",
+        "type": "(() => void) | undefined",
+        "optional": true,
+        "description": "Shows a clear button that calls this handler."
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": "Focus the active day on mount (used when the calendar opens in an overlay)."
+      },
+      {
+        "name": "labels",
+        "type": "CalendarLabels | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-label",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Accessible name for the date grid."
+      }
+    ],
+    "example": "import { useState } from \"react\";\nimport { Calendar } from \"@ilovecode33/ui\";\n\nexport function CalendarExample() {\n  const [date, setDate] = useState(\"2026-06-30\");\n\n  return <Calendar value={date} onSelect={setDate} onClear={() => setDate(\"\")} />;\n}"
   },
   {
     "name": "Card",
@@ -727,7 +909,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Card id=\"group-button\" title={t(group(\"button\").title)} subtitle={t(group(\"button\").subtitle)}>\n  {/* content */}\n</Card>"
+    "example": "import { Button, Card } from \"@ilovecode33/ui\";\n\nexport function CardExample() {\n  return (\n    <Card\n      title=\"Weekly summary\"\n      subtitle=\"Updated 5 minutes ago\"\n      actions={<Button variant=\"secondary\">Open</Button>}\n    >\n      <p>Three milestones are on track for Friday.</p>\n    </Card>\n  );\n}"
   },
   {
     "name": "Carousel",
@@ -806,7 +988,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Carousel items={photoItems.slice(0, 3)} label={t(\"gallery.carouselLabel\")} index={carouselIndex} onIndexChange={setCarouselIndex}/>"
+    "example": "import { useState } from \"react\";\nimport { Carousel } from \"@ilovecode33/ui\";\n\nconst photos = [\n  { id: \"1\", alt: \"Sunrise over hills\", emoji: \"🌄\" },\n  { id: \"2\", alt: \"Ocean waves\", emoji: \"🌊\" },\n  { id: \"3\", alt: \"City skyline\", emoji: \"🏙️\" },\n];\n\nexport function CarouselExample() {\n  const [index, setIndex] = useState(0);\n\n  return <Carousel items={photos} index={index} onIndexChange={setIndex} label=\"Featured photos\" />;\n}"
   },
   {
     "name": "Checkbox",
@@ -873,7 +1055,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Checkbox checked={checked} onChange={setChecked} label={t(\"create.originals\")}/>"
+    "example": "import { useState } from \"react\";\nimport { Checkbox } from \"@ilovecode33/ui\";\n\nexport function CheckboxExample() {\n  const [checked, setChecked] = useState(true);\n\n  return <Checkbox checked={checked} onChange={setChecked} label=\"Include archived items\" />;\n}"
   },
   {
     "name": "Chip",
@@ -940,25 +1122,266 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Chip key={value} selected={chip === value} onClick={() => setChip(value)}>\n  {/* content */}\n</Chip>"
+    "example": "import { useState } from \"react\";\nimport { Chip } from \"@ilovecode33/ui\";\n\nexport function ChipExample() {\n  const [selected, setSelected] = useState(false);\n\n  return (\n    <Chip selected={selected} onClick={() => setSelected((prev) => !prev)}>\n      Favorites\n    </Chip>\n  );\n}"
   },
   {
     "name": "DatePicker",
     "kind": "component",
-    "description": "Renders a native date input with field-state styling.\nAll `InputHTMLAttributes` are forwarded to the underlying `<input type=\"date\">`,\nwith `className` appended after the component's own class. No labels are built in.",
+    "description": "Themed date picker: a field-style trigger that opens a month calendar. On\nwide viewports the calendar floats under the trigger; below 768px it opens in\na bottom `Sheet`. Controlled via `value` / `onChange` (`YYYY-MM-DD`, empty\nstring when cleared) or uncontrolled via `defaultValue`. Escape, outside\npress and picking a day close it and return focus to the trigger. `min` /\n`max` disable days; dates are formatted with `Intl` for `locale`, and all\nvisible chrome text comes from `placeholder`, `labels`, `dialogLabel` and\n`closeLabel` with English defaults.",
     "returnType": "JSX.Element",
     "parameters": [
       {
-        "name": "props",
-        "type": "InputHTMLAttributes<HTMLInputElement>",
+        "name": "options",
+        "type": "DatePickerProps",
         "optional": false,
         "description": "",
-        "options": []
+        "options": [
+          {
+            "name": "value",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Controlled value as `YYYY-MM-DD`."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Uncontrolled initial value as `YYYY-MM-DD`."
+          },
+          {
+            "name": "onChange",
+            "type": "((value: string) => void) | undefined",
+            "optional": true,
+            "description": "Called with the new `YYYY-MM-DD` value, or an empty string when cleared."
+          },
+          {
+            "name": "min",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "max",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Shown while no date is selected. Defaults to \"Select date\"."
+          },
+          {
+            "name": "clearable",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": "Allow clearing the selection from the calendar. Defaults to `true`."
+          },
+          {
+            "name": "id",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "name",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "locale",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "number | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "labels",
+            "type": "CalendarLabels | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "dialogLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Title of the mobile sheet and accessible name of the dialog. Defaults to \"Choose date\"."
+          },
+          {
+            "name": "closeLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Label for the mobile sheet close button. Defaults to \"Close\"."
+          },
+          {
+            "name": "aria-label",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-labelledby",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-describedby",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "aria-invalid",
+            "type": "boolean | \"true\" | \"false\" | undefined",
+            "optional": true,
+            "description": ""
+          }
+        ]
       }
     ],
-    "props": [],
-    "nativeElement": "input",
-    "example": "<DatePicker value={startDate} onChange={(event) => setStartDate(event.target.value)}/>"
+    "props": [
+      {
+        "name": "value",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Controlled value as `YYYY-MM-DD`."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Uncontrolled initial value as `YYYY-MM-DD`."
+      },
+      {
+        "name": "onChange",
+        "type": "((value: string) => void) | undefined",
+        "optional": true,
+        "description": "Called with the new `YYYY-MM-DD` value, or an empty string when cleared."
+      },
+      {
+        "name": "min",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Shown while no date is selected. Defaults to \"Select date\"."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": "Allow clearing the selection from the calendar. Defaults to `true`."
+      },
+      {
+        "name": "id",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "className",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "number | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "CalendarLabels | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "dialogLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Title of the mobile sheet and accessible name of the dialog. Defaults to \"Choose date\"."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Label for the mobile sheet close button. Defaults to \"Close\"."
+      },
+      {
+        "name": "aria-label",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-labelledby",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-describedby",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "aria-invalid",
+        "type": "boolean | \"true\" | \"false\" | undefined",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "example": "import { useState } from \"react\";\nimport { DatePicker, FormField } from \"@ilovecode33/ui\";\n\nexport function DatePickerExample() {\n  const [date, setDate] = useState(\"2026-06-30\");\n\n  return (\n    <FormField label=\"Target date\">\n      <DatePicker id=\"target-date\" name=\"targetDate\" value={date} onChange={setDate} />\n    </FormField>\n  );\n}"
   },
   {
     "name": "Deformable",
@@ -1061,7 +1484,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Deformable axis=\"x\" className=\"landing__deform-chip\">\n  {/* content */}\n</Deformable>"
+    "example": "import { Deformable } from \"@ilovecode33/ui\";\n\nexport function DeformableExample() {\n  return (\n    <Deformable axis=\"both\" max={10}>\n      <span>Press and drag</span>\n    </Deformable>\n  );\n}"
   },
   {
     "name": "Disclosure",
@@ -1140,7 +1563,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Disclosure title={t(\"library.details\")} defaultOpen>\n  {/* content */}\n</Disclosure>"
+    "example": "import { Disclosure } from \"@ilovecode33/ui\";\n\nexport function DisclosureExample() {\n  return (\n    <Disclosure title=\"Advanced options\">\n      <p>Keep automatic backups for the last 20 edits.</p>\n    </Disclosure>\n  );\n}"
   },
   {
     "name": "Divider",
@@ -1158,7 +1581,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     ],
     "props": [],
     "nativeElement": "html",
-    "example": "<Divider />"
+    "example": "import { Divider, Stack } from \"@ilovecode33/ui\";\n\nexport function DividerExample() {\n  return (\n    <Stack gap=\"sm\">\n      <span>General</span>\n      <Divider />\n      <span>Security</span>\n    </Stack>\n  );\n}"
   },
   {
     "name": "DockNavigation",
@@ -1321,7 +1744,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<DockNavigation ref={dockRef} label={t(\"floating.footer\")} items={COMPONENT_GROUPS.map((item) => ({\n        id: item.id,\n        label: t(item.title),\n    }))} activeId={activeGroup} onSelect={goToGroup} collapsed={dockCollapsed} onCollapsedChange={setDockCollapsed} collapseLabel={t(\"floating.hideDemo\")} expandLabel={t(\"floating.openDemo\")}/>"
+    "example": "import { useState } from \"react\";\nimport { DockNavigation } from \"@ilovecode33/ui\";\n\nconst items = [\n  { id: \"home\", label: \"Home\" },\n  { id: \"library\", label: \"Library\" },\n  { id: \"settings\", label: \"Settings\" },\n];\n\nexport function DockNavigationExample() {\n  const [activeId, setActiveId] = useState(\"home\");\n\n  return (\n    <DockNavigation\n      items={items}\n      activeId={activeId}\n      onSelect={setActiveId}\n      label=\"Primary navigation\"\n    />\n  );\n}"
   },
   {
     "name": "EmptyState",
@@ -1376,7 +1799,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<EmptyState icon={<Search />} title={t(\"search.emptyTitle\")} detail={t(\"search.emptyDetail\")}/>"
+    "example": "import { EmptyState } from \"@ilovecode33/ui\";\n\nexport function EmptyStateExample() {\n  return <EmptyState title=\"No items yet\" detail=\"Create an album to start organizing photos.\" />;\n}"
   },
   {
     "name": "Field",
@@ -1431,7 +1854,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Field label={t(\"settings.sort\")}>\n  {/* content */}\n</Field>"
+    "example": "import { Field, TextInput } from \"@ilovecode33/ui\";\n\nexport function FieldExample() {\n  return (\n    <Field label=\"Display name\" hint=\"Shown on shared boards\">\n      <TextInput id=\"display-name\" name=\"displayName\" placeholder=\"Alex Lin\" />\n    </Field>\n  );\n}"
   },
   {
     "name": "FloatingBar",
@@ -1606,17 +2029,17 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": ""
+    "example": "import { Button, FloatingBar } from \"@ilovecode33/ui\";\n\nexport function FloatingBarExample() {\n  return (\n    <FloatingBar position=\"bottom\" label=\"Selection actions\">\n      <Button variant=\"secondary\" size=\"compact\">\n        Share\n      </Button>\n      <Button variant=\"primary\" size=\"compact\">\n        Done\n      </Button>\n    </FloatingBar>\n  );\n}"
   },
   {
     "name": "FormField",
     "kind": "component",
-    "description": "Wraps a control with a label, hint and error message, injecting `id`,\n`aria-describedby` and `aria-invalid` into a cloned element or a render\ncallback. An error replaces the hint and is announced via `role=\"alert\"`.\nAll text is passed in through props; no labels are built in.",
+    "description": "Wraps a control with a label, hint and one or more error messages, injecting\n`id`, `aria-describedby` and `aria-invalid` into a cloned element or a render\ncallback. Active errors replace the hint and are announced via `role=\"alert\"`.\nAll text is passed in through props; no labels are built in.",
     "returnType": "JSX.Element",
     "parameters": [
       {
         "name": "options",
-        "type": "{ label: string; hint?: string; error?: string; id?: string; children: ReactNode | ((props: FieldControlProps) => ReactNode); }",
+        "type": "{ label: string; hint?: string; error?: string | readonly string[]; id?: string; children: ReactNode | ((props: FieldControlProps) => ReactNode); }",
         "optional": false,
         "description": "",
         "options": [
@@ -1634,7 +2057,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
           },
           {
             "name": "error",
-            "type": "string | undefined",
+            "type": "string | readonly string[] | undefined",
             "optional": true,
             "description": ""
           },
@@ -1668,7 +2091,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       },
       {
         "name": "error",
-        "type": "string | undefined",
+        "type": "string | readonly string[] | undefined",
         "optional": true,
         "description": ""
       },
@@ -1685,7 +2108,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<FormField label={t(\"create.name\")} hint={t(\"create.nameHint\")} error={draftError}>\n  {/* content */}\n</FormField>"
+    "example": "import { FormField, TextInput } from \"@ilovecode33/ui\";\n\nexport function FormFieldExample() {\n  return (\n    <FormField\n      label=\"Workspace name\"\n      hint=\"Up to 32 characters\"\n      error={[\"Must be at least 4 characters\", \"Use letters, numbers, or spaces only\"]}\n    >\n      <TextInput id=\"workspace-name\" name=\"workspaceName\" placeholder=\"Design team\" />\n    </FormField>\n  );\n}"
   },
   {
     "name": "GlassSurface",
@@ -1728,7 +2151,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<GlassSurface elevation=\"raised\" className=\"landing__glass-sample\" deform>\n  {/* content */}\n</GlassSurface>"
+    "example": "import { GlassSurface } from \"@ilovecode33/ui\";\n\nexport function GlassSurfaceExample() {\n  return (\n    <GlassSurface elevation=\"raised\">\n      <p>Translucent surface container</p>\n    </GlassSurface>\n  );\n}"
   },
   {
     "name": "List",
@@ -1819,7 +2242,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<List label={t(\"library.listLabel\")} items={albums} selectedId={listState.selectedId} expandedIds={listState.expandedIds} onSelect={(id) => dispatchList({ type: \"select\", value: id })} onToggleExpanded={(id) => dispatchList({ type: \"toggleExpanded\", value: id })}/>"
+    "example": "import { useState } from \"react\";\nimport { List } from \"@ilovecode33/ui\";\n\nconst items = [\n  { id: \"profile\", title: \"Profile\", subtitle: \"Name and avatar\" },\n  { id: \"notifications\", title: \"Notifications\", subtitle: \"Alerts and reminders\" },\n];\n\nexport function ListExample() {\n  const [selectedId, setSelectedId] = useState(\"profile\");\n\n  return (\n    <List items={items} selectedId={selectedId} onSelect={setSelectedId} label=\"Account settings\" />\n  );\n}"
   },
   {
     "name": "ListRow",
@@ -1898,7 +2321,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": ""
+    "example": "import { useState } from \"react\";\nimport { ListRow } from \"@ilovecode33/ui\";\n\nexport function ListRowExample() {\n  const [selected, setSelected] = useState(false);\n\n  return (\n    <ListRow\n      item={{ id: \"sync\", title: \"Cloud sync\", subtitle: \"Last synced just now\" }}\n      selected={selected}\n      onSelect={() => setSelected((prev) => !prev)}\n    />\n  );\n}"
   },
   {
     "name": "NavBar",
@@ -1977,25 +2400,153 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<NavBar title={t(\"library.navTitle\")} subtitle={t(\"library.navSubtitle\")} backLabel={t(\"library.back\")} onBack={() => setLibraryTab(\"albums\")} actions={<Badge tone=\"accent\">{t(\"library.plan\")}</Badge>}/>"
+    "example": "import { Button, NavBar } from \"@ilovecode33/ui\";\n\nexport function NavBarExample() {\n  return (\n    <NavBar\n      title=\"Summer trip\"\n      subtitle=\"24 photos\"\n      backLabel=\"Albums\"\n      onBack={() => {}}\n      actions={\n        <Button variant=\"secondary\" size=\"compact\">\n          Share\n        </Button>\n      }\n    />\n  );\n}"
   },
   {
     "name": "NumberField",
     "kind": "component",
-    "description": "Native `type=\"number\"` input with `inputMode=\"decimal\"` and field-state\nstyling. Value and behaviour are governed entirely by the forwarded input\nattributes; the control supplies no text or label of its own.",
+    "description": "Number input with a decrement button on the left and an increment button on\nthe right. The centre is a native `type=\"number\"` input (`inputMode=\"decimal\"`)\nthat receives every forwarded attribute (`value`, `min`, `max`, `step`,\n`onChange`, …); `className` styles the whole control. Buttons honour `min`,\n`max` and `step`, disable at the bounds, and fire the same `onChange` event as\ntyping. `decreaseLabel` / `increaseLabel` default to English.",
     "returnType": "JSX.Element",
     "parameters": [
       {
-        "name": "props",
-        "type": "InputHTMLAttributes<HTMLInputElement>",
+        "name": "options",
+        "type": "NumberFieldProps",
         "optional": false,
         "description": "",
-        "options": []
+        "options": [
+          {
+            "name": "decreaseLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "increaseLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": ""
+          }
+        ]
       }
     ],
-    "props": [],
-    "nativeElement": "input",
-    "example": "<NumberField value={budget} min={0} onChange={(event) => setBudget(event.target.value)}/>"
+    "props": [
+      {
+        "name": "decreaseLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "increaseLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "example": "import { FormField, NumberField } from \"@ilovecode33/ui\";\n\nexport function NumberFieldExample() {\n  return (\n    <FormField label=\"Quarterly target\">\n      <NumberField id=\"target\" name=\"target\" min={0} max={100} defaultValue={80} />\n    </FormField>\n  );\n}"
+  },
+  {
+    "name": "PersonalizedAccentSheet",
+    "kind": "component",
+    "description": "Interactive modal sheet that guides the user step by step through four mood questions to craft\nand confirm a personalized accent palette, or choose between keeping or regenerating an existing one.",
+    "returnType": "JSX.Element",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "{ open: boolean; existingConfig: CustomAccentConfig | null; resolvedTheme: \"light\" | \"dark\"; labels?: AccentBuilderLabels; onUseExisting: () => void; onConfirm: (config: CustomAccentConfig) => void; onClose: () => void; }",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "existingConfig",
+            "type": "CustomAccentConfig | null",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "resolvedTheme",
+            "type": "\"light\" | \"dark\"",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "labels",
+            "type": "AccentBuilderLabels | undefined",
+            "optional": true,
+            "description": ""
+          },
+          {
+            "name": "onUseExisting",
+            "type": "() => void",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "onConfirm",
+            "type": "(config: CustomAccentConfig) => void",
+            "optional": false,
+            "description": ""
+          },
+          {
+            "name": "onClose",
+            "type": "() => void",
+            "optional": false,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "existingConfig",
+        "type": "CustomAccentConfig | null",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "resolvedTheme",
+        "type": "\"light\" | \"dark\"",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "AccentBuilderLabels | undefined",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "onUseExisting",
+        "type": "() => void",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "onConfirm",
+        "type": "(config: CustomAccentConfig) => void",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "example": "import { useState } from \"react\";\nimport { Button, PersonalizedAccentSheet, useAccent, useTheme } from \"@ilovecode33/ui\";\n\nexport function PersonalizedAccentSheetExample() {\n  const [open, setOpen] = useState(false);\n  const { customAccent, setAccent, setCustomAccent } = useAccent();\n  const { resolved } = useTheme();\n\n  return (\n    <>\n      <Button variant=\"secondary\" onClick={() => setOpen(true)}>\n        Personalize accent\n      </Button>\n      <PersonalizedAccentSheet\n        open={open}\n        existingConfig={customAccent}\n        resolvedTheme={resolved}\n        onUseExisting={() => {\n          setAccent(\"custom\");\n          setOpen(false);\n        }}\n        onConfirm={(config) => {\n          setCustomAccent(config);\n          setOpen(false);\n        }}\n        onClose={() => setOpen(false)}\n      />\n    </>\n  );\n}"
   },
   {
     "name": "PhotoGrid",
@@ -2086,7 +2637,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<PhotoGrid items={photoItems} label={t(\"gallery.gridLabel\")} selectionMode={selection.active} selectedIds={selection.selectedIds} onToggle={(id) => dispatchSelection({ type: \"toggle\", id })} onOpen={setViewerIndex}/>"
+    "example": "import { PhotoGrid, useSelectionMode } from \"@ilovecode33/ui\";\n\nconst photos = [\n  { id: \"1\", alt: \"Coastline\", emoji: \"🌊\" },\n  { id: \"2\", alt: \"Mountains\", emoji: \"⛰️\" },\n  { id: \"3\", alt: \"Forest trail\", emoji: \"🌲\" },\n];\n\nexport function PhotoGridExample() {\n  const selection = useSelectionMode();\n\n  return (\n    <PhotoGrid\n      items={photos}\n      selectionMode={selection.active}\n      selectedIds={selection.selectedIds}\n      onToggle={selection.toggle}\n      label=\"Trip photos\"\n    />\n  );\n}"
   },
   {
     "name": "PhotoViewer",
@@ -2177,7 +2728,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<PhotoViewer items={photoItems} index={viewerIndex} onIndexChange={setViewerIndex} onClose={() => setViewerIndex(null)} title={t(\"gallery.viewerLabel\")}/>"
+    "example": "import { useState } from \"react\";\nimport { Button, PhotoViewer } from \"@ilovecode33/ui\";\n\nconst photos = [\n  { id: \"1\", alt: \"Coastline\", emoji: \"🌊\" },\n  { id: \"2\", alt: \"Mountains\", emoji: \"⛰️\" },\n];\n\nexport function PhotoViewerExample() {\n  const [index, setIndex] = useState<number | null>(null);\n\n  return (\n    <>\n      <Button variant=\"secondary\" onClick={() => setIndex(0)}>\n        Open viewer\n      </Button>\n      {index !== null && (\n        <PhotoViewer\n          items={photos}\n          index={index}\n          onIndexChange={setIndex}\n          onClose={() => setIndex(null)}\n          title=\"Trip album\"\n        />\n      )}\n    </>\n  );\n}"
   },
   {
     "name": "Popover",
@@ -2244,7 +2795,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Popover open label={t(\"progress.popover\")} onClose={() => setPopoverOpen(false)}>\n  {/* content */}\n</Popover>"
+    "example": "import { useState } from \"react\";\nimport { Button, Popover } from \"@ilovecode33/ui\";\n\nexport function PopoverExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <div>\n      <Button variant=\"secondary\" onClick={() => setOpen((prev) => !prev)}>\n        Filter options\n      </Button>\n      <Popover open={open} onClose={() => setOpen(false)} label=\"Filter options\">\n        <p>Show recent updates only</p>\n      </Popover>\n    </div>\n  );\n}"
   },
   {
     "name": "PressGlow",
@@ -2287,7 +2838,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": ""
+    "example": "import { PressGlow, useDeform } from \"@ilovecode33/ui\";\n\nexport function PressGlowExample() {\n  const { handlers, style, state, pulse } = useDeform();\n\n  return (\n    <div {...handlers} style={style}>\n      <PressGlow pulse={pulse} held={state.active} />\n      <span>Press to highlight</span>\n    </div>\n  );\n}"
   },
   {
     "name": "ProgressBar",
@@ -2342,7 +2893,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ProgressBar value={quality} label={t(\"progress.loading\")}/>"
+    "example": "import { ProgressBar } from \"@ilovecode33/ui\";\n\nexport function ProgressBarExample() {\n  return <ProgressBar value={68} max={100} label=\"Upload progress\" />;\n}"
   },
   {
     "name": "RadioGroup",
@@ -2409,7 +2960,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<RadioGroup label={t(\"create.visibility\")} value={visibility} onChange={setVisibility} options={[\n        { value: \"private\", label: t(\"create.private\") },\n        { value: \"shared\", label: t(\"create.shared\") },\n    ]}/>"
+    "example": "import { useState } from \"react\";\nimport { RadioGroup } from \"@ilovecode33/ui\";\n\nexport function RadioGroupExample() {\n  const [visibility, setVisibility] = useState<\"private\" | \"shared\">(\"private\");\n\n  return (\n    <RadioGroup\n      label=\"Visibility\"\n      value={visibility}\n      onChange={setVisibility}\n      options={[\n        { value: \"private\", label: \"Private\" },\n        { value: \"shared\", label: \"Shared link\" },\n      ]}\n    />\n  );\n}"
   },
   {
     "name": "Row",
@@ -2427,7 +2978,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     ],
     "props": [],
     "nativeElement": "html",
-    "example": ""
+    "example": "import { Button, Row } from \"@ilovecode33/ui\";\n\nexport function RowExample() {\n  return (\n    <Row>\n      <Button variant=\"secondary\">Reset</Button>\n      <Button variant=\"primary\">Apply</Button>\n    </Row>\n  );\n}"
   },
   {
     "name": "SearchBar",
@@ -2518,7 +3069,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<SearchBar value={searchText} onChange={setSearchText} label={t(\"create.search\")} placeholder={t(\"create.searchPlaceholder\")}/>"
+    "example": "import { useState } from \"react\";\nimport { SearchBar } from \"@ilovecode33/ui\";\n\nexport function SearchBarExample() {\n  const [query, setQuery] = useState(\"\");\n\n  return <SearchBar value={query} onChange={setQuery} placeholder=\"Search albums\" />;\n}"
   },
   {
     "name": "Segmented",
@@ -2597,7 +3148,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Segmented label={t(\"settings.filter\")} value={filter} onChange={setFilter} options={[\n        { value: \"all\", label: t(\"settings.all\") },\n        { value: \"active\", label: t(\"settings.active\") },\n        { value: \"archived\", label: t(\"settings.archived\") },\n    ]}/>"
+    "example": "import { useState } from \"react\";\nimport { Segmented } from \"@ilovecode33/ui\";\n\nexport function SegmentedExample() {\n  const [view, setView] = useState<\"grid\" | \"list\">(\"grid\");\n\n  return (\n    <Segmented\n      label=\"Layout\"\n      value={view}\n      onChange={setView}\n      options={[\n        { value: \"grid\", label: \"Grid\" },\n        { value: \"list\", label: \"List\" },\n      ]}\n    />\n  );\n}"
   },
   {
     "name": "Select",
@@ -2772,7 +3323,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": "Backward compatibility: <option> children"
       }
     ],
-    "example": "<Select value={selectValue} onChange={(event) => setSelectValue(event.target.value)} options={[\n        { value: \"newest\", label: t(\"settings.newest\") },\n        { value: \"oldest\", label: t(\"settings.oldest\") },\n        { value: \"name\", label: t(\"settings.byName\") },\n    ]}/>"
+    "example": "import { useState } from \"react\";\nimport { Select } from \"@ilovecode33/ui\";\n\nexport function SelectExample() {\n  const [quarter, setQuarter] = useState(\"q2\");\n\n  return (\n    <Select\n      label=\"Quarter\"\n      value={quarter}\n      onChange={(event) => setQuarter(event.target.value)}\n      options={[\n        { value: \"q1\", label: \"Q1\" },\n        { value: \"q2\", label: \"Q2\" },\n        { value: \"q3\", label: \"Q3\" },\n      ]}\n    />\n  );\n}"
   },
   {
     "name": "Sheet",
@@ -2863,7 +3414,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t(\"intro.title\")}>\n  {/* content */}\n</Sheet>"
+    "example": "import { useState } from \"react\";\nimport { Button, Sheet } from \"@ilovecode33/ui\";\n\nexport function SheetExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button variant=\"secondary\" onClick={() => setOpen(true)}>\n        Edit details\n      </Button>\n      <Sheet open={open} onClose={() => setOpen(false)} title=\"Album details\">\n        <p>Rename the album or update its sharing settings.</p>\n      </Sheet>\n    </>\n  );\n}"
   },
   {
     "name": "Skeleton",
@@ -2906,7 +3457,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Skeleton width=\"70%\"/>"
+    "example": "import { Skeleton, Stack } from \"@ilovecode33/ui\";\n\nexport function SkeletonExample() {\n  return (\n    <Stack gap=\"sm\">\n      <Skeleton width=\"60%\" height=\"1.25rem\" />\n      <Skeleton width=\"100%\" height=\"3rem\" />\n    </Stack>\n  );\n}"
   },
   {
     "name": "SliderRow",
@@ -3009,7 +3560,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<SliderRow label={t(\"settings.quality\")} min={10} max={100} step={5} value={quality} fmt={(v) => `${v}%`} onChange={onQualityChange}/>"
+    "example": "import { useState } from \"react\";\nimport { SliderRow } from \"@ilovecode33/ui\";\n\nexport function SliderRowExample() {\n  const [volume, setVolume] = useState(60);\n\n  return (\n    <SliderRow\n      label=\"Volume\"\n      min={0}\n      max={100}\n      step={5}\n      value={volume}\n      fmt={(value) => `${value}%`}\n      onChange={setVolume}\n    />\n  );\n}"
   },
   {
     "name": "Stack",
@@ -3040,7 +3591,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": ""
+    "example": "import { Badge, Stack } from \"@ilovecode33/ui\";\n\nexport function StackExample() {\n  return (\n    <Stack gap=\"md\">\n      <Badge tone=\"neutral\">Draft</Badge>\n      <Badge tone=\"success\">Published</Badge>\n    </Stack>\n  );\n}"
   },
   {
     "name": "Stat",
@@ -3095,7 +3646,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Stat label={t(\"upload.albums\")} value={12} tone=\"accent\"/>"
+    "example": "import { Stat } from \"@ilovecode33/ui\";\n\nexport function StatExample() {\n  return <Stat label=\"Completion\" value=\"84%\" tone=\"success\" />;\n}"
   },
   {
     "name": "StatusStat",
@@ -3150,7 +3701,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<StatusStat label={t(\"upload.success\")} value={24} status=\"success\"/>"
+    "example": "import { StatusStat } from \"@ilovecode33/ui\";\n\nexport function StatusStatExample() {\n  return <StatusStat label=\"Build status\" value=\"Passing\" status=\"success\" />;\n}"
   },
   {
     "name": "Stepper",
@@ -3265,7 +3816,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Stepper label={t(\"create.copies\")} value={copies} min={1} max={5} onChange={setCopies}/>"
+    "example": "import { useState } from \"react\";\nimport { Stepper } from \"@ilovecode33/ui\";\n\nexport function StepperExample() {\n  const [guests, setGuests] = useState(2);\n\n  return <Stepper label=\"Guests\" value={guests} onChange={setGuests} min={1} max={10} />;\n}"
   },
   {
     "name": "Switch",
@@ -3332,7 +3883,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Switch checked={backup} onChange={setBackup} label={t(\"settings.backup\")}/>"
+    "example": "import { useState } from \"react\";\nimport { Switch } from \"@ilovecode33/ui\";\n\nexport function SwitchExample() {\n  const [enabled, setEnabled] = useState(true);\n\n  return <Switch checked={enabled} onChange={setEnabled} label=\"Automatic backups\" />;\n}"
   },
   {
     "name": "TabBar",
@@ -3411,7 +3962,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<TabBar variant=\"inline\" label={t(\"library.tabsLabel\")} value={libraryTab} onChange={setLibraryTab} items={[\n        { value: \"albums\", label: t(\"library.tabAlbums\"), icon: <LayoutGrid /> },\n        { value: \"shared\", label: t(\"library.tabShared\"), icon: <CircleDot /> },\n        { value: \"archive\", label: t(\"library.tabArchive\"), icon: <Clock />, badge: \"3\" },\n    ]}/>"
+    "example": "import { useState } from \"react\";\nimport { TabBar } from \"@ilovecode33/ui\";\n\nexport function TabBarExample() {\n  const [tab, setTab] = useState<\"overview\" | \"activity\" | \"files\">(\"overview\");\n\n  return (\n    <TabBar\n      label=\"Project sections\"\n      variant=\"inline\"\n      value={tab}\n      onChange={setTab}\n      items={[\n        { value: \"overview\", label: \"Overview\" },\n        { value: \"activity\", label: \"Activity\" },\n        { value: \"files\", label: \"Files\" },\n      ]}\n    />\n  );\n}"
   },
   {
     "name": "TextArea",
@@ -3429,7 +3980,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     ],
     "props": [],
     "nativeElement": "textarea",
-    "example": "import { FormField, TextArea } from '@ilovecode33/ui';\n\n<FormField label=\"Notes\" hint=\"Optional description\">\n  <TextArea id=\"notes\" name=\"notes\" rows={4} placeholder=\"Add notes\" />\n</FormField>"
+    "example": "import { FormField, TextArea } from \"@ilovecode33/ui\";\n\nexport function TextAreaExample() {\n  return (\n    <FormField label=\"Notes\" hint=\"Optional description\">\n      <TextArea id=\"notes\" name=\"notes\" rows={4} placeholder=\"Add notes\" />\n    </FormField>\n  );\n}"
   },
   {
     "name": "TextInput",
@@ -3447,17 +3998,17 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     ],
     "props": [],
     "nativeElement": "input",
-    "example": "import { FormField, TextInput } from '@ilovecode33/ui';\n\n<FormField label=\"Album name\" hint=\"Up to 20 characters\">\n  <TextInput id=\"album-name\" name=\"albumName\" placeholder=\"Album name\" />\n</FormField>"
+    "example": "import { FormField, TextInput } from \"@ilovecode33/ui\";\n\nexport function TextInputExample() {\n  return (\n    <FormField label=\"Album name\" hint=\"Up to 20 characters\">\n      <TextInput id=\"album-name\" name=\"albumName\" placeholder=\"Album name\" />\n    </FormField>\n  );\n}"
   },
   {
     "name": "ThemeProvider",
     "kind": "component",
-    "description": "Provides theme context, applying the saved/default theme to `data-theme`\nin a layout effect so dark mode is set before paint. Reads saved preferences\non mount, follows system changes for `system`, and persists to localStorage.",
+    "description": "Provides theme and global corner-radius context, applying the saved/default\ntheme (`data-theme`) and radius tier (`data-radius`: `sharp`, `default`, or\n`rounded`) in a layout effect before paint. Follows OS changes for `system`,\nand persists preferences to localStorage.",
     "returnType": "JSX.Element",
     "parameters": [
       {
         "name": "options",
-        "type": "{ children: ReactNode; defaultTheme?: Theme; }",
+        "type": "{ children: ReactNode; defaultTheme?: Theme; defaultRadius?: RadiusPreset; }",
         "optional": false,
         "description": "",
         "options": [
@@ -3472,6 +4023,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "type": "Theme | undefined",
             "optional": true,
             "description": ""
+          },
+          {
+            "name": "defaultRadius",
+            "type": "\"default\" | \"sharp\" | \"rounded\" | undefined",
+            "optional": true,
+            "description": "Global corner-radius tier: `sharp` (0px), `default`, or `rounded` (larger)."
           }
         ]
       }
@@ -3488,9 +4045,15 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "type": "Theme | undefined",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "defaultRadius",
+        "type": "\"default\" | \"sharp\" | \"rounded\" | undefined",
+        "optional": true,
+        "description": "Global corner-radius tier: `sharp` (0px), `default`, or `rounded` (larger)."
       }
     ],
-    "example": ""
+    "example": "import { Button, ThemeProvider, ThemeSwitcher } from \"@ilovecode33/ui\";\n\nexport function ThemeProviderExample() {\n  return (\n    <ThemeProvider defaultTheme=\"system\" defaultRadius=\"rounded\">\n      <ThemeSwitcher />\n      <Button variant=\"primary\">Save changes</Button>\n    </ThemeProvider>\n  );\n}"
   },
   {
     "name": "ThemeSwitcher",
@@ -3521,7 +4084,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<ThemeSwitcher labels={{\n        group: t(\"theme.group\"),\n        system: t(\"theme.system\"),\n        light: t(\"theme.light\"),\n        dark: t(\"theme.dark\"),\n    }}/>"
+    "example": "import { ThemeSwitcher } from \"@ilovecode33/ui\";\n\nexport function ThemeSwitcherExample() {\n  return <ThemeSwitcher />;\n}"
   },
   {
     "name": "Thumbnail",
@@ -3576,12 +4139,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Thumbnail emoji=\"🌅\"/>"
+    "example": "import { Thumbnail } from \"@ilovecode33/ui\";\n\nexport function ThumbnailExample() {\n  return <Thumbnail emoji=\"⛰️\" alt=\"Mountain album cover\" />;\n}"
   },
   {
     "name": "Toast",
     "kind": "component",
-    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. `visible` drives the transition: true animates the\ntoast in, false plays the leave animation and only then unmounts (instantly\nunder `prefers-reduced-motion`) and calls `onExited`, so a host can swap in\nthe next message without the two overlapping. Danger messages are announced\nassertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')\ncome from props. Hosts that keep a floating bottom bar set `--toast-offset`\non the toast or an ancestor to lift it clear.",
+    "description": "Conditionally rendered transient message with tone styling and optional\naction/dismiss buttons. `visible` drives the transition: true animates the\ntoast in, false plays the leave animation and only then unmounts (instantly\nunder `prefers-reduced-motion`) and calls `onExited`, so a host can swap in\nthe next message without the two overlapping. Danger messages are announced\nassertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')\ncome from props. Positioned at the top on mobile and top-right on desktop;\nhosts with a fixed top header can set `--toast-offset` on the toast or an\nancestor to shift it clear.",
     "returnType": "JSX.Element | null",
     "parameters": [
       {
@@ -3691,7 +4254,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "<Toast tone=\"success\" message={t(\"progress.toast\")} visible={toastVisible} actionLabel={t(\"progress.undo\")} onAction={() => setToastVisible(false)} onDismiss={() => setToastVisible(false)}/>"
+    "example": "import { useState } from \"react\";\nimport { Button, Toast } from \"@ilovecode33/ui\";\n\nexport function ToastExample() {\n  const [visible, setVisible] = useState(false);\n\n  return (\n    <>\n      <Button variant=\"secondary\" onClick={() => setVisible(true)}>\n        Show toast\n      </Button>\n      <Toast\n        tone=\"success\"\n        message=\"Draft saved\"\n        visible={visible}\n        onDismiss={() => setVisible(false)}\n      />\n    </>\n  );\n}"
   },
   {
     "name": "UIFoundation",
@@ -3722,6 +4285,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "type": "\"warmth\" | \"serenity\" | \"growth\" | \"gentle\" | \"vitality\" | undefined",
             "optional": true,
             "description": ""
+          },
+          {
+            "name": "defaultRadius",
+            "type": "\"default\" | \"sharp\" | \"rounded\" | undefined",
+            "optional": true,
+            "description": "Global corner-radius preset (`sharp`, `default`, or `rounded`)."
           },
           {
             "name": "locale",
@@ -3788,6 +4357,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       },
       {
+        "name": "defaultRadius",
+        "type": "\"default\" | \"sharp\" | \"rounded\" | undefined",
+        "optional": true,
+        "description": "Global corner-radius preset (`sharp`, `default`, or `rounded`)."
+      },
+      {
         "name": "locale",
         "type": "string | undefined",
         "optional": true,
@@ -3830,16 +4405,83 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "description": ""
       }
     ],
-    "example": "import { Button, UIFoundation } from '@ilovecode33/ui';\n\n<UIFoundation defaultTheme=\"system\" defaultAccent=\"warmth\">\n  <Button variant=\"primary\">Save changes</Button>\n</UIFoundation>"
+    "example": "import { Button, UIFoundation } from \"@ilovecode33/ui\";\n\nexport function UIFoundationExample() {\n  return (\n    <UIFoundation defaultTheme=\"system\" defaultAccent=\"warmth\">\n      <Button variant=\"primary\">Save changes</Button>\n    </UIFoundation>\n  );\n}"
+  },
+  {
+    "name": "Watermark",
+    "kind": "component",
+    "description": "Non-interactive diagonal repeating text watermark overlay with an optional corner badge.\nDefaults to filling its nearest positioned parent; pass `fixed` to span the full viewport.\nAlways marked `aria-hidden=\"true\"` and `pointer-events: none` so underlying controls stay usable.",
+    "returnType": "JSX.Element | null",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "WatermarkProps",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "text",
+            "type": "string",
+            "optional": false,
+            "description": "Text repeated diagonally across the watermark surface."
+          },
+          {
+            "name": "rows",
+            "type": "number | undefined",
+            "optional": true,
+            "description": "Number of diagonal rows rendered across the overlay (defaults to `3`)."
+          },
+          {
+            "name": "fixed",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": "Pin the watermark across the viewport (`fixed`) instead of the nearest positioned parent."
+          },
+          {
+            "name": "badge",
+            "type": "ReactNode",
+            "optional": true,
+            "description": "Optional compact status pill displayed in the top-right corner of the overlay."
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "description": "Text repeated diagonally across the watermark surface."
+      },
+      {
+        "name": "rows",
+        "type": "number | undefined",
+        "optional": true,
+        "description": "Number of diagonal rows rendered across the overlay (defaults to `3`)."
+      },
+      {
+        "name": "fixed",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": "Pin the watermark across the viewport (`fixed`) instead of the nearest positioned parent."
+      },
+      {
+        "name": "badge",
+        "type": "ReactNode",
+        "optional": true,
+        "description": "Optional compact status pill displayed in the top-right corner of the overlay."
+      }
+    ],
+    "example": "import { Watermark } from \"@ilovecode33/ui\";\n\nexport function WatermarkExample() {\n  return <Watermark text=\"PREVIEW · DRAFT\" fixed={false} badge=\"Preview build\" />;\n}"
   },
   {
     "name": "useAccent",
     "kind": "hook",
-    "description": "Return the accent context (`accent` and `setAccent`) supplied by\n`<AccentProvider>`. Throws when called outside that provider so consumers\nalways receive a non-null value.",
+    "description": "Return the accent context (`accent`, `setAccent`, `customAccent`, and `setCustomAccent`)\nsupplied by `<AccentProvider>`. Throws when called outside that provider so consumers\nalways receive a non-null value.",
     "returnType": "AccentValue",
     "parameters": [],
     "props": [],
-    "example": "function AccentAction() {\n  const { accent, setAccent } = useAccent();\n  return <button onClick={() => setAccent('serenity')}>Accent: {accent}</button>;\n}"
+    "example": "import { Button, useAccent } from \"@ilovecode33/ui\";\n\nexport function UseAccentExample() {\n  const { accent, setAccent } = useAccent();\n\n  return (\n    <Button variant=\"secondary\" onClick={() => setAccent(\"serenity\")}>\n      Accent: {accent}\n    </Button>\n  );\n}"
   },
   {
     "name": "useDeform",
@@ -3893,7 +4535,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": "const deform = useDeform({ max, axis, enabled, touchAction, longPressMs, onGesture });"
+    "example": "import { PressGlow, useDeform } from \"@ilovecode33/ui\";\n\nexport function UseDeformExample() {\n  const { handlers, style, state, pulse } = useDeform({ axis: \"both\", max: 12 });\n\n  return (\n    <div {...handlers} style={style}>\n      <PressGlow pulse={pulse} held={state.active} />\n      <span>Drag to bend</span>\n    </div>\n  );\n}"
   },
   {
     "name": "useLocale",
@@ -3902,7 +4544,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "returnType": "LocaleValue",
     "parameters": [],
     "props": [],
-    "example": "function PageTitle() {\n  const { locale, t } = useLocale();\n  return <h1 lang={locale}>{t('settings.title')}</h1>;\n}"
+    "example": "import { useLocale } from \"@ilovecode33/ui\";\n\nexport function UseLocaleExample() {\n  const { locale, t } = useLocale();\n\n  return <h1 lang={locale}>{t(\"settings.title\")}</h1>;\n}"
   },
   {
     "name": "usePrefersReducedMotion",
@@ -3911,7 +4553,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "returnType": "boolean",
     "parameters": [],
     "props": [],
-    "example": "const reduced = usePrefersReducedMotion();"
+    "example": "import { usePrefersReducedMotion } from \"@ilovecode33/ui\";\n\nexport function UsePrefersReducedMotionExample() {\n  const reducedMotion = usePrefersReducedMotion();\n\n  return <p>{reducedMotion ? \"Reduced motion enabled\" : \"Standard motion\"}</p>;\n}"
   },
   {
     "name": "useSegmentPillDrag",
@@ -3977,7 +4619,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": "const pill = useSegmentPillDrag({\n    values: items.map((item) => item.id),\n    value: activeId ?? items[0]?.id ?? \"\",\n    onChange: (id) => onSelect?.(id),\n    deform,\n    gestureOwner: \"external\",\n    layoutKey: collapsed,\n});"
+    "example": "import { useState } from \"react\";\nimport { useSegmentPillDrag } from \"@ilovecode33/ui\";\n\nconst options = [\"day\", \"week\", \"month\"] as const;\n\nexport function UseSegmentPillDragExample() {\n  const [value, setValue] = useState<(typeof options)[number]>(\"week\");\n  const { trackRef, thumbRef, handlers, thumbStyle } = useSegmentPillDrag({\n    values: options,\n    value,\n    onChange: setValue,\n  });\n\n  return (\n    <div ref={trackRef} role=\"tablist\" {...handlers}>\n      <div ref={thumbRef} style={thumbStyle} />\n      {options.map((option) => (\n        <button key={option} type=\"button\" onClick={() => setValue(option)}>\n          {option}\n        </button>\n      ))}\n    </div>\n  );\n}"
   },
   {
     "name": "useSelectionMode",
@@ -3994,16 +4636,16 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": "function PhotoSelection({ id }: { id: string }) {\n  const selection = useSelectionMode();\n  return (\n    <button\n      aria-pressed={selection.selectedIds.includes(id)}\n      onClick={() => selection.toggle(id)}\n    >\n      Select photo\n    </button>\n  );\n}"
+    "example": "import { Button, useSelectionMode } from \"@ilovecode33/ui\";\n\nexport function UseSelectionModeExample({ id }: { id: string }) {\n  const selection = useSelectionMode();\n\n  return (\n    <Button\n      variant=\"secondary\"\n      aria-pressed={selection.selectedIds.includes(id)}\n      onClick={() => selection.toggle(id)}\n    >\n      Select photo\n    </Button>\n  );\n}"
   },
   {
     "name": "useTheme",
     "kind": "hook",
-    "description": "Return the theme context: `theme`, the resolved `light`/`dark` value, and\n`setTheme`. Throws when used outside `<ThemeProvider>`.",
+    "description": "Return the theme context: `theme`, the resolved `light`/`dark` value,\n`setTheme`, and the global corner-radius preset (`radius` / `setRadius`).\nThrows when used outside `<ThemeProvider>`.",
     "returnType": "ThemeValue",
     "parameters": [],
     "props": [],
-    "example": "function ThemeStatus() {\n  const { resolved, setTheme } = useTheme();\n  return <button onClick={() => setTheme('system')}>Theme: {resolved}</button>;\n}"
+    "example": "import { Button, Row, useTheme } from \"@ilovecode33/ui\";\n\nexport function UseThemeExample() {\n  const { resolved, setTheme, radius, setRadius } = useTheme();\n\n  return (\n    <Row>\n      <Button variant=\"secondary\" onClick={() => setTheme(\"system\")}>\n        Theme: {resolved}\n      </Button>\n      <Button\n        variant=\"secondary\"\n        onClick={() => setRadius(radius === \"rounded\" ? \"sharp\" : \"rounded\")}\n      >\n        Radius: {radius}\n      </Button>\n    </Row>\n  );\n}"
   },
   {
     "name": "useThemeChrome",
@@ -4012,7 +4654,7 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "returnType": "void",
     "parameters": [],
     "props": [],
-    "example": ""
+    "example": "import { UIFoundation, useThemeChrome } from \"@ilovecode33/ui\";\n\nfunction AppShell() {\n  useThemeChrome();\n  return <main>Content</main>;\n}\n\nexport function UseThemeChromeExample() {\n  return (\n    <UIFoundation>\n      <AppShell />\n    </UIFoundation>\n  );\n}"
   },
   {
     "name": "useToast",
@@ -4029,6 +4671,6 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "props": [],
-    "example": ""
+    "example": "import { Button, Toast, useToast } from \"@ilovecode33/ui\";\n\nexport function UseToastExample() {\n  const { toast, visible, show, dismiss, handleExited } = useToast();\n\n  return (\n    <>\n      <Button onClick={() => show(\"Changes saved\", \"success\")}>Save</Button>\n      {toast && (\n        <Toast\n          key={toast.id}\n          tone={toast.tone}\n          message={toast.message}\n          visible={visible}\n          onDismiss={dismiss}\n          onExited={handleExited}\n        />\n      )}\n    </>\n  );\n}"
   }
 ];

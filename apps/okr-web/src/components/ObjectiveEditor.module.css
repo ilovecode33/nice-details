@@ -127,13 +127,6 @@ textarea.textarea {
   line-height: 1.5;
 }
 
-/* Prevents WebKit date inputs from enforcing an intrinsic minimum width. */
-input.dateInput {
-  display: block;
-  min-width: 0;
-  max-width: 100%;
-}
-
 .input {
   width: 100%;
   min-width: 0;

@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { Badge, Banner, Button, Card, TextInput } from "@ilovecode33/ui";
+import { useCallback, useId, useState } from "react";
+import { Badge, Banner, Button, Card, DatePicker, TextInput } from "@ilovecode33/ui";
 import {
   CURRENT_JOURNAL_SCHEMA_VERSION,
   isNewerJournalEntry,
@@ -35,7 +35,8 @@ export function JournalEditorView({
   onSave,
   onDelete,
 }: JournalEditorViewProps) {
-  const { t } = useOkrI18n();
+  const { t, intlLocale } = useOkrI18n();
+  const dateFieldId = useId();
   const isNewer = entry ? isNewerJournalEntry(entry) : false;
 
   const [date, setDate] = useState(() => entry?.date ?? todayIso());
@@ -92,19 +93,32 @@ export function JournalEditorView({
         )}
 
         <div className={styles.metaRow}>
-          <label className={styles.field}>
+          <div className={styles.field}>
             <span className={styles.dateLabelRow}>
-              <span className={styles.fieldLabel}>{t("journal.editor.date")}</span>
+              <label className={styles.fieldLabel} htmlFor={dateFieldId}>
+                {t("journal.editor.date")}
+              </label>
               {weekLabel && <Badge tone="accent">{weekLabel}</Badge>}
             </span>
-            <input
-              type="date"
+            <DatePicker
+              id={dateFieldId}
               className={styles.dateInput}
               value={date}
               disabled={isNewer}
-              onChange={(event) => setDate(event.target.value)}
+              clearable={false}
+              locale={intlLocale}
+              placeholder={t("calendar.selectDate")}
+              dialogLabel={t("journal.editor.date")}
+              closeLabel={t("common.close")}
+              labels={{
+                previousMonth: t("calendar.previousMonth"),
+                nextMonth: t("calendar.nextMonth"),
+                today: t("calendar.today"),
+                clear: t("calendar.clear"),
+              }}
+              onChange={setDate}
             />
-          </label>
+          </div>
 
           <label className={`${styles.field} ${styles.titleField}`}>
             <span className={styles.fieldLabel}>{t("journal.editor.titleLabel")}</span>

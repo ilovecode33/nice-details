@@ -59,13 +59,14 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
       "NumberField",
       "SearchBar",
       "DatePicker",
+      "Calendar",
     ],
   },
   {
     id: "navigation",
     title: "toc.navigation",
     subtitle: "demo.navigation.subtitle",
-    components: ["NavBar", "TabBar", "List", "ListRow", "Disclosure"],
+    components: ["NavBar", "Breadcrumb", "TabBar", "List", "ListRow", "Disclosure"],
   },
   {
     id: "overlays",
@@ -83,7 +84,7 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
     id: "floating",
     title: "toc.floating",
     subtitle: "demo.floating.subtitle",
-    components: ["GlassSurface", "FloatingBar", "DockNavigation", "Deformable"],
+    components: ["GlassSurface", "FloatingBar", "DockNavigation", "Deformable", "Watermark"],
   },
   {
     id: "media",

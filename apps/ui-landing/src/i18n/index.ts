@@ -14,6 +14,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 
 export type { TranslationKey };
 export type Translate = (key: TranslationKey) => string;
+export { accentSwitcherLabels, themeSwitcherLabels } from "./appearanceLabels";
 
 export const DICTIONARIES: Record<Locale, Dictionary> = {
   en,

@@ -1,4 +1,4 @@
-import styles from "./TestEnvBanner.module.css";
+import { Watermark } from "@ilovecode33/ui";
 
 export interface TestEnvMeta {
   isDev: boolean;
@@ -57,14 +57,5 @@ export function TestEnvBanner({ meta, buildTime }: TestEnvBannerProps) {
   const label = formatTestEnvLabel(resolved);
   if (!label) return null;
 
-  return (
-    <div className={styles.overlay} aria-hidden="true" data-test-env="true">
-      <div className={styles.watermarkGrid}>
-        <span className={styles.watermark}>{label}</span>
-        <span className={styles.watermark}>{label}</span>
-        <span className={styles.watermark}>{label}</span>
-      </div>
-      <div className={styles.pill}>{label}</div>
-    </div>
-  );
+  return <Watermark text={label} badge={label} fixed data-test-env="true" />;
 }

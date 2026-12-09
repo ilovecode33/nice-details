@@ -437,7 +437,7 @@ describe("App", () => {
     });
   });
 
-  test("copies active OKRs as an AI prompt and reports success or clipboard errors", async () => {
+  test("copies active OKRs as an AI prompt via the export sheet and reports clipboard errors", async () => {
     const originalClipboard = navigator.clipboard;
     const writeText = vi
       .fn()
@@ -458,6 +458,7 @@ describe("App", () => {
         name: "Copy active OKRs for AI optimization suggestions",
       });
       fireEvent.click(copyButton);
+      fireEvent.click(await screen.findByRole("button", { name: "Copy prompt" }));
 
       expect(await screen.findByText("Active OKRs copied")).toBeTruthy();
       expect(writeText.mock.calls[0]?.[0]).toContain("Ship the mobile layout");
@@ -466,6 +467,7 @@ describe("App", () => {
       expect(writeText.mock.calls[0]?.[0]).toContain("```json");
 
       fireEvent.click(copyButton);
+      fireEvent.click(await screen.findByRole("button", { name: "Copy prompt" }));
       expect(await screen.findByText("Couldn't copy to clipboard.")).toBeTruthy();
     } finally {
       Object.defineProperty(navigator, "clipboard", {
@@ -475,14 +477,17 @@ describe("App", () => {
     }
   });
 
-  test("smart imports AI JSON after preview and second confirmation", async () => {
+  test("smart imports AI JSON after preview, supports undo, and records version history", async () => {
     const save = vi.fn(async (next: OKRState) => {
       void next;
     });
+    const saveHistory = vi.fn(async () => {});
     renderApp({
       ...createTestStorage(),
       load: async () => activeState(),
       save,
+      loadHistory: async () => [],
+      saveHistory,
     });
 
     const importButton = await screen.findByRole("button", {
@@ -522,8 +527,96 @@ describe("App", () => {
     expect(await screen.findByText("Smart import applied")).toBeTruthy();
     await waitFor(() => {
       expect(save).toHaveBeenCalled();
+      expect(saveHistory).toHaveBeenCalled();
     });
     expect(screen.getByText("Ship the mobile layout v2")).toBeTruthy();
     expect(screen.getByText("Add smart import")).toBeTruthy();
+
+    // Undo button in the toast restores the pre-import state.
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(await screen.findByText("Smart import undone")).toBeTruthy();
+    expect(await screen.findByText("Ship the mobile layout")).toBeTruthy();
+    expect(screen.queryByText("Add smart import")).toBeNull();
+  });
+
+  test("opens global quick search via shortcut and jumps to matching journal or objective", async () => {
+    const base = activeState();
+    renderApp({
+      ...createTestStorage(),
+      load: async () => ({
+        ...base,
+        journals: [
+          {
+            schemaVersion: 1,
+            id: "j-1",
+            date: todayIso(),
+            title: "Sprint retrospective",
+            body: "Good pace",
+            links: [{ type: "objective", objectiveId: "active" }],
+            createdAt: "2026-11-20T00:00:00.000Z",
+            updatedAt: "2026-11-20T00:00:00.000Z",
+          },
+        ],
+      }),
+    });
+
+    await screen.findByText("Current focus");
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
+
+    const input = await screen.findByRole("searchbox", { name: "Search workspace" });
+    fireEvent.change(input, { target: { value: "retrospective" } });
+    fireEvent.click(await screen.findByRole("option", { name: /Sprint retrospective/ }));
+
+    expect(await screen.findByRole("button", { name: "Back" })).toBeTruthy();
+  });
+
+  test("supports quarter review rollover and automatic snapshot restore in settings", async () => {
+    const saveHistory = vi.fn(async () => {});
+    renderApp({
+      ...createTestStorage(),
+      load: async () => activeState(),
+      loadHistory: async () => [],
+      saveHistory,
+    });
+
+    await screen.findByText("Current focus");
+    await openPage("OKRs");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Quarter review" }));
+    expect(await screen.findByRole("dialog", { name: "Quarter review & rollover" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Finish review" }));
+    expect(await screen.findByText("Quarter review completed")).toBeTruthy();
+
+    await openPage("Settings");
+    expect(await screen.findByRole("heading", { level: 2, name: "Version history" })).toBeTruthy();
+    // Quarter review automatically captured a local snapshot with no manual save button.
+    expect(screen.queryByRole("button", { name: "Save snapshot" })).toBeNull();
+    expect(saveHistory).toHaveBeenCalled();
+
+    const restoreButtons = await screen.findAllByRole("button", { name: "Restore" });
+    fireEvent.click(restoreButtons[0]);
+    const dialog = await screen.findByRole("dialog", { name: "Restore this snapshot?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Restore" }));
+    expect(await screen.findByText("Snapshot restored")).toBeTruthy();
+  });
+
+  test("applies route transition stage and resets scroll position on page switches", async () => {
+    const scrollSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    try {
+      const { container } = renderApp();
+      await screen.findByText("Current focus");
+
+      const initialStage = container.querySelector<HTMLElement>("[data-route]");
+      expect(initialStage?.dataset.route).toBe("dashboard");
+      expect(scrollSpy).not.toHaveBeenCalled();
+
+      await openPage("OKRs");
+      const okrsStage = container.querySelector<HTMLElement>("[data-route]");
+      expect(okrsStage?.dataset.route).toBe("okrs");
+      expect(okrsStage?.className).toContain("routeStageEnter");
+      expect(scrollSpy).toHaveBeenCalledWith(0, 0);
+    } finally {
+      scrollSpy.mockRestore();
+    }
   });
 });

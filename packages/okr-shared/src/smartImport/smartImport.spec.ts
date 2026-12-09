@@ -1,7 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { formatActiveOkrsPrompt } from "../aiPrompt";
 import type { OKRState } from "../types";
-import { extractJsonFromText, planSmartImport } from "./index";
+import {
+  extractJsonFromText,
+  filterSmartImportPlan,
+  planSmartImport,
+  smartImportChangeKey,
+} from "./index";
 
 const BASE_STATE: OKRState = {
   version: 2,
@@ -486,5 +491,51 @@ describe("planSmartImport", () => {
     if (krDup.ok) throw new Error("expected kr duplicate error");
     expect(krDup.issues.map((i) => i.code)).toContain("duplicateKeyResultTarget");
     expect(krDup.issues.map((i) => i.code)).toContain("missingTitle");
+  });
+
+  test("filterSmartImportPlan rebuilds state and tombstones for only selected changes", () => {
+    const planned = planSmartImport(
+      BASE_STATE,
+      JSON.stringify({
+        operations: [
+          { action: "create", title: "Brand new", startDate: "2026-12-01", endDate: "2027-02-01" },
+          {
+            action: "update",
+            id: "obj-1",
+            title: "Updated obj-1",
+            keyResults: [{ action: "delete", id: "kr-2" }],
+          },
+          { action: "delete", id: "obj-2" },
+        ],
+      }),
+      { now: "2026-12-06T12:00:00.000Z", createId: makeIdFactory() },
+    );
+    expect(planned.ok).toBe(true);
+    if (!planned.ok) throw new Error("expected plan");
+
+    expect(filterSmartImportPlan(BASE_STATE, planned.plan, new Set())).toBeNull();
+
+    const updateKey = smartImportChangeKey(planned.plan.changes[1]);
+    const onlyUpdate = filterSmartImportPlan(BASE_STATE, planned.plan, new Set([updateKey]));
+    expect(onlyUpdate).not.toBeNull();
+    if (!onlyUpdate) throw new Error("expected filtered plan");
+    expect(onlyUpdate.summary).toEqual({
+      createdObjectives: 0,
+      updatedObjectives: 1,
+      deletedObjectives: 0,
+      addedKeyResults: 0,
+      updatedKeyResults: 0,
+      deletedKeyResults: 1,
+    });
+    // obj-2 was NOT selected for deletion, so it stays intact and has no tombstone
+    expect(onlyUpdate.nextState.objectives.map((o) => o.id)).toEqual(["obj-1", "obj-2"]);
+    expect(onlyUpdate.nextState.deleted?.objectives).toBeUndefined();
+    expect(onlyUpdate.nextState.deleted?.keyResults?.["obj-1/kr-2"]).toBeTruthy();
+
+    const allKeys = new Set(planned.plan.changes.map(smartImportChangeKey));
+    const allSelected = filterSmartImportPlan(BASE_STATE, planned.plan, allKeys);
+    expect(allSelected?.summary.createdObjectives).toBe(1);
+    expect(allSelected?.summary.deletedObjectives).toBe(1);
+    expect(allSelected?.nextState.deleted?.objectives?.["obj-2"]).toBeTruthy();
   });
 });

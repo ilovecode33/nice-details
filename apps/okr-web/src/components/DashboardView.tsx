@@ -1,9 +1,21 @@
-import { Button, Card, EmptyState, ProgressBar, Stat } from "@ilovecode33/ui";
-import { objectiveProgress, type Objective } from "@ilovecode33/okr-shared";
+import { Badge, Button, Card, EmptyState, ProgressBar, Stat } from "@ilovecode33/ui";
+import {
+  evaluatePace,
+  objectiveProgress,
+  type Objective,
+  type PaceStatus,
+} from "@ilovecode33/okr-shared";
 import { FileInput, Pencil, Sparkles, Target } from "lucide-react";
 import { useOkrI18n } from "../i18n";
 import type { FocusObjective } from "../useOkrStore";
 import styles from "./DashboardView.module.css";
+
+function paceTone(status: PaceStatus): "neutral" | "accent" | "success" | "danger" {
+  if (status === "completed" || status === "ahead") return "success";
+  if (status === "on_track") return "accent";
+  if (status === "at_risk") return "danger";
+  return "neutral";
+}
 
 export interface DashboardViewProps {
   objectiveCount: number;
@@ -45,7 +57,7 @@ export function DashboardView({
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t("dashboard.focus")}</h2>
           <div className={styles.sectionActions}>
-            {focus.length > 0 && onCopyActiveOkrs && (
+            {onCopyActiveOkrs && (
               <Button
                 size="compact"
                 variant="secondary"
@@ -85,12 +97,15 @@ export function DashboardView({
         ) : (
           <div className={styles.focusList}>
             {focus.map(({ objective, timing }) => {
-              const value = Math.round(objectiveProgress(objective) * 100);
+              const progress01 = objectiveProgress(objective);
+              const value = Math.round(progress01 * 100);
+              const pace = evaluatePace(progress01, timing);
               return (
                 <Card key={objective.id}>
                   <div className={styles.focusCard}>
                     <div className={styles.focusTitleRow}>
                       <span className={styles.focusTitle}>{objective.title}</span>
+                      <Badge tone={paceTone(pace.status)}>{t(`pace.${pace.status}`)}</Badge>
                       <Button
                         size="compact"
                         variant="plain"

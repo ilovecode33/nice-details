@@ -49,9 +49,26 @@
 }
 
 .ui-btn--compact {
-  min-height: var(--touch);
-  padding: 0 var(--space-3);
+  min-height: var(--space-8); /* 32px visual height; ::after preserves the 44pt touch target */
+  padding: 0 calc(var(--space-2) + var(--space-1) / 2);
+  gap: var(--space-1);
+  border-radius: var(--radius-xs);
   font-size: var(--text-sm);
+}
+
+.ui-btn--compact::after {
+  content: "";
+  position: absolute;
+  top: calc((var(--space-8) - var(--touch)) / 2);
+  bottom: calc((var(--space-8) - var(--touch)) / 2);
+  left: 50%;
+  width: max(100%, var(--touch));
+  transform: translateX(-50%);
+}
+
+.ui-btn--compact .ui-btn__icon svg:global(.lucide) {
+  width: var(--text-base);
+  height: var(--text-base);
 }
 
 /* One glass recipe for every tinted variant. A variant only chooses its hue,
@@ -131,4 +148,8 @@
   width: 100%;
   min-height: var(--touch);
   pointer-events: none;
+}
+
+.ui-btn-placeholder--compact {
+  min-height: var(--space-8);
 }

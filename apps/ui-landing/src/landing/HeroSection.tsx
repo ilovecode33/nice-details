@@ -1,16 +1,25 @@
 import type { RefObject } from "react";
 import { AccentSwitcher, Button, Select, ThemeSwitcher, useLocale } from "@ilovecode33/ui";
 import { ArrowRight } from "lucide-react";
-import { LOCALES, LOCALE_NAMES, type Locale } from "../i18n";
+import {
+  accentSwitcherLabels,
+  LOCALES,
+  LOCALE_NAMES,
+  themeSwitcherLabels,
+  type Locale,
+  type Translate,
+} from "../i18n";
 
 export function HeroSection({
   heroRef,
   onOpenIntro,
   onOpenReference,
+  onOpenRoadmap,
 }: {
   heroRef: RefObject<HTMLElement | null>;
   onOpenIntro: () => void;
   onOpenReference: (name: string) => void;
+  onOpenRoadmap: () => void;
 }) {
   const { locale, setLocale, t } = useLocale();
 
@@ -37,6 +46,9 @@ export function HeroSection({
           <Button variant="plain" onClick={() => onOpenReference("TextInput")}>
             {t("hero.ctaReference")}
           </Button>
+          <Button variant="plain" onClick={onOpenRoadmap}>
+            {t("hero.ctaRoadmap")}
+          </Button>
         </div>
         <div className="landing__preferences">
           <Select
@@ -46,24 +58,8 @@ export function HeroSection({
             onChange={(event) => setLocale(event.target.value as Locale)}
             options={LOCALES.map((value) => ({ value, label: LOCALE_NAMES[value] }))}
           />
-          <ThemeSwitcher
-            labels={{
-              group: t("theme.group"),
-              system: t("theme.system"),
-              light: t("theme.light"),
-              dark: t("theme.dark"),
-            }}
-          />
-          <AccentSwitcher
-            labels={{
-              group: t("accent.group"),
-              warmth: t("accent.warmth"),
-              serenity: t("accent.serenity"),
-              growth: t("accent.growth"),
-              gentle: t("accent.gentle"),
-              vitality: t("accent.vitality"),
-            }}
-          />
+          <ThemeSwitcher labels={themeSwitcherLabels(t as Translate)} />
+          <AccentSwitcher labels={accentSwitcherLabels(t as Translate)} />
         </div>
       </div>
     </section>

@@ -1,8 +1,13 @@
 import type { ComponentType } from "react";
 import type { Translate } from "../i18n";
+import { ThemeProviderPreview, UIFoundationPreview } from "./foundationPreviews";
 import {
   ButtonPreview,
+  CalendarPreview,
+  DatePickerPreview,
   FormFieldPreview,
+  NumberFieldPreview,
+  SearchBarPreview,
   SwitchPreview,
   TextAreaPreview,
   TextInputPreview,
@@ -10,6 +15,7 @@ import {
 import { CarouselPreview, PhotoGridPreview } from "./mediaPreviews";
 import {
   BannerPreview,
+  BreadcrumbPreview,
   DisclosurePreview,
   DockNavigationPreview,
   ListPreview,
@@ -21,6 +27,7 @@ import {
   AlertDialogPreview,
   PopoverPreview,
   SheetPreview,
+  WatermarkPreview,
 } from "./overlayPreviews";
 import {
   CheckboxPreview,
@@ -36,6 +43,10 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   Button: ButtonPreview,
   TextInput: TextInputPreview,
   TextArea: TextAreaPreview,
+  NumberField: NumberFieldPreview,
+  DatePicker: DatePickerPreview,
+  Calendar: CalendarPreview,
+  SearchBar: SearchBarPreview,
   FormField: FormFieldPreview,
   Switch: SwitchPreview,
   Segmented: SegmentedPreview,
@@ -45,6 +56,7 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   Chip: ChipPreview,
   Stepper: StepperPreview,
   SliderRow: SliderRowPreview,
+  Breadcrumb: BreadcrumbPreview,
   TabBar: TabBarPreview,
   List: ListPreview,
   Disclosure: DisclosurePreview,
@@ -54,6 +66,9 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   ActionSheet: ActionSheetPreview,
   AlertDialog: AlertDialogPreview,
   Popover: PopoverPreview,
+  Watermark: WatermarkPreview,
+  ThemeProvider: ThemeProviderPreview,
+  UIFoundation: UIFoundationPreview,
   DockNavigation: DockNavigationPreview,
   PhotoGrid: PhotoGridPreview,
   Carousel: CarouselPreview,

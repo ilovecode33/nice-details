@@ -30,7 +30,7 @@
   height: 20px;
   flex-shrink: 0;
   border: 2px solid var(--border-strong);
-  border-radius: 50%;
+  border-radius: min(50%, var(--radius-pill));
 }
 
 .ui-radio__option.is-checked .ui-radio__dot {

@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import styles from "./PhotoViewer.module.css";
 import { mediaReducer, mediaSemantics } from "@ilovecode33/ui-core";
 import { useEffect, useRef } from "react";
@@ -70,7 +71,7 @@ export function PhotoViewer({
           aria-label={labels.close}
           onClick={onClose}
         >
-          ✕
+          <X aria-hidden="true" />
         </button>
       </header>
       <div
@@ -110,7 +111,7 @@ export function PhotoViewer({
           disabled={index === 0}
           onClick={() => go({ type: "previous" })}
         >
-          ‹
+          <ChevronLeft aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -119,7 +120,7 @@ export function PhotoViewer({
           disabled={index === items.length - 1}
           onClick={() => go({ type: "next" })}
         >
-          ›
+          <ChevronRight aria-hidden="true" />
         </button>
       </div>
     </div>

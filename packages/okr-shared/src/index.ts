@@ -1,5 +1,7 @@
 export {
   DeletedItemsSchema,
+  KeyResultCheckInSchema,
+  KeyResultConfidenceSchema,
   KeyResultSchema,
   OKRStateSchema,
   ObjectiveSchema,
@@ -12,6 +14,8 @@ export {
 export type {
   DeletedItems,
   KeyResult,
+  KeyResultCheckIn,
+  KeyResultConfidence,
   Objective,
   OKRState,
   ObjectiveSort,
@@ -123,14 +127,24 @@ export type {
   OkrStoreStatus,
 } from "./storeMachine";
 
-export { formatActiveOkrsPrompt, selectActiveObjectives } from "./aiPrompt";
+export {
+  collectObjectiveBacklinks,
+  formatActiveOkrsPrompt,
+  selectActiveObjectives,
+} from "./aiPrompt";
 export type {
   ActiveObjectiveItem,
   ActiveOkrPromptLabels,
+  AiPromptMode,
   FormatActiveOkrsOptions,
 } from "./aiPrompt";
 
-export { extractJsonFromText, planSmartImport } from "./smartImport";
+export {
+  extractJsonFromText,
+  filterSmartImportPlan,
+  planSmartImport,
+  smartImportChangeKey,
+} from "./smartImport";
 export type {
   ExtractJsonResult,
   KeyResultFieldChange,
@@ -144,3 +158,28 @@ export type {
   SmartImportPlanResult,
   SmartImportSummary,
 } from "./smartImport";
+
+export {
+  MAX_KEY_RESULT_CHECK_INS,
+  appendKeyResultCheckIn,
+  evaluatePace,
+  mergeKeyResultCheckIns,
+} from "./checkIn";
+export type { PaceAssessment, PaceStatus } from "./checkIn";
+
+export { applyQuarterReview, buildQuarterReview, nextQuarterLabel } from "./quarterReview";
+export type {
+  ApplyQuarterReviewOptions,
+  ApplyQuarterReviewResult,
+  QuarterReviewItem,
+  QuarterReviewSummary,
+} from "./quarterReview";
+
+export {
+  HISTORY_VERSION,
+  HistoryReasonSchema,
+  MAX_LOCAL_HISTORY,
+  parseHistory,
+  pushHistorySnapshot,
+} from "./history";
+export type { HistoryEntry, HistoryReadResult, HistoryReason, StoredHistory } from "./history";

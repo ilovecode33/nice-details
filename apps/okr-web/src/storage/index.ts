@@ -1,15 +1,20 @@
 import { openPersistence } from "@ilovecode33/persistence";
 import {
+  HISTORY_VERSION,
   ONBOARDING_VERSION,
   createSampleState,
+  parseHistory,
   parseOnboarding,
   parseState,
+  type HistoryEntry,
   type OKRState,
 } from "@ilovecode33/okr-shared";
 import { foldLegacyUserName, migrateLegacyState } from "./migrations";
 import {
   DEVICE_NAME_KEY,
   DeviceNameSchema,
+  HISTORY_BACKUP_KEY,
+  HISTORY_KEY,
   OKR_BACKUP_KEY,
   OKR_DATABASE,
   OKR_DATABASE_VERSION,
@@ -122,6 +127,20 @@ export async function openOkrStorage(name = OKR_DATABASE): Promise<OkrStorage> {
       const current = parseOnboarding(await kv.get(ONBOARDING_KEY));
       if (current.status === "newer") return; // never overwrite newer-format data
       await kv.set(ONBOARDING_KEY, { version: ONBOARDING_VERSION, ...onboarding });
+    },
+    async loadHistory(): Promise<HistoryEntry[]> {
+      const raw = await kv.get(HISTORY_KEY);
+      const parsed = parseHistory(raw);
+      if (parsed.status === "ok") return parsed.entries;
+      if (parsed.status === "invalid" && raw !== undefined && raw !== null) {
+        await kv.set(HISTORY_BACKUP_KEY, raw);
+      }
+      return [];
+    },
+    async saveHistory(entries: HistoryEntry[]): Promise<void> {
+      const current = parseHistory(await kv.get(HISTORY_KEY));
+      if (current.status === "newer") return;
+      await kv.set(HISTORY_KEY, { version: HISTORY_VERSION, entries });
     },
     close: () => db.close(),
     destroy: () => db.destroy(),

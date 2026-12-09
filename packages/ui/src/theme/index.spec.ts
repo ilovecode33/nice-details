@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SURFACES } from "@ilovecode33/ui-tokens";
 import {
+  RADIUS_ATTRIBUTE,
+  RADIUS_STORAGE_KEY,
   THEME_ATTRIBUTE,
   THEME_STORAGE_KEY,
   applyThemeChrome,
@@ -18,6 +20,7 @@ function runBootstrap(script: string) {
 
 afterEach(() => {
   document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+  document.documentElement.removeAttribute(RADIUS_ATTRIBUTE);
   document.documentElement.style.removeProperty("background-color");
   document.head.innerHTML = "";
   localStorage.clear();
@@ -35,11 +38,13 @@ describe("themeBootstrapScript", () => {
     expect(script).not.toContain("import ");
   });
 
-  test("applies a saved dark theme before the first paint", () => {
+  test("applies a saved dark theme and radius preset before the first paint", () => {
     localStorage.setItem(THEME_STORAGE_KEY, "dark");
+    localStorage.setItem(RADIUS_STORAGE_KEY, "sharp");
     runBootstrap(themeBootstrapScript());
 
     expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe("dark");
+    expect(document.documentElement.getAttribute(RADIUS_ATTRIBUTE)).toBe("sharp");
     expect(document.documentElement.style.backgroundColor).toBe(SURFACES.dark.bg);
     expect(meta("theme-color")).toBe(SURFACES.dark.bg);
     expect(meta("apple-mobile-web-app-status-bar-style")).toBe("black-translucent");

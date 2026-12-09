@@ -4,9 +4,10 @@ import {
   objectiveProgress,
   objectiveQuarters,
   periodProgress,
+  type JournalEntry,
   type Objective,
 } from "@ilovecode33/okr-shared";
-import { Pencil, Trash2 } from "lucide-react";
+import { NotebookPen, Pencil, Trash2 } from "lucide-react";
 import { useOkrI18n } from "../i18n";
 import { KeyResultRow } from "./KeyResultRow";
 import styles from "./ObjectiveCard.module.css";
@@ -17,11 +18,15 @@ function formatDate(value: string, locale: string): string {
 
 export function ObjectiveCard({
   objective,
+  linkedJournals = [],
+  onOpenJournal,
   onEdit,
   onDelete,
   onUpdateKr,
 }: {
   objective: Objective;
+  linkedJournals?: readonly JournalEntry[];
+  onOpenJournal?: (entry: JournalEntry) => void;
   onEdit: () => void;
   onDelete: () => void;
   onUpdateKr: (krId: string, current: number) => void;
@@ -98,11 +103,42 @@ export function ObjectiveCard({
         {objective.keyResults.length ? (
           <ul className={styles.krList}>
             {objective.keyResults.map((kr) => (
-              <KeyResultRow key={kr.id} kr={kr} onUpdate={(value) => onUpdateKr(kr.id, value)} />
+              <KeyResultRow
+                key={kr.id}
+                kr={kr}
+                timing={timing}
+                onUpdate={(value) => onUpdateKr(kr.id, value)}
+              />
             ))}
           </ul>
         ) : (
           <p className={styles.note}>{t("objective.noKeyResults")}</p>
+        )}
+        {linkedJournals.length > 0 && onOpenJournal && (
+          <>
+            <Divider />
+            <div className={styles.backlinks}>
+              <span className={styles.backlinksLabel}>{t("objective.backlinks")}</span>
+              <div className={styles.backlinkList}>
+                {linkedJournals.slice(0, 5).map((entry) => {
+                  const title = entry.title.trim() || t("journal.untitled");
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      className={styles.backlinkChip}
+                      aria-label={t("objective.openBacklinkAria", { title })}
+                      onClick={() => onOpenJournal(entry)}
+                    >
+                      <NotebookPen size={14} aria-hidden="true" />
+                      <span className={styles.backlinkDate}>{entry.date}</span>
+                      <span className={styles.backlinkTitle}>{title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </>
         )}
       </div>
     </Card>

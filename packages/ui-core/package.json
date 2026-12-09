@@ -19,7 +19,7 @@
     "dev": "tsdown --watch --no-dts",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
-    "test": "vitest run --config ../../vitest.shared.mts"
+    "test": "vitest run --config ../../vitest.shared.mts --environment node"
   },
   "dependencies": {
     "@ilovecode33/state-machine": "workspace:*",

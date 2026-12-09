@@ -3,11 +3,16 @@ import { SURFACES } from "@ilovecode33/ui-tokens";
 /** `localStorage` key every app in this repo stores the theme under. */
 export const THEME_STORAGE_KEY = "gallery.theme";
 
+/** `localStorage` key every app in this repo stores the corner-radius preset under. */
+export const RADIUS_STORAGE_KEY = "gallery.radius";
+
 export type ResolvedTheme = "light" | "dark";
 
 export interface ThemeBootstrapOptions {
   /** `localStorage` key holding the saved theme; defaults to the library key. */
   storageKey?: string;
+  /** `localStorage` key holding the saved radius preset; defaults to the library key. */
+  radiusStorageKey?: string;
   /** Background painted for light mode; defaults to the light surface token. */
   lightBackground?: string;
   /** Background painted for dark mode; defaults to the dark surface token. */
@@ -16,6 +21,9 @@ export interface ThemeBootstrapOptions {
 
 /** Attribute the token stylesheet reads for the light/dark palette. */
 export const THEME_ATTRIBUTE = "data-theme";
+
+/** Attribute the token stylesheet reads for the global corner-radius scale. */
+export const RADIUS_ATTRIBUTE = "data-radius";
 
 /**
  * Paints the browser chrome for a resolved theme: the page background (so the
@@ -48,21 +56,26 @@ export function applyThemeChrome(resolved: ResolvedTheme): void {
  */
 export function themeBootstrapScript({
   storageKey = THEME_STORAGE_KEY,
+  radiusStorageKey = RADIUS_STORAGE_KEY,
   lightBackground = SURFACES.light.bg,
   darkBackground = SURFACES.dark.bg,
 }: ThemeBootstrapOptions = {}): string {
   return `(function(){try{
   var key=${JSON.stringify(storageKey)};
+  var radiusKey=${JSON.stringify(radiusStorageKey)};
   var light=${JSON.stringify(lightBackground)};
   var dark=${JSON.stringify(darkBackground)};
   var saved=null;
-  try{saved=localStorage.getItem(key);}catch(e){}
+  var savedRadius=null;
+  try{saved=localStorage.getItem(key);savedRadius=localStorage.getItem(radiusKey);}catch(e){}
   var theme=saved==='light'||saved==='dark'||saved==='system'?saved:'system';
+  var radius=savedRadius==='sharp'||savedRadius==='default'||savedRadius==='rounded'?savedRadius:null;
   var prefersDark=typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: dark)').matches;
   var resolved=theme==='dark'||(theme!=='light'&&prefersDark);
   var background=resolved?dark:light;
   var root=document.documentElement;
   root.setAttribute('data-theme',theme);
+  if(radius)root.setAttribute('data-radius',radius);
   root.style.backgroundColor=background;
   function meta(name,content){
     var tag=document.head&&document.head.querySelector('meta[name="'+name+'"]');

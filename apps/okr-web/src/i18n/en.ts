@@ -4,6 +4,7 @@ export const en: Record<string, string> = {
   "app.titleWithName": "{name}'s OKRs",
   "app.language": "Language",
   "nav.label": "Primary",
+  "nav.breadcrumb": "Breadcrumb",
   "nav.dashboard": "Dashboard",
   "nav.okrs": "OKRs",
   "nav.settings": "Settings",
@@ -41,9 +42,9 @@ export const en: Record<string, string> = {
   "settings.updates": "Updates",
   "settings.updateHint": "Updates are checked automatically. You choose when to install.",
   "settings.updateReady": "An update is ready.",
-  "settings.updateAvailable": "A newer build is available. Latest version: {version}.",
-  "settings.updateCurrent": "Latest version: {version}.",
-  "settings.updateLastKnown": "Couldn't check now. Last detected version: {version}.",
+  "settings.updateAvailable": "A newer build is available. Latest version: {version}",
+  "settings.updateCurrent": "Latest version: {version}",
+  "settings.updateLastKnown": "Couldn't check now. Last detected version: {version}",
   "settings.updateFailed": "Couldn't check for updates.",
   "settings.updateNow": "Update now",
   "settings.updateChecking": "Checking…",
@@ -91,6 +92,14 @@ export const en: Record<string, string> = {
   "common.remove": "Remove",
   "common.decrease": "Decrease",
   "common.increase": "Increase",
+  "common.undo": "Undo",
+  "common.restore": "Restore",
+  "common.copy": "Copy",
+  "calendar.previousMonth": "Previous month",
+  "calendar.nextMonth": "Next month",
+  "calendar.today": "Today",
+  "calendar.clear": "Clear",
+  "calendar.selectDate": "Select date",
 
   "toast.objectiveSaved": "Objective saved",
   "toast.progressSaved": "Progress saved",
@@ -114,6 +123,8 @@ export const en: Record<string, string> = {
   "aiPrompt.measurement": "Measurement",
   "aiPrompt.start": "Start",
   "aiPrompt.weight": "Weight",
+  "aiPrompt.pace": "Pace",
+  "aiPrompt.linkedJournals": "Recent linked journal notes",
   "aiPrompt.reviewIntro": "Please review these active OKRs and suggest improvements:",
   "aiPrompt.reviewPrompt1":
     "Are the objectives clear, outcome-oriented, and aligned with their key results?",
@@ -121,10 +132,115 @@ export const en: Record<string, string> = {
     "Are any key results missing measurable criteria, realistic targets, or leading indicators?",
   "aiPrompt.reviewPrompt3":
     "Given the current progress vs. elapsed time, which key results are at risk and what concrete adjustments do you recommend?",
+  "aiPrompt.mode.weekly_review.intro": "Please review these active OKRs and suggest improvements:",
+  "aiPrompt.mode.weekly_review.p1":
+    "Are the objectives clear, outcome-oriented, and aligned with their key results?",
+  "aiPrompt.mode.weekly_review.p2":
+    "Are any key results missing measurable criteria, realistic targets, or leading indicators?",
+  "aiPrompt.mode.weekly_review.p3":
+    "Given the current progress vs. elapsed time, which key results are at risk and what concrete adjustments do you recommend?",
+  "aiPrompt.mode.quarter_planning.intro": "Help me plan and refine OKRs for this period:",
+  "aiPrompt.mode.quarter_planning.p1":
+    "Are the objectives ambitious yet focused on 2–3 high-leverage outcomes?",
+  "aiPrompt.mode.quarter_planning.p2":
+    "Propose concrete, measurable key results with realistic start/target numbers and weights.",
+  "aiPrompt.mode.quarter_planning.p3":
+    "Suggest any missing objective or cleanup of overlapping goals.",
+  "aiPrompt.mode.risk_focus.intro": "Audit these active OKRs for delivery risk and focus:",
+  "aiPrompt.mode.risk_focus.p1":
+    "Identify which key results are behind pace relative to elapsed time and linked notes.",
+  "aiPrompt.mode.risk_focus.p2":
+    "Recommend specific scope cuts, target resets, or removals to protect focus.",
+  "aiPrompt.mode.risk_focus.p3": "List the top 3 concrete actions for the coming week.",
   "aiPrompt.jsonIntro":
     "If you propose creating, updating, or deleting objectives or key results, include a ```json code block in the following format so it can be imported directly:",
   "aiPrompt.jsonRules":
     "Reuse the exact `id` shown above when updating or deleting an existing objective or key result, and omit unchanged fields.",
+
+  // Multi-mode AI export sheet
+  "aiExport.title": "Copy for AI",
+  "aiExport.hint":
+    "Choose a coaching scenario and optional linked journal context. The copied prompt includes exact IDs and the Smart Import JSON format.",
+  "aiExport.modeLabel": "Prompt mode",
+  "aiExport.mode.weekly_review": "Weekly review",
+  "aiExport.mode.quarter_planning": "Quarter planning",
+  "aiExport.mode.risk_focus": "Risk & focus audit",
+  "aiExport.journalLabel": "Linked journal context",
+  "aiExport.journal.off": "Don't include journals",
+  "aiExport.journal.7": "Last 7 days",
+  "aiExport.journal.14": "Last 14 days",
+  "aiExport.journal.all": "All linked entries",
+  "aiExport.summary": "{objectives} active objectives · {journals} linked journal notes",
+  "aiExport.emptyNotice":
+    "No active objectives right now. Switch to Quarter planning to draft new OKRs with AI.",
+  "aiExport.copyAction": "Copy prompt",
+
+  // Objective backlinks
+  "objective.backlinks": "Related journal entries",
+  "objective.openBacklinkAria": "Open journal entry {title}",
+
+  // Check-in history & pace
+  "pace.completed": "Done",
+  "pace.not_started": "Upcoming",
+  "pace.ahead": "Ahead",
+  "pace.on_track": "On track",
+  "pace.behind": "Behind",
+  "pace.at_risk": "At risk",
+  "kr.checkIns": "{count} check-ins",
+  "kr.checkInsOne": "1 check-in",
+  "kr.trendAria": "{title} progress trend",
+
+  // Smart import selection & undo
+  "smartImport.selectAll": "Select all",
+  "smartImport.selectedCount": "{selected} of {total} selected",
+  "smartImport.toggleChangeAria": "Include change: {title}",
+  "toast.smartImportUndone": "Smart import undone",
+
+  // Local version history (20 automatic snapshots)
+  "settings.history": "Version history",
+  "settings.historyHint":
+    "Automatically saves up to 20 recent local snapshots on this device whenever your data updates.",
+  "settings.historyEmpty": "Snapshots are created automatically after your first edit.",
+  "settings.historyMeta": "{objectives} objectives · {journals} journal entries",
+  "history.reason.manual": "Snapshot",
+  "history.reason.edit": "Edit",
+  "history.reason.delete": "Delete",
+  "history.reason.smart_import": "Smart import",
+  "history.reason.quarter_review": "Quarter review",
+  "history.reason.restore": "Restore",
+  "history.reason.reset": "Reset",
+  "history.reason.sync": "Sync",
+  "confirm.restoreHistory.title": "Restore this snapshot?",
+  "confirm.restoreHistory.message":
+    "Your current workspace will be saved to history first, then replaced with the snapshot from {time}.",
+  "toast.historyRestored": "Snapshot restored",
+
+  // Quarter review & rollover
+  "toolbar.quarterReview": "Quarter review",
+  "quarterReview.title": "Quarter review & rollover",
+  "quarterReview.periodLabel": "Quarter to review",
+  "quarterReview.averageScore": "Avg score {score} / 1.0 · {completed}/{total} complete",
+  "quarterReview.score": "Score {score}",
+  "quarterReview.reflectionLabel": "Quarter reflection",
+  "quarterReview.reflectionPlaceholder": "What worked, what stalled, and what changes next?",
+  "quarterReview.saveJournal": "Save reflection as a linked journal entry",
+  "quarterReview.defaultTitle": "{period} review",
+  "quarterReview.rolloverHeading": "Carry incomplete objectives into {nextPeriod}",
+  "quarterReview.rolloverEmpty": "All objectives in this quarter are complete.",
+  "quarterReview.apply": "Finish review",
+  "quarterReview.empty": "No objectives in this quarter yet.",
+  "toast.quarterReviewSaved": "Quarter review completed",
+
+  // Global quick search
+  "search.open": "Search",
+  "search.openAria": "Quick search OKRs and journal entries",
+  "search.title": "Quick search",
+  "search.placeholder": "Search objectives, key results, or journal entries…",
+  "search.label": "Search workspace",
+  "search.empty": "No matching objectives, key results, or journal entries.",
+  "search.type.objective": "Objective",
+  "search.type.keyResult": "Key result",
+  "search.type.journal": "Journal",
 
   // Smart import
   "smartImport.title": "Smart import",
@@ -259,6 +375,45 @@ export const en: Record<string, string> = {
   "accent.growth": "Growth",
   "accent.gentle": "Gentle",
   "accent.vitality": "Vitality",
+  "accent.custom": "Personalized",
+  "accent.builder.title": "Personalize theme color",
+  "accent.builder.existingTitle": "Your personalized color",
+  "accent.builder.existingMessage":
+    "You already have a personalized theme color. Use your current color or answer the questions again to generate a new one.",
+  "accent.builder.useCurrent": "Use current color",
+  "accent.builder.regenerate": "Generate new color",
+  "accent.builder.hint":
+    "Answer four quick questions to craft an accent palette tailored to your mood.",
+  "accent.builder.momentLabel": "1. Which atmosphere feels right?",
+  "accent.builder.momentDawn": "Dawn",
+  "accent.builder.momentCoast": "Coast",
+  "accent.builder.momentForest": "Forest",
+  "accent.builder.momentTwilight": "Twilight",
+  "accent.builder.momentGolden": "Golden hour",
+  "accent.builder.energyLabel": "2. How vibrant should it feel?",
+  "accent.builder.energyCalm": "Calm",
+  "accent.builder.energyBalanced": "Balanced",
+  "accent.builder.energyVivid": "Vivid",
+  "accent.builder.toneLabel": "3. Which temperature do you prefer?",
+  "accent.builder.toneWarm": "Warm",
+  "accent.builder.toneNeutral": "Neutral",
+  "accent.builder.toneCool": "Cool",
+  "accent.builder.focusLabel": "4. What mood fits your space?",
+  "accent.builder.focusDeep": "Deep focus",
+  "accent.builder.focusFresh": "Fresh & airy",
+  "accent.builder.focusBold": "Bold & expressive",
+  "accent.builder.previewHeading": "Generated palette",
+  "accent.builder.previewLight": "Light",
+  "accent.builder.previewDark": "Dark",
+  "accent.builder.previewSampleButton": "Primary action",
+  "accent.builder.previewSampleBadge": "Selected",
+  "accent.builder.generate": "Generate color",
+  "accent.builder.previous": "Back",
+  "accent.builder.next": "Next",
+  "accent.builder.stepsLabel": "Personalization steps",
+  "accent.builder.stepOf": "Step {current} of {total}",
+  "accent.builder.backToQuestions": "Adjust answers",
+  "accent.builder.confirm": "Apply color",
 
   "sync.open": "Sync",
   "sync.title": "Sync devices",

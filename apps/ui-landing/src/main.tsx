@@ -1,10 +1,12 @@
-import { StrictMode, lazy, Suspense } from "react";
+import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
+import { lazyWithPreload, useIdlePreload } from "@ilovecode33/app-updates";
 import { Button, DockNavigation, Sheet, UIFoundation, useLocale } from "@ilovecode33/ui";
 import "./app.css";
 import { DICTIONARIES } from "./i18n";
 import { COMPONENT_GROUPS } from "./component-groups";
-import { LazyComponentDetails } from "./lazy-component-details";
+import { ComponentDetails, LazyComponentDetails } from "./lazy-component-details";
+import { PhotoWallDemo } from "./lazy-photo-wall";
 import { registerServiceWorker } from "./register-sw";
 import type { ComponentReferenceProps } from "./ComponentReference";
 import { HeroSection } from "./landing/HeroSection";
@@ -16,16 +18,35 @@ if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
 
 registerServiceWorker();
 
-const ComponentReference = lazy(() =>
-  import("./ComponentReference").then((module) => ({ default: module.ComponentReference })),
+const ComponentReference = lazyWithPreload(
+  () => import("./ComponentReference"),
+  (module) => module.ComponentReference,
 );
+const RoadmapPage = lazyWithPreload(
+  () => import("./roadmap/RoadmapPage"),
+  (module) => module.RoadmapPage,
+);
+const T0ShowcasePage = lazyWithPreload(
+  () => import("./roadmap/T0ShowcasePage"),
+  (module) => module.T0ShowcasePage,
+);
+
+const IDLE_PRELOAD_TARGETS = [
+  ComponentDetails,
+  RoadmapPage,
+  T0ShowcasePage,
+  ComponentReference,
+  PhotoWallDemo,
+] as const;
 
 function App() {
   const { t } = useLocale();
+  useIdlePreload(IDLE_PRELOAD_TARGETS, { concurrency: 2, timeout: 1200 });
   const {
     sheetOpen,
     setSheetOpen,
-    referenceName,
+    route,
+    backTarget,
     dockCollapsed,
     setDockCollapsed,
     activeGroup,
@@ -35,14 +56,19 @@ function App() {
     goToGroup,
     openReference,
     selectReference,
-    closeReference,
+    openRoadmap,
+    openT0Showcase,
+    goToGallery,
+    goToRoadmap,
+    goToT0Showcase,
+    goBack,
     viewComponentExample,
   } = useLandingState();
 
   return (
     <>
       <main id="top" className="landing__container">
-        {referenceName ? (
+        {route.kind === "reference" ? (
           <Suspense
             fallback={
               <div className="landing__section" aria-busy="true">
@@ -51,11 +77,47 @@ function App() {
             }
           >
             <ComponentReference
-              selectedName={referenceName}
+              selectedName={route.name}
+              backTarget={backTarget ?? { kind: "gallery" }}
               t={t as ComponentReferenceProps["t"]}
-              onClose={closeReference}
+              onBack={goBack}
+              onGoToGallery={goToGallery}
+              onGoToRoadmap={goToRoadmap}
+              onGoToT0Showcase={goToT0Showcase}
               onSelect={selectReference}
               onViewExample={viewComponentExample}
+            />
+          </Suspense>
+        ) : route.kind === "t0-showcase" ? (
+          <Suspense
+            fallback={
+              <div className="landing__section" aria-busy="true">
+                {t("roadmap.t0ShowcaseTitle")}
+              </div>
+            }
+          >
+            <T0ShowcasePage
+              t={t as ComponentReferenceProps["t"]}
+              onBack={goBack}
+              onGoToGallery={goToGallery}
+              onGoToRoadmap={goToRoadmap}
+              onOpenReference={openReference}
+            />
+          </Suspense>
+        ) : route.kind === "roadmap" ? (
+          <Suspense
+            fallback={
+              <div className="landing__section" aria-busy="true">
+                {t("roadmap.title")}
+              </div>
+            }
+          >
+            <RoadmapPage
+              t={t as ComponentReferenceProps["t"]}
+              onBack={goBack}
+              onGoToGallery={goToGallery}
+              onOpenT0Showcase={openT0Showcase}
+              onOpenReference={openReference}
             />
           </Suspense>
         ) : (
@@ -64,6 +126,7 @@ function App() {
               heroRef={heroRef}
               onOpenIntro={() => setSheetOpen(true)}
               onOpenReference={openReference}
+              onOpenRoadmap={openRoadmap}
             />
             <LazyComponentDetails
               onOpenIntro={() => setSheetOpen(true)}
@@ -75,7 +138,7 @@ function App() {
         )}
       </main>
 
-      {!referenceName && !heroInView && (
+      {route.kind === "gallery" && !heroInView && (
         <DockNavigation
           ref={dockRef}
           label={t("floating.footer")}

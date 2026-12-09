@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Banner,
+  Breadcrumb,
   Button,
   Disclosure,
   DockNavigation,
@@ -15,6 +16,31 @@ import type { Translate } from "../i18n";
 type PreviewProps = { t: Translate };
 
 type BannerTone = "info" | "success" | "danger";
+
+export function BreadcrumbPreview({ t }: PreviewProps) {
+  const [depth, setDepth] = useState<1 | 2 | 3>(3);
+  const trail = [
+    { id: "root", label: t("library.breadcrumbRoot"), onClick: () => setDepth(1) },
+    { id: "albums", label: t("library.tabAlbums"), onClick: () => setDepth(2) },
+    { id: "travel", label: t("library.albumTravel") },
+  ].slice(0, depth);
+
+  return (
+    <div className={styles["reference__preview-stack"]}>
+      <Breadcrumb label={t("library.breadcrumbLabel")} items={trail} />
+      <div className={styles["reference__preview-row"]}>
+        {depth < 3 && (
+          <Button variant="secondary" size="compact" onClick={() => setDepth(3)}>
+            {t("library.albumTravel")}
+          </Button>
+        )}
+        <p className={styles["reference__preview-note-text"]} role="status">
+          {trail[trail.length - 1]?.label}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export function TabBarPreview({ t }: PreviewProps) {
   const [tab, setTab] = useState<"albums" | "shared" | "archive">("albums");

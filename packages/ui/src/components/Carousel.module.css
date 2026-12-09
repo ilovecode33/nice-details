@@ -24,15 +24,21 @@
 }
 
 .ui-carousel__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: var(--touch);
   min-height: var(--touch);
   border: 1px solid var(--border);
-  border-radius: 50%;
+  border-radius: min(50%, var(--radius-pill));
   background: var(--bg-elevated-2);
   color: var(--text);
-  font-size: 22px;
-  line-height: 1;
   cursor: pointer;
+}
+
+.ui-carousel__nav svg:global(.lucide) {
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .ui-carousel__nav:disabled {
@@ -49,7 +55,7 @@
 .ui-carousel__dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: min(50%, var(--radius-pill));
   background: var(--track);
 }
 

@@ -1,6 +1,8 @@
 import {
   formatActiveOkrsPrompt,
   type ActiveOkrPromptLabels,
+  type AiPromptMode,
+  type JournalEntry,
   type Objective,
 } from "@ilovecode33/okr-shared";
 
@@ -9,7 +11,10 @@ export type CopyActiveOkrsResult = "copied" | "empty" | "failed";
 type Translate = (key: string) => string;
 
 /** Builds localized prompt section labels from the app's translation dictionary. */
-export function buildAiPromptLabels(t: Translate): ActiveOkrPromptLabels {
+export function buildAiPromptLabels(
+  t: Translate,
+  mode: AiPromptMode = "weekly_review",
+): ActiveOkrPromptLabels {
   return {
     heading: t("aiPrompt.heading"),
     asOf: t("aiPrompt.asOf"),
@@ -25,10 +30,12 @@ export function buildAiPromptLabels(t: Translate): ActiveOkrPromptLabels {
     measurement: t("aiPrompt.measurement"),
     start: t("aiPrompt.start"),
     weight: t("aiPrompt.weight"),
-    reviewIntro: t("aiPrompt.reviewIntro"),
-    reviewPrompt1: t("aiPrompt.reviewPrompt1"),
-    reviewPrompt2: t("aiPrompt.reviewPrompt2"),
-    reviewPrompt3: t("aiPrompt.reviewPrompt3"),
+    pace: t("aiPrompt.pace"),
+    linkedJournals: t("aiPrompt.linkedJournals"),
+    reviewIntro: t(`aiPrompt.mode.${mode}.intro`),
+    reviewPrompt1: t(`aiPrompt.mode.${mode}.p1`),
+    reviewPrompt2: t(`aiPrompt.mode.${mode}.p2`),
+    reviewPrompt3: t(`aiPrompt.mode.${mode}.p3`),
     jsonIntro: t("aiPrompt.jsonIntro"),
     jsonRules: t("aiPrompt.jsonRules"),
   };
@@ -41,11 +48,17 @@ export async function copyActiveOkrsForAi(
     now,
     ownerName,
     locale,
+    mode = "weekly_review",
+    journals,
+    journalDays,
     t,
   }: {
     now?: Date | string;
     ownerName?: string;
     locale: string;
+    mode?: AiPromptMode;
+    journals?: readonly JournalEntry[];
+    journalDays?: number | "all";
     t: Translate;
   },
 ): Promise<CopyActiveOkrsResult> {
@@ -53,7 +66,10 @@ export async function copyActiveOkrsForAi(
     now,
     ownerName,
     locale,
-    labels: buildAiPromptLabels(t),
+    mode,
+    journals,
+    journalDays,
+    labels: buildAiPromptLabels(t, mode),
   });
   if (!prompt) return "empty";
 
