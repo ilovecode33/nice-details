@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DockNavigationHandle } from "@ilovecode33/ui-types";
 import { COMPONENT_GROUPS, componentDemoAnchor } from "../component-groups";
-import { installScrollPersistence } from "../scroll-restore";
+import { installScrollPersistence, removeScrollSpacer } from "../scroll-restore";
 import {
   readBackOriginFromWindow,
   readRouteFromWindow,
@@ -23,6 +23,8 @@ export function useLandingState() {
   const [heroInView, setHeroInView] = useState(true);
   const dockRef = useRef<DockNavigationHandle>(null);
   const heroRef = useRef<HTMLElement>(null);
+  const savedScrollRef = useRef<Partial<Record<LandingRoute["kind"], number>>>({});
+  const pendingScrollRestoreRef = useRef<LandingRoute["kind"] | null>(null);
   const onSubpage = route.kind !== "gallery";
   const backTarget = resolveBackTarget(route, backOrigin);
 
@@ -46,18 +48,44 @@ export function useLandingState() {
   }, [onSubpage]);
 
   useEffect(() => {
-    if (onSubpage) return;
+    if (onSubpage) {
+      removeScrollSpacer();
+      return;
+    }
     return installScrollPersistence();
-  }, [onSubpage]);
+  }, [onSubpage, route.kind]);
 
   useEffect(() => {
     const onPopState = () => {
-      setRoute(readRouteFromWindow());
+      const next = readRouteFromWindow();
+      if (next.kind === "roadmap" || next.kind === "t0-showcase") {
+        pendingScrollRestoreRef.current = next.kind;
+      }
+      setRoute(next);
       setBackOrigin(readBackOriginFromWindow());
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  useEffect(() => {
+    if (pendingScrollRestoreRef.current !== route.kind) return;
+    pendingScrollRestoreRef.current = null;
+    const savedY = savedScrollRef.current[route.kind];
+    if (savedY === undefined) return;
+
+    let frame = 0;
+    let attempts = 0;
+    const restore = () => {
+      window.scrollTo({ top: savedY, behavior: "auto" });
+      const reached = Math.abs(window.scrollY - savedY) <= 2;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (reached || maxScroll >= savedY || attempts++ >= 20) return;
+      frame = window.requestAnimationFrame(restore);
+    };
+    frame = window.requestAnimationFrame(restore);
+    return () => window.cancelAnimationFrame(frame);
+  }, [route]);
 
   useEffect(() => {
     if (route.kind !== "reference") return;
@@ -75,7 +103,14 @@ export function useLandingState() {
     document.getElementById(`group-${id}`)?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const saveCurrentSubpageScroll = () => {
+    if (route.kind === "roadmap" || route.kind === "t0-showcase") {
+      savedScrollRef.current[route.kind] = window.scrollY;
+    }
+  };
+
   const openReference = (name: string) => {
+    saveCurrentSubpageScroll();
     const from: LandingBackOrigin =
       route.kind === "t0-showcase"
         ? { kind: "t0-showcase" }
@@ -106,6 +141,7 @@ export function useLandingState() {
   };
 
   const openT0Showcase = () => {
+    saveCurrentSubpageScroll();
     const from: LandingBackOrigin = { kind: "roadmap" };
     const state: LandingHistoryState = { from };
     window.history.pushState(state, "", T0_SHOWCASE_PATH);

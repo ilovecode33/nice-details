@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // Restore the saved scroll before React paints the hero, so a deep
-      // reload never flashes the top while the lazy details chunk loads.
+      // Restore the saved scroll for the exact current route before React paints,
+      // with a self-cleaning failsafe so no route can ever keep a stale spacer.
       try {
-        var isReference =
-          window.location.pathname.indexOf("/reference") === 0 ||
-          new URLSearchParams(window.location.search).has("reference");
-        var savedY = isReference ? 0 : Number(sessionStorage.getItem("ui-landing.scrollY")) || 0;
+        var path = window.location.pathname === "/index.html" ? "/" : window.location.pathname;
+        var hasLegacyRef = new URLSearchParams(window.location.search).has("reference");
+        var savedY = hasLegacyRef
+          ? 0
+          : Number(sessionStorage.getItem("ui-landing.scrollY:" + path)) || 0;
         if (savedY > 0) {
-          var savedHeight = Number(sessionStorage.getItem("ui-landing.detailsHeight")) || 0;
+          var savedHeight = Number(sessionStorage.getItem("ui-landing.height:" + path)) || 0;
           var height = Math.max(savedHeight, savedY + window.innerHeight, window.innerHeight);
           var spacer = document.createElement("style");
           spacer.id = "restore-scroll-spacer";
@@ -25,6 +26,10 @@
             },
             { once: true },
           );
+          window.setTimeout(function () {
+            var el = document.getElementById("restore-scroll-spacer");
+            if (el) el.remove();
+          }, 2500);
         }
       } catch (e) {}
     </script>

@@ -183,7 +183,12 @@ export function ComponentReference({
               className={styles["reference__section"]}
               aria-labelledby="reference-preview-title"
             >
-              <h3 id="reference-preview-title">{t("reference.preview")}</h3>
+              <h3 id="reference-preview-title" className={styles["reference__preview-heading"]}>
+                {t("reference.preview")}
+                {hasReferencePreview(selected.name) && (
+                  <span className={styles["reference__live-dot"]} aria-hidden="true" />
+                )}
+              </h3>
               {hasReferencePreview(selected.name) ? (
                 <div className={styles["reference__preview"]} data-testid="reference-preview">
                   <ReferencePreview name={selected.name} t={t} />

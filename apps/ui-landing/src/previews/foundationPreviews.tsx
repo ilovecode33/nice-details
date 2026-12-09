@@ -13,6 +13,7 @@ import {
   Disclosure,
   List,
   NumberField,
+  PersonalizedAccentSheet,
   ProgressBar,
   RadioGroup,
   Row,
@@ -30,6 +31,7 @@ import {
   ThemeSwitcher,
   Thumbnail,
   Toast,
+  useAccent,
   useLocale,
   useTheme,
   type RadiusPreset,
@@ -242,6 +244,53 @@ export function UIFoundationPreview({ t }: { t: Translate }) {
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </Card>
+    </div>
+  );
+}
+
+export function ThemeSwitcherPreview({ t }: { t: Translate }) {
+  return (
+    <div className={styles["reference__preview-controls"]}>
+      <ThemeSwitcher labels={themeSwitcherLabels(t)} />
+    </div>
+  );
+}
+
+export function AccentSwitcherPreview({ t }: { t: Translate }) {
+  return (
+    <div className={styles["reference__preview-controls"]}>
+      <AccentSwitcher labels={accentSwitcherLabels(t)} />
+    </div>
+  );
+}
+
+export function PersonalizedAccentSheetPreview({ t }: { t: Translate }) {
+  const [open, setOpen] = useState(false);
+  const { customAccent, setAccent, setCustomAccent } = useAccent();
+  const { resolved } = useTheme();
+  const accentLabels = accentSwitcherLabels(t);
+
+  return (
+    <div className={styles["reference__preview-controls"]}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        {accentLabels.builder?.title ?? t("accent.custom")}
+      </Button>
+      <PersonalizedAccentSheet
+        open={open}
+        existingConfig={customAccent}
+        resolvedTheme={resolved}
+        labels={accentLabels.builder}
+        onUseExisting={() => {
+          setAccent("custom");
+          setOpen(false);
+        }}
+        onConfirm={(config) => {
+          setCustomAccent(config);
+          setAccent("custom");
+          setOpen(false);
+        }}
+        onClose={() => setOpen(false)}
+      />
     </div>
   );
 }

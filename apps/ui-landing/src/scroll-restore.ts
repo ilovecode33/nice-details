@@ -7,8 +7,21 @@
  * sessionStorage and restores the position once the real section is mounted.
  */
 
-const SCROLL_Y_KEY = "ui-landing.scrollY";
-const DETAILS_HEIGHT_KEY = "ui-landing.detailsHeight";
+const SCROLL_Y_PREFIX = "ui-landing.scrollY:";
+const HEIGHT_PREFIX = "ui-landing.height:";
+
+function currentRoutePath(): string {
+  if (typeof window === "undefined") return "/";
+  return window.location.pathname === "/index.html" ? "/" : window.location.pathname;
+}
+
+function scrollYKey(path = currentRoutePath()): string {
+  return `${SCROLL_Y_PREFIX}${path}`;
+}
+
+function heightKey(path = currentRoutePath()): string {
+  return `${HEIGHT_PREFIX}${path}`;
+}
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") return null;
@@ -44,12 +57,12 @@ export function removeScrollSpacer(): void {
  * Values from the previous page load, captured at module evaluation time so
  * that in-page scrolling cannot overwrite the target before restoration.
  */
-export const initialScrollY = readPositiveNumber(SCROLL_Y_KEY);
-export const initialDetailsHeight = readPositiveNumber(DETAILS_HEIGHT_KEY);
+export const initialScrollY = readPositiveNumber(scrollYKey("/"));
+export const initialDetailsHeight = readPositiveNumber(heightKey("/"));
 
 /** Cache the height of the rendered details section for the next reload. */
 export function saveDetailsHeight(height: number): void {
-  writeNumber(DETAILS_HEIGHT_KEY, height);
+  writeNumber(heightKey("/"), height);
 }
 
 let pendingFrame: number | null = null;
@@ -62,13 +75,13 @@ export function scheduleScrollSave(y: number): void {
   if (pendingFrame !== null) return;
 
   if (typeof window.requestAnimationFrame !== "function") {
-    writeNumber(SCROLL_Y_KEY, pendingY);
+    writeNumber(scrollYKey(), pendingY);
     return;
   }
 
   pendingFrame = window.requestAnimationFrame(() => {
     pendingFrame = null;
-    writeNumber(SCROLL_Y_KEY, pendingY);
+    writeNumber(scrollYKey(), pendingY);
   });
 }
 
@@ -79,7 +92,7 @@ export function flushScrollSave(): void {
     window.cancelAnimationFrame(pendingFrame);
     pendingFrame = null;
   }
-  writeNumber(SCROLL_Y_KEY, window.scrollY);
+  writeNumber(scrollYKey(), window.scrollY);
 }
 
 /**

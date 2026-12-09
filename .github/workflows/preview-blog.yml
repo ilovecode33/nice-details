@@ -63,7 +63,10 @@ jobs:
       - name: Build blog
         if: steps.affected.outputs.affected == 'true'
         env:
+          PUBLIC_APP_ENV: staging
           PUBLIC_PR_NUMBER: ${{ github.event.pull_request.number }}
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
           # Use the Worker hostname for previews so custom-domain DNS changes
           # cannot block a PR preview. Production uses api-blog.ilovecode33.fyi.
           PUBLIC_BLOG_API_URL: https://ilovecode33-blog-api.2y6ddt55g7.workers.dev

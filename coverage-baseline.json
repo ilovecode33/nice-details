@@ -47,6 +47,11 @@
       "functions": 79,
       "lines": 87
     },
+    "packages/logger": {
+      "statements": 94,
+      "functions": 100,
+      "lines": 98
+    },
     "packages/md-render": {
       "statements": 100,
       "functions": 100,
@@ -76,6 +81,11 @@
       "statements": 100,
       "functions": 100,
       "lines": 100
+    },
+    "packages/telemetry": {
+      "statements": 91,
+      "functions": 93,
+      "lines": 93
     },
     "packages/ui": {
       "statements": 89,

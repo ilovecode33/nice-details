@@ -12,7 +12,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@ilovecode33/logger": "workspace:*",
     "@ilovecode33/md-render": "workspace:*",
+    "@ilovecode33/telemetry": "workspace:*",
     "@ilovecode33/ui": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

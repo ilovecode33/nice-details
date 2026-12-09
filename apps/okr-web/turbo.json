@@ -4,11 +4,14 @@
   "tasks": {
     "build": {
       "env": [
+        "PUBLIC_APP_ENV",
         "PUBLIC_SYNC_URL",
         "PUBLIC_APP_VERSION",
         "PUBLIC_PR_NUMBER",
         "PUBLIC_BUILD_BRANCH",
-        "PUBLIC_BUILD_COMMIT"
+        "PUBLIC_BUILD_COMMIT",
+        "PUBLIC_POSTHOG_KEY",
+        "PUBLIC_POSTHOG_HOST"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",

@@ -3,7 +3,14 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION", "PUBLIC_BLOG_API_URL"],
+      "env": [
+        "PUBLIC_APP_ENV",
+        "PUBLIC_PR_NUMBER",
+        "PUBLIC_APP_VERSION",
+        "PUBLIC_BLOG_API_URL",
+        "PUBLIC_POSTHOG_KEY",
+        "PUBLIC_POSTHOG_HOST"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!src/**/*.spec.*",
