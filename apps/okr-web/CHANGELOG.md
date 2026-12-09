@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.14.0
+
+### Minor Changes
+
+- 49009eb: Add the `Breadcrumb` component (`@ilovecode33/ui` + `@ilovecode33/ui-types`) with
+  accessible hierarchical trail semantics, standalone type-checked examples, live preview, and
+  Component details showcase.
+
+  Establish a unified routing and contextual back-navigation convention across frontend apps
+  (`04-routing-and-navigation.md`), replacing scattered route flags with a single route model,
+  history-aware contextual Back buttons with canonical parent fallback, and `Breadcrumb` trails in
+  both `ui-landing` and `okr-web`.
+
+- 49009eb: Add the Journal-OKR-AI feedback loop (multi-mode AI prompts with linked journal context
+  and OKR backlinks), KR check-in history with pace indicators and trend sparklines, Quarter Review
+  & Rollover, selective Smart Import with toast Undo, 20-version local snapshot history, Global
+  Quick Search, and Playwright E2E coverage for `okr-web`.
+- 49009eb: Add a personalized accent color builder to `AccentSwitcher`. Selecting the personalized
+  option opens a guided four-question modal (`PersonalizedAccentSheet`) that generates a WCAG AA
+  contrast-safe light and dark accent palette with live preview and confirmation, and prompts to
+  either use the saved personalized color or regenerate a new one on subsequent opens.
+
+  Also extract the reusable `Watermark` component into `@ilovecode33/ui` (adopted by `okr-web`'s
+  `TestEnvBanner` and showcased in `ui-landing`) and remove the trailing period after version
+  strings in `okr-web` Settings.
+
+- 4f56481: Include objective and key result IDs plus JSON schema instructions in the Copy for AI
+  prompt, and add text-based Smart Import with a change preview and second confirmation step
+  supporting creating, updating, and deleting objectives and key results.
+- 49009eb: Add lazy-loading and idle-preload helpers (`lazyWithPreload`, `scheduleIdlePreload`,
+  `useIdlePreload`, `useViewportReveal`, `shouldDeferIdlePreload`) to `@ilovecode33/app-updates` and
+  adopt them in `ui-landing` and `okr-web`.
+
+  Add themed `Calendar` and `DatePicker` components (desktop anchored popover and mobile bottom
+  `Sheet`), replace all native date inputs in `okr-web`, upgrade `NumberField` to `-` / input / `+`
+  stepper controls, align `Checkbox` with the frosted accent recipe, move `Toast` to the
+  top/top-right viewport edge, tighten compact `Button`, support multi-error lists in `FormField`,
+  highlight the entire `SearchBar` on focus, fix `AlertDialog` destructive button emphasis, add
+  clear disabled styling on `Segmented`, and standardize dropdown/navigation icons on
+  `lucide-react`.
+
+  Optimize local and CI execution with narrower Turbo `build` inputs, a cached parallel `generate`
+  task for `ui-landing`, pure-Node Vitest environments for non-DOM workspaces, scoped Playwright
+  E2E, cached Playwright Chromium and Lighthouse CLIs, and affected-app gating for E2E and preview
+  workflows (`07-caching-and-remote-cache.md`).
+
+### Patch Changes
+
+- 4f56481: Animate mobile modal bottom sheets (`Sheet`, `ActionSheet`, and `AlertDialog`) sliding
+  down smoothly when dismissed, and keep `okr-web` modal overlays mounted through their exit
+  transition.
+- 49009eb: Add subtle fade/lift route transitions between pages and subpages, reserve scrollbar
+  gutter space, and reset scroll on navigation to eliminate page shift.
+- Updated dependencies [49009eb]
+- Updated dependencies [4f56481]
+- Updated dependencies [4f56481]
+- Updated dependencies [49009eb]
+- Updated dependencies [49009eb]
+- Updated dependencies [4f56481]
+- Updated dependencies [49009eb]
+- Updated dependencies [49009eb]
+  - @ilovecode33/ui-types@0.14.0
+  - @ilovecode33/ui@0.14.0
+  - @ilovecode33/okr-shared@1.5.0
+  - @ilovecode33/ui-tokens@0.14.0
+  - @ilovecode33/app-updates@0.3.0
+
 ## 0.13.0
 
 ### Minor Changes
