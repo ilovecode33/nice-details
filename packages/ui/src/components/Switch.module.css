@@ -23,7 +23,12 @@
   transition:
     background var(--dur) var(--ease),
     border-color var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease);
+    box-shadow var(--dur) var(--ease),
+    transform var(--spring-dur) var(--spring-ease);
+}
+
+.ui-switch:active::before {
+  transform: scale(0.94);
 }
 
 /* The on track uses the same accent glass as the pill: the solid accent mix
@@ -48,9 +53,30 @@
   border-radius: min(50%, var(--radius-pill));
   background: #fff;
   box-shadow: var(--shadow-sm);
-  transition: transform var(--dur) var(--ease);
+  transition:
+    transform var(--dur) var(--ease),
+    scale var(--spring-dur) var(--spring-ease);
+}
+
+.ui-switch:active .ui-switch__knob {
+  scale: 0.94;
 }
 
 .ui-switch.is-on .ui-switch__knob {
   transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-switch::before,
+  .ui-switch__knob {
+    transition: none;
+  }
+
+  .ui-switch:active::before {
+    transform: none;
+  }
+
+  .ui-switch:active .ui-switch__knob {
+    scale: 1;
+  }
 }
