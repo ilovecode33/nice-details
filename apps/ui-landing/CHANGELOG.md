@@ -1,5 +1,69 @@
 # Changelog
 
+## 0.2.0
+
+### Minor Changes
+
+- 49009eb: Add the `Breadcrumb` component (`@ilovecode33/ui` + `@ilovecode33/ui-types`) with
+  accessible hierarchical trail semantics, standalone type-checked examples, live preview, and
+  Component details showcase.
+
+  Establish a unified routing and contextual back-navigation convention across frontend apps
+  (`04-routing-and-navigation.md`), replacing scattered route flags with a single route model,
+  history-aware contextual Back buttons with canonical parent fallback, and `Breadcrumb` trails in
+  both `ui-landing` and `okr-web`.
+
+- 49009eb: Render Mermaid `flowchart` / `graph` fenced code blocks directly to theme-reactive inline
+  SVG in `@ilovecode33/md-render` using semantic CSS tokens (`--accent`, `--accent-soft`,
+  `--accent-tint`, `--accent-ink`, `--bg-elevated`, `--border`, `--text`).
+
+  Add a localized, theme-colored `UIFoundation` composition management flowchart to both the
+  `ui-landing` Roadmap page and the `UIFoundation` API reference live preview.
+
+- 49009eb: Add a personalized accent color builder to `AccentSwitcher`. Selecting the personalized
+  option opens a guided four-question modal (`PersonalizedAccentSheet`) that generates a WCAG AA
+  contrast-safe light and dark accent palette with live preview and confirmation, and prompts to
+  either use the saved personalized color or regenerate a new one on subsequent opens.
+
+  Also extract the reusable `Watermark` component into `@ilovecode33/ui` (adopted by `okr-web`'s
+  `TestEnvBanner` and showcased in `ui-landing`) and remove the trailing period after version
+  strings in `okr-web` Settings.
+
+- 49009eb: Add a three-tier global corner-radius configuration (`sharp`, `default`, `rounded`) to
+  `@ilovecode33/ui-tokens`, `ThemeProvider`, `useTheme`, `UIFoundation`, and `themeBootstrapScript`
+  (`data-radius` attribute persisted under `gallery.radius`), plus an interactive preview on
+  `ui-landing`'s `/reference/ThemeProvider` page.
+- 49009eb: Add lazy-loading and idle-preload helpers (`lazyWithPreload`, `scheduleIdlePreload`,
+  `useIdlePreload`, `useViewportReveal`, `shouldDeferIdlePreload`) to `@ilovecode33/app-updates` and
+  adopt them in `ui-landing` and `okr-web`.
+
+  Add themed `Calendar` and `DatePicker` components (desktop anchored popover and mobile bottom
+  `Sheet`), replace all native date inputs in `okr-web`, upgrade `NumberField` to `-` / input / `+`
+  stepper controls, align `Checkbox` with the frosted accent recipe, move `Toast` to the
+  top/top-right viewport edge, tighten compact `Button`, support multi-error lists in `FormField`,
+  highlight the entire `SearchBar` on focus, fix `AlertDialog` destructive button emphasis, add
+  clear disabled styling on `Segmented`, and standardize dropdown/navigation icons on
+  `lucide-react`.
+
+  Optimize local and CI execution with narrower Turbo `build` inputs, a cached parallel `generate`
+  task for `ui-landing`, pure-Node Vitest environments for non-DOM workspaces, scoped Playwright
+  E2E, cached Playwright Chromium and Lighthouse CLIs, and affected-app gating for E2E and preview
+  workflows (`07-caching-and-remote-cache.md`).
+
+### Patch Changes
+
+- Updated dependencies [49009eb]
+- Updated dependencies [4f56481]
+- Updated dependencies [49009eb]
+- Updated dependencies [4f56481]
+- Updated dependencies [49009eb]
+- Updated dependencies [49009eb]
+- Updated dependencies [49009eb]
+  - @ilovecode33/ui-types@0.14.0
+  - @ilovecode33/ui@0.14.0
+  - @ilovecode33/md-render@0.4.0
+  - @ilovecode33/app-updates@0.3.0
+
 ## 0.1.24
 
 ### Patch Changes

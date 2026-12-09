@@ -1,5 +1,13 @@
 # @ilovecode33/okr-realtime
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [49009eb]
+- Updated dependencies [4f56481]
+  - @ilovecode33/okr-shared@1.5.0
+
 ## 0.1.5
 
 ### Patch Changes

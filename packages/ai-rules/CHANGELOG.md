@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.19
+
+### Patch Changes
+
+- 49009eb: Add the `Breadcrumb` component (`@ilovecode33/ui` + `@ilovecode33/ui-types`) with
+  accessible hierarchical trail semantics, standalone type-checked examples, live preview, and
+  Component details showcase.
+
+  Establish a unified routing and contextual back-navigation convention across frontend apps
+  (`04-routing-and-navigation.md`), replacing scattered route flags with a single route model,
+  history-aware contextual Back buttons with canonical parent fallback, and `Breadcrumb` trails in
+  both `ui-landing` and `okr-web`.
+
+- 49009eb: Add lazy-loading and idle-preload helpers (`lazyWithPreload`, `scheduleIdlePreload`,
+  `useIdlePreload`, `useViewportReveal`, `shouldDeferIdlePreload`) to `@ilovecode33/app-updates` and
+  adopt them in `ui-landing` and `okr-web`.
+
+  Add themed `Calendar` and `DatePicker` components (desktop anchored popover and mobile bottom
+  `Sheet`), replace all native date inputs in `okr-web`, upgrade `NumberField` to `-` / input / `+`
+  stepper controls, align `Checkbox` with the frosted accent recipe, move `Toast` to the
+  top/top-right viewport edge, tighten compact `Button`, support multi-error lists in `FormField`,
+  highlight the entire `SearchBar` on focus, fix `AlertDialog` destructive button emphasis, add
+  clear disabled styling on `Segmented`, and standardize dropdown/navigation icons on
+  `lucide-react`.
+
+  Optimize local and CI execution with narrower Turbo `build` inputs, a cached parallel `generate`
+  task for `ui-landing`, pure-Node Vitest environments for non-DOM workspaces, scoped Playwright
+  E2E, cached Playwright Chromium and Lighthouse CLIs, and affected-app gating for E2E and preview
+  workflows (`07-caching-and-remote-cache.md`).
+
 ## 0.1.18
 
 ### Patch Changes

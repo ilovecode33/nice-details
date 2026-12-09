@@ -1,5 +1,12 @@
 # @ilovecode33/blog-api
 
+## 0.2.3
+
+### Patch Changes
+
+- Updated dependencies [49009eb]
+  - @ilovecode33/md-render@0.4.0
+
 ## 0.2.2
 
 ### Patch Changes
