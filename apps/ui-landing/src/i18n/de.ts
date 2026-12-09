@@ -36,6 +36,7 @@ export const de: Dictionary = {
   "reference.componentKind": "Komponente",
   "reference.hookKind": "Hook",
   "reference.statusExperimental": "Experimentell",
+  "reference.noPreviewGroup": "Ohne Live-Vorschau",
   "reference.back": "Zur Galerie",
   "reference.preview": "Live-Vorschau",
   "reference.uifoundationFlowTitle": "Kompositionsfluss",

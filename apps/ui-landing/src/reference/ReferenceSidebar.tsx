@@ -7,6 +7,7 @@ import {
 } from "../component-meta";
 import type { LibraryReferenceEntry } from "../generated-library-reference";
 import type { TranslationKey } from "../i18n";
+import { hasReferencePreview } from "../previews";
 import styles from "../ComponentReference.module.css";
 
 type Translate = (key: TranslationKey) => string;
@@ -83,10 +84,24 @@ export function ReferenceSidebar({
                 .filter((entry) => getComponentTier(entry.name) === tier)
                 .sort((a, b) => a.name.localeCompare(b.name));
               if (!tierEntries.length) return null;
+              const withPreview = tierEntries.filter((entry) => hasReferencePreview(entry.name));
+              const withoutPreview = tierEntries.filter(
+                (entry) => !hasReferencePreview(entry.name),
+              );
               return (
                 <div className={styles["reference__tier-section"]} key={tier}>
                   <p className={styles["reference__tier-label"]}>{tier}</p>
-                  {tierEntries.map((entry) => renderItem(entry, selectedName, onSelectEntry, t))}
+                  {withPreview.map((entry) => renderItem(entry, selectedName, onSelectEntry, t))}
+                  {withoutPreview.length > 0 && (
+                    <>
+                      <p className={styles["reference__subtier-label"]}>
+                        {t("reference.noPreviewGroup")}
+                      </p>
+                      {withoutPreview.map((entry) =>
+                        renderItem(entry, selectedName, onSelectEntry, t),
+                      )}
+                    </>
+                  )}
                 </div>
               );
             })}

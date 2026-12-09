@@ -93,6 +93,14 @@
   letter-spacing: 0.06em;
 }
 
+.reference__subtier-label {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1) var(--space-3) 0;
+  color: var(--text-dim);
+  font-size: var(--text-xs);
+  opacity: 0.75;
+}
+
 .reference__item-name {
   display: inline-flex;
   align-items: center;

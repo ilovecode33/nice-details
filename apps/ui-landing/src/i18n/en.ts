@@ -36,6 +36,7 @@ export const en = {
   "reference.componentKind": "Component",
   "reference.hookKind": "Hook",
   "reference.statusExperimental": "Experimental",
+  "reference.noPreviewGroup": "No live preview",
   "reference.back": "Back to gallery",
   "reference.preview": "Live preview",
   "reference.uifoundationFlowTitle": "Composition flow",
