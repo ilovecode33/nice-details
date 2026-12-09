@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.15.1
+
+### Patch Changes
+
+- 2b4566c: Mount portaled overlays (`Sheet`, `AlertDialog`, `ActionSheet`, `Toast`, `PhotoViewer`)
+  inside a dedicated `document.body > [data-ui-portal-root]` carrying `UIFoundation`'s base class so
+  `user-select: none` (and text selection inside form controls) remains active on portaled dialogs
+  and sheets.
+- @ilovecode33/ui-core@0.15.1
+  - @ilovecode33/ui-tokens@0.15.1
+  - @ilovecode33/ui-types@0.15.1
+
 ## 0.15.0
 
 ### Minor Changes
