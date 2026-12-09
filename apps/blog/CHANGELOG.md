@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.1
+
+### Patch Changes
+
+- f38ce9b: Add `@ilovecode33/logger` (structured logger with plugin registry) and
+  `@ilovecode33/telemetry` (logger plugin with PostHog HTTP/beacon transport, sensitive-key
+  redaction, persistent cookie-free UV distinct IDs, SPA `$pageview` PV tracker, React 19 root error
+  handlers, and `local`/`staging`/`production` environment resolution that disables reporting
+  locally), and wire error monitoring + PV/UV tracking into `okr-web`, `ui-landing`, and `blog` with
+  `staging` (PR preview) and `production` deploy environment tags.
+- Updated dependencies [f38ce9b]
+- Updated dependencies [f38ce9b]
+  - @ilovecode33/logger@0.2.0
+  - @ilovecode33/telemetry@0.2.0
+  - @ilovecode33/ui@0.15.0
+
 ## 0.6.0
 
 ### Minor Changes
