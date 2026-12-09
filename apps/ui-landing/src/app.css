@@ -48,6 +48,10 @@ body {
 
 main.landing__container {
   padding-top: 0;
+  padding-bottom: var(--space-6);
+}
+
+main.landing__container--gallery {
   padding-bottom: 180px; /* room for the floating navigation dock */
 }
 

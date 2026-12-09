@@ -5,6 +5,7 @@ import { sheetSemantics } from "@ilovecode33/ui-core";
 
 import { useEscape } from "../hooks/useEscape";
 import { useModalExitPhase } from "../hooks/sheet/useModalExitPhase";
+import { renderInPortal } from "./renderInPortal";
 
 /**
  * Renders a bottom sheet of actions with a separate cancel button.
@@ -30,7 +31,7 @@ export function ActionSheet({
   const { mounted, closing, onPanelTransitionEnd } = useModalExitPhase(open);
   if (!mounted) return null;
   const semantics = sheetSemantics({ presented: open }, title);
-  return (
+  return renderInPortal(
     <div
       className={sheetClasses["ui-sheet"]}
       data-phase={closing ? "closing" : undefined}
@@ -68,6 +69,6 @@ export function ActionSheet({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
   );
 }

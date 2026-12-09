@@ -43,11 +43,11 @@ export default defineConfig({
   root: process.cwd(),
   plugins: [markdownRawPlugin()],
   test: {
-    // Reuse forked workers across test files within a package (avoids re-booting
-    // Node + happy-dom + V8 coverage per file). State isolation is enforced by
-    // beforeEach/afterEach hooks in scripts/vitest-setup.ts; cap workers under Turbo.
+    // Reuse forked workers across test files in stateless packages (avoids re-booting
+    // Node + happy-dom + V8 coverage per file). Workspaces using IndexedDB and app-level
+    // module caches keep full file isolation to prevent cross-file cache leaks.
     pool: "forks",
-    isolate: false,
+    isolate: needsIndexedDb,
     maxWorkers: underTurbo ? turboMaxWorkers : undefined,
     environment: "happy-dom",
     setupFiles,

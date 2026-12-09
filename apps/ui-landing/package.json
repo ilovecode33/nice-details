@@ -13,8 +13,10 @@
   },
   "dependencies": {
     "@ilovecode33/app-updates": "workspace:*",
+    "@ilovecode33/logger": "workspace:*",
     "@ilovecode33/md-render": "workspace:*",
     "@ilovecode33/photo-wall": "workspace:*",
+    "@ilovecode33/telemetry": "workspace:*",
     "@ilovecode33/ui": "workspace:*",
     "@ilovecode33/ui-types": "workspace:*",
     "highlight.js": "^11.12.0",

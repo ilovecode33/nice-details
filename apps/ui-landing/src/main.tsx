@@ -11,7 +11,9 @@ import { registerServiceWorker } from "./register-sw";
 import type { ComponentReferenceProps } from "./ComponentReference";
 import { HeroSection } from "./landing/HeroSection";
 import { useLandingState } from "./landing/useLandingState";
+import { initTelemetry, rootErrorHandlers } from "./telemetry";
 
+initTelemetry();
 if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
   window.history.scrollRestoration = "manual";
 }
@@ -67,7 +69,14 @@ function App() {
 
   return (
     <>
-      <main id="top" className="landing__container">
+      <main
+        id="top"
+        className={
+          route.kind === "gallery"
+            ? "landing__container landing__container--gallery"
+            : "landing__container"
+        }
+      >
         {route.kind === "reference" ? (
           <Suspense
             fallback={
@@ -167,7 +176,7 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!, rootErrorHandlers).render(
   <StrictMode>
     <UIFoundation dictionaries={DICTIONARIES} localeStorageKey="ui-landing.locale">
       <App />

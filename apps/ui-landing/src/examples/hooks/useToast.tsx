@@ -12,6 +12,7 @@ export function UseToastExample() {
           tone={toast.tone}
           message={toast.message}
           visible={visible}
+          duration={0}
           onDismiss={dismiss}
           onExited={handleExited}
         />

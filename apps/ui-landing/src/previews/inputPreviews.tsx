@@ -3,6 +3,7 @@ import {
   Button,
   Calendar,
   DatePicker,
+  DateRangePicker,
   FormField,
   NumberField,
   SearchBar,
@@ -10,6 +11,7 @@ import {
   TextArea,
   TextInput,
 } from "@ilovecode33/ui";
+import type { DateRange, DateRangePreset } from "@ilovecode33/ui-types";
 import styles from "../ComponentReference.module.css";
 import type { Translate } from "../i18n";
 
@@ -130,6 +132,41 @@ export function DatePickerPreview({ t }: { t: Translate }) {
       </FormField>
       <p className={styles["reference__preview-note-text"]} role="status">
         {date || "—"}
+      </p>
+    </div>
+  );
+}
+
+export function DateRangePickerPreview({ t }: { t: Translate }) {
+  const [range, setRange] = useState<DateRange>({ start: "2026-08-18", end: "2026-09-17" });
+  const presets: DateRangePreset[] = [
+    { id: "1w", label: t("calendar.preset1Week"), days: 7 },
+    { id: "1m", label: t("calendar.preset1Month"), months: 1 },
+    { id: "2m", label: t("calendar.preset2Months"), months: 2 },
+    { id: "3m", label: t("calendar.preset3Months"), months: 3 },
+  ];
+  return (
+    <div className={styles["reference__preview-stack"]}>
+      <FormField label={t("reference.dateRangeLabel")} hint={t("reference.dateRangeHint")}>
+        <DateRangePicker
+          name="scheduleWindow"
+          value={range}
+          presets={presets}
+          presetsLabel={t("calendar.quickRanges")}
+          placeholder={t("calendar.selectRange")}
+          dialogLabel={t("reference.dateRangeLabel")}
+          closeLabel={t("reference.dismiss")}
+          labels={{
+            previousMonth: t("calendar.previousMonth"),
+            nextMonth: t("calendar.nextMonth"),
+            today: t("calendar.today"),
+            clear: t("calendar.clear"),
+          }}
+          onChange={setRange}
+        />
+      </FormField>
+      <p className={styles["reference__preview-note-text"]} role="status">
+        {range.start && range.end ? `${range.start} – ${range.end}` : "—"}
       </p>
     </div>
   );

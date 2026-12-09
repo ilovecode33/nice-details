@@ -5,6 +5,7 @@ import { sheetSemantics } from "@ilovecode33/ui-core";
 import { type ReactNode } from "react";
 import { useEscape } from "../hooks/useEscape";
 import { useModalExitPhase } from "../hooks/sheet/useModalExitPhase";
+import { renderInPortal } from "./renderInPortal";
 
 /**
  * Renders a modal confirmation dialog on the shared Sheet surface.
@@ -35,7 +36,7 @@ export function AlertDialog({
   const { mounted, closing, onPanelTransitionEnd } = useModalExitPhase(open);
   if (!mounted) return null;
   const semantics = sheetSemantics({ presented: open }, title);
-  return (
+  return renderInPortal(
     <div
       className={sheetClasses["ui-sheet"]}
       data-phase={closing ? "closing" : undefined}
@@ -81,6 +82,6 @@ export function AlertDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
   );
 }

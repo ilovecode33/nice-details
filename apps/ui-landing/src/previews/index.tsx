@@ -1,10 +1,17 @@
 import type { ComponentType } from "react";
 import type { Translate } from "../i18n";
-import { ThemeProviderPreview, UIFoundationPreview } from "./foundationPreviews";
+import {
+  AccentSwitcherPreview,
+  PersonalizedAccentSheetPreview,
+  ThemeProviderPreview,
+  ThemeSwitcherPreview,
+  UIFoundationPreview,
+} from "./foundationPreviews";
 import {
   ButtonPreview,
   CalendarPreview,
   DatePickerPreview,
+  DateRangePickerPreview,
   FormFieldPreview,
   NumberFieldPreview,
   SearchBarPreview,
@@ -45,6 +52,7 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   TextArea: TextAreaPreview,
   NumberField: NumberFieldPreview,
   DatePicker: DatePickerPreview,
+  DateRangePicker: DateRangePickerPreview,
   Calendar: CalendarPreview,
   SearchBar: SearchBarPreview,
   FormField: FormFieldPreview,
@@ -68,6 +76,9 @@ const REFERENCE_PREVIEWS: Record<string, ComponentType<{ t: Translate }>> = {
   Popover: PopoverPreview,
   Watermark: WatermarkPreview,
   ThemeProvider: ThemeProviderPreview,
+  ThemeSwitcher: ThemeSwitcherPreview,
+  AccentSwitcher: AccentSwitcherPreview,
+  PersonalizedAccentSheet: PersonalizedAccentSheetPreview,
   UIFoundation: UIFoundationPreview,
   DockNavigation: DockNavigationPreview,
   PhotoGrid: PhotoGridPreview,

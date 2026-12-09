@@ -226,6 +226,7 @@ export function AppOverlays({
               : toast.toast.message
           }
           visible={toast.visible}
+          duration={0}
           actionLabel={toastAction?.label}
           onAction={toastAction?.onAction}
           onDismiss={toast.dismiss}

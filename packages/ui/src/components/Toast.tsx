@@ -5,6 +5,8 @@ import type { FeedbackTone } from "@ilovecode33/ui-types";
 
 import { X } from "lucide-react";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import { DEFAULT_TOAST_DURATION_MS } from "../hooks/useToast";
+import { renderInPortal } from "./renderInPortal";
 
 /** Fallback when `animationend` does not fire (jsdom, interrupted animations). */
 const EXIT_FALLBACK_MS = 300;
@@ -20,8 +22,11 @@ type Phase = "shown" | "leaving" | "hidden";
  * the next message without the two overlapping. Danger messages are announced
  * assertively. `message`, `actionLabel`, and `dismissLabel` (default 'Dismiss')
  * come from props. Positioned at the top on mobile and top-right on desktop;
- * hosts with a fixed top header can set `--toast-offset` on the toast or an
- * ancestor to shift it clear.
+ * hosts with a fixed top header can set `--toast-offset` on `:root` or
+ * `document.body` to shift it clear. Portals to `document.body` so ancestor
+ * `backdrop-filter` or `transform` never traps its fixed positioning.
+ * Automatically calls `onDismiss` after `duration` ms (default 3000ms); pass
+ * `duration={0}` when an external controller such as `useToast` owns the timer.
  */
 export function Toast({
   tone = "info",
@@ -32,6 +37,7 @@ export function Toast({
   onDismiss,
   onExited,
   dismissLabel = "Dismiss",
+  duration = DEFAULT_TOAST_DURATION_MS,
 }: {
   tone?: FeedbackTone;
   message: string;
@@ -42,13 +48,18 @@ export function Toast({
   /** Called once the leave animation finished and the toast unmounted. */
   onExited?: () => void;
   dismissLabel?: string;
+  /** Auto-dismiss delay in milliseconds when `onDismiss` is provided; `0` disables it. */
+  duration?: number;
 }) {
   const [phase, setPhase] = useState<Phase>(visible ? "shown" : "hidden");
   const reducedMotion = usePrefersReducedMotion();
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
   const onExitedRef = useRef(onExited);
   onExitedRef.current = onExited;
+  const hasDismiss = Boolean(onDismiss);
 
   const completeExit = useCallback(() => {
     if (phaseRef.current !== "leaving") return;
@@ -64,6 +75,12 @@ export function Toast({
     }
     setPhase((prev) => (prev === "shown" ? "leaving" : prev));
   }, [visible]);
+
+  useEffect(() => {
+    if (!visible || !hasDismiss || duration <= 0 || !Number.isFinite(duration)) return;
+    const timer = window.setTimeout(() => onDismissRef.current?.(), duration);
+    return () => window.clearTimeout(timer);
+  }, [visible, message, duration, hasDismiss]);
 
   useEffect(() => {
     if (phase !== "leaving") return;
@@ -82,7 +99,7 @@ export function Toast({
       { type: "show", tone, message, actionLabel },
     ),
   );
-  return (
+  return renderInPortal(
     <div
       className={[styles["ui-toast"], styles[`is-${tone}`]].filter(Boolean).join(" ")}
       role={semantics.role}
@@ -110,6 +127,6 @@ export function Toast({
           <X />
         </button>
       )}
-    </div>
+    </div>,
   );
 }

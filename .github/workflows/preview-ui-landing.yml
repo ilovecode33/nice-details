@@ -62,6 +62,11 @@ jobs:
 
       - name: Build UI landing
         if: steps.affected.outputs.affected == 'true'
+        env:
+          PUBLIC_APP_ENV: staging
+          PUBLIC_PR_NUMBER: ${{ github.event.pull_request.number }}
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         run: bunx turbo run build --filter=@ilovecode33/ui-landing
 
       - name: Ensure Pages project exists

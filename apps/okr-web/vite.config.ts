@@ -26,6 +26,9 @@ function readGit(args: string[]): string {
 }
 
 const prNumber = process.env.PUBLIC_PR_NUMBER ?? "";
+const appEnv = process.env.PUBLIC_APP_ENV ?? "";
+const posthogKey = process.env.PUBLIC_POSTHOG_KEY ?? "";
+const posthogHost = process.env.PUBLIC_POSTHOG_HOST ?? "";
 const buildBranch =
   process.env.PUBLIC_BUILD_BRANCH ||
   process.env.GITHUB_HEAD_REF ||
@@ -48,7 +51,7 @@ function resolveChunkName(id: string): string | undefined {
     return "lib-ui";
   }
   if (
-    /(packages[\\/](okr-shared|persistence|query|app-updates|browser-export)|node_modules[\\/]@ilovecode33[\\/](okr-shared|persistence|query|app-updates|browser-export))[\\/]dist[\\/]/.test(
+    /(packages[\\/](okr-shared|persistence|query|app-updates|browser-export|logger|telemetry)|node_modules[\\/]@ilovecode33[\\/](okr-shared|persistence|query|app-updates|browser-export|logger|telemetry))[\\/]dist[\\/]/.test(
       id,
     )
   ) {
@@ -98,6 +101,9 @@ export default defineConfig({
     "import.meta.env.PUBLIC_BUILD_BRANCH": JSON.stringify(buildBranch),
     "import.meta.env.PUBLIC_BUILD_COMMIT": JSON.stringify(buildCommit),
     "import.meta.env.PUBLIC_PR_NUMBER": JSON.stringify(prNumber),
+    ...(appEnv ? { "import.meta.env.PUBLIC_APP_ENV": JSON.stringify(appEnv) } : {}),
+    ...(posthogKey ? { "import.meta.env.PUBLIC_POSTHOG_KEY": JSON.stringify(posthogKey) } : {}),
+    ...(posthogHost ? { "import.meta.env.PUBLIC_POSTHOG_HOST": JSON.stringify(posthogHost) } : {}),
     // Local or alternate realtime Worker during development.
     ...(syncUrl ? { "import.meta.env.PUBLIC_SYNC_URL": JSON.stringify(syncUrl) } : {}),
   },

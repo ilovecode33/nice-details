@@ -129,6 +129,22 @@
   backdrop-filter: var(--glass-backdrop);
 }
 
+.ui-calendar__day.is-in-range {
+  background: var(--accent-soft);
+  border-radius: 0;
+  color: var(--text);
+}
+
+.ui-calendar__day.is-range-start {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.ui-calendar__day.is-range-end {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
 .ui-calendar__day[aria-disabled="true"] {
   color: var(--text-faint);
   opacity: 0.4;
