@@ -215,18 +215,18 @@ export function DockNavigationPreview({ t }: PreviewProps) {
       {typeof document !== "undefined" &&
         createPortal(
           <div className={styles["reference__dock-pointer"]} aria-hidden="true">
-            <svg viewBox="0 0 36 44" width="36" height="44" fill="none">
+            <svg viewBox="0 0 56 68" width="56" height="68" fill="none">
               <path
-                d="M18 4 C18 16, 18 24, 18 38"
+                d="M28 6 V54"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="4.5"
                 strokeLinecap="round"
-                strokeDasharray="4 4"
+                strokeDasharray="7 6"
               />
               <path
-                d="M10 30 L18 39 L26 30"
+                d="M14 40 L28 56 L42 40"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="4.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />

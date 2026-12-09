@@ -263,26 +263,28 @@
 .reference__dock-pointer {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--safe-bottom) + 84px);
+  bottom: calc(var(--safe-bottom) + 92px);
   z-index: 451;
   transform: translateX(-50%);
   pointer-events: none;
   color: var(--accent);
-  filter: drop-shadow(0 0 var(--space-2) var(--accent-glow));
+  filter: drop-shadow(0 0 var(--space-3) var(--accent-glow))
+    drop-shadow(0 2px var(--space-2) var(--accent-soft));
 }
 
 .reference__dock-pointer svg {
-  animation: reference-dock-nudge 1.6s var(--ease) infinite;
+  display: block;
+  animation: reference-dock-nudge 1.4s var(--ease) infinite;
 }
 
 @keyframes reference-dock-nudge {
   0%,
   100% {
     transform: translateY(0);
-    opacity: 0.75;
+    opacity: 0.85;
   }
   50% {
-    transform: translateY(5px);
+    transform: translateY(8px);
     opacity: 1;
   }
 }
