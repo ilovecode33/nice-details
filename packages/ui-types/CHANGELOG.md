@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.2
+
+### Patch Changes
+
+- @ilovecode33/ui-tokens@0.15.2
+
 ## 0.15.1
 
 ### Patch Changes
