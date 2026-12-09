@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.5
+
+### Patch Changes
+
+- Updated dependencies [e20fa31]
+  - @ilovecode33/ui@0.15.2
+
 ## 0.6.4
 
 ### Patch Changes

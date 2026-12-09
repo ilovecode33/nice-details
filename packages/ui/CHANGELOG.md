@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.2
+
+### Patch Changes
+
+- e20fa31: Add tactile `:active` press scale spring feedback (`scale(0.94)` with `--spring-dur` /
+  `--spring-ease` and `prefers-reduced-motion` support) to `Switch` track and knob to match
+  `Checkbox`.
+- @ilovecode33/ui-core@0.15.2
+  - @ilovecode33/ui-tokens@0.15.2
+  - @ilovecode33/ui-types@0.15.2
+
 ## 0.15.1
 
 ### Patch Changes
