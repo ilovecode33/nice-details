@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.0
+
+### Minor Changes
+
+- 49009eb: Add the Journal-OKR-AI feedback loop (multi-mode AI prompts with linked journal context
+  and OKR backlinks), KR check-in history with pace indicators and trend sparklines, Quarter Review
+  & Rollover, selective Smart Import with toast Undo, 20-version local snapshot history, Global
+  Quick Search, and Playwright E2E coverage for `okr-web`.
+- 4f56481: Include objective and key result IDs plus JSON schema instructions in the Copy for AI
+  prompt, and add text-based Smart Import with a change preview and second confirmation step
+  supporting creating, updating, and deleting objectives and key results.
+
 ## 1.4.0
 
 ### Minor Changes

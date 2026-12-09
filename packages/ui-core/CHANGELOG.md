@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0
+
+### Patch Changes
+
+- 4f56481: Animate mobile modal bottom sheets (`Sheet`, `ActionSheet`, and `AlertDialog`) sliding
+  down smoothly when dismissed, and keep `okr-web` modal overlays mounted through their exit
+  transition.
+- Updated dependencies [49009eb]
+- Updated dependencies [49009eb]
+- Updated dependencies [49009eb]
+- Updated dependencies [49009eb]
+  - @ilovecode33/ui-types@0.14.0
+
 ## 0.13.5
 
 ### Patch Changes

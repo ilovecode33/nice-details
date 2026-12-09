@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.14.0
+
+### Minor Changes
+
+- 49009eb: Add a personalized accent color builder to `AccentSwitcher`. Selecting the personalized
+  option opens a guided four-question modal (`PersonalizedAccentSheet`) that generates a WCAG AA
+  contrast-safe light and dark accent palette with live preview and confirmation, and prompts to
+  either use the saved personalized color or regenerate a new one on subsequent opens.
+
+  Also extract the reusable `Watermark` component into `@ilovecode33/ui` (adopted by `okr-web`'s
+  `TestEnvBanner` and showcased in `ui-landing`) and remove the trailing period after version
+  strings in `okr-web` Settings.
+
+- 49009eb: Add a three-tier global corner-radius configuration (`sharp`, `default`, `rounded`) to
+  `@ilovecode33/ui-tokens`, `ThemeProvider`, `useTheme`, `UIFoundation`, and `themeBootstrapScript`
+  (`data-radius` attribute persisted under `gallery.radius`), plus an interactive preview on
+  `ui-landing`'s `/reference/ThemeProvider` page.
+
 ## 0.13.5
 
 No changes in this release.
