@@ -16,6 +16,7 @@ export * from "./Carousel";
 export * from "./Checkbox";
 export * from "./Chip";
 export * from "./DatePicker";
+export * from "./DateRangePicker";
 export * from "./Deformable";
 export * from "./Disclosure";
 export * from "./Divider";

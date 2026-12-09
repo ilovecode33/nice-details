@@ -4,6 +4,7 @@ import { sheetSemantics } from "@ilovecode33/ui-core";
 import type { CSSProperties, ReactNode } from "react";
 import { X } from "lucide-react";
 import { useSheetController } from "../hooks/sheet/useSheetController";
+import { renderInPortal } from "./renderInPortal";
 
 /**
  * Modal sheet rendering a scrim, panel, title, close button, and children.
@@ -44,7 +45,7 @@ export function Sheet({
     { presented: open },
     typeof title === "string" ? title : undefined,
   );
-  return (
+  return renderInPortal(
     <div
       ref={sheetRef}
       className={styles["ui-sheet"]}
@@ -86,6 +87,6 @@ export function Sheet({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
   );
 }

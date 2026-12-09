@@ -11,6 +11,7 @@ import {
   formatMonthTitle,
   isOutOfRange,
   isSameDay,
+  normalizeRange,
   parseIsoDate,
   startOfMonth,
   toIsoDate,
@@ -30,6 +31,8 @@ import styles from "./Calendar.module.css";
 export function Calendar({
   value,
   onSelect,
+  range,
+  onHoverDate,
   min,
   max,
   locale: localeProp,
@@ -45,6 +48,8 @@ export function Calendar({
   const [todayIso] = useState(() => toIsoDate(new Date()));
 
   const selected = parseIsoDate(value);
+  const normalizedRange =
+    range && (range.start || range.end) ? normalizeRange(range.start, range.end) : null;
   const initialFocus = clampIsoDate(selected ? value : todayIso, min, max);
   const [focusedIso, setFocusedIso] = useState(initialFocus);
   const [viewMonth, setViewMonth] = useState(() =>
@@ -68,7 +73,9 @@ export function Calendar({
   useEffect(() => {
     if (!shouldFocusRef.current) return;
     shouldFocusRef.current = false;
-    gridRef.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus();
+    gridRef.current
+      ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
+      ?.focus({ preventScroll: true });
   }, [focusedIso, viewMonth]);
 
   function focusDate(date: Date) {
@@ -138,6 +145,7 @@ export function Calendar({
         aria-label={ariaLabel}
         className={styles["ui-calendar__grid"]}
         onKeyDown={onKeyDown}
+        onPointerLeave={onHoverDate ? () => onHoverDate(null) : undefined}
       >
         <div role="row" className={styles["ui-calendar__row"]}>
           {weekdays.map((weekday) => (
@@ -157,12 +165,24 @@ export function Calendar({
               const iso = toIsoDate(day);
               const outside = day.getMonth() !== viewMonth.getMonth();
               const disabled = isOutOfRange(iso, min, max);
-              const isSelected = selected !== null && isSameDay(day, selected);
+              const isRangeStart = Boolean(normalizedRange && iso === normalizedRange.start);
+              const isRangeEnd = Boolean(normalizedRange && iso === normalizedRange.end);
+              const isInRange = Boolean(
+                normalizedRange &&
+                normalizedRange.start !== normalizedRange.end &&
+                iso > normalizedRange.start &&
+                iso < normalizedRange.end,
+              );
+              const isSelected =
+                isRangeStart || isRangeEnd || (selected !== null && isSameDay(day, selected));
               const classes = [
                 styles["ui-calendar__day"],
                 outside ? styles["is-outside"] : "",
                 iso === todayIso ? styles["is-today"] : "",
                 isSelected ? styles["is-selected"] : "",
+                isInRange ? styles["is-in-range"] : "",
+                isRangeStart && !isRangeEnd ? styles["is-range-start"] : "",
+                isRangeEnd && !isRangeStart ? styles["is-range-end"] : "",
               ]
                 .filter(Boolean)
                 .join(" ");
@@ -176,6 +196,8 @@ export function Calendar({
                     aria-current={iso === todayIso ? "date" : undefined}
                     aria-disabled={disabled || undefined}
                     data-date={iso}
+                    onPointerEnter={onHoverDate && !disabled ? () => onHoverDate(iso) : undefined}
+                    onFocus={onHoverDate && !disabled ? () => onHoverDate(iso) : undefined}
                     onClick={() => {
                       if (disabled) return;
                       setFocusedIso(iso);
@@ -204,7 +226,7 @@ export function Calendar({
           <button
             type="button"
             className={styles["ui-calendar__action"]}
-            disabled={!selected}
+            disabled={!selected && !normalizedRange}
             onClick={onClear}
           >
             {clearLabel}

@@ -9,7 +9,7 @@ import type {
 } from "@ilovecode33/ui-types";
 
 /** How long a toast stays on screen before it starts to leave. */
-export const DEFAULT_TOAST_DURATION_MS = 4000;
+export const DEFAULT_TOAST_DURATION_MS = 3000;
 
 export interface ToastController {
   /** The mounted toast, or `null` when nothing is on screen. */
