@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.16.0
+
+### Minor Changes
+
+- 6089794: Merge `Stepper` into `NumberField` (adding `onValueChange` to `NumberField`, migrating
+  `okr-web` and `ui-landing`, and removing `Stepper`), group the Reference component directory by
+  `T0`/`T1`/`T2` tiers, and surface extensible status badges (marking 11 components as Experimental
+  🧪) in both Reference titles/sidebar and Roadmap.
+
+### Patch Changes
+
+- 297505b: Add elastic press feedback to `Button` and `Segmented`: buttons now spring back with the
+  shared spring easing (and respect `prefers-reduced-motion`), and segmented items squash on press
+  with the same spring return as Switch, Checkbox, and RadioGroup.
+- 6684a0a: Fix `RadioGroup` checked indicator dot color: use a hollow accent ring with an accent
+  inner dot instead of a filled accent disc with an ink dot, so the selected dot is no longer
+  near-black in dark mode.
+- @ilovecode33/ui-core@0.16.0
+  - @ilovecode33/ui-tokens@0.16.0
+  - @ilovecode33/ui-types@0.16.0
+
 ## 0.15.2
 
 ### Patch Changes
