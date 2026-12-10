@@ -6,6 +6,8 @@ const num = (value: string) => Number.parseFloat(value);
 export const DEFAULT_DEFORM_MAX = num(MOTION.deformShift);
 const STRETCH = num(MOTION.deformStretch);
 const SQUASH = num(MOTION.deformSquash);
+/** Uniform press squash (0.96) before the pointer moves, matching the CSS :active scale on Switch/Checkbox/RadioGroup. */
+const PRESS_SCALE = num(MOTION.deformScale);
 
 export const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
 
@@ -49,14 +51,15 @@ export function buildDeformStyle({
 }): CSSProperties {
   const width = size.width || 1;
   const height = size.height || 1;
-  const scaleX = Math.max(
-    0.5,
-    1 + (state.intensityX * STRETCH - state.intensityY * SQUASH) / width,
-  );
-  const scaleY = Math.max(
-    0.5,
-    1 + (state.intensityY * STRETCH - state.intensityX * SQUASH) / height,
-  );
+  // A pure press (active with no pointer deflection yet) squashes uniformly;
+  // drag replaces this with the axis-aware stretch/squash below.
+  const isPress = state.active && state.rawX === 0 && state.rawY === 0;
+  const scaleX = isPress
+    ? PRESS_SCALE
+    : Math.max(0.5, 1 + (state.intensityX * STRETCH - state.intensityY * SQUASH) / width);
+  const scaleY = isPress
+    ? PRESS_SCALE
+    : Math.max(0.5, 1 + (state.intensityY * STRETCH - state.intensityX * SQUASH) / height);
 
   const resolvedTouchAction =
     touchAction ?? (axis === "x" ? "pan-y" : axis === "y" ? "pan-x" : "none");

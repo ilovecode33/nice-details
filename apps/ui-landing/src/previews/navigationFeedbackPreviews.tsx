@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Banner,
   Breadcrumb,
@@ -211,6 +212,28 @@ export function DockNavigationPreview({ t }: PreviewProps) {
       <p className={styles["reference__preview-note-text"]} role="status">
         {t("library.selected")}: {activeLabel}
       </p>
+      {typeof document !== "undefined" &&
+        createPortal(
+          <div className={styles["reference__dock-pointer"]} aria-hidden="true">
+            <svg viewBox="0 0 56 68" width="56" height="68" fill="none">
+              <path
+                d="M28 6 V54"
+                stroke="currentColor"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeDasharray="7 6"
+              />
+              <path
+                d="M14 40 L28 56 L42 40"
+                stroke="currentColor"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>,
+          document.body,
+        )}
       <DockNavigation
         items={items}
         activeId={activeId}

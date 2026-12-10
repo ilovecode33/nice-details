@@ -41,6 +41,7 @@ rules for developers and agents, not user-facing copy.
 | [02 · Persisted data and migrations](03-architecture/02-data-migrations.md)      | Version every durable store; keep old records readable, back up corrupt, block newer |
 | [03 · Library and package conventions](03-architecture/03-library-packages.md)   | Public entries, modularity, bundleless styles, type ownership, deterministic tests   |
 | [04 · Routing and back navigation](03-architecture/04-routing-and-navigation.md) | Single route model, contextual Back with canonical fallback, and Breadcrumb trails   |
+| [05 · Code design and review](03-architecture/05-code-design-review.md)          | First-principles audit layers, triaged as must / should / won't                      |
 
 ### 04 · Engineering Workflow & Releases
 

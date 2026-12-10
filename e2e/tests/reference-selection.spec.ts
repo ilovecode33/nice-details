@@ -170,7 +170,7 @@ test.describe("Reference selection & input controls", () => {
     await expect(radioPreview.getByRole("status")).toHaveText("Shared with family");
   });
 
-  test("Chip, Stepper, and SliderRow enforce bounds and multi-select", async ({ page }) => {
+  test("Chip, NumberField, and SliderRow enforce bounds and multi-select", async ({ page }) => {
     const chipPreview = await loadReference(page, "Chip");
     const recentChip = chipPreview.getByRole("button", { name: "Recent" });
     await expect(recentChip).toHaveAttribute("aria-pressed", "false");
@@ -178,15 +178,20 @@ test.describe("Reference selection & input controls", () => {
     await expect(recentChip).toHaveAttribute("aria-pressed", "true");
     await expect(chipPreview.getByRole("status")).toHaveText("Selected: 2");
 
-    const stepperPreview = await loadReference(page, "Stepper");
-    const decrease = stepperPreview.getByRole("button", { name: /Decrease/i });
-    const increase = stepperPreview.getByRole("button", { name: /Increase/i });
-    await decrease.click();
+    // Stepper merged into NumberField: same bounds clamping, step 50, min 0, max 10000.
+    const numberPreview = await loadReference(page, "NumberField");
+    const decrease = numberPreview.getByRole("button", { name: /Decrease/i });
+    const increase = numberPreview.getByRole("button", { name: /Increase/i });
+    const input = numberPreview.getByRole("spinbutton");
+    const status = numberPreview.getByRole("status");
+    await input.fill("0");
     await expect(decrease).toBeDisabled();
-    await expect(stepperPreview.getByText("Copies: 1")).toBeVisible();
-    for (let i = 0; i < 4; i += 1) await increase.click();
+    await expect(status).toHaveText("0");
+    await increase.click();
+    await expect(status).toHaveText("50");
+    await input.fill("10000");
     await expect(increase).toBeDisabled();
-    await expect(stepperPreview.getByText("Copies: 5")).toBeVisible();
+    await expect(status).toHaveText("10000");
 
     const sliderPreview = await loadReference(page, "SliderRow");
     const slider = sliderPreview.getByRole("slider");

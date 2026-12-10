@@ -208,9 +208,13 @@ export function useSegmentPillDrag<T extends string>({
       onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => {
         cancelSettle();
         if (!deform) return;
-        motion.handlers.onPointerDown(event);
         const index = pressedIndex(event);
-        if (external || index === effectiveIndex) startDrag(event.clientX, event.clientY, index);
+        // Only pressing the thumb itself starts the deform: pressing another
+        // slot still selects it, but the pill must not squash.
+        if (external || index === effectiveIndex) {
+          motion.handlers.onPointerDown(event);
+          startDrag(event.clientX, event.clientY, index);
+        }
       },
       onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => {
         if (!deform) return;

@@ -46,7 +46,6 @@ export * from "./SliderRow";
 export * from "./Stack";
 export * from "./Stat";
 export * from "./StatusStat";
-export * from "./Stepper";
 export * from "./Switch";
 export * from "./TabBar";
 export * from "./TextArea";

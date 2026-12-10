@@ -94,7 +94,7 @@
   width: var(--space-2);
   height: var(--space-2);
   border-radius: inherit;
-  background: var(--seg-thumb-ink);
+  background: var(--accent);
   transform: scale(0);
   opacity: 0;
   transition:
@@ -112,7 +112,7 @@
 
 .ui-radio__option.is-checked .ui-radio__dot {
   border-color: var(--accent);
-  background: var(--accent);
+  background: transparent;
   box-shadow: 0 0 var(--space-2) var(--seg-thumb-halo);
 }
 

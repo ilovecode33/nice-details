@@ -120,8 +120,15 @@
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: color var(--dur) var(--ease);
+  transition:
+    color var(--dur) var(--ease),
+    transform var(--spring-dur) var(--spring-ease);
   white-space: nowrap;
+}
+
+/* Press squash with a spring return, matching Switch/Checkbox/RadioGroup. */
+.ui-segmented__item:active:not([aria-disabled="true"]) {
+  transform: scale(0.97);
 }
 
 .ui-segmented__item:hover:not([aria-disabled="true"]):not(.is-active) {
@@ -148,4 +155,15 @@
   );
   color: color-mix(in srgb, var(--text-faint) 70%, transparent);
   cursor: not-allowed;
+}
+
+/* Declared after the item rules so it wins at equal specificity. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-segmented__item {
+    transition: color var(--dur) var(--ease);
+  }
+
+  .ui-segmented__item:active:not([aria-disabled="true"]) {
+    transform: none;
+  }
 }

@@ -58,6 +58,23 @@ describe("NumberField", () => {
     expect(screen.getByRole("button", { name: "Decrease" })).toBeDisabled();
   });
 
+  test("invokes onValueChange with the parsed number on step and typing", () => {
+    const received: number[] = [];
+    render(
+      <NumberField
+        aria-label="Copies"
+        defaultValue={2}
+        min={1}
+        max={5}
+        onValueChange={(v) => received.push(v)}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Increase" }));
+    fireEvent.change(screen.getByLabelText("Copies"), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText("Copies"), { target: { value: "" } });
+    expect(received).toEqual([3, 4]);
+  });
+
   test("matches its structural snapshot", () => {
     expectComponentSnapshot(<NumberField aria-label="Count" />);
   });

@@ -23,7 +23,6 @@ import {
   Skeleton,
   SliderRow,
   StatusStat,
-  Stepper,
   Switch,
   TabBar,
   TextArea,
@@ -141,10 +140,10 @@ export function ThemeProviderPreview({ t }: { t: Translate }) {
             ]}
           />
 
-          <Stepper
-            label={t("create.copies")}
+          <NumberField
+            aria-label={t("create.copies")}
             value={copies}
-            onChange={setCopies}
+            onValueChange={setCopies}
             min={1}
             max={10}
           />

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Button, NumberField, Stepper, TextArea, TextInput } from "@ilovecode33/ui";
+import { Button, NumberField, TextArea, TextInput } from "@ilovecode33/ui";
 import { ChevronDown, Trash2 } from "lucide-react";
 import { useOkrI18n } from "../i18n";
 import { summarizeKr, type DraftKR } from "./objectiveDraft";
@@ -141,28 +141,30 @@ export function KeyResultDraftRow({
           </div>
           <div className={styles.weightRow}>
             <span className={styles.fieldLabel}>{t("editor.weight")}</span>
-            <Stepper
+            <NumberField
+              className={styles.input}
               value={kr.weight}
-              onChange={(weight) => onPatch(kr.id, { weight })}
+              onValueChange={(weight) => onPatch(kr.id, { weight })}
               min={1}
               max={10}
               step={1}
-              label={t("editor.weightAria", { index: index + 1 })}
-              decreaseLabel={t("common.decrease")}
-              increaseLabel={t("common.increase")}
+              aria-label={t("editor.weightAria", { index: index + 1 })}
+              decreaseLabel={`${t("common.decrease")} ${t("editor.weightAria", { index: index + 1 })}`}
+              increaseLabel={`${t("common.increase")} ${t("editor.weightAria", { index: index + 1 })}`}
             />
           </div>
           <div className={styles.stepRow}>
             <span className={styles.fieldLabel}>{t("editor.step")}</span>
-            <Stepper
+            <NumberField
+              className={styles.input}
               value={kr.step}
-              onChange={(step) => onPatch(kr.id, { step })}
+              onValueChange={(step) => onPatch(kr.id, { step })}
               min={1}
               max={100}
               step={1}
-              label={t("editor.stepAria", { index: index + 1 })}
-              decreaseLabel={t("common.decrease")}
-              increaseLabel={t("common.increase")}
+              aria-label={t("editor.stepAria", { index: index + 1 })}
+              decreaseLabel={`${t("common.decrease")} ${t("editor.stepAria", { index: index + 1 })}`}
+              increaseLabel={`${t("common.increase")} ${t("editor.stepAria", { index: index + 1 })}`}
             />
           </div>
         </div>

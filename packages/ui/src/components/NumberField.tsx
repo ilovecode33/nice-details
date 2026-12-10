@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 export type NumberFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   decreaseLabel?: string;
   increaseLabel?: string;
+  /** Convenience callback fired with the parsed finite number whenever the value changes. */
+  onValueChange?: (value: number) => void;
 };
 
 function toNumber(value: unknown): number | null {
@@ -34,6 +36,7 @@ export function NumberField({
   decreaseLabel = "Decrease",
   increaseLabel = "Increase",
   onChange,
+  onValueChange,
   disabled,
   ...rest
 }: NumberFieldProps) {
@@ -83,8 +86,10 @@ export function NumberField({
         disabled={disabled}
         {...rest}
         onChange={(event) => {
-          setCurrent(toNumber(event.target.value));
+          const parsed = toNumber(event.target.value);
+          setCurrent(parsed);
           onChange?.(event);
+          if (parsed !== null) onValueChange?.(parsed);
         }}
       />
       <button

@@ -127,6 +127,10 @@ Reference:
 - Persisted data changes only through a versioned migration: bump the schema constant, keep old
   records readable, back up unreadable values, and refuse records from a newer release. See
   [`02-data-migrations.md`](packages/ai-rules/03-architecture/02-data-migrations.md).
+- Judge code design and architecture work with
+  [`05-code-design-review.md`](packages/ai-rules/03-architecture/05-code-design-review.md):
+  first-principles layers (purpose, invariants, dependency direction, state/data flow, change
+  pressure, red flags), with every finding triaged as must / should / won't.
 - The `@ilovecode33/ai-rules` workspace holds the project rules as plain Markdown documents grouped
   under `packages/ai-rules/01-design/` through `04-workflow/`, with an index in
   `packages/ai-rules/README.md`. Rule content lives only in `AGENTS.md` and that workspace.

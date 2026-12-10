@@ -228,7 +228,8 @@ test.describe("Reference primitives & forms", () => {
 
     // Clicking a component link inside the md-render output navigates to its API reference
     // with contextual Back to roadmap and a Gallery > Roadmap > Watermark breadcrumb trail.
-    await page.getByRole("link", { name: "Watermark" }).click();
+    // Roadmap sections link to the same component more than once (tiers + feature matrix).
+    await page.getByRole("link", { name: "Watermark" }).first().click();
     await expect(page).toHaveURL(/\/reference\/Watermark$/);
     await expect(page.getByRole("heading", { level: 2, name: "Watermark" })).toBeVisible();
 

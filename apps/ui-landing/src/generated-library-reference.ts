@@ -2756,6 +2756,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
             "type": "string | undefined",
             "optional": true,
             "description": ""
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: number) => void) | undefined",
+            "optional": true,
+            "description": "Convenience callback fired with the parsed finite number whenever the value changes."
           }
         ]
       }
@@ -2772,6 +2778,12 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
         "type": "string | undefined",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: number) => void) | undefined",
+        "optional": true,
+        "description": "Convenience callback fired with the parsed finite number whenever the value changes."
       }
     ],
     "example": "import { FormField, NumberField } from \"@ilovecode33/ui\";\n\nexport function NumberFieldExample() {\n  return (\n    <FormField label=\"Quarterly target\">\n      <NumberField id=\"target\" name=\"target\" min={0} max={100} defaultValue={80} />\n    </FormField>\n  );\n}"
@@ -4033,121 +4045,6 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
       }
     ],
     "example": "import { StatusStat } from \"@ilovecode33/ui\";\n\nexport function StatusStatExample() {\n  return <StatusStat label=\"Build status\" value=\"Passing\" status=\"success\" />;\n}"
-  },
-  {
-    "name": "Stepper",
-    "kind": "component",
-    "description": "Numeric stepper with decrement/increment buttons and a tappable value that\nturns into a number input for direct entry. Controlled via `value`/`onChange`;\nsteps are clamped to `min`/`max` (0-99 by default) and buttons disable at the\nbounds. Enter or blur commits, Escape cancels. `label`, `decreaseLabel` and\n`increaseLabel` are supplied by props and default to English.",
-    "returnType": "JSX.Element",
-    "parameters": [
-      {
-        "name": "options",
-        "type": "{ value: number; onChange: (value: number) => void; min?: number; max?: number; step?: number; label: string; decreaseLabel?: string; increaseLabel?: string; }",
-        "optional": false,
-        "description": "",
-        "options": [
-          {
-            "name": "value",
-            "type": "number",
-            "optional": false,
-            "description": ""
-          },
-          {
-            "name": "onChange",
-            "type": "(value: number) => void",
-            "optional": false,
-            "description": ""
-          },
-          {
-            "name": "min",
-            "type": "number | undefined",
-            "optional": true,
-            "description": ""
-          },
-          {
-            "name": "max",
-            "type": "number | undefined",
-            "optional": true,
-            "description": ""
-          },
-          {
-            "name": "step",
-            "type": "number | undefined",
-            "optional": true,
-            "description": ""
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": false,
-            "description": ""
-          },
-          {
-            "name": "decreaseLabel",
-            "type": "string | undefined",
-            "optional": true,
-            "description": ""
-          },
-          {
-            "name": "increaseLabel",
-            "type": "string | undefined",
-            "optional": true,
-            "description": ""
-          }
-        ]
-      }
-    ],
-    "props": [
-      {
-        "name": "value",
-        "type": "number",
-        "optional": false,
-        "description": ""
-      },
-      {
-        "name": "onChange",
-        "type": "(value: number) => void",
-        "optional": false,
-        "description": ""
-      },
-      {
-        "name": "min",
-        "type": "number | undefined",
-        "optional": true,
-        "description": ""
-      },
-      {
-        "name": "max",
-        "type": "number | undefined",
-        "optional": true,
-        "description": ""
-      },
-      {
-        "name": "step",
-        "type": "number | undefined",
-        "optional": true,
-        "description": ""
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "description": ""
-      },
-      {
-        "name": "decreaseLabel",
-        "type": "string | undefined",
-        "optional": true,
-        "description": ""
-      },
-      {
-        "name": "increaseLabel",
-        "type": "string | undefined",
-        "optional": true,
-        "description": ""
-      }
-    ],
-    "example": "import { useState } from \"react\";\nimport { Stepper } from \"@ilovecode33/ui\";\n\nexport function StepperExample() {\n  const [guests, setGuests] = useState(2);\n\n  return <Stepper label=\"Guests\" value={guests} onChange={setGuests} min={1} max={10} />;\n}"
   },
   {
     "name": "Switch",
