@@ -77,3 +77,10 @@
 .ui-theme__option.is-active {
   color: var(--seg-thumb-ink);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-theme__thumb-shift,
+  .ui-theme__option {
+    transition: none;
+  }
+}

@@ -8,8 +8,8 @@
 }
 
 .ui-spinner__ring {
-  width: 24px;
-  height: 24px;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
   border-radius: 50%;
   border: 3px solid var(--accent-soft);
   border-top-color: var(--accent);
@@ -19,5 +19,11 @@
 @keyframes ui-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner__ring {
+    animation: none;
   }
 }

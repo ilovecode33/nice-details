@@ -111,6 +111,12 @@
   transition: padding var(--morph-dur) var(--morph-ease);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .ui-floating__surface {
+    transition: none;
+  }
+}
+
 @media (min-width: 768px) {
   .ui-floating--bottom.is-collapsed {
     left: calc(100% - var(--space-4));

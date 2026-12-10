@@ -13,8 +13,8 @@
 }
 
 .ui-avatar--small {
-  width: 32px;
-  height: 32px;
+  width: var(--space-8);
+  height: var(--space-8);
   font-size: var(--text-xs);
 }
 
