@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.1
+
+### Patch Changes
+
+- 05b35cc: Split sheet-internal views out of `PersonalizedAccentSheet` into their own colocated
+  modules (`WizardStepper`, `PalettePreview`) per the subcomponent rule, tokenize hardcoded sizes in
+  `Thumbnail`, `Avatar`, `ProgressBar`, and `ActivityIndicator`, and add `prefers-reduced-motion`
+  guards to `ActivityIndicator`, `FloatingBar`, `ProgressBar`, `Skeleton`, and `ThemeSwitcher`.
+- @ilovecode33/ui-core@0.16.1
+  - @ilovecode33/ui-tokens@0.16.1
+  - @ilovecode33/ui-types@0.16.1
+
 ## 0.16.0
 
 ### Minor Changes
