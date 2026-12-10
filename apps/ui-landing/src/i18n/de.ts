@@ -152,6 +152,10 @@ export const de: Dictionary = {
   "floating.demoBar": "Schwebende Aktionsleiste",
   "floating.openDemo": "Leiste anzeigen",
   "floating.hideDemo": "Leiste ausblenden",
+  "floating.showBar": "Schwebende Leiste anzeigen",
+  "floating.hideBar": "Schwebende Leiste ausblenden",
+  "floating.collapse": "Leiste einklappen",
+  "floating.expand": "Leiste aufklappen",
   "floating.demoBody":
     "Schwebende Flächen nutzen transluzentes Material und Safe-Area-Insets. Der Host reserviert Platz, damit Inhalte nie verdeckt werden.",
   "watermark.demoText": "VORSCHAU · v1.0",

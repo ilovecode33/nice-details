@@ -3,6 +3,7 @@ import {
   Badge,
   Breadcrumb,
   Button,
+  Calendar,
   Card,
   DatePicker,
   DateRangePicker,
@@ -32,6 +33,7 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
     end: "2026-12-20",
   });
   const [budget, setBudget] = useState("12");
+  const [calendarDate, setCalendarDate] = useState("2026-11-21");
   const [libraryTab, setLibraryTab] = useState<LibraryTab>("albums");
   const [selectedAlbumId, setSelectedAlbumId] = useState<AlbumId | undefined>(undefined);
   const [expandedAlbumIds, setExpandedAlbumIds] = useState<AlbumId[]>([]);
@@ -160,6 +162,15 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
               }}
               onChange={setScheduleRange}
             />
+          </FormField>
+          <span id="component-calendar" className="component-anchor" aria-hidden="true" />
+          <FormField label={t("create.date")} hint={t("calendar.selectDate")}>
+            <Calendar
+              value={calendarDate}
+              onSelect={setCalendarDate}
+              onClear={() => setCalendarDate("")}
+            />
+            <p role="status">{calendarDate || t("calendar.selectDate")}</p>
           </FormField>
           <Button variant="primary" type="submit" block>
             {t("create.submit")}

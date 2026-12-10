@@ -152,6 +152,10 @@ export const en = {
   "floating.demoBar": "Floating action dock",
   "floating.openDemo": "Show floating dock",
   "floating.hideDemo": "Hide floating dock",
+  "floating.showBar": "Show floating bar",
+  "floating.hideBar": "Hide floating bar",
+  "floating.collapse": "Collapse bar",
+  "floating.expand": "Expand bar",
   "floating.demoBody":
     "Floating surfaces use translucent material and safe-area insets. The host reserves space so content is never covered.",
   "watermark.demoText": "PREVIEW · v1.0",
