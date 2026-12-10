@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { AccentBuilderLabels } from "@ilovecode33/ui-types";
 import {
   ACCENT_ENERGIES,
@@ -13,13 +13,13 @@ import {
   type AccentMoment,
   type AccentTone,
   type CustomAccentConfig,
-  type Palette,
   type PersonalizedAccentAnswers,
 } from "@ilovecode33/ui-tokens";
-import { ArrowLeft, Check, ChevronRight, RefreshCw, Sparkles } from "lucide-react";
-import { Badge } from "./Badge";
+import { ArrowLeft, ChevronRight, RefreshCw, Sparkles } from "lucide-react";
 import { Button } from "./Button";
+import { PalettePreview } from "./PalettePreview";
 import { Sheet } from "./Sheet";
+import { WizardStepper } from "./WizardStepper";
 import styles from "./PersonalizedAccentSheet.module.css";
 
 const DEFAULT_BUILDER_LABELS: Required<AccentBuilderLabels> = {
@@ -68,133 +68,6 @@ type BuilderMode = "existing" | "wizard";
 
 const TOTAL_WIZARD_STEPS = 5;
 const PREVIEW_STEP_INDEX = 4;
-
-function formatStepProgress(template: string, current: number, total: number): string {
-  return template.replace("{current}", String(current)).replace("{total}", String(total));
-}
-
-function previewVars(palette: Palette, resolved: "light" | "dark"): CSSProperties {
-  return {
-    "--accent": palette.accent,
-    "--accent-ink": palette.ink,
-    "--accent-soft": palette.soft,
-    "--accent-glow": palette.glow,
-    "--accent-tint": palette.tint,
-    "--seg-thumb-stroke":
-      resolved === "light"
-        ? `color-mix(in srgb, ${palette.accent} 55%, transparent)`
-        : "var(--glass-highlight)",
-  } as CSSProperties;
-}
-
-function PalettePreview({
-  palettes,
-  resolved,
-  labels,
-}: {
-  palettes: Record<"light" | "dark", Palette>;
-  resolved: "light" | "dark";
-  labels: Required<AccentBuilderLabels>;
-}) {
-  const active = palettes[resolved];
-  return (
-    <div className={styles.previewCard} style={previewVars(active, resolved)}>
-      <div className={styles.previewHeader}>
-        <h3 className={styles.previewHeading}>{labels.previewHeading}</h3>
-        <span className={styles.previewHex}>{active.accent.toUpperCase()}</span>
-      </div>
-      <div className={styles.swatchRow}>
-        <div className={styles.swatchItem}>
-          <span
-            className={styles.swatchDot}
-            style={{ background: palettes.light.accent }}
-            aria-hidden="true"
-          />
-          <span className={styles.swatchMeta}>
-            <span className={styles.swatchLabel}>{labels.previewLight}</span>
-            <span className={styles.swatchCode}>{palettes.light.accent.toUpperCase()}</span>
-          </span>
-        </div>
-        <div className={styles.swatchItem}>
-          <span
-            className={styles.swatchDot}
-            style={{ background: palettes.dark.accent }}
-            aria-hidden="true"
-          />
-          <span className={styles.swatchMeta}>
-            <span className={styles.swatchLabel}>{labels.previewDark}</span>
-            <span className={styles.swatchCode}>{palettes.dark.accent.toUpperCase()}</span>
-          </span>
-        </div>
-      </div>
-      <div className={styles.sampleRow} aria-hidden="true">
-        <Button variant="primary" size="compact" deform={false} tabIndex={-1}>
-          {labels.previewSampleButton}
-        </Button>
-        <Badge tone="accent">{labels.previewSampleBadge}</Badge>
-      </div>
-    </div>
-  );
-}
-
-function WizardStepper({
-  activeStep,
-  stepLabels,
-  stepsLabel,
-  stepOfTemplate,
-  onSelectStep,
-}: {
-  activeStep: number;
-  stepLabels: readonly string[];
-  stepsLabel: string;
-  stepOfTemplate: string;
-  onSelectStep: (stepIndex: number) => void;
-}) {
-  return (
-    <div className={styles.stepper}>
-      <p className={styles.stepCounter}>
-        {formatStepProgress(stepOfTemplate, activeStep + 1, stepLabels.length)}
-      </p>
-      <ol className={styles.stepList} aria-label={stepsLabel}>
-        {stepLabels.map((stepName, index) => {
-          const isCurrent = index === activeStep;
-          const isCompleted = index < activeStep;
-          return (
-            <li key={stepName} className={styles.stepItem}>
-              <button
-                type="button"
-                className={[
-                  styles.stepButton,
-                  isCurrent ? styles.stepButtonCurrent : "",
-                  isCompleted ? styles.stepButtonCompleted : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                aria-current={isCurrent ? "step" : undefined}
-                aria-label={stepName}
-                onClick={() => onSelectStep(index)}
-              >
-                <span className={styles.stepCircle} aria-hidden="true">
-                  {isCompleted ? <Check /> : index + 1}
-                </span>
-              </button>
-              {index < stepLabels.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className={
-                    isCompleted
-                      ? `${styles.stepConnector} ${styles.stepConnectorCompleted}`
-                      : styles.stepConnector
-                  }
-                />
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
 
 /**
  * Interactive modal sheet that guides the user step by step through four mood questions to craft
