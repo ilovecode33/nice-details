@@ -187,6 +187,21 @@ describe("Segmented", () => {
     expect(week).toHaveAttribute("data-active", "true");
   });
 
+  test("squashes the pill only when the thumb itself is pressed", () => {
+    render(<SegmentedDemo />);
+    const { track, day, week } = withGeometry();
+    const thumb = getThumb(track);
+
+    // Pressing a non-thumb slot selects it by click, but never deforms the pill.
+    press(week, 150);
+    expect(thumb.style.transform).not.toContain("scale(0.96");
+
+    // Pressing the active slot (under the thumb) squashes it.
+    press(day, 10);
+    expect(thumb.style.transform).toContain("scale(0.96, 0.96)");
+    release(day, 10);
+  });
+
   test("highlights the pill only when the selected item is hovered", () => {
     render(<SegmentedDemo />);
     const { track, day, week } = withGeometry();
