@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.6
+
+### Patch Changes
+
+- Updated dependencies [05b35cc]
+  - @ilovecode33/ui@0.16.1
+  - @ilovecode33/ui-tokens@0.16.1
+  - @ilovecode33/ui-types@0.16.1
+
 ## 0.14.5
 
 ### Patch Changes
