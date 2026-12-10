@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.14.5
+
+### Patch Changes
+
+- 6089794: Merge `Stepper` into `NumberField` (adding `onValueChange` to `NumberField`, migrating
+  `okr-web` and `ui-landing`, and removing `Stepper`), group the Reference component directory by
+  `T0`/`T1`/`T2` tiers, and surface extensible status badges (marking 11 components as Experimental
+  🧪) in both Reference titles/sidebar and Roadmap.
+- Updated dependencies [297505b]
+- Updated dependencies [6089794]
+- Updated dependencies [6684a0a]
+  - @ilovecode33/ui@0.16.0
+  - @ilovecode33/ui-tokens@0.16.0
+  - @ilovecode33/ui-types@0.16.0
+
 ## 0.14.4
 
 ### Patch Changes
