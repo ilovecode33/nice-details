@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Deformable,
+  FloatingBar,
   GlassSurface,
   Popover,
   ProgressBar,
@@ -31,6 +32,7 @@ export function OverlaysAndFeedbackCards({
   dockRef: RefObject<DockNavigationHandle | null>;
   dockCollapsed: boolean;
 }) {
+  const [floatingBarOpen, setFloatingBarOpen] = useState(false);
   const [actionOpen, setActionOpen] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -122,7 +124,6 @@ export function OverlaysAndFeedbackCards({
           <GlassSurface elevation="raised" className="landing__glass-sample" deform>
             {t("floating.demoBody")}
           </GlassSurface>
-          <span id="component-floatingbar" className="component-anchor" aria-hidden="true" />
           <span id="component-deformable" className="component-anchor" aria-hidden="true" />
           <div data-ui="row">
             <Deformable axis="x" className="landing__deform-chip">
@@ -135,6 +136,26 @@ export function OverlaysAndFeedbackCards({
               {t("deform.axisBoth")}
             </Deformable>
           </div>
+          <span id="component-floatingbar" className="component-anchor" aria-hidden="true" />
+          <Button variant="secondary" onClick={() => setFloatingBarOpen((prev) => !prev)}>
+            {floatingBarOpen ? t("floating.hideBar") : t("floating.showBar")}
+          </Button>
+          <FloatingBar
+            position="top"
+            label={t("floating.demoBar")}
+            collapsible
+            collapsed={!floatingBarOpen}
+            onCollapsedChange={setFloatingBarOpen}
+            collapseLabel={t("floating.collapse")}
+            expandLabel={t("floating.expand")}
+          >
+            <Button variant="secondary" size="compact">
+              {t("progress.action1")}
+            </Button>
+            <Button variant="primary" size="compact">
+              {t("gallery.done")}
+            </Button>
+          </FloatingBar>
           <span id="component-docknavigation" className="component-anchor" aria-hidden="true" />
           <Button variant="secondary" onClick={() => dockRef.current?.toggle()}>
             {dockCollapsed ? t("floating.openDemo") : t("floating.hideDemo")}
