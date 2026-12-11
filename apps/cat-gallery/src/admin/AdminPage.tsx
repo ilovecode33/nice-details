@@ -312,21 +312,27 @@ export default function AdminPage() {
                   <p className={styles.hint}>{t("admin.portalHint")}</p>
                 </div>
               )}
-              <form onSubmit={connect}>
-                <Field label={t("admin.tokenLabel")}>
-                  <TextInput
-                    type="password"
-                    autoComplete="current-password"
-                    value={tokenInput}
-                    onChange={(e) => setTokenInput(e.target.value)}
-                  />
-                </Field>
-                <p className={styles.hint}>{t("admin.tokenHint")}</p>
-                {authError && <p data-ui="error">{authError}</p>}
-                <Button variant="primary" type="submit" disabled={!tokenInput.trim()}>
-                  {t("admin.connect")}
-                </Button>
-              </form>
+              {/* Token entry is a local-dev fallback only: when a portal URL
+                  resolves (production/preview workers.dev), the gate is
+                  passkey-only. The Bearer token still works for scripts and
+                  for curl session exchange (POST /api/admin/session). */}
+              {!AUTH_PORTAL_URL && (
+                <form onSubmit={connect}>
+                  <Field label={t("admin.tokenLabel")}>
+                    <TextInput
+                      type="password"
+                      autoComplete="current-password"
+                      value={tokenInput}
+                      onChange={(e) => setTokenInput(e.target.value)}
+                    />
+                  </Field>
+                  <p className={styles.hint}>{t("admin.tokenHint")}</p>
+                  {authError && <p data-ui="error">{authError}</p>}
+                  <Button variant="primary" type="submit" disabled={!tokenInput.trim()}>
+                    {t("admin.connect")}
+                  </Button>
+                </form>
+              )}
             </Card>
           </div>
         )}

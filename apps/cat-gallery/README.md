@@ -39,10 +39,12 @@ Browser sign-in is session-cookie based (HttpOnly, 30 days), minted three ways:
   workflow injects `AUTH_GATEKEEPER_URL` / `VITE_AUTH_PORTAL_URL` for the environment being built
   (production portal for production builds, localhost in CI smoke), with a workers.dev
   sibling-derivation fallback — no portal URL is hardcoded in source.
-- **Recovery/script token** — the Worker `ADMIN_TOKEN` secret still works directly: enter it once at
-  the gate to exchange for a session cookie (never stored in the browser), or use it as a
-  Bearer/`x-admin-token` header from scripts (the bulk upload script). It is also the bootstrap for
-  enrolling the first passkey at the portal (use the portal's own recovery token there).
+- **Recovery/script token** — the Worker `ADMIN_TOKEN` secret remains the machine credential: use it
+  as a Bearer/`x-admin-token` header from scripts (the bulk upload script), or exchange it once via
+  `POST /api/admin/session` for a session cookie. The `/admin` gate only shows a token form when no
+  portal URL resolves (local development); deployed environments are passkey-only in the UI, with
+  the token endpoint kept for scripts and break-glass recovery. Enrolling the first passkey uses the
+  portal's own recovery token.
 - **Legacy tab token** — a token stored by the previous sessionStorage flow is exchanged once for a
   cookie on first visit and cleared.
 
