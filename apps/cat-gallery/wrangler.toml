@@ -1,9 +1,12 @@
-# Static cat-gallery deployment on Cloudflare Workers.
-# Deploy with the current `cf` CLI (preferred) or Wrangler:
-#   bunx cf deploy        (or: bunx wrangler deploy)
-# The bucket must exist before deploy; create it once with:
+# Cat gallery on Cloudflare: Worker (SPA + API) + D1 catalog + R2 storage.
+# One-click deploy for a new owner (see README "Deploy your own"):
 #   bunx wrangler r2 bucket create cat-gallery
-# Images are uploaded separately by scripts/upload-to-r2.mjs.
+#   bunx wrangler r2 bucket create cat-gallery-originals
+#   bunx wrangler secret put ADMIN_TOKEN
+#   VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx vite build
+#   bunx cf deploy            (or: bunx wrangler deploy)
+#   bunx wrangler d1 migrations apply cat-gallery --remote
+# Resources declared without IDs are provisioned by wrangler/cf on deploy.
 name = "cat-gallery"
 main = "worker/index.ts"
 compatibility_date = "2026-12-01"
@@ -16,3 +19,17 @@ not_found_handling = "single-page-application"
 [[r2_buckets]]
 binding = "GALLERY_BUCKET"
 bucket_name = "cat-gallery"
+
+[[r2_buckets]]
+binding = "ORIGINALS_BUCKET"
+bucket_name = "cat-gallery-originals"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cat-gallery"
+migrations_dir = "migrations"
+
+[vars]
+# Optional: public base URL for variant objects (custom domain or the
+# bucket's r2.dev URL). Empty means the Worker serves them at /v1/*.
+PUBLIC_BASE_URL = ""

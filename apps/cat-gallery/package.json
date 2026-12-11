@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run --config ../../vitest.shared.mts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
+    "test": "vitest run --config vitest.config.mts",
     "clean": "rm -rf dist"
   },
   "dependencies": {
@@ -17,6 +17,7 @@
     "@ilovecode33/photo-wall": "workspace:*",
     "@ilovecode33/ui": "workspace:*",
     "@ilovecode33/ui-types": "workspace:*",
+    "exifreader": "^4.58.0",
     "lucide-react": "^1.82.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
@@ -24,6 +25,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/qrcode": "^1.5.6",
@@ -31,7 +33,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "aws4fetch": "^1.0.20",
-    "exifreader": "^4.58.0",
     "happy-dom": "^21.0.4",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",

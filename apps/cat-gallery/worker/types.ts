@@ -1,0 +1,53 @@
+export interface Env {
+  /** Public variant objects (content-addressed WebP), served via /v1/*. */
+  GALLERY_BUCKET: R2Bucket;
+  /** Private originals archive (`blobs/<sourceHash>`). Optional: uploads still work without it. */
+  ORIGINALS_BUCKET?: R2Bucket;
+  /** Photo catalog — the single source of truth for the manifest. */
+  DB: D1Database;
+  ASSETS: Fetcher;
+  /** Admin access token (wrangler secret). Unset means admin APIs fail closed. */
+  ADMIN_TOKEN?: string;
+  /** Optional public base URL (custom domain / r2.dev) for variant URLs; defaults to the Worker origin. */
+  PUBLIC_BASE_URL?: string;
+  /** Fallback gallery title when no title is stored in settings. */
+  GALLERY_TITLE?: string;
+}
+
+export type VariantName = "thumb" | "wall" | "full";
+
+export interface VariantMeta {
+  key: string;
+  hash: string;
+  width: number;
+  height: number;
+  bytes: number;
+}
+
+/** One catalog entry — same shape the manifest (and the r2 plugin) consumes. */
+export interface PhotoEntry {
+  id: string;
+  sourceHash: string;
+  title: string;
+  description: string;
+  tags: string[];
+  takenAt: string | null;
+  width: number;
+  height: number;
+  variants: Partial<Record<VariantName, VariantMeta>>;
+}
+
+export interface PhotoRow {
+  id: string;
+  source_hash: string;
+  title: string;
+  description: string;
+  tags: string;
+  taken_at: string | null;
+  width: number;
+  height: number;
+  variants: string;
+  original_key: string | null;
+  created_at: string;
+  deleted_at: string | null;
+}
