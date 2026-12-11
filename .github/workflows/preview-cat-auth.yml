@@ -136,7 +136,7 @@ jobs:
           PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
         working-directory: apps/auth-gatekeeper
         run: |
-          DB_ID=$(bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name===`auth-gatekeeper-${PREVIEW_SLUG}`)?.uuid??'')")
+          DB_ID=$(DB_NAME="auth-gatekeeper-${PREVIEW_SLUG}" bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name===process.env.DB_NAME)?.uuid??'')")
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
 
@@ -185,7 +185,7 @@ jobs:
           PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
         working-directory: apps/cat-gallery
         run: |
-          DB_ID=$(bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name===`cat-gallery-${PREVIEW_SLUG}`)?.uuid??'')")
+          DB_ID=$(DB_NAME="cat-gallery-${PREVIEW_SLUG}" bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name===process.env.DB_NAME)?.uuid??'')")
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
 
