@@ -41,8 +41,9 @@ Deployment is split in two, mirroring the other apps:
   manual `workflow_dispatch`): builds with `VITE_GALLERY_MANIFEST_URL=/api/gallery.json`, ensures
   the two R2 buckets exist, deploys the Worker, applies D1 migrations `--remote`, and — when the
   `CAT_GALLERY_ADMIN_TOKEN` repository secret is set — syncs it to the Worker's `ADMIN_TOKEN`.
-  Required repository secrets: `CLOUDFLARE_WORKERS_API_TOKEN` (Workers/D1/R2 edit) and
-  `CLOUDFLARE_ACCOUNT_ID`. Without the token the workflow builds, warns, and skips the deploy.
+  Required repository secrets: `CLOUDFLARE_API_TOKEN` (the repo-wide unified deploy token: Pages,
+  Workers Scripts, D1, and R2 edit) and `CLOUDFLARE_ACCOUNT_ID`. Without the token the workflow
+  builds, warns, and skips the deploy.
 
 ## Deploy your own (one time)
 

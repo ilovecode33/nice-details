@@ -45,7 +45,7 @@ cd apps/okr-realtime && bunx wrangler deploy
 
 GitHub Actions:
 [`.github/workflows/deploy-okr-realtime.yml`](../../.github/workflows/deploy-okr-realtime.yml) on
-pushes to `main`, using `CLOUDFLARE_WORKERS_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+pushes to `main`, using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Commands
 

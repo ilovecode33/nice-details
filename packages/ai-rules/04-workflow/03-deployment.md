@@ -31,19 +31,15 @@ content and its final version number deploy together immediately on merge to `ma
   names both the workspace package and Cloudflare Pages project alongside mobile Lighthouse scores,
   and production static deploys run the same Lighthouse audit.
 - Every deploy workflow keeps `workflow_dispatch` so an operator can deploy by hand at any time.
-- **Cloudflare secret names stay unified by platform.** All workflows share `CLOUDFLARE_ACCOUNT_ID`
-  and the identical `TURBO_*` remote-cache env block. The API token secret splits by target, which
-  is the established convention — do not rename either side without migrating every workflow and the
-  repository secrets together (the Pages token and the Workers/D1/R2 token carry different
-  permission scopes on purpose, so the names must stay separate unless a single token is issued with
-  the combined scopes):
-  - Cloudflare **Pages** projects (`deploy-blog`, `deploy-okr-web`, `deploy-ui-landing`, and their
-    previews) use `CLOUDFLARE_API_TOKEN`.
-  - Cloudflare **Workers** (`deploy-blog-api`, `deploy-okr-realtime`, `deploy-cat-gallery`) use
-    `CLOUDFLARE_WORKERS_API_TOKEN`, guarded by `if: env.CLOUDFLARE_WORKERS_API_TOKEN != ''` so a
-    missing token skips the deploy instead of failing it. App-specific secrets (for example
-    cat-gallery's `CAT_GALLERY_ADMIN_TOKEN`, synced to the Worker's `ADMIN_TOKEN`) stay per-app and
-    are documented in the app's README.
+- **One Cloudflare API token for every deploy.** All workflows (Pages deploys and previews, Workers,
+  and cat-gallery) share the single `CLOUDFLARE_API_TOKEN` secret plus `CLOUDFLARE_ACCOUNT_ID` and
+  the identical `TURBO_*` remote-cache env block — do not introduce a second token name. The token
+  carries the union of scopes the targets need (Pages:Edit, Workers Scripts:Edit, and per-app extras
+  such as Durable Objects:Edit for `okr-realtime`, D1:Edit and Workers R2 Storage:Edit for
+  `cat-gallery`). Worker deploys stay guarded by `if: env.CLOUDFLARE_API_TOKEN != ''` so a missing
+  token skips the deploy instead of failing it. App-specific secrets (for example cat-gallery's
+  `CAT_GALLERY_ADMIN_TOKEN`, synced to the Worker's `ADMIN_TOKEN`) stay per-app and are documented
+  in the app's README.
 
 ## Checklist for a new deploy workflow
 
@@ -51,8 +47,7 @@ content and its final version number deploy together immediately on merge to `ma
 - [ ] Web apps embedding `PUBLIC_APP_VERSION` use `scripts/resolve-app-version.mjs` in
       `vite.config.ts` and declare `.changeset/*.md` in their own `turbo.json`
 - [ ] Has `workflow_dispatch` and its own non-cancelling `concurrency` group
-- [ ] Uses the platform's Cloudflare token secret name (`CLOUDFLARE_API_TOKEN` for Pages,
-      `CLOUDFLARE_WORKERS_API_TOKEN` for Workers) plus the shared `CLOUDFLARE_ACCOUNT_ID` /
+- [ ] Uses the single `CLOUDFLARE_API_TOKEN` secret plus the shared `CLOUDFLARE_ACCOUNT_ID` /
       `TURBO_*` env
 - [ ] Documented in the app's `DEPLOYMENT.md` and in `RELEASING.md` if the rule changes
 ```
