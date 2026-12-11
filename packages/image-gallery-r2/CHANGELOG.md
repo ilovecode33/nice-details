@@ -1,5 +1,21 @@
 # @ilovecode33/image-gallery-r2
 
+## 0.1.2
+
+### Patch Changes
+
+- 200369c: Move playback-speed control from the display page to the admin console, as a server-side
+  gallery setting: the admin settings form now has a speed slider (0.25×–3×) saved through
+  `PUT /api/admin/settings`, stored in D1, delivered to `/show` via the manifest (`speed` field,
+  clamped on read/write), and applied by the gallery context to the Presentation/photo-wall pan.
+  This makes the setting work across devices (admin on a phone/computer, display on a TV) instead of
+  only within one browser's localStorage. The `/show` slider and local speed storage are removed.
+  Manifest/config `speed` is optional in `@ilovecode33/image-gallery-r2` for older manifests.
+- 705a33f: Expose `./package.json` from `@ilovecode33/image-gallery-r2` and show the SDK's version
+  in cat-gallery's version badge: the discreet bottom-right marker on the display now reads the SDK
+  version from the SDK's own `package.json` (single source of truth, updated by Changesets releases)
+  instead of the app's build version, so it always names the gallery-viewing SDK build that is live.
+
 ## 0.1.1
 
 ### Patch Changes

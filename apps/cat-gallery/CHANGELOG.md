@@ -1,5 +1,67 @@
 # @ilovecode33/cat-gallery
 
+## 0.1.3
+
+### Patch Changes
+
+- fa65789: Add a unified passkey auth gatekeeper: a new `@ilovecode33/auth-passkey` library
+  (WebAuthn ceremonies over `@simplewebauthn/server` with a D1 credential/challenge store), a new
+  `apps/auth-gatekeeper` portal Worker that owns passkey registration and login and hands apps a
+  one-time code (per-environment app registry injected at deploy time), and cat-gallery integration
+  — `/auth/callback` exchanges portal codes for HttpOnly session cookies, the admin gate links to
+  the portal passkey sign-in, and the ADMIN_TOKEN becomes a script/recovery path exchanged for a
+  cookie instead of being kept in browser storage. The bulk script and Bearer API auth are
+  unchanged.
+- 200369c: Move playback-speed control from the display page to the admin console, as a server-side
+  gallery setting: the admin settings form now has a speed slider (0.25×–3×) saved through
+  `PUT /api/admin/settings`, stored in D1, delivered to `/show` via the manifest (`speed` field,
+  clamped on read/write), and applied by the gallery context to the Presentation/photo-wall pan.
+  This makes the setting work across devices (admin on a phone/computer, display on a TV) instead of
+  only within one browser's localStorage. The `/show` slider and local speed storage are removed.
+  Manifest/config `speed` is optional in `@ilovecode33/image-gallery-r2` for older manifests.
+- 4c6a8a5: Show the app's own build version (`__APP_VERSION__`, resolved at build time) in the
+  bottom-right badge instead of the image-gallery-r2 SDK version. The badge is a deployment sanity
+  marker for the gallery app itself, so it now names the app build that is live.
+- d580f37: Ship the turbo-built bundle instead of letting `cf deploy` rebuild it. Plain `cf deploy`
+  re-runs the Vite build at deploy time, discarding the turbo build step's output — and because the
+  deploy steps carried no build-time env, the shipped cat-gallery bundle was rebuilt without
+  `VITE_GALLERY_MANIFEST_URL`, which dead-code-eliminated the manifest source to a constant throw
+  and left `/show` permanently empty while `/admin` showed the same photos. App build scripts now
+  take `CF_BUILD_MODE` (default `production`; preview workflows build with `preview` +
+  `PREVIEW_SLUG`, declared in each app's `turbo.json` build `env` for correct caching), and every
+  Vite `cf deploy` step uses `--prebuilt` so exactly the turbo-built Build Output ships. The
+  deploy-step env parity from the earlier fix is kept as a fallback if a rebuild ever happens.
+- 2204917: Make web-admin uploads return immediately instead of waiting on the whole pipeline per
+  file: picked files appear instantly as queue placeholders, WebP variants encode in parallel, and
+  the variants upload first through a new concurrency-limited request pool (decoding stays
+  serialized to bound memory) so the photo goes live in the gallery as soon as they land. The
+  original file is then attached in the background via the new `POST /api/admin/photos/:id/original`
+  endpoint (the bulk `--api` script's single-request flow is unchanged), and the Worker now stores
+  variants in parallel after validating them all up front.
+- 70b46bb: Encode WebP variants with a shipped WASM libwebp codec (`@jsquash/webp`, added for this)
+  running in a dedicated worker, with main-thread WASM and native-canvas fallbacks. Safari's canvas
+  has no WebP encoder (it silently falls back to PNG, which the admin page previously rejected), so
+  web uploads now work in Safari too — including its native HEIC decoding — instead of requiring
+  Chrome/Firefox or the bulk script. Resizing also switches to stepwise downscale (2400 → 1280 → 640
+  from the previous canvas) so the full-resolution bitmap is sampled once instead of three times.
+  Decoding stays native (hardware-accelerated; HEIC only exists there).
+- 64b611e: Fix the photo wall ignoring newly uploaded photos. The wall strip was persisted to
+  sessionStorage and restored unconditionally, so a strip built when the gallery had fewer photos
+  (e.g. a single photo repeated across every tile) shadowed the current manifest for the whole
+  session — uploads never appeared and purged photos kept rendering as broken frames. Restored
+  strips are now validated against the current gallery's photo ids, and the strip rebuilds whenever
+  the gallery set changes (uploads/purges); an empty manifest (still loading/failed) keeps the last
+  good strip.
+- 705a33f: Expose `./package.json` from `@ilovecode33/image-gallery-r2` and show the SDK's version
+  in cat-gallery's version badge: the discreet bottom-right marker on the display now reads the SDK
+  version from the SDK's own `package.json` (single source of truth, updated by Changesets releases)
+  instead of the app's build version, so it always names the gallery-viewing SDK build that is live.
+- Updated dependencies [fa65789]
+- Updated dependencies [200369c]
+- Updated dependencies [705a33f]
+  - @ilovecode33/auth-passkey@0.1.1
+  - @ilovecode33/image-gallery-r2@0.1.2
+
 ## 0.1.2
 
 ### Patch Changes
