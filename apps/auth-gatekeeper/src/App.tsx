@@ -192,6 +192,17 @@ export function App() {
                   Use recovery token
                 </Button>
               </form>
+              <p data-ui="muted">
+                First time here? Sign in with the recovery token — the passkey enrollment panel
+                ("Add a passkey") appears right after.
+                {app && (
+                  <>
+                    {" "}
+                    To enroll instead of continuing to {app}, open{" "}
+                    <a href="/login">the bare login page</a>.
+                  </>
+                )}
+              </p>
             </div>
           </Card>
         )}
