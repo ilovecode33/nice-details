@@ -6,7 +6,6 @@ export const en = {
   "hero.subtitle": "React Component Library",
   "hero.lead": "Buttons, forms, data display and overlays — seen together in real screens.",
   "hero.ctaDemo": "Try it",
-  "hero.ctaDetails": "View details",
   "hero.ctaReference": "API reference",
   "hero.ctaRoadmap": "Roadmap",
   "roadmap.title": "Component roadmap",

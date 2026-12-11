@@ -13,12 +13,10 @@ import { HeroCanvas } from "./HeroCanvas";
 
 export function HeroSection({
   heroRef,
-  onOpenIntro,
   onOpenReference,
   onOpenRoadmap,
 }: {
   heroRef: RefObject<HTMLElement | null>;
-  onOpenIntro: () => void;
   onOpenReference: (name: string) => void;
   onOpenRoadmap: () => void;
 }) {
@@ -35,16 +33,14 @@ export function HeroSection({
         <p className="landing__hero-subtitle">{t("hero.subtitle")}</p>
         <p className="landing__lead">{t("hero.lead")}</p>
         <div className="landing__actions" data-ui="row">
-          <Button variant="primary" icon={<ArrowRight />} onClick={onOpenIntro}>
-            {t("hero.ctaDemo")}
-          </Button>
           <Button
-            variant="secondary"
+            variant="primary"
+            icon={<ArrowRight />}
             onClick={() =>
               document.getElementById("details")?.scrollIntoView({ behavior: "smooth" })
             }
           >
-            {t("hero.ctaDetails")}
+            {t("hero.ctaDemo")}
           </Button>
           <Button variant="plain" onClick={() => onOpenReference("TextInput")}>
             {t("hero.ctaReference")}
