@@ -1,4 +1,4 @@
-import { randomToken, sha256Hex } from "./crypto";
+import { randomToken, sha256Hex } from "@ilovecode33/auth-passkey";
 
 /** One-time login handoff codes between the portal and a client app. */
 const CODE_TTL_MS = 2 * 60 * 1000;

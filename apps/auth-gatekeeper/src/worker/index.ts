@@ -10,9 +10,9 @@
  *     @ilovecode33/auth-passkey; credentials are bound to THIS origin.
  *  3. The portal issues a one-time code and redirects to the app's
  *     callback: `<app-origin>/auth/callback?code=…&return_to=…`.
- *  4. The app exchanges the code server-to-server at
- *     `POST /api/gatekeeper/exchange` (app secret required, code single-use,
- *     2-minute TTL) and mints its own session cookie.
+ *  4. The app exchanges the code server-to-server via the
+ *     `AuthGatekeeper.exchangeCode` service-binding RPC (app secret required,
+ *     code single-use, 2-minute TTL) and mints its own session cookie.
  *
  * Portal sessions (for passkey enrollment/revocation only) are separate
  * cookies on this origin; app sessions never touch portal state.
@@ -20,11 +20,11 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { PasskeyError } from "@ilovecode33/auth-passkey";
 import { issueLoginCode, consumeLoginCode } from "./codes";
-import { clearCookie, serializeCookie, timingSafeEqual } from "./crypto";
+import { clearCookie, serializeCookie, timingSafeEqual } from "@ilovecode33/auth-passkey";
 import type { Env } from "./env";
 import { ADMIN_HANDLE } from "./env";
 import { gatekeeperFor } from "./passkey";
-import { appSecret, callbackUrl, findApp, parseAppsFromEnv, validateReturnTo } from "./registry";
+import { appSecret, callbackUrl, findApp, parseApps, validateReturnTo } from "./registry";
 import {
   createPortalSession,
   isPortalSessionValid,
@@ -82,7 +82,7 @@ async function issueRedirect(
   appId: unknown,
   returnToRaw: unknown,
 ): Promise<Response> {
-  const app = findApp(parseAppsFromEnv(env), typeof appId === "string" ? appId : null);
+  const app = findApp(parseApps(env.AUTH_APPS_JSON), typeof appId === "string" ? appId : null);
   if (!app) return jsonError("unknown_app", 400);
   const returnTo = validateReturnTo(returnToRaw, "/admin");
   const code = await issueLoginCode(env.DB, app.id, ADMIN_HANDLE, returnTo);
@@ -95,9 +95,7 @@ export interface ExchangeArgs {
   clientSecret: string;
 }
 
-export type ExchangeResult =
-  | { ok: true; userHandle: string; returnTo: string }
-  | { ok: false };
+export type ExchangeResult = { ok: true; userHandle: string; returnTo: string } | { ok: false };
 
 /**
  * Shared code-exchange logic behind both the HTTP endpoint and the
@@ -108,7 +106,7 @@ export type ExchangeResult =
  * corresponding portal request in tail logs).
  */
 export async function exchangeCode(env: Env, args: ExchangeArgs): Promise<ExchangeResult> {
-  const app = findApp(parseAppsFromEnv(env), args.appId || null);
+  const app = findApp(parseApps(env.AUTH_APPS_JSON), args.appId || null);
   const secret = app ? appSecret(env, app) : undefined;
   if (!app || !secret || !timingSafeEqual(args.clientSecret, secret)) {
     console.error("exchange diagnostics", {
@@ -130,146 +128,138 @@ export async function exchangeCode(env: Env, args: ExchangeArgs): Promise<Exchan
 }
 
 async function handleRequest(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-    const { pathname } = url;
-    const method = request.method;
+  const url = new URL(request.url);
+  const { pathname } = url;
+  const method = request.method;
 
-    if (method === "GET" && pathname === "/healthz") return json({ ok: true });
+  if (method === "GET" && pathname === "/healthz") return json({ ok: true });
 
-    try {
-      // --- Portal session probe (management UI) ---
-      if (pathname === "/api/me" && method === "GET") {
-        return (await requirePortalSession(request, env))
-          ? json({ authenticated: true })
-          : jsonError("unauthorized", 401);
-      }
-
-      // --- Recovery-token sign-in (bootstrap + fallback) ---
-      if (pathname === "/api/auth/token" && method === "POST") {
-        if (!env.AUTH_ADMIN_TOKEN) {
-          return Response.json(
-            {
-              error: "auth_not_configured",
-              hint: "set the AUTH_ADMIN_TOKEN secret on the gatekeeper",
-            },
-            { status: 503 },
-          );
-        }
-        const body = await jsonBody(request);
-        const token = typeof body?.token === "string" ? body.token : "";
-        if (!token || !timingSafeEqual(token, env.AUTH_ADMIN_TOKEN)) {
-          return jsonError("unauthorized", 401);
-        }
-        const sessionToken = await createPortalSession(env.DB);
-        if (typeof body?.app === "string" && body.app) {
-          const app = findApp(parseAppsFromEnv(env), body.app);
-          if (!app) return jsonError("unknown_app", 400);
-          const returnTo = validateReturnTo(body.return_to ?? body.returnTo, "/admin");
-          const code = await issueLoginCode(env.DB, app.id, ADMIN_HANDLE, returnTo);
-          return sessionResponse(
-            request,
-            { authenticated: true, redirect: callbackUrl(app, code, returnTo) },
-            sessionToken,
-          );
-        }
-        return sessionResponse(request, { authenticated: true }, sessionToken);
-      }
-
-      // --- Continue an existing portal session into an app (one-time code) ---
-      if (pathname === "/api/auth/continue" && method === "POST") {
-        if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
-        const body = await jsonBody(request);
-        return issueRedirect(request, env, body?.app, body?.returnTo ?? body?.return_to);
-      }
-
-      // --- Passkey login (public; usernameless/discoverable) ---
-      if (pathname === "/api/passkey/login/options" && method === "GET") {
-        return json(await gatekeeperFor(request, env).authenticationOptions());
-      }
-      if (pathname === "/api/passkey/login/verify" && method === "POST") {
-        const body = await jsonBody(request);
-        if (!body || typeof body.challenge !== "string") return jsonError("invalid_body", 400);
-        await gatekeeperFor(request, env).verifyAuthentication(body.response, body.challenge);
-        if (typeof body.app === "string" && body.app) {
-          return issueRedirect(request, env, body.app, body.returnTo ?? body.return_to);
-        }
-        const sessionToken = await createPortalSession(env.DB);
-        return sessionResponse(request, { authenticated: true }, sessionToken);
-      }
-
-      // --- Passkey management (portal session required) ---
-      if (pathname === "/api/passkey/register/options" && method === "GET") {
-        if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
-        return json(await gatekeeperFor(request, env).registrationOptions("ilovecode33 admin"));
-      }
-      if (pathname === "/api/passkey/register/verify" && method === "POST") {
-        if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
-        const body = await jsonBody(request);
-        if (!body || typeof body.challenge !== "string") return jsonError("invalid_body", 400);
-        const saved = await gatekeeperFor(request, env).verifyRegistration(
-          body.response,
-          body.challenge,
-          typeof body.label === "string" ? body.label : "",
-        );
-        return json({
-          credential: {
-            id: saved.id,
-            label: saved.label,
-            createdAt: saved.createdAt,
-            lastUsedAt: saved.lastUsedAt,
-          },
-        });
-      }
-      if (pathname === "/api/passkeys" && method === "GET") {
-        if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
-        const credentials = await gatekeeperFor(request, env).listCredentials();
-        return json({
-          credentials: credentials.map((c) => ({
-            id: c.id,
-            label: c.label,
-            createdAt: c.createdAt,
-            lastUsedAt: c.lastUsedAt,
-            transports: c.transports,
-          })),
-        });
-      }
-      const revokeMatch = pathname.match(/^\/api\/passkeys\/([^/]+)$/);
-      if (revokeMatch && method === "DELETE") {
-        if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
-        await gatekeeperFor(request, env).revokeCredential(decodeURIComponent(revokeMatch[1]));
-        return json({ ok: true });
-      }
-      if (pathname === "/api/auth/logout" && method === "POST") {
-        const token = portalSessionToken(request);
-        if (token) await revokePortalSession(env.DB, token);
-        const headers = new Headers();
-        headers.append("set-cookie", clearCookie(PORTAL_SESSION_COOKIE, isSecureRequest(request)));
-        return Response.json({ ok: true }, { headers });
-      }
-
-      // --- Server-to-server code exchange (client app secret required) ---
-      if (pathname === "/api/gatekeeper/exchange" && method === "POST") {
-        const body = await jsonBody(request);
-        const result = await exchangeCode(env, {
-          appId: typeof body?.appId === "string" ? body.appId : "",
-          code: typeof body?.code === "string" ? body.code : "",
-          clientSecret: typeof body?.clientSecret === "string" ? body.clientSecret : "",
-        });
-        return result.ok
-          ? json({ ok: true, userHandle: result.userHandle, returnTo: result.returnTo })
-          : jsonError("exchange_failed", 401);
-      }
-    } catch (error) {
-      if (error instanceof PasskeyError) {
-        return jsonError(error.code, 400);
-      }
-      console.error("gatekeeper route failed", pathname, error);
-      return jsonError("internal_error", 500);
+  try {
+    // --- Portal session probe (management UI) ---
+    if (pathname === "/api/me" && method === "GET") {
+      return (await requirePortalSession(request, env))
+        ? json({ authenticated: true })
+        : jsonError("unauthorized", 401);
     }
 
-    if (pathname.startsWith("/api/")) return jsonError("not_found", 404);
-    // Everything else is the built SPA (login page), served from assets.
-    return env.ASSETS.fetch(request);
+    // --- Recovery-token sign-in (bootstrap + fallback) ---
+    if (pathname === "/api/auth/token" && method === "POST") {
+      if (!env.AUTH_ADMIN_TOKEN) {
+        return Response.json(
+          {
+            error: "auth_not_configured",
+            hint: "set the AUTH_ADMIN_TOKEN secret on the gatekeeper",
+          },
+          { status: 503 },
+        );
+      }
+      const body = await jsonBody(request);
+      const token = typeof body?.token === "string" ? body.token : "";
+      if (!token || !timingSafeEqual(token, env.AUTH_ADMIN_TOKEN)) {
+        return jsonError("unauthorized", 401);
+      }
+      const sessionToken = await createPortalSession(env.DB);
+      if (typeof body?.app === "string" && body.app) {
+        const app = findApp(parseApps(env.AUTH_APPS_JSON), body.app);
+        if (!app) return jsonError("unknown_app", 400);
+        const returnTo = validateReturnTo(body.return_to ?? body.returnTo, "/admin");
+        const code = await issueLoginCode(env.DB, app.id, ADMIN_HANDLE, returnTo);
+        return sessionResponse(
+          request,
+          { authenticated: true, redirect: callbackUrl(app, code, returnTo) },
+          sessionToken,
+        );
+      }
+      return sessionResponse(request, { authenticated: true }, sessionToken);
+    }
+
+    // --- Continue an existing portal session into an app (one-time code) ---
+    if (pathname === "/api/auth/continue" && method === "POST") {
+      if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
+      const body = await jsonBody(request);
+      return issueRedirect(request, env, body?.app, body?.returnTo ?? body?.return_to);
+    }
+
+    // --- Passkey login (public; usernameless/discoverable) ---
+    if (pathname === "/api/passkey/login/options" && method === "GET") {
+      return json(await gatekeeperFor(request, env).authenticationOptions());
+    }
+    if (pathname === "/api/passkey/login/verify" && method === "POST") {
+      const body = await jsonBody(request);
+      if (!body || typeof body.challenge !== "string") return jsonError("invalid_body", 400);
+      await gatekeeperFor(request, env).verifyAuthentication(body.response, body.challenge);
+      if (typeof body.app === "string" && body.app) {
+        return issueRedirect(request, env, body.app, body.returnTo ?? body.return_to);
+      }
+      const sessionToken = await createPortalSession(env.DB);
+      return sessionResponse(request, { authenticated: true }, sessionToken);
+    }
+
+    // --- Passkey management (portal session required) ---
+    if (pathname === "/api/passkey/register/options" && method === "GET") {
+      if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
+      return json(await gatekeeperFor(request, env).registrationOptions("ilovecode33 admin"));
+    }
+    if (pathname === "/api/passkey/register/verify" && method === "POST") {
+      if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
+      const body = await jsonBody(request);
+      if (!body || typeof body.challenge !== "string") return jsonError("invalid_body", 400);
+      const saved = await gatekeeperFor(request, env).verifyRegistration(
+        body.response,
+        body.challenge,
+        typeof body.label === "string" ? body.label : "",
+      );
+      return json({
+        credential: {
+          id: saved.id,
+          label: saved.label,
+          createdAt: saved.createdAt,
+          lastUsedAt: saved.lastUsedAt,
+        },
+      });
+    }
+    if (pathname === "/api/passkeys" && method === "GET") {
+      if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
+      const credentials = await gatekeeperFor(request, env).listCredentials();
+      return json({
+        credentials: credentials.map((c) => ({
+          id: c.id,
+          label: c.label,
+          createdAt: c.createdAt,
+          lastUsedAt: c.lastUsedAt,
+          transports: c.transports,
+        })),
+      });
+    }
+    const revokeMatch = pathname.match(/^\/api\/passkeys\/([^/]+)$/);
+    if (revokeMatch && method === "DELETE") {
+      if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
+      await gatekeeperFor(request, env).revokeCredential(decodeURIComponent(revokeMatch[1]));
+      return json({ ok: true });
+    }
+    if (pathname === "/api/auth/logout" && method === "POST") {
+      const token = portalSessionToken(request);
+      if (token) await revokePortalSession(env.DB, token);
+      const headers = new Headers();
+      headers.append("set-cookie", clearCookie(PORTAL_SESSION_COOKIE, isSecureRequest(request)));
+      return Response.json({ ok: true }, { headers });
+    }
+
+    // Code exchange is RPC-only (AuthGatekeeper.exchangeCode via service
+    // binding): fetching this Worker's public URL from another Worker is
+    // blocked by Cloudflare's loop protection, so there is deliberately no
+    // HTTP exchange endpoint.
+  } catch (error) {
+    if (error instanceof PasskeyError) {
+      return jsonError(error.code, 400);
+    }
+    console.error("gatekeeper route failed", pathname, error);
+    return jsonError("internal_error", 500);
+  }
+
+  if (pathname.startsWith("/api/")) return jsonError("not_found", 404);
+  // Everything else is the built SPA (login page), served from assets.
+  return env.ASSETS.fetch(request);
 }
 
 export default class AuthGatekeeper extends WorkerEntrypoint<Env> {

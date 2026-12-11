@@ -1,3 +1,4 @@
+import { sha256Hex } from "@ilovecode33/auth-passkey";
 import {
   deletePhotoRow,
   getPhotoById,
@@ -13,11 +14,6 @@ import { isWebP, webpDimensions } from "./webp";
 
 const VARIANT_NAMES: VariantName[] = ["thumb", "wall", "full"];
 const SOURCE_HASH_PATTERN = /^[a-f0-9]{64}$/;
-
-async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 function jsonError(message: string, status: number): Response {
   return Response.json({ error: message }, { status });
