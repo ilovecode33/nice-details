@@ -1,0 +1,21 @@
+# Unified auth gatekeeper portal: passkey login + recovery-token bootstrap for
+# every @ilovecode33 app. Apps redirect unauthenticated users here; after login
+# the portal issues a one-time code and redirects back to the app's /auth/callback,
+# where the app exchanges the code server-to-server for its own session.
+# Credentials are bound to THIS origin (the passkey RP ID), so apps never handle
+# WebAuthn themselves. See src/index.ts for the flow.
+name = "auth-gatekeeper"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "auth-gatekeeper"
+migrations_dir = "migrations"
+
+[vars]
+# Registered client apps (id -> public origin + secret env var name) are
+# injected per environment at deploy time, not fixed here:
+#   wrangler deploy --var AUTH_APPS_JSON:'[{"id":"cat-gallery","origin":"<this-env gallery origin>","secretEnv":"APP_SECRET_CAT_GALLERY"}]'
+# Locally they come from .dev.vars. Each environment's portal only redirects
+# back to origins registered for that same environment.

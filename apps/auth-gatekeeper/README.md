@@ -1,0 +1,55 @@
+# Auth Gatekeeper Portal
+
+The unified login portal for `@ilovecode33/*` apps. Passkey credentials are registered and verified
+**here** (bound to this portal's origin); client apps never handle WebAuthn. The ceremony logic
+lives in [`@ilovecode33/auth-passkey`](../../packages/auth-passkey/README.md); this Worker is the
+deployable portal front door plus the one-time-code handoff.
+
+## How an app integrates (3 steps)
+
+1. **Link out, don't gate locally.** When the app has no session, send the browser to
+   `/login?app=<app-id>&return_to=<relative-path>` (for example the gallery's `/admin` page links
+   here with its passkey button).
+2. **Receive the callback.** Implement `GET /auth/callback?code=…&return_to=…`: exchange the code
+   server-to-server at `POST /api/gatekeeper/exchange` (`{appId, code, clientSecret}`), then mint
+   your own session cookie and redirect to the validated relative `return_to`.
+3. **Register the app.** The deployment injects `AUTH_APPS_JSON` (see `wrangler.toml`): each entry
+   pins the app's origin for this environment and names the env var holding its exchange secret.
+   Pairings are per-environment (production portal ↔ production app, local portal ↔ local app) —
+   nothing is hardcoded in source.
+
+The portal issues codes only for registered apps, validates `return_to` as a same-origin relative
+path, stores only SHA-256 hashes of codes, and spends each code atomically (2-minute TTL, single
+use). Scripts keep using direct Bearer tokens against each app's own API — the portal is for browser
+humans.
+
+## Sign-in and enrollment
+
+- **Passkey (primary):** usernameless/discoverable credentials with user verification required;
+  conditional autofill on the login page plus an explicit button. Synced passkeys (iCloud/Google)
+  follow the user across devices.
+- **Recovery token (bootstrap/fallback):** the `AUTH_ADMIN_TOKEN` Worker secret. It signs in to the
+  portal, enables passkey enrollment/revocation, and can also complete an app handoff directly.
+  Fail-closed when unset.
+- **Enrollment:** after recovery-token sign-in, the portal shows the passkey management panel (add
+  with a label, revoke per credential). Supported browsers only; registration requires a real
+  authenticator/platform passkey.
+
+Moving the portal to a custom domain changes its RP ID, so enrolled passkeys must be re-registered
+there (the recovery token bootstraps again).
+
+## Deploy
+
+Production deploys run from `.github/workflows/deploy-auth-gatekeeper.yml` (push to `main` / manual
+dispatch): it injects the production `AUTH_APPS_JSON` pairing and syncs `AUTH_ADMIN_TOKEN` /
+`APP_SECRET_CAT_GALLERY` from the `AUTH_PORTAL_ADMIN_TOKEN` /
+`AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY` repository secrets when set. D1 is provisioned by the first
+deploy, then migrations apply `--remote`.
+
+Local development (with cat-gallery):
+
+```sh
+bunx wrangler d1 migrations apply auth-gatekeeper --local
+# .dev.vars: AUTH_ADMIN_TOKEN=..., APP_SECRET_CAT_GALLERY=..., AUTH_APPS_JSON=[...]
+bunx wrangler dev --local --port 8788   # http://localhost:8788/login
+```
