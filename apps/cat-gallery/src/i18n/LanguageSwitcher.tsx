@@ -1,6 +1,6 @@
 import { useI18n } from "./I18nContext";
 import { LOCALES, LOCALE_LABELS } from "./translations";
-import { Select } from "../ui";
+import { Select } from "@ilovecode33/ui";
 
 /** Compact language picker built from the shared Select component. */
 export function LanguageSwitcher() {

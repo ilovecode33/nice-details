@@ -1,5 +1,11 @@
 import ExifReader from "exifreader";
-import { isHeic } from "../utils/prepareUpload";
+
+const HEIC_NAME = /\.(heic|heif)$/i;
+const HEIC_MIME = /^image\/hei[cf]$/i;
+
+function isHeic(file: File): boolean {
+  return HEIC_NAME.test(file.name) || HEIC_MIME.test(file.type);
+}
 
 /**
  * Browser-side image processing for the admin page. Mirrors the bulk

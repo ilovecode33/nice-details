@@ -18,7 +18,6 @@ import {
   type WallTile,
   type WallParams,
 } from "@ilovecode33/photo-wall";
-import { fetchPlaylist } from "../api";
 import { EFFECTS, type EffectId } from "../effects";
 import { useI18n } from "../i18n/I18nContext";
 import { appLogger } from "../telemetry";
@@ -490,16 +489,18 @@ export function Presentation({
   const restored = useRef(loadWallStrip());
   const [wallStrip, setWallStrip] = useState<WallStrip | null>(restored.current);
 
-  const fetchBatch = useCallback(async (count: number): Promise<GalleryImage[]> => {
-    try {
-      const batch = await fetchPlaylist(count);
-      return batch.length > 0 ? batch : [];
-    } catch (e) {
-      // Keep the current photos on screen if the API is unavailable.
-      appLogger.warn("Playlist fetch failed; keeping current wall photos", { error: e });
-      return [];
-    }
-  }, []);
+  // Batches come from the already-loaded gallery pool (props.images) with a
+  // rotating offset — no per-batch network fetch on the static deployment.
+  const batchOffset = useRef(0);
+  const fetchBatch = useCallback(
+    async (count: number): Promise<GalleryImage[]> => {
+      if (images.length === 0) return [];
+      const start = batchOffset.current;
+      batchOffset.current = (start + count) % images.length;
+      return wrapImages(images, start, count);
+    },
+    [images],
+  );
 
   // First fill: build the scrolling strip once from photos across the whole
   // collection. Each tile gets its own 4 photos, fixed in place forever. The

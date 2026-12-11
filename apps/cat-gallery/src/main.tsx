@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { GalleryProvider } from "./context/GalleryContext";
-import { RoomProvider } from "./context/RoomContext";
 import { I18nProvider, useI18n } from "./i18n/I18nContext";
 import { UIFoundation } from "@ilovecode33/ui";
 import { DEPLOY_UPDATE_EVENT } from "./utils/autoRefresh";
@@ -63,11 +62,9 @@ function ThemedRoutes() {
           path="/show"
           element={
             <GalleryProvider>
-              <RoomProvider role="shower">
-                <Suspense fallback={<Loading />}>
-                  <ShowPage />
-                </Suspense>
-              </RoomProvider>
+              <Suspense fallback={<Loading />}>
+                <ShowPage />
+              </Suspense>
             </GalleryProvider>
           }
         />
