@@ -56,6 +56,11 @@ export default defineConfig({
     assetsDir: "static",
     emptyOutDir: true,
   },
+  optimizeDeps: {
+    // @jsquash/webp loads its WASM via import.meta.url-relative paths,
+    // which breaks when Vite prebundles it in dev.
+    exclude: ["@jsquash/webp"],
+  },
   server: {
     port: 3203,
     // No /api proxy: the Cloudflare Vite plugin runs the Worker itself

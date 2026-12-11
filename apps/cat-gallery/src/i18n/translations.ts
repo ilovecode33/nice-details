@@ -179,7 +179,7 @@ const en = {
   "admin.heicUnsupported":
     "This browser cannot decode HEIC — use Safari or the bulk upload script (--api).",
   "admin.decodeFailed": "This browser could not decode this image.",
-  "admin.webpUnsupported": "This browser cannot encode WebP — try current Safari or Chrome.",
+  "admin.webpUnsupported": "WebP encoding failed in this browser — try updating the browser.",
   "admin.originalUploadFailed":
     "Uploaded, but the original file could not be attached — re-upload to retry.",
   "admin.photos": "Photos",
@@ -363,7 +363,7 @@ const zhTW: Dictionary = {
   "admin.status.failed": "失敗",
   "admin.heicUnsupported": "此瀏覽器無法解碼 HEIC——請使用 Safari 或批次上傳腳本（--api）。",
   "admin.decodeFailed": "此瀏覽器無法解碼這張圖片。",
-  "admin.webpUnsupported": "此瀏覽器無法編碼 WebP——請使用新版 Safari 或 Chrome。",
+  "admin.webpUnsupported": "此瀏覽器 WebP 編碼失敗——請試試更新瀏覽器。",
   "admin.originalUploadFailed": "已上傳，但原圖附加失敗——重新上傳可再試一次。",
   "admin.photos": "照片",
   "admin.trash": "垃圾桶",
@@ -555,7 +555,7 @@ const de: Dictionary = {
     "Dieser Browser kann HEIC nicht dekodieren — nutzen Sie Safari oder das Batch-Skript (--api).",
   "admin.decodeFailed": "Dieser Browser konnte dieses Bild nicht dekodieren.",
   "admin.webpUnsupported":
-    "Dieser Browser kann kein WebP kodieren — versuchen Sie aktuelles Safari oder Chrome.",
+    "Die WebP-Kodierung ist fehlgeschlagen — versuchen Sie, den Browser zu aktualisieren.",
   "admin.originalUploadFailed":
     "Hochgeladen, aber das Original konnte nicht angehängt werden — laden Sie erneut hoch, um es zu versuchen.",
   "admin.photos": "Fotos",
