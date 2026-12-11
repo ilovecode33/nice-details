@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useI18n } from "../i18n/I18nContext";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
-import { Button, Card, Field, Segmented, Stack, TextInput, UIFoundation } from "@ilovecode33/ui";
+import { Button, Card, Field, Segmented, Stack, TextInput } from "@ilovecode33/ui";
 import {
   AdminApiError,
   AUTH_PORTAL_URL,
@@ -53,7 +53,7 @@ const parseTags = (value: string): string[] =>
  * only backend this page talks to.
  */
 export default function AdminPage() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [auth, setAuth] = useState<AuthState>("checking");
   const [tokenInput, setTokenInput] = useState("");
   const [authError, setAuthError] = useState("");
@@ -265,205 +265,203 @@ export default function AdminPage() {
   const statusLabel = (status: QueueStatus): string => t(`admin.status.${status}`);
 
   return (
-    <UIFoundation locale={locale}>
-      <main className={styles.page}>
-        <Stack gap="lg">
-          <header className={styles.header}>
-            <div>
-              <h1>{t("admin.title")}</h1>
-              <p>{t("admin.subtitle")}</p>
-            </div>
-            <div className={styles["header-actions"]}>
-              <LanguageSwitcher />
-              <a href="/show" target="_blank" rel="noreferrer">
-                <Button variant="plain" size="compact">
-                  {t("admin.viewGallery")}
-                </Button>
-              </a>
-              {auth === "ready" && (
-                <Button variant="plain" size="compact" onClick={signOut}>
-                  {t("admin.signOut")}
-                </Button>
-              )}
-            </div>
-          </header>
+    <main className={styles.page}>
+      <Stack gap="lg">
+        <header className={styles.header}>
+          <div>
+            <h1>{t("admin.title")}</h1>
+            <p>{t("admin.subtitle")}</p>
+          </div>
+          <div className={styles["header-actions"]}>
+            <LanguageSwitcher />
+            <a href="/show" target="_blank" rel="noreferrer">
+              <Button variant="plain" size="compact">
+                {t("admin.viewGallery")}
+              </Button>
+            </a>
+            {auth === "ready" && (
+              <Button variant="plain" size="compact" onClick={signOut}>
+                {t("admin.signOut")}
+              </Button>
+            )}
+          </div>
+        </header>
 
-          {auth === "checking" && <p data-ui="muted">{t("common.loading")}</p>}
+        {auth === "checking" && <p data-ui="muted">{t("common.loading")}</p>}
 
-          {auth === "unconfigured" && (
+        {auth === "unconfigured" && (
+          <Card title={t("admin.title")}>
+            <p data-ui="error">{t("admin.notConfigured")}</p>
+          </Card>
+        )}
+
+        {auth === "needed" && (
+          <div className={styles.gate}>
             <Card title={t("admin.title")}>
-              <p data-ui="error">{t("admin.notConfigured")}</p>
-            </Card>
-          )}
-
-          {auth === "needed" && (
-            <div className={styles.gate}>
-              <Card title={t("admin.title")}>
-                {AUTH_PORTAL_URL && (
-                  <div className={styles["portal-signin"]}>
-                    <Button
-                      variant="primary"
-                      block
-                      onClick={() => {
-                        window.location.href = portalLoginUrl("/admin");
-                      }}
-                    >
-                      {t("admin.portalPasskey")}
-                    </Button>
-                    <p className={styles.hint}>{t("admin.portalHint")}</p>
-                  </div>
-                )}
-                {/* Token entry is a local-dev fallback only: when a portal URL
+              {AUTH_PORTAL_URL && (
+                <div className={styles["portal-signin"]}>
+                  <Button
+                    variant="primary"
+                    block
+                    onClick={() => {
+                      window.location.href = portalLoginUrl("/admin");
+                    }}
+                  >
+                    {t("admin.portalPasskey")}
+                  </Button>
+                  <p className={styles.hint}>{t("admin.portalHint")}</p>
+                </div>
+              )}
+              {/* Token entry is a local-dev fallback only: when a portal URL
                   resolves (production/preview workers.dev), the gate is
                   passkey-only. The Bearer token still works for scripts and
                   for curl session exchange (POST /api/admin/session). */}
-                {!AUTH_PORTAL_URL && (
-                  <form onSubmit={connect}>
-                    <Field label={t("admin.tokenLabel")}>
-                      <TextInput
-                        type="password"
-                        autoComplete="current-password"
-                        value={tokenInput}
-                        onChange={(e) => setTokenInput(e.target.value)}
-                      />
-                    </Field>
-                    <p className={styles.hint}>{t("admin.tokenHint")}</p>
-                    {authError && <p data-ui="error">{authError}</p>}
-                    <Button variant="primary" type="submit" disabled={!tokenInput.trim()}>
-                      {t("admin.connect")}
-                    </Button>
-                  </form>
-                )}
-              </Card>
-            </div>
-          )}
+              {!AUTH_PORTAL_URL && (
+                <form onSubmit={connect}>
+                  <Field label={t("admin.tokenLabel")}>
+                    <TextInput
+                      type="password"
+                      autoComplete="current-password"
+                      value={tokenInput}
+                      onChange={(e) => setTokenInput(e.target.value)}
+                    />
+                  </Field>
+                  <p className={styles.hint}>{t("admin.tokenHint")}</p>
+                  {authError && <p data-ui="error">{authError}</p>}
+                  <Button variant="primary" type="submit" disabled={!tokenInput.trim()}>
+                    {t("admin.connect")}
+                  </Button>
+                </form>
+              )}
+            </Card>
+          </div>
+        )}
 
-          {auth === "ready" && (
-            <>
-              <Card title={t("admin.uploadTitle")}>
-                <p className={styles.hint}>{t("admin.uploadHint")}</p>
-                <div
-                  className={`${styles["pick-zone"]} ${dragging ? styles.dragging : ""}`}
-                  onDragEnter={(e) => {
-                    e.preventDefault();
-                    setDragging(true);
-                  }}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={onDrop}
-                >
-                  <label className={styles["pick-button"]}>
-                    {t("admin.pick")}
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*,.heic,.heif"
+        {auth === "ready" && (
+          <>
+            <Card title={t("admin.uploadTitle")}>
+              <p className={styles.hint}>{t("admin.uploadHint")}</p>
+              <div
+                className={`${styles["pick-zone"]} ${dragging ? styles.dragging : ""}`}
+                onDragEnter={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragOver={(e) => e.preventDefault()}
+                onDragLeave={() => setDragging(false)}
+                onDrop={onDrop}
+              >
+                <label className={styles["pick-button"]}>
+                  {t("admin.pick")}
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*,.heic,.heif"
+                    onChange={(e) => {
+                      void handleFiles(Array.from(e.target.files ?? []));
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                <p>{t("admin.dropHint")}</p>
+              </div>
+              <Field label={t("admin.tags")}>
+                <TextInput
+                  value={batchTags}
+                  onChange={(e) => setBatchTags(e.target.value)}
+                  placeholder={t("admin.tagsPlaceholder")}
+                />
+              </Field>
+              {queue.length > 0 && (
+                <ul className={styles.queue}>
+                  {queue.map((item) => (
+                    <li className={styles["queue-item"]} key={item.key}>
+                      <span className={styles["queue-name"]} title={item.name}>
+                        {item.name}
+                      </span>
+                      <span className={styles["queue-status"]} data-state={item.status}>
+                        {statusLabel(item.status)}
+                      </span>
+                      {item.message && (
+                        <span className={styles["queue-error"]}>{item.message}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+
+            <Card title={t(tab === "photos" ? "admin.photos" : "admin.trash")}>
+              <Segmented
+                label={t("admin.photos")}
+                value={tab}
+                onChange={switchTab}
+                options={[
+                  { value: "photos", label: t("admin.photos") },
+                  { value: "trash", label: t("admin.trash") },
+                ]}
+              />
+              <p className={styles.hint}>{t("admin.photoCount", { count: photos.length })}</p>
+              {listError && <p data-ui="error">{listError}</p>}
+              {photos.length === 0 ? (
+                <p className={styles.hint}>
+                  {tab === "photos" ? t("admin.emptyPhotos") : t("admin.emptyTrash")}
+                </p>
+              ) : (
+                <div className={styles.grid}>
+                  {photos.map((photo) => (
+                    <PhotoCard
+                      key={photo.id}
+                      photo={photo}
+                      trashed={tab === "trash"}
+                      busy={busy}
+                      onPatch={handlePatch}
+                      onTrash={handleTrash}
+                      onRestore={handleRestore}
+                      onPurge={handlePurge}
+                    />
+                  ))}
+                </div>
+              )}
+            </Card>
+
+            <Card title={t("admin.settingsTitle")}>
+              <form onSubmit={saveSettings}>
+                <div className={styles["settings-row"]}>
+                  <Field label={t("admin.galleryTitle")}>
+                    <TextInput
+                      value={galleryTitle}
                       onChange={(e) => {
-                        void handleFiles(Array.from(e.target.files ?? []));
-                        e.target.value = "";
+                        setGalleryTitle(e.target.value);
+                        setSettingsSaved(false);
                       }}
                     />
-                  </label>
-                  <p>{t("admin.dropHint")}</p>
+                  </Field>
+                  <Field label={t("admin.gallerySubtitle")}>
+                    <TextInput
+                      value={gallerySubtitle}
+                      onChange={(e) => {
+                        setGallerySubtitle(e.target.value);
+                        setSettingsSaved(false);
+                      }}
+                    />
+                  </Field>
                 </div>
-                <Field label={t("admin.tags")}>
-                  <TextInput
-                    value={batchTags}
-                    onChange={(e) => setBatchTags(e.target.value)}
-                    placeholder={t("admin.tagsPlaceholder")}
-                  />
-                </Field>
-                {queue.length > 0 && (
-                  <ul className={styles.queue}>
-                    {queue.map((item) => (
-                      <li className={styles["queue-item"]} key={item.key}>
-                        <span className={styles["queue-name"]} title={item.name}>
-                          {item.name}
-                        </span>
-                        <span className={styles["queue-status"]} data-state={item.status}>
-                          {statusLabel(item.status)}
-                        </span>
-                        {item.message && (
-                          <span className={styles["queue-error"]}>{item.message}</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Card>
-
-              <Card title={t(tab === "photos" ? "admin.photos" : "admin.trash")}>
-                <Segmented
-                  label={t("admin.photos")}
-                  value={tab}
-                  onChange={switchTab}
-                  options={[
-                    { value: "photos", label: t("admin.photos") },
-                    { value: "trash", label: t("admin.trash") },
-                  ]}
-                />
-                <p className={styles.hint}>{t("admin.photoCount", { count: photos.length })}</p>
-                {listError && <p data-ui="error">{listError}</p>}
-                {photos.length === 0 ? (
-                  <p className={styles.hint}>
-                    {tab === "photos" ? t("admin.emptyPhotos") : t("admin.emptyTrash")}
-                  </p>
-                ) : (
-                  <div className={styles.grid}>
-                    {photos.map((photo) => (
-                      <PhotoCard
-                        key={photo.id}
-                        photo={photo}
-                        trashed={tab === "trash"}
-                        busy={busy}
-                        onPatch={handlePatch}
-                        onTrash={handleTrash}
-                        onRestore={handleRestore}
-                        onPurge={handlePurge}
-                      />
-                    ))}
-                  </div>
-                )}
-              </Card>
-
-              <Card title={t("admin.settingsTitle")}>
-                <form onSubmit={saveSettings}>
-                  <div className={styles["settings-row"]}>
-                    <Field label={t("admin.galleryTitle")}>
-                      <TextInput
-                        value={galleryTitle}
-                        onChange={(e) => {
-                          setGalleryTitle(e.target.value);
-                          setSettingsSaved(false);
-                        }}
-                      />
-                    </Field>
-                    <Field label={t("admin.gallerySubtitle")}>
-                      <TextInput
-                        value={gallerySubtitle}
-                        onChange={(e) => {
-                          setGallerySubtitle(e.target.value);
-                          setSettingsSaved(false);
-                        }}
-                      />
-                    </Field>
-                  </div>
-                  <div className={styles["settings-actions"]}>
-                    <Button variant="primary" type="submit" disabled={busy}>
-                      {t("admin.saveSettings")}
-                    </Button>
-                    {settingsSaved && (
-                      <span className={styles["saved-note"]} aria-live="polite">
-                        {t("admin.saved")}
-                      </span>
-                    )}
-                  </div>
-                </form>
-              </Card>
-            </>
-          )}
-        </Stack>
-      </main>
-    </UIFoundation>
+                <div className={styles["settings-actions"]}>
+                  <Button variant="primary" type="submit" disabled={busy}>
+                    {t("admin.saveSettings")}
+                  </Button>
+                  {settingsSaved && (
+                    <span className={styles["saved-note"]} aria-live="polite">
+                      {t("admin.saved")}
+                    </span>
+                  )}
+                </div>
+              </form>
+            </Card>
+          </>
+        )}
+      </Stack>
+    </main>
   );
 }

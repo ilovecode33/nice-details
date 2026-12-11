@@ -4,12 +4,11 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { GalleryProvider } from "./context/GalleryContext";
 import { RoomProvider } from "./context/RoomContext";
 import { I18nProvider, useI18n } from "./i18n/I18nContext";
-import { ThemeProvider, AccentProvider } from "./ui";
+import { UIFoundation } from "@ilovecode33/ui";
 import { DEPLOY_UPDATE_EVENT } from "./utils/autoRefresh";
 import { softReload } from "./utils/softReload";
 import { appLogger, initTelemetry, rootErrorHandlers } from "./telemetry";
 import { isStaticManifestMode } from "./gallerySource";
-import "@ilovecode33/ui/styles.css";
 import "./main.module.css";
 
 // Route-level code splitting: each page is loaded on demand.
@@ -41,48 +40,53 @@ function App() {
   }, [location.pathname]);
 
   return (
-    <ThemeProvider>
-      <AccentProvider>
-        <I18nProvider>
-          <Routes>
-            {/* Root is just an entry point: the wall at /show, admin at /admin. */}
-            <Route
-              path="/"
-              element={<Navigate to={isStaticManifestMode() ? "/show" : "/admin"} replace />}
-            />
-            {/* GalleryProvider (config fetch + jobs/version polling) scopes
+    <I18nProvider>
+      <ThemedRoutes />
+    </I18nProvider>
+  );
+}
+
+function ThemedRoutes() {
+  const { locale } = useI18n();
+  return (
+    <UIFoundation locale={locale}>
+      <Routes>
+        {/* Root is just an entry point: the wall at /show, admin at /admin. */}
+        <Route
+          path="/"
+          element={<Navigate to={isStaticManifestMode() ? "/show" : "/admin"} replace />}
+        />
+        {/* GalleryProvider (config fetch + jobs/version polling) scopes
                   to the display route only — the admin page talks exclusively
                   to /api/admin/* and must not poll gallery endpoints. */}
-            <Route
-              path="/show"
-              element={
-                <GalleryProvider>
-                  <RoomProvider role="shower">
-                    <Suspense fallback={<Loading />}>
-                      <ShowPage />
-                    </Suspense>
-                  </RoomProvider>
-                </GalleryProvider>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
+        <Route
+          path="/show"
+          element={
+            <GalleryProvider>
+              <RoomProvider role="shower">
                 <Suspense fallback={<Loading />}>
-                  <AdminPage />
+                  <ShowPage />
                 </Suspense>
-              }
-            />
-            {/* The realtime console is gone in the Cloudflare build:
+              </RoomProvider>
+            </GalleryProvider>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={<Loading />}>
+              <AdminPage />
+            </Suspense>
+          }
+        />
+        {/* The realtime console is gone in the Cloudflare build:
                   /control and the legacy /upload both land on /admin. */}
-            <Route path="/control" element={<Navigate to="/admin" replace />} />
-            <Route path="/control/*" element={<Navigate to="/admin" replace />} />
-            <Route path="/upload" element={<Navigate to="/admin" replace />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </I18nProvider>
-      </AccentProvider>
-    </ThemeProvider>
+        <Route path="/control" element={<Navigate to="/admin" replace />} />
+        <Route path="/control/*" element={<Navigate to="/admin" replace />} />
+        <Route path="/upload" element={<Navigate to="/admin" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </UIFoundation>
   );
 }
 
