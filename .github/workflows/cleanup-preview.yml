@@ -76,7 +76,7 @@ jobs:
           SLUG: ${{ steps.slug.outputs.slug }}
         run: |
           for dbname in "auth-gatekeeper-$SLUG" "cat-gallery-$SLUG"; do
-            DB_ID=$(bunx -y cf@latest d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name==='$dbname')?.uuid??'')")
+            DB_ID=$(bunx -y cf@latest d1 list 2>/dev/null | DB_NAME="$dbname" bun -e "const t=await new Response(Bun.stdin.stream()).text(); let id=''; try { const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); id=a.find(d=>d.name===process.env.DB_NAME)?.uuid??''; } catch {} if(!id){ for(const line of t.split('\n')){ if(line.includes(process.env.DB_NAME)){ const m=line.match(/[0-9a-f]{8}-[0-9a-f-]{27,}/); if(m){ id=m[0]; break; } } } } console.log(id)")
             if [ -n "$DB_ID" ]; then
               echo "deleting d1 $dbname ($DB_ID)"
               bunx -y cf@latest d1 delete "$DB_ID" || true
