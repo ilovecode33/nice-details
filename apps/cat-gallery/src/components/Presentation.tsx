@@ -20,7 +20,6 @@ import {
 } from "@ilovecode33/photo-wall";
 import { EFFECTS, type EffectId } from "../effects";
 import { useI18n } from "../i18n/I18nContext";
-import { appLogger } from "../telemetry";
 import styles from "./Presentation.module.css";
 
 const cx = (...parts: Array<string | undefined | false>) => parts.filter(Boolean).join(" ");
