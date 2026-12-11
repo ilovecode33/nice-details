@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { ActivityIndicator, Banner, Button, Card, EmptyState, useLocale } from "@ilovecode33/ui";
 import { fetchPostSummaries, type PostSummary } from "../posts";
 import { formatDate, useFetchResource, type LoadState } from "../resources";
-import { postPath } from "../routes";
+import { ROUTES, postPath } from "../routes";
 import { PageHeader } from "./PageHeader";
 import styles from "./PostList.module.css";
 
@@ -91,7 +91,7 @@ export function PostList() {
         retry={retry}
         locale={locale}
         t={t}
-        onSelectPost={(slug) => navigate(postPath(slug))}
+        onSelectPost={(slug) => navigate(postPath(slug), { state: { from: ROUTES.posts } })}
       />
     </article>
   );

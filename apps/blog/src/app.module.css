@@ -1,20 +1,21 @@
 /* Blog layout on top of the shared design tokens. All colour, spacing and
    radius values come from @ilovecode33/ui/styles.css. */
 
-:global(body) {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-}
-
-/* UIFoundation renders the wrapper element, so the sticky footer flex layout
-   has to live here instead of on <body>. The bottom padding reserves room for
-   the floating dock without covering the copyright. */
+/* Body margin/background/color/font come from the design-system base
+   stylesheet that UIFoundation loads (@ilovecode33/ui styles.css sets
+   `body { margin: 0; background: var(--bg-gradient), var(--bg); ... }`).
+   No `:global(...)` layout hack here — only this app-shell wrapper is
+   styled, with token values. UIFoundation renders the wrapper element, so
+   the sticky footer flex layout has to live here instead of on <body>. The
+   bottom padding reserves room for the floating dock without covering the
+   copyright. */
 .blogApp {
   display: flex;
   min-height: 100vh;
   padding-bottom: calc(var(--space-8) * 4 + var(--safe-bottom));
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
   flex-direction: column;
 }
 

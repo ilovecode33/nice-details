@@ -12,6 +12,7 @@ export const zhTW: BlogMessages = {
   "article.loading": "正在載入文章",
   "article.loadError": "目前無法載入這篇文章。",
   "article.back": "返回文章列表",
+  "article.breadcrumbLabel": "麵包屑",
   "posts.badge": "文章",
   "posts.title": "文章",
   "posts.subtitle": "關於工程實踐、架構取捨與設計細節的個人筆記。",
