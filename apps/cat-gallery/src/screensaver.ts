@@ -100,6 +100,30 @@ export function wrapImages<T>(items: T[], offset: number, count: number): T[] {
   return Array.from({ length: count }, (_, index) => items[(offset + index) % items.length]);
 }
 
+/** Distinct photo ids in sorted order — the identity of a photo set. */
+export function photoIdSetKey(photos: readonly { id: string }[]): string {
+  return [...new Set(photos.map((photo) => photo.id))].sort().join("\n");
+}
+
+/**
+ * Whether a persisted photo-wall strip still represents the current gallery.
+ * A strip is built by wrapping the gallery pool, so its distinct ids must
+ * equal the current images' distinct ids. A mismatch means photos were
+ * uploaded or purged since the strip was saved — the strip must be rebuilt
+ * instead of shadowing the new manifest for the whole session (previously a
+ * strip saved when the gallery had one photo kept that photo on screen
+ * forever). An empty current list (manifest still loading / failed) keeps
+ * the last good strip rather than blanking the wall.
+ */
+export function wallStripMatchesImages(
+  strip: { photos: readonly { id: string }[] } | null,
+  images: readonly { id: string }[],
+): boolean {
+  if (!strip) return false;
+  if (images.length === 0) return true;
+  return photoIdSetKey(strip.photos) === photoIdSetKey(images);
+}
+
 export interface LayoutSlot {
   x: number;
   y: number;
