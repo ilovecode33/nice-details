@@ -3,7 +3,8 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "outputs": [".cloudflare/output/**", "dist/**"]
+      "outputs": [".cloudflare/output/**", "dist/**"],
+      "env": ["CF_BUILD_MODE", "PREVIEW_SLUG", "CAT_PREVIEW_ORIGIN"]
     }
   }
 }
