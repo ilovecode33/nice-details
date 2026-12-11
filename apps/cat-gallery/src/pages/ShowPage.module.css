@@ -38,6 +38,19 @@
   color: rgba(255, 255, 255, 0.55);
 }
 
+.speed-control {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 600;
+  width: min(280px, 72vw);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
 .page-loading {
   display: grid;
   place-items: center;

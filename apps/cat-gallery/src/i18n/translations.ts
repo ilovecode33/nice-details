@@ -113,6 +113,7 @@ const en = {
 
   "show.fullscreenTitle": "Click to enter fullscreen",
   "show.fullscreenSub": "or press F · Esc to exit",
+  "show.speed": "Speed",
   "presentation.fullscreenAria": "Fullscreen presentation",
 
   "upload.title": "Upload photos",
@@ -304,6 +305,7 @@ const zhTW: Dictionary = {
 
   "show.fullscreenTitle": "點擊進入全螢幕",
   "show.fullscreenSub": "或按 F · Esc 退出",
+  "show.speed": "速度",
   "presentation.fullscreenAria": "全螢幕展示",
 
   "upload.title": "上傳照片",
@@ -485,6 +487,7 @@ const de: Dictionary = {
 
   "show.fullscreenTitle": "Klicken Sie, um den Vollbildmodus zu aktivieren",
   "show.fullscreenSub": "oder drücken Sie F · Esc zum Beenden",
+  "show.speed": "Geschwindigkeit",
   "presentation.fullscreenAria": "Vollbildpräsentation",
 
   "upload.title": "Fotos hochladen",

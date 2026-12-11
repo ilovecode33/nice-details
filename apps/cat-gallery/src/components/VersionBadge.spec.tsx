@@ -13,13 +13,13 @@ describe("VersionBadge", () => {
     render(<VersionBadge />);
 
     const badge = screen.getByLabelText("cat-gallery version 9.9.9-test");
-    expect(badge.textContent).toBe("v9.9.9-test");
+    expect(badge.textContent).toBe("9.9.9-test");
   });
 
   it("falls back to unknown when the build version is unavailable", () => {
     render(<VersionBadge />);
 
     const badge = screen.getByLabelText("cat-gallery version unknown");
-    expect(badge.textContent).toBe("vunknown");
+    expect(badge.textContent).toBe("unknown");
   });
 });
