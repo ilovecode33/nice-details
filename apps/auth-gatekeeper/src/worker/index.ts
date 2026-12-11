@@ -215,11 +215,20 @@ export default {
         const secret = app ? appSecret(env, app) : undefined;
         const presented = typeof body?.clientSecret === "string" ? body.clientSecret : "";
         if (!app || !secret || !timingSafeEqual(presented, secret)) {
+          console.error("exchange diagnostics", {
+            reason: !app ? "unknown_app" : !secret ? "no_stored_secret" : "secret_mismatch",
+            presentedLen: presented.length,
+            storedLen: secret?.length ?? 0,
+          });
           return jsonError("exchange_failed", 401);
         }
         const code = typeof body?.code === "string" ? body.code : "";
         const consumed = code ? await consumeLoginCode(env.DB, code) : null;
         if (!consumed || consumed.appId !== app.id) {
+          console.error("exchange diagnostics", {
+            reason: !consumed ? "code_not_consumable" : "app_mismatch",
+            codeLen: code.length,
+          });
           return jsonError("exchange_failed", 401);
         }
         return json({ ok: true, userHandle: consumed.userHandle, returnTo: consumed.returnTo });
