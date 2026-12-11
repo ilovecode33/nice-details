@@ -40,6 +40,8 @@ export default defineConfig(({ mode }) => {
 						: "d5a595bc-03cb-488e-8249-07428855b133",
 				}),
 				ASSETS: bindings.assets(),
+				AUTH_ADMIN_TOKEN: bindings.secret(),
+				APP_SECRET_CAT_GALLERY: bindings.secret(),
 			},
 		},
 	};
