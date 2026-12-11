@@ -24,6 +24,11 @@ export const simpleWebAuthnImpl: WebAuthnImpl = {
       attestationType: "none",
       excludeCredentials: opts.excludeCredentialIds.map((id) => ({ id })),
       authenticatorSelection: {
+        // Prefer the device's own platform authenticator (Touch ID / Face ID /
+        // Windows Hello / screen lock) so registration saves straight to the
+        // OS passkey store (iCloud Keychain / Passwords, Google Password
+        // Manager) instead of offering cross-device QR or roaming USB keys.
+        authenticatorAttachment: "platform",
         residentKey: "preferred",
         userVerification: "required",
       },

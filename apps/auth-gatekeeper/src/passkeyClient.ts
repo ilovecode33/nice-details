@@ -91,13 +91,26 @@ export async function loginWithPasskey(opts: {
 export async function registerPasskey(label: string): Promise<void> {
   const options = await registerOptions();
   const user = options.user as Record<string, unknown>;
-  const credential = (await navigator.credentials.create({
-    publicKey: {
-      ...(options as object),
-      challenge: fromBase64Url(options.challenge as string),
-      user: { ...user, id: fromBase64Url(user.id as string) },
-    } as unknown as PublicKeyCredentialCreationOptions,
-  })) as PublicKeyCredential | null;
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.create({
+      publicKey: {
+        ...(options as object),
+        challenge: fromBase64Url(options.challenge as string),
+        user: { ...user, id: fromBase64Url(user.id as string) },
+      } as unknown as PublicKeyCredentialCreationOptions,
+    })) as PublicKeyCredential | null;
+  } catch (cause) {
+    // Platform attachment is requested server-side; a NotAllowedError here
+    // means the user cancelled or this device has no platform authenticator
+    // (e.g. no Touch ID and iCloud Passwords off) — name that explicitly.
+    if (cause instanceof DOMException && cause.name === "NotAllowedError") {
+      throw new Error(
+        "Passkey creation was cancelled, or no platform authenticator is available on this device (enable Touch ID / iCloud Passwords and try again)",
+      );
+    }
+    throw cause;
+  }
   if (!credential) throw new Error("cancelled");
   await registerVerify({
     challenge: options.challenge as string,
