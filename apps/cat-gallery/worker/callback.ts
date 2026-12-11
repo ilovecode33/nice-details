@@ -58,33 +58,55 @@ export async function handleAuthCallback(request: Request, env: Env): Promise<Re
   const code = url.searchParams.get("code");
   const returnTo = validateReturnTo(url.searchParams.get("return_to"));
   const portalUrl = resolveGatekeeperUrl(request, env);
+  const isLocalPortal = portalUrl
+    ? /(^|\/\/)(localhost|127\.0\.0\.1)(:|\/|$)/.test(portalUrl)
+    : false;
 
-  if (!portalUrl || !env.AUTH_GATEKEEPER_CLIENT_SECRET) {
+  if (!env.AUTH_GATEKEEPER_CLIENT_SECRET || (!env.AUTH_GATEKEEPER && !portalUrl)) {
     return Response.json(
       {
         error: "auth_not_configured",
-        hint: "set AUTH_GATEKEEPER_URL and the AUTH_GATEKEEPER_CLIENT_SECRET secret",
+        hint: "bind the AUTH_GATEKEEPER service or set AUTH_GATEKEEPER_URL, plus the AUTH_GATEKEEPER_CLIENT_SECRET secret",
       },
       { status: 503 },
     );
   }
   if (!code) return exchangeFailed(400);
 
-  let exchange: Response;
-  try {
-    exchange = await fetch(`${portalUrl}/api/gatekeeper/exchange`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+  // Prefer the service-binding RPC: fetching another Worker's public
+  // workers.dev URL from a Worker is blocked by Cloudflare's loop
+  // protection (the request never reaches the portal — observed in
+  // preview tail logs). Public-URL fetch remains for local dev, where the
+  // gatekeeper runs on localhost via `wrangler dev`.
+  let exchanged: { ok: boolean } | null = null;
+  if (env.AUTH_GATEKEEPER && !isLocalPortal) {
+    try {
+      exchanged = await env.AUTH_GATEKEEPER.exchangeCode({
         appId: GATEKEEPER_APP_ID,
         code,
         clientSecret: env.AUTH_GATEKEEPER_CLIENT_SECRET,
-      }),
-    });
-  } catch {
-    return exchangeFailed(502);
+      });
+    } catch {
+      return exchangeFailed(502);
+    }
+  } else {
+    let exchange: Response;
+    try {
+      exchange = await fetch(`${portalUrl}/api/gatekeeper/exchange`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          appId: GATEKEEPER_APP_ID,
+          code,
+          clientSecret: env.AUTH_GATEKEEPER_CLIENT_SECRET,
+        }),
+      });
+    } catch {
+      return exchangeFailed(502);
+    }
+    exchanged = { ok: exchange.ok };
   }
-  if (!exchange.ok) return exchangeFailed();
+  if (!exchanged?.ok) return exchangeFailed();
 
   const token = await createSession(env);
   return new Response(null, {

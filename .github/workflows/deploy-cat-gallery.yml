@@ -83,6 +83,24 @@ jobs:
           bunx wrangler r2 bucket create cat-gallery || true
           bunx wrangler r2 bucket create cat-gallery-originals || true
 
+      # The AUTH_GATEKEEPER service binding requires the production portal
+      # Worker to exist; both workflows trigger on the same push, so wait
+      # (bounded) for the portal deploy to create it before deploying cat.
+      - name: Wait for the auth-gatekeeper service to exist
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: apps/cat-gallery
+        run: |
+          for i in $(seq 1 36); do
+            if bunx wrangler deployments list --name auth-gatekeeper >/dev/null 2>&1; then
+              echo "auth-gatekeeper service exists"
+              break
+            fi
+            sleep 5
+          done
+
       # Deploy before migrating: the first deploy provisions the D1
       # database declared (without an ID) in wrangler.toml.
       - name: Deploy cat-gallery Worker

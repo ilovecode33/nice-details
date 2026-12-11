@@ -86,6 +86,32 @@ describe("handleAuthCallback", () => {
     // scripts/smoke-test.sh against real wrangler.
   });
 
+  it("prefers the service-binding RPC over public-URL fetch", async () => {
+    const exchangeCode = vi.fn(async () => ({ ok: true, userHandle: "admin", returnTo: "/admin" }));
+    const fetchMock = vi.fn(async () => {
+      throw new Error("public fetch must not be used when a binding exists");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const rpcEnv = {
+      AUTH_GATEKEEPER_CLIENT_SECRET: "shared-secret",
+      AUTH_GATEKEEPER: { exchangeCode },
+      DB: (env as { DB: unknown }).DB,
+    } as never;
+
+    const res = await handleAuthCallback(
+      new Request("https://cat.example.com/auth/callback?code=rpc-code&return_to=/admin"),
+      rpcEnv,
+    );
+
+    expect(exchangeCode).toHaveBeenCalledWith({
+      appId: "cat-gallery",
+      code: "rpc-code",
+      clientSecret: "shared-secret",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(res.status).toBe(302);
+  });
+
   it("fails closed (503) when the gatekeeper is not configured", async () => {
     const res = await handleAuthCallback(
       new Request("https://cat.example.com/auth/callback?code=abc"),

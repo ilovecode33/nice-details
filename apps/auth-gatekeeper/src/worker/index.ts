@@ -17,6 +17,7 @@
  * Portal sessions (for passkey enrollment/revocation only) are separate
  * cookies on this origin; app sessions never touch portal state.
  */
+import { WorkerEntrypoint } from "cloudflare:workers";
 import { PasskeyError } from "@ilovecode33/auth-passkey";
 import { issueLoginCode, consumeLoginCode } from "./codes";
 import { clearCookie, serializeCookie, timingSafeEqual } from "./crypto";
@@ -88,8 +89,47 @@ async function issueRedirect(
   return json({ redirect: callbackUrl(app, code, returnTo) });
 }
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+export interface ExchangeArgs {
+  appId: string;
+  code: string;
+  clientSecret: string;
+}
+
+export type ExchangeResult =
+  | { ok: true; userHandle: string; returnTo: string }
+  | { ok: false };
+
+/**
+ * Shared code-exchange logic behind both the HTTP endpoint and the
+ * service-binding RPC (`AuthGatekeeper.exchangeCode`). Client apps must
+ * prefer the RPC: fetching this Worker's public URL from another Worker
+ * on the same account is blocked by Cloudflare's loop protection and the
+ * request never arrives (observed in preview: exchange 401 with no
+ * corresponding portal request in tail logs).
+ */
+export async function exchangeCode(env: Env, args: ExchangeArgs): Promise<ExchangeResult> {
+  const app = findApp(parseAppsFromEnv(env), args.appId || null);
+  const secret = app ? appSecret(env, app) : undefined;
+  if (!app || !secret || !timingSafeEqual(args.clientSecret, secret)) {
+    console.error("exchange diagnostics", {
+      reason: !app ? "unknown_app" : !secret ? "no_stored_secret" : "secret_mismatch",
+      presentedLen: args.clientSecret.length,
+      storedLen: secret?.length ?? 0,
+    });
+    return { ok: false };
+  }
+  const consumed = args.code ? await consumeLoginCode(env.DB, args.code) : null;
+  if (!consumed || consumed.appId !== app.id) {
+    console.error("exchange diagnostics", {
+      reason: !consumed ? "code_not_consumable" : "app_mismatch",
+      codeLen: args.code.length,
+    });
+    return { ok: false };
+  }
+  return { ok: true, userHandle: consumed.userHandle, returnTo: consumed.returnTo };
+}
+
+async function handleRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
     const method = request.method;
@@ -210,28 +250,14 @@ export default {
       // --- Server-to-server code exchange (client app secret required) ---
       if (pathname === "/api/gatekeeper/exchange" && method === "POST") {
         const body = await jsonBody(request);
-        const appId = typeof body?.appId === "string" ? body.appId : null;
-        const app = findApp(parseAppsFromEnv(env), appId);
-        const secret = app ? appSecret(env, app) : undefined;
-        const presented = typeof body?.clientSecret === "string" ? body.clientSecret : "";
-        if (!app || !secret || !timingSafeEqual(presented, secret)) {
-          console.error("exchange diagnostics", {
-            reason: !app ? "unknown_app" : !secret ? "no_stored_secret" : "secret_mismatch",
-            presentedLen: presented.length,
-            storedLen: secret?.length ?? 0,
-          });
-          return jsonError("exchange_failed", 401);
-        }
-        const code = typeof body?.code === "string" ? body.code : "";
-        const consumed = code ? await consumeLoginCode(env.DB, code) : null;
-        if (!consumed || consumed.appId !== app.id) {
-          console.error("exchange diagnostics", {
-            reason: !consumed ? "code_not_consumable" : "app_mismatch",
-            codeLen: code.length,
-          });
-          return jsonError("exchange_failed", 401);
-        }
-        return json({ ok: true, userHandle: consumed.userHandle, returnTo: consumed.returnTo });
+        const result = await exchangeCode(env, {
+          appId: typeof body?.appId === "string" ? body.appId : "",
+          code: typeof body?.code === "string" ? body.code : "",
+          clientSecret: typeof body?.clientSecret === "string" ? body.clientSecret : "",
+        });
+        return result.ok
+          ? json({ ok: true, userHandle: result.userHandle, returnTo: result.returnTo })
+          : jsonError("exchange_failed", 401);
       }
     } catch (error) {
       if (error instanceof PasskeyError) {
@@ -244,5 +270,15 @@ export default {
     if (pathname.startsWith("/api/")) return jsonError("not_found", 404);
     // Everything else is the built SPA (login page), served from assets.
     return env.ASSETS.fetch(request);
-  },
-};
+}
+
+export default class AuthGatekeeper extends WorkerEntrypoint<Env> {
+  async fetch(request: Request): Promise<Response> {
+    return handleRequest(request, this.env);
+  }
+
+  /** Service-binding RPC used by client apps to spend login codes. */
+  async exchangeCode(args: ExchangeArgs): Promise<ExchangeResult> {
+    return exchangeCode(this.env, args);
+  }
+}

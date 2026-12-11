@@ -16,6 +16,17 @@ export interface Env {
   AUTH_GATEKEEPER_URL?: string;
   /** Shared secret authenticating this app to the gatekeeper exchange endpoint. */
   AUTH_GATEKEEPER_CLIENT_SECRET?: string;
+  /** Service binding to the gatekeeper Worker (RPC code exchange). */
+  AUTH_GATEKEEPER?: GatekeeperBinding;
+}
+
+/** RPC surface of the auth-gatekeeper Worker (see apps/auth-gatekeeper). */
+export interface GatekeeperBinding {
+  exchangeCode(args: {
+    appId: string;
+    code: string;
+    clientSecret: string;
+  }): Promise<{ ok: boolean; userHandle?: string; returnTo?: string }>;
 }
 
 export type VariantName = "thumb" | "wall" | "full";
