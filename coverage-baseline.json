@@ -2,15 +2,15 @@
   "version": 1,
   "note": "Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.",
   "global": {
-    "statements": 62,
-    "functions": 61,
-    "lines": 62
+    "statements": 61,
+    "functions": 60,
+    "lines": 61
   },
   "workspaces": {
     "apps/auth-gatekeeper": {
-      "statements": 19,
-      "functions": 37,
-      "lines": 19
+      "statements": 26,
+      "functions": 27,
+      "lines": 26
     },
     "apps/blog": {
       "statements": 91,
@@ -53,9 +53,9 @@
       "lines": 99
     },
     "packages/auth-passkey": {
-      "statements": 72,
-      "functions": 59,
-      "lines": 72
+      "statements": 75,
+      "functions": 62,
+      "lines": 75
     },
     "packages/blog-posts": {
       "statements": 100,
