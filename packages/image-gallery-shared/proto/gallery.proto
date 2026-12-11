@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package gallery;
+
+// Shared data model. This is the single source of truth for Rust and TS types.
+// Transport remains JSON for HTTP/WebSocket; generated types carry serde
+// (Rust) and plain interfaces (TS) so both sides stay in lockstep.
+
+message GalleryImage {
+  string id = 1;
+  // Full-quality WebP for the display wall (up to 2048px).
+  string src = 2;
+  string title = 3;
+  string description = 4;
+  repeated string tags = 5;
+  string created_at = 6;
+  int32 width = 7;
+  int32 height = 8;
+  // Small WebP (240px) for the management console grid. Empty for legacy rows.
+  string thumb_src = 9;
+  // Hash of the ORIGINAL uploaded file bytes (before any transcoding).
+  // Algorithm: SHA-256 (256-bit), hex-encoded (64 lowercase chars).
+  // Used to dedupe at upload time — identical bytes are reused, never
+  // enqueued for transcoding again. Not the hash of the output WebP.
+  string source_hash = 10;
+}
+
+message GalleryConfig {
+  string title = 1;
+  string subtitle = 2;
+  repeated GalleryImage images = 3;
+}
+
+message WallParams {
+  int32 count = 1;
+  double margin_min = 2;
+  double margin_max = 3;
+  double gap = 4;
+  double safe_top = 5;
+  double safe_bottom = 6;
+  double max_frame_height = 7;
+  double min_frame_height = 8;
+  double vertical_jitter = 9;
+  double z_min = 10;
+  double z_max = 11;
+  double tilt_range = 12;
+  double rail_scale_min = 13;
+  double rail_scale_max = 14;
+  double sheen_min = 15;
+  double sheen_max = 16;
+  double grain_jitter_range = 17;
+  double shadow_x_base = 18;
+  double shadow_x_random = 19;
+  double shadow_y_base = 20;
+  double shadow_y_depth = 21;
+  double shadow_y_random = 22;
+  double shadow_blur_base = 23;
+  double shadow_blur_depth = 24;
+  double shadow_blur_random = 25;
+  double shadow_spread_base = 26;
+  double shadow_spread_random = 27;
+  double shadow_alpha_base = 28;
+  double shadow_alpha_random = 29;
+  double highlight_base = 30;
+  double highlight_random = 31;
+}
+
+message RoomState {
+  WallParams params = 1;
+  uint64 seed = 2;
+  bool playing = 3;
+  double speed = 4;
+  uint32 showers = 5;
+  uint32 controllers = 6;
+  string updated_at = 7;
+}
+
+message ShowerStatus {
+  uint64 seed = 1;
+  uint32 frames = 2;
+  uint32 images = 3;
+  bool online = 4;
+  string updated_at = 5;
+}
+
+message JobInfo {
+  string id = 1;
+  string status = 2;
+  int32 attempts = 3;
+  string filename = 4;
+  int32 progress = 5;
+  string stage = 6;
+  optional string result_src = 7;
+  optional string error = 8;
+  int64 duration_ms = 9;
+}
+
+message JobList {
+  repeated JobInfo jobs = 1;
+  int64 avg_duration_ms = 2;
+}
+
+message ImageReadyEvent {
+  string job_id = 1;
+  optional GalleryImage image = 2;
+  optional string error = 3;
+}
+
+message ImageInput {
+  string src = 1;
+  optional string title = 2;
+  optional string description = 3;
+  optional string tags = 4;
+}
+
+message UploadInput {
+  // file is a browser File, not representable in proto; title/tags only.
+  optional string title = 1;
+  optional string tags = 2;
+}

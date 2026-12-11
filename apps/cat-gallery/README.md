@@ -1,0 +1,113 @@
+# Cat Gallery
+
+Photo gallery for the cat photos, deployed as one Cloudflare Worker: the SPA, a D1-generated
+manifest (`/api/gallery.json`), and a token-protected admin API (`/api/admin/*`) live in `worker/`;
+photos are content-addressed WebP variants in R2 (`cat-gallery` bucket), originals in a private
+bucket (`cat-gallery-originals`). Image processing happens on the client — the web admin page at
+`/admin`, or the local bulk script — so no paid image-transformation plan is needed, and encoding
+through canvas/sharp strips EXIF/GPS by construction. D1 is the single source of truth: the manifest
+is generated from catalog rows, never from a hand-written `manifest.json` (the Worker still falls
+back to a legacy bucket `manifest.json` if D1 is unavailable).
+
+## Why D1, and does the free tier cover it?
+
+The catalog cannot live in a `manifest.json` blob: the web admin and the bulk script would overwrite
+each other's read-modify-write and lose entries. D1 gives the properties a catalog needs — a
+`UNIQUE(source_hash)` constraint so re-uploading an original deduplicates, indexes on `deleted_at`
+(trash) and `taken_at` (ordering), and one transactional row per photo. R2 stores only bytes.
+
+Yes — Workers Free includes D1, and a personal gallery uses a tiny fraction of it (per
+[Cloudflare's D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) as of 2026):
+
+| Free-plan limit | Amount                                 | This gallery                                                                                             |
+| --------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Rows read       | 5M / day                               | One manifest generation scans the photos table (~1 row/photo); even 1,000 photos × 1,000 views/day is 1M |
+| Rows written    | 100K / day                             | Writes happen only on admin actions (upload/edit/trash)                                                  |
+| Storage         | 5 GB per account (500 MB per database) | A few hundred bytes per photo row                                                                        |
+
+Free daily limits are hard caps since 2026-09-01 (queries error until the UTC midnight reset; stored
+data is unaffected), but the Workers Free request limit (100K/day) binds long before D1 does.
+
+## CI test vs production deploy (this repo)
+
+Deployment is split in two, mirroring the other apps:
+
+- **CI test** — the `cat-gallery-worker` job in `.github/workflows/ci.yml` runs on every PR and push
+  to `main` (when cat-gallery is affected): typecheck/build/test, `wrangler deploy --dry-run`, and
+  `scripts/smoke-test.sh`, which boots `wrangler dev --local` and verifies the whole closed loop
+  (401 without token, `--api` upload, D1 manifest, variant serving, trash/restore/purge) against
+  local D1/R2. Nothing is deployed.
+- **Production** — `.github/workflows/deploy-cat-gallery.yml` runs only on pushes to `main` (plus
+  manual `workflow_dispatch`): builds with `VITE_GALLERY_MANIFEST_URL=/api/gallery.json`, ensures
+  the two R2 buckets exist, deploys the Worker, applies D1 migrations `--remote`, and — when the
+  `CAT_GALLERY_ADMIN_TOKEN` repository secret is set — syncs it to the Worker's `ADMIN_TOKEN`.
+  Required repository secrets: `CLOUDFLARE_WORKERS_API_TOKEN` (Workers/D1/R2 edit) and
+  `CLOUDFLARE_ACCOUNT_ID`. Without the token the workflow builds, warns, and skips the deploy.
+
+## Deploy your own (one time)
+
+Account-side resources are provisioned by Wrangler on deploy; the admin secret must be set first:
+
+```sh
+bunx wrangler r2 bucket create cat-gallery
+bunx wrangler r2 bucket create cat-gallery-originals
+bunx wrangler secret put ADMIN_TOKEN
+VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx vite build
+bunx cf deploy        # or: bunx wrangler deploy
+bunx wrangler d1 migrations apply cat-gallery --remote
+```
+
+Then open `https://<your-worker>/admin`, enter the token, and upload. Moving variants to a custom
+domain later only requires setting `PUBLIC_BASE_URL` in `wrangler.toml` — object keys stay the same.
+Without it, the Worker itself serves variants at `/v1/*`.
+
+## Upload photos
+
+**Web admin (day to day):** open `/admin` on the deployed site, enter the token, and pick or drop
+images. Each photo is converted in the browser (orientation baked in, EXIF/GPS stripped,
+640/1280/2400 WebP variants) and posted with its original. HEIC only decodes in Safari-class
+browsers; elsewhere the page shows a clear per-file error — use the bulk script below for those. The
+admin page also edits titles/descriptions/tags, moves photos to trash / restores / permanently
+purges them (purge is a two-step confirm), and edits the gallery title/subtitle.
+
+**Bulk script (whole folders, HEIC anywhere):** get the photos into one folder tree — from the macOS
+Photos app: open the cat's album (or People & Pets), select the photos, then **File → Export →
+Export Unmodified Originals…** into e.g. `~/Pictures/cat`. Camera cards can go in the same tree —
+the script walks it recursively in one run. HEIC/HEIF originals are supported (decoded via sharp,
+with macOS `sips` as fallback); Live Photo `.mov` companions and Android motion-photo videos are
+counted and skipped, so the gallery shows the still key frame. The script reads EXIF time for
+ordering and writes the same WebP variants, then posts each photo to the Worker:
+
+```sh
+export ADMIN_TOKEN=...   # the same token as the server secret
+bun scripts/upload-to-r2.mjs ~/Pictures/cat --api https://<your-worker>
+bun scripts/upload-to-r2.mjs ~/Pictures/cat --dry-run --out /tmp/manifest.json
+```
+
+Captions are optional: `captions.json` in the photos folder, keyed by file name or source hash.
+Object keys derive from each variant's own SHA-256, so re-running replaces stale variants of changed
+photos, and re-posting the same original is deduplicated by the Worker.
+
+**Legacy direct-to-R2 mode:** without `--api`, the script uploads variants plus a `manifest.json`
+straight to the bucket using the R2 S3 credentials in `.env` (see `.env.example`). The Worker serves
+that manifest only as a fallback when D1 is unavailable; prefer `--api` so the catalog stays the
+single source of truth.
+
+## Local development
+
+Run the Worker locally (API + D1 + local R2) and Vite against it — Vite proxies `/api` to
+`localhost:8787`:
+
+```sh
+bunx wrangler d1 migrations apply cat-gallery --local
+printf 'ADMIN_TOKEN=dev-token\n' > .dev.vars   # gitignored; delete when done
+bunx wrangler dev --local          # Worker on http://localhost:8787
+VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx vite dev   # http://127.0.0.1:3203
+```
+
+Open `http://127.0.0.1:3203/admin` and sign in with `dev-token`. For a manifest-only preview without
+the Worker, run the upload script with `--dry-run`, serve the file with any static server, and point
+the app at it: `VITE_GALLERY_MANIFEST_URL=http://localhost:8787/gallery.json bunx vite dev`.
+
+The public gallery (`/show`) is read-only: no WebSocket, no mutations. Management lives at `/admin`;
+the legacy `/control` and `/upload` routes redirect there.

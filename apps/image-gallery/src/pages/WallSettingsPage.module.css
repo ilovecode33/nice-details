@@ -1,0 +1,26 @@
+.wall-control-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.wall-control-preview {
+  position: static;
+  top: 20px;
+  min-width: 0;
+}
+
+.wall-control-panel {
+  min-width: 0;
+}
+
+@media (min-width: 1101px) {
+  .wall-control-layout {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+
+  .wall-control-preview {
+    position: sticky;
+  }
+}

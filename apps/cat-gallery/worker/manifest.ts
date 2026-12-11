@@ -1,0 +1,29 @@
+import type { PhotoEntry } from "./types";
+
+export interface GallerySettings {
+  title: string;
+  subtitle: string;
+}
+
+/**
+ * Build manifest v2 (the shape @ilovecode33/image-gallery-r2 consumes)
+ * from catalog rows. Object keys and the public base URL stay separate so
+ * moving to a custom images domain never requires rewriting entries.
+ */
+export function buildManifest(
+  photos: PhotoEntry[],
+  settings: GallerySettings,
+  baseUrl: string,
+): Record<string, unknown> {
+  const images = [...photos].sort(
+    (a, b) => (a.takenAt ?? "").localeCompare(b.takenAt ?? "") || a.id.localeCompare(b.id),
+  );
+  return {
+    version: 2,
+    title: settings.title,
+    subtitle: settings.subtitle,
+    generatedAt: new Date().toISOString(),
+    baseUrl: baseUrl.replace(/\/$/, ""),
+    images,
+  };
+}

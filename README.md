@@ -14,12 +14,17 @@ apps/
   blog/          # @ilovecode33/blog — React Router blog consuming @ilovecode33/blog-api and rendering Markdown client-side (port 3100)
   blog-api/      # @ilovecode33/blog-api — Cloudflare Worker serving article summaries & raw Markdown from @ilovecode33/blog-posts (port 8787)
   editor/        # @ilovecode33/editor-app — minimal WYSIWYG demo built on editor-core (port 3000)
+  image-gallery/ # @ilovecode33/image-gallery — photo wall display + control console, realtime (port 3202)
+  image-gallery-api/ # Rust backend for image-gallery — HTTP/WebSocket API and transcode worker (port 3001, Cargo workspace)
+  cat-gallery/   # @ilovecode33/cat-gallery — cat photo gallery on Cloudflare: Worker + D1 catalog + R2 variants, web admin at /admin (port 3203)
   ui-landing/    # @ilovecode33/ui-landing — internal component gallery for @ilovecode33/ui (port 3200)
 packages/
   ai-rules/      # @ilovecode33/ai-rules — private, unpublished workspace indexing AI rules as topic-based Markdown
   app-updates/   # @ilovecode33/app-updates — deployment version checks, one-click update, and a shared service worker
   blog-posts/    # @ilovecode33/blog-posts — pure Markdown blog articles (`posts/*.md`) for @ilovecode33/blog
   editor-core/   # @ilovecode33/editor-core — framework-agnostic Lexical SDK with a small typed controller
+  image-gallery-shared/ # @ilovecode33/image-gallery-shared — gallery protobuf schema, generated types, and frontend contracts
+  image-gallery-r2/  # @ilovecode33/image-gallery-r2 — static R2 manifest strategy plugin (read-side GallerySource)
   md-render/     # @ilovecode33/md-render — marked-based Markdown to HTML for article content
   photo-wall/    # @ilovecode33/photo-wall — seedable, procedural framed-photo layout generator and renderer
   state-machine/ # @ilovecode33/state-machine — minimal typed state machine shared by gesture and UI logic
@@ -46,6 +51,7 @@ bunx turbo run dev --filter=@ilovecode33/editor-app...  # editor — port 3000
 bunx turbo run dev --filter=@ilovecode33/blog...        # blog — port 3100
 bunx turbo run dev --filter=@ilovecode33/ui-landing...  # component gallery — port 3200
 bunx turbo run dev --filter=@ilovecode33/okr-web...     # personal OKRs — port 3201
+bunx turbo run dev --filter=@ilovecode33/image-gallery... # photo wall — port 3202 (Rust backend: cargo run -p gallery-api in apps/image-gallery-api)
 bunx turbo run typecheck build                          # typecheck + topological build, cached in .turbo
 bunx turbo run test                                     # all packages that define a test task
 bun run test:coverage                                   # tests with coverage + baseline gate
@@ -157,28 +163,33 @@ merge.
 
 All npm workspaces have a README, as does the Swift package. Versions below are the current ones.
 
-| Workspace                                                        | Version | README                                |
-| ---------------------------------------------------------------- | ------- | ------------------------------------- |
-| [`@ilovecode33/blog`](apps/blog/README.md)                       | 0.4.2   | App                                   |
-| [`@ilovecode33/blog-api`](apps/blog-api/README.md)               | 0.1.0   | Worker                                |
-| [`@ilovecode33/editor-app`](apps/editor/README.md)               | 0.1.1   | App                                   |
-| [`@ilovecode33/ui-landing`](apps/ui-landing/README.md)           | 0.1.1   | App                                   |
-| [`@ilovecode33/okr-web`](apps/okr-web/README.md)                 | 0.1.0   | App                                   |
-| [`@ilovecode33/okr-realtime`](apps/okr-realtime/README.md)       | 0.1.0   | Worker                                |
-| [`@ilovecode33/ai-rules`](packages/ai-rules/README.md)           | 0.1.1   | Rule index                            |
-| [`@ilovecode33/app-updates`](packages/app-updates/README.md)     | 0.0.0   | Library                               |
-| [`@ilovecode33/blog-posts`](packages/blog-posts/README.md)       | 0.1.0   | Library                               |
-| [`@ilovecode33/editor-core`](packages/editor-core/README.md)     | 0.1.1   | SDK                                   |
-| [`@ilovecode33/md-render`](packages/md-render/README.md)         | 0.0.0   | Library                               |
-| [`@ilovecode33/okr-shared`](packages/okr-shared/README.md)       | 0.1.0   | Library                               |
-| [`@ilovecode33/persistence`](packages/persistence/README.md)     | 0.1.0   | Library                               |
-| [`@ilovecode33/state-machine`](packages/state-machine/README.md) | 0.0.0   | Library                               |
-| [`@ilovecode33/photo-wall`](packages/photo-wall/README.md)       | 0.2.0   | Library                               |
-| [`@ilovecode33/ui`](packages/ui/README.md)                       | 0.3.1   | Library                               |
-| [`@ilovecode33/ui-core`](packages/ui-core/README.md)             | 0.3.1   | Library                               |
-| [`@ilovecode33/ui-tokens`](packages/ui-tokens/README.md)         | 0.3.1   | Library                               |
-| [`@ilovecode33/ui-types`](packages/ui-types/README.md)           | 0.3.1   | Library                               |
-| `UISwift` (`packages/ui-swift`)                                  | —       | [README](packages/ui-swift/README.md) |
+| Workspace                                                                      | Version | README                                     |
+| ------------------------------------------------------------------------------ | ------- | ------------------------------------------ |
+| [`@ilovecode33/blog`](apps/blog/README.md)                                     | 0.4.2   | App                                        |
+| [`@ilovecode33/blog-api`](apps/blog-api/README.md)                             | 0.1.0   | Worker                                     |
+| [`@ilovecode33/editor-app`](apps/editor/README.md)                             | 0.1.1   | App                                        |
+| [`@ilovecode33/image-gallery`](apps/image-gallery/README.md)                   | 0.1.0   | App                                        |
+| [`@ilovecode33/cat-gallery`](apps/cat-gallery/README.md)                       | 0.1.0   | App                                        |
+| `gallery-api` (`apps/image-gallery-api`)                                       | —       | [README](apps/image-gallery-api/README.md) |
+| [`@ilovecode33/ui-landing`](apps/ui-landing/README.md)                         | 0.1.1   | App                                        |
+| [`@ilovecode33/okr-web`](apps/okr-web/README.md)                               | 0.1.0   | App                                        |
+| [`@ilovecode33/okr-realtime`](apps/okr-realtime/README.md)                     | 0.1.0   | Worker                                     |
+| [`@ilovecode33/ai-rules`](packages/ai-rules/README.md)                         | 0.1.1   | Rule index                                 |
+| [`@ilovecode33/app-updates`](packages/app-updates/README.md)                   | 0.0.0   | Library                                    |
+| [`@ilovecode33/blog-posts`](packages/blog-posts/README.md)                     | 0.1.0   | Library                                    |
+| [`@ilovecode33/editor-core`](packages/editor-core/README.md)                   | 0.1.1   | SDK                                        |
+| [`@ilovecode33/image-gallery-shared`](packages/image-gallery-shared/README.md) | 0.1.0   | Library                                    |
+| [`@ilovecode33/image-gallery-r2`](packages/image-gallery-r2/README.md)         | 0.1.0   | Library                                    |
+| [`@ilovecode33/md-render`](packages/md-render/README.md)                       | 0.0.0   | Library                                    |
+| [`@ilovecode33/okr-shared`](packages/okr-shared/README.md)                     | 0.1.0   | Library                                    |
+| [`@ilovecode33/persistence`](packages/persistence/README.md)                   | 0.1.0   | Library                                    |
+| [`@ilovecode33/state-machine`](packages/state-machine/README.md)               | 0.0.0   | Library                                    |
+| [`@ilovecode33/photo-wall`](packages/photo-wall/README.md)                     | 0.2.0   | Library                                    |
+| [`@ilovecode33/ui`](packages/ui/README.md)                                     | 0.3.1   | Library                                    |
+| [`@ilovecode33/ui-core`](packages/ui-core/README.md)                           | 0.3.1   | Library                                    |
+| [`@ilovecode33/ui-tokens`](packages/ui-tokens/README.md)                       | 0.3.1   | Library                                    |
+| [`@ilovecode33/ui-types`](packages/ui-types/README.md)                         | 0.3.1   | Library                                    |
+| `UISwift` (`packages/ui-swift`)                                                | —       | [README](packages/ui-swift/README.md)      |
 
 The four `ui*` packages are a Changesets `fixed` group and always upgrade together; internal
 dependents receive at least a patch bump automatically.

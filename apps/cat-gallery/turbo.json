@@ -1,0 +1,38 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": [
+        "PUBLIC_APP_ENV",
+        "PUBLIC_PR_NUMBER",
+        "PUBLIC_APP_VERSION",
+        "VITE_GALLERY_MANIFEST_URL"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/**/*.spec.*",
+        "!src/**/*.test.*",
+        "!src/**/__snapshots__/**",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vite-plugins.mjs",
+        "$TURBO_ROOT$/scripts/vite-plugins.d.mts",
+        "$TURBO_ROOT$/scripts/resolve-app-version.mjs",
+        "$TURBO_ROOT$/scripts/resolve-app-version.d.mts",
+        "$TURBO_ROOT$/.changeset/*.md"
+      ]
+    },
+    "typecheck": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vite-plugins.d.mts",
+        "$TURBO_ROOT$/scripts/resolve-app-version.d.mts"
+      ]
+    }
+  }
+}
