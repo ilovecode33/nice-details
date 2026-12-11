@@ -13,6 +13,8 @@ describe("simpleWebAuthnImpl registration options", () => {
     });
 
     expect(typeof options.challenge).toBe("string");
+    const params = options.pubKeyCredParams as Array<{ alg: number }> | undefined;
+    expect(params?.map((p) => p.alg)).toEqual([-8, -7, -257]);
     const selection = options.authenticatorSelection as
       | { authenticatorAttachment?: string; userVerification?: string }
       | undefined;

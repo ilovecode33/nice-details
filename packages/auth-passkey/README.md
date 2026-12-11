@@ -33,6 +33,27 @@ CREATE TABLE IF NOT EXISTS auth_challenges (
 );
 ```
 
+## Post-quantum notes
+
+Hashing (SHA-256 over 256-bit random session/code tokens) keeps ~2^128
+preimage resistance under Grover's algorithm and needs no change. The real
+post-quantum exposure is signature forgery: passkey public keys are
+Ed25519/ECDSA today, and a future cryptographically relevant quantum
+computer running Shor's algorithm could forge them from the stored public
+keys. An RP cannot change the algorithm an authenticator uses — it can
+only choose acceptable algorithms at registration and stay crypto-agile:
+
+- Registration currently offers Ed25519 (-8), ES256 (-7), then RS256
+  (-257) — in that preference order.
+- ML-DSA identifiers (-48/-49/-50) are intentionally not offered yet:
+  Cloudflare Workers' `crypto.subtle` cannot verify ML-DSA today, so
+  accepting them could create credentials their owners cannot log in with.
+- Migration path when workerd supports ML-DSA verification: add the
+  ML-DSA identifiers to `supportedAlgorithmIDs` in `webauthnImpl.ts`,
+  enroll a PQC passkey alongside each existing ECDSA one (credentials are
+  per-algorithm; both can coexist), then revoke the ECDSA credentials.
+  Existing ECDSA passkeys keep working throughout — no flag day.
+
 ## Usage sketch
 
 ```ts
