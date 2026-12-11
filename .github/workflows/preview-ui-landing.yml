@@ -4,6 +4,17 @@ on:
   pull_request:
     branches:
       - main
+      - preview
+  push:
+    branches:
+      - preview
+  workflow_dispatch:
+    inputs:
+      force:
+        description:
+          Deploy even when the app is unaffected vs main (seed the preview branch deployment)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -11,7 +22,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: preview-ui-landing-${{ github.event.pull_request.number }}
+  group: preview-ui-landing-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 env:
@@ -28,8 +39,8 @@ jobs:
     # Forks do not have access to the Cloudflare secrets; the auto-merged
     # version PR is validated by release.yml instead.
     if:
-      github.head_ref != 'changeset-release/main' && github.event.pull_request.head.repo.full_name
-      == github.repository
+      github.event_name != 'pull_request' || (github.head_ref != 'changeset-release/main' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -58,7 +69,12 @@ jobs:
 
       - name: Check whether @ilovecode33/ui-landing is affected
         id: affected
-        run: bun scripts/is-affected.mjs @ilovecode33/ui-landing >> "$GITHUB_OUTPUT"
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            echo "affected=true" >> "$GITHUB_OUTPUT"
+          else
+            bun scripts/is-affected.mjs @ilovecode33/ui-landing >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build UI landing
         if: steps.affected.outputs.affected == 'true'
@@ -92,8 +108,9 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command:
-            pages deploy apps/ui-landing/dist --project-name=ilovecode33-ui --branch=pr-${{
-            github.event.pull_request.number }}
+            pages deploy apps/ui-landing/dist --project-name=ilovecode33-ui --branch=${{
+            github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number)
+            || 'preview' }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Lighthouse on preview
@@ -113,7 +130,7 @@ jobs:
 
       - name: Comment preview URL
         if:
-          steps.affected.outputs.affected == 'true' &&
+          github.event_name == 'pull_request' && steps.affected.outputs.affected == 'true' &&
           (steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url)
           != ''
         uses: ./.github/actions/preview-comment

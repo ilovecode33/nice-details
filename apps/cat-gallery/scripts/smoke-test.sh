@@ -109,7 +109,7 @@ bunx cf d1 migrations apply "${CAT_DB_ID}" --local --dir migrations >/dev/null 2
 echo "==> starting gatekeeper portal on ${PORTAL_BASE} + cat-gallery on ${BASE} (cf dev)"
 (cd "${PORTAL_DIR}" && bunx cf dev >"${WORKDIR}/portal.log" 2>&1) &
 PORTAL_PID=$!
-wait_ready "${PORTAL_BASE}/healthz" "gatekeeper portal"
+wait_ready "${PORTAL_BASE}/health" "gatekeeper portal"
 bunx cf dev >"${WORKDIR}/cf-dev.log" 2>&1 &
 SERVER_PID=$!
 wait_ready "${BASE}/api/gallery.json" "cat-gallery worker"

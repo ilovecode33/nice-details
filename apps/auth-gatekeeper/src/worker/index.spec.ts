@@ -44,9 +44,9 @@ describe("gatekeeper worker routing", () => {
     expect(await res.text()).toBe("SPA-BODY");
   });
 
-  it("answers /healthz without touching assets", async () => {
+  it("answers /health without touching assets", async () => {
     const { env, assetsFetch } = fakeEnv();
-    const res = await workerFetch(new Request("https://auth.example.com/healthz"), env);
+    const res = await workerFetch(new Request("https://auth.example.com/health"), env);
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({ ok: true });
     expect(assetsFetch).not.toHaveBeenCalled();

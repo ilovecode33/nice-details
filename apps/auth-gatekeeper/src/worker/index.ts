@@ -136,7 +136,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   const { pathname } = url;
   const method = request.method;
 
-  if (method === "GET" && pathname === "/healthz") return json({ ok: true });
+  if (method === "GET" && pathname === "/health") return json({ ok: true });
 
   try {
     // --- Portal session probe (management UI) ---
