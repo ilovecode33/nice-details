@@ -183,6 +183,11 @@ export default function AdminPage() {
     const which = next === "trash" ? "trash" : "photos";
     tabRef.current = which;
     setTab(which);
+    // Never render one tab's list under the other: clear first, then load.
+    // Card keys also carry the tab prefix below, so switching remounts
+    // every card instead of reusing instances (and their edit drafts).
+    setPhotos([]);
+    setListError("");
     void loadList(which);
   };
 
@@ -463,7 +468,7 @@ export default function AdminPage() {
                 <div className={styles.grid}>
                   {photos.map((photo) => (
                     <PhotoCard
-                      key={photo.id}
+                      key={`${tab}:${photo.id}`}
                       photo={photo}
                       trashed={tab === "trash"}
                       busy={busy}

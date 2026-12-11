@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
+import { SliderRow } from "@ilovecode33/ui";
 import { Presentation } from "../components/Presentation";
 import { VersionBadge } from "../components/VersionBadge";
 import { useGallery } from "../context/GalleryContext";
+import {
+  clampSpeed,
+  parseStoredSpeed,
+  SPEED_DEFAULT,
+  SPEED_MAX,
+  SPEED_MIN,
+  SPEED_STEP,
+  SPEED_STORAGE_KEY,
+} from "../utils/speed";
 import { DEFAULT_WALL_PARAMS, enterFullscreen, isFullscreen } from "@ilovecode33/photo-wall";
 import { useI18n } from "../i18n/I18nContext";
 import styles from "./ShowPage.module.css";
@@ -13,6 +23,22 @@ export default function ShowPage() {
   // defaults and the seed is fixed for this session.
   const [wallSeed] = useState(() => Math.floor(Math.random() * 0xffffffff));
   const [full, setFull] = useState(isFullscreen());
+  // Pan/slide speed multiplier, persisted so a dedicated display keeps the
+  // operator's choice across reloads.
+  const [speed, setSpeed] = useState<number>(() => {
+    try {
+      return parseStoredSpeed(window.localStorage.getItem(SPEED_STORAGE_KEY));
+    } catch {
+      return SPEED_DEFAULT;
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SPEED_STORAGE_KEY, String(speed));
+    } catch {
+      // storage unavailable — the speed still applies for this session
+    }
+  }, [speed]);
 
   // Track fullscreen state (also handles Esc / F11 exit).
   useEffect(() => {
@@ -26,7 +52,8 @@ export default function ShowPage() {
   }, []);
 
   // Fullscreen must be triggered by a user gesture, so clicking anywhere or
-  // pressing F requests it. Browsers silently reject otherwise.
+  // pressing F requests it. Browsers silently reject otherwise. +/− adjust
+  // the pan speed (also reachable in fullscreen, where the slider hides).
   const goFull = useCallback(() => {
     void enterFullscreen();
   }, []);
@@ -35,6 +62,12 @@ export default function ShowPage() {
       if ((e.key === "f" || e.key === "F") && !isFullscreen()) {
         e.preventDefault();
         goFull();
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        setSpeed((current) => clampSpeed(current + SPEED_STEP));
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        setSpeed((current) => clampSpeed(current - SPEED_STEP));
       }
     };
     window.addEventListener("keydown", onKey);
@@ -53,6 +86,7 @@ export default function ShowPage() {
           standalone
           wallParams={DEFAULT_WALL_PARAMS}
           wallSeed={wallSeed}
+          speed={speed}
         />
       )}
 
@@ -63,6 +97,19 @@ export default function ShowPage() {
           </div>
           <div className={styles["fs-prompt-title"]}>{t("show.fullscreenTitle")}</div>
           <div className={styles["fs-prompt-sub"]}>{t("show.fullscreenSub")}</div>
+        </div>
+      )}
+      {!full && (
+        <div className={styles["speed-control"]} onClick={(e) => e.stopPropagation()}>
+          <SliderRow
+            label={t("show.speed")}
+            min={SPEED_MIN}
+            max={SPEED_MAX}
+            step={SPEED_STEP}
+            value={speed}
+            fmt={(v) => `${v}×`}
+            onChange={(v) => setSpeed(clampSpeed(v))}
+          />
         </div>
       )}
       <VersionBadge />

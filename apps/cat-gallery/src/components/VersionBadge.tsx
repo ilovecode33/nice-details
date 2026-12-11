@@ -14,7 +14,7 @@ export function VersionBadge() {
   const version = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "unknown";
   return (
     <div className={styles["version-badge"]} aria-label={`cat-gallery version ${version}`}>
-      v{version}
+      {version}
     </div>
   );
 }
