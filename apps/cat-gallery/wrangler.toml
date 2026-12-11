@@ -7,6 +7,9 @@
 #   bunx cf deploy            (or: bunx wrangler deploy)
 #   bunx wrangler d1 migrations apply cat-gallery --remote
 # Resources declared without IDs are provisioned by wrangler/cf on deploy.
+# The CI/deploy API token therefore needs Workers Scripts Edit plus D1 Edit and
+# Workers R2 Storage Edit (bucket creation, D1 provisioning, remote migrations) —
+# more than the script-only Workers (blog-api, okr-realtime) require.
 name = "cat-gallery"
 main = "worker/index.ts"
 compatibility_date = "2026-12-01"
@@ -24,6 +27,9 @@ bucket_name = "cat-gallery"
 binding = "ORIGINALS_BUCKET"
 bucket_name = "cat-gallery-originals"
 
+# Photo catalog: the single source of truth behind /api/gallery.json (see README
+# "Why D1" for the rationale and free-tier headroom: 5M rows read / 100K written
+# per day, 5 GB per account — far above a personal gallery's needs).
 [[d1_databases]]
 binding = "DB"
 database_name = "cat-gallery"

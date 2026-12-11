@@ -9,6 +9,25 @@ through canvas/sharp strips EXIF/GPS by construction. D1 is the single source of
 is generated from catalog rows, never from a hand-written `manifest.json` (the Worker still falls
 back to a legacy bucket `manifest.json` if D1 is unavailable).
 
+## Why D1, and does the free tier cover it?
+
+The catalog cannot live in a `manifest.json` blob: the web admin and the bulk script would overwrite
+each other's read-modify-write and lose entries. D1 gives the properties a catalog needs — a
+`UNIQUE(source_hash)` constraint so re-uploading an original deduplicates, indexes on `deleted_at`
+(trash) and `taken_at` (ordering), and one transactional row per photo. R2 stores only bytes.
+
+Yes — Workers Free includes D1, and a personal gallery uses a tiny fraction of it (per
+[Cloudflare's D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) as of 2026):
+
+| Free-plan limit | Amount                                 | This gallery                                                                                             |
+| --------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Rows read       | 5M / day                               | One manifest generation scans the photos table (~1 row/photo); even 1,000 photos × 1,000 views/day is 1M |
+| Rows written    | 100K / day                             | Writes happen only on admin actions (upload/edit/trash)                                                  |
+| Storage         | 5 GB per account (500 MB per database) | A few hundred bytes per photo row                                                                        |
+
+Free daily limits are hard caps since 2026-09-01 (queries error until the UTC midnight reset; stored
+data is unaffected), but the Workers Free request limit (100K/day) binds long before D1 does.
+
 ## CI test vs production deploy (this repo)
 
 Deployment is split in two, mirroring the other apps:
