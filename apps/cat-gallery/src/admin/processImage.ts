@@ -204,16 +204,21 @@ export async function processImageFile(
   const decoded = await decodeImage(file);
   try {
     const plans = planVariants(decoded.width);
-    const variants: ProcessedImage["variants"] = [];
-    for (const plan of plans) {
-      variants.push({ name: plan.name, blob: await encodeVariant(decoded, plan) });
-    }
+    // Encode every variant concurrently and hash/read EXIF from the
+    // original file at the same time — none of them depend on each other.
+    const [variants, sourceHash, takenAt] = await Promise.all([
+      Promise.all(
+        plans.map(async (plan) => ({ name: plan.name, blob: await encodeVariant(decoded, plan) })),
+      ),
+      sha256Hex(file),
+      exifTakenAt(file),
+    ]);
     return {
-      sourceHash: await sha256Hex(file),
+      sourceHash,
       title: meta.title?.trim() || defaultTitle(file.name),
       description: meta.description ?? "",
       tags: meta.tags ?? [],
-      takenAt: await exifTakenAt(file),
+      takenAt,
       width: decoded.width,
       height: decoded.height,
       variants,

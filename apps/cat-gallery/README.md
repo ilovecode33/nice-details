@@ -96,10 +96,13 @@ the same. Without it, the Worker itself serves variants at `/v1/*`.
 
 **Web admin (day to day):** open `/admin` on the deployed site, enter the token, and pick or drop
 images. Each photo is converted in the browser (orientation baked in, EXIF/GPS stripped,
-640/1280/2400 WebP variants) and posted with its original. HEIC only decodes in Safari-class
-browsers; elsewhere the page shows a clear per-file error — use the bulk script below for those. The
-admin page also edits titles/descriptions/tags, moves photos to trash / restores / permanently
-purges them (purge is a two-step confirm), and edits the gallery title/subtitle.
+640/1280/2400 WebP variants, encoded in parallel); the variants are posted first through a
+concurrency-limited request pool so the photo goes live in the gallery as soon as they land, and the
+original file is attached afterwards in the background (`POST /api/admin/photos/:id/original`). HEIC
+only decodes in Safari-class browsers; elsewhere the page shows a clear per-file error — use the
+bulk script below for those. The admin page also edits titles/descriptions/tags, moves photos to
+trash / restores / permanently purges them (purge is a two-step confirm), and edits the gallery
+title/subtitle.
 
 **Bulk script (whole folders, HEIC anywhere):** get the photos into one folder tree — from the macOS
 Photos app: open the cat's album (or People & Pets), select the photos, then **File → Export →

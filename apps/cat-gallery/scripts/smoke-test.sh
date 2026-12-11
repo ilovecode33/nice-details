@@ -180,6 +180,16 @@ if ADMIN_TOKEN=wrong bun scripts/upload-to-r2.mjs "${WORKDIR}/photos" --api "${B
   fail "upload with a wrong token unexpectedly succeeded"
 fi
 
+echo "==> attach original after create (web-admin background flow)"
+curl -s -X POST -H "Authorization: Bearer ${TOKEN}" \
+  -F "original=@${WORKDIR}/photos/cat-one.jpg" "${BASE}/api/admin/photos/${ID}/original" \
+  | grep -q '"ok":true' || fail "attach original did not succeed"
+if curl -s -X POST -H "Authorization: Bearer wrong" \
+  -F "original=@${WORKDIR}/photos/cat-one.jpg" "${BASE}/api/admin/photos/${ID}/original" \
+  | grep -q '"ok":true'; then
+  fail "attach original unexpectedly succeeded with a wrong token"
+fi
+
 echo "==> PATCH photo + PUT settings"
 curl -s -X PATCH -H "Authorization: Bearer ${TOKEN}" -H 'content-type: application/json' \
   -d '{"title":"Smoke Cat","tags":["smoke"]}' "${BASE}/api/admin/photos/${ID}" \
