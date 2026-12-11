@@ -105,16 +105,3 @@ globalWithRoot.__galleryRoot.render(
     <App />
   </BrowserRouter>,
 );
-
-// Register the service worker once per page load. It only caches static assets
-// and uploads — version.json / index.html / API stay network-only so deploys
-// and the in-place hot-swap are never masked by a stale cache.
-if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("/sw.js", { scope: "/", updateViaCache: "none" })
-      .catch((e) => {
-        appLogger.warn("Service worker registration failed", { error: e });
-      });
-  });
-}

@@ -6,8 +6,7 @@ photos are content-addressed WebP variants in R2 (`cat-gallery` bucket), origina
 bucket (`cat-gallery-originals`). Image processing happens on the client — the web admin page at
 `/admin`, or the local bulk script — so no paid image-transformation plan is needed, and encoding
 through canvas/sharp strips EXIF/GPS by construction. D1 is the single source of truth: the manifest
-is generated from catalog rows, never from a hand-written `manifest.json` (the Worker still falls
-back to a legacy bucket `manifest.json` if D1 is unavailable).
+is generated from catalog rows, never from a hand-written `manifest.json`.
 
 ## Why D1, and does the free tier cover it?
 
@@ -45,8 +44,6 @@ Browser sign-in is session-cookie based (HttpOnly, 30 days), minted three ways:
   portal URL resolves (local development); deployed environments are passkey-only in the UI, with
   the token endpoint kept for scripts and break-glass recovery. Enrolling the first passkey uses the
   portal's own recovery token.
-- **Legacy tab token** — a token stored by the previous sessionStorage flow is exchanged once for a
-  cookie on first visit and cleared.
 
 Frontend logging/telemetry uses the repo-standard `@ilovecode33/logger` + `@ilovecode33/telemetry`
 stack (`src/telemetry.ts`, same wiring as ui-landing/okr-web): console output in development, and
@@ -121,11 +118,6 @@ bun scripts/upload-to-r2.mjs ~/Pictures/cat --dry-run --out /tmp/manifest.json
 Captions are optional: `captions.json` in the photos folder, keyed by file name or source hash.
 Object keys derive from each variant's own SHA-256, so re-running replaces stale variants of changed
 photos, and re-posting the same original is deduplicated by the Worker.
-
-**Legacy direct-to-R2 mode:** without `--api`, the script uploads variants plus a `manifest.json`
-straight to the bucket using the R2 S3 credentials in `.env` (see `.env.example`). The Worker serves
-that manifest only as a fallback when D1 is unavailable; prefer `--api` so the catalog stays the
-single source of truth.
 
 ## Local development
 

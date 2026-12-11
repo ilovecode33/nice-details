@@ -6,10 +6,8 @@ import {
   AdminApiError,
   AUTH_PORTAL_URL,
   checkAdminSession,
-  clearStoredLegacyToken,
   createAdminPhoto,
   getAdminSettings,
-  getStoredLegacyToken,
   listAdminPhotos,
   loginWithToken,
   logoutAdmin,
@@ -99,9 +97,7 @@ export default function AdminPage() {
     await Promise.all([loadList("photos"), loadSettings()]);
   }, [loadList, loadSettings]);
 
-  // On mount: an existing session cookie skips the gate. A token stored by
-  // the previous sessionStorage flow is exchanged for a cookie once, then
-  // cleared — the page never keeps the raw token again.
+  // On mount: an existing session cookie skips the gate.
   useEffect(() => {
     let alive = true;
     const boot = async () => {
@@ -114,17 +110,6 @@ export default function AdminPage() {
         if (error instanceof AdminApiError && error.status === 503) {
           setAuth("unconfigured");
           return;
-        }
-      }
-      const legacy = getStoredLegacyToken();
-      if (legacy) {
-        try {
-          await loginWithToken(legacy);
-          clearStoredLegacyToken();
-          if (alive) await enterAdmin();
-          return;
-        } catch {
-          clearStoredLegacyToken();
         }
       }
       if (alive) setAuth("needed");
@@ -150,7 +135,6 @@ export default function AdminPage() {
       }
       return;
     }
-    clearStoredLegacyToken();
     setTokenInput("");
     await enterAdmin();
   };

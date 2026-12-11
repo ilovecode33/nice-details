@@ -2,7 +2,6 @@
  * Cat gallery Worker — the whole backend, in one deployable unit:
  *
  *  - GET  /api/gallery.json     manifest generated from the D1 catalog
- *                               (falls back to a legacy bucket manifest.json)
  *  - GET  /v1/<id>/<hash>.webp  variant objects from R2, immutable caching
  *                               (skipped when PUBLIC_BASE_URL points straight at the bucket)
  *  - /api/admin/*               token-authenticated upload/manage API
@@ -49,14 +48,8 @@ async function galleryManifest(request: Request, env: Env): Promise<Response> {
     const [photos, settings] = await Promise.all([listPhotos(env, false), getSettings(env)]);
     return Response.json(buildManifest(photos, settings, baseUrl(request, env)), { headers });
   } catch {
-    // Catalog unavailable (e.g. migrations not applied yet): keep the
-    // public gallery alive from a legacy script-uploaded manifest.json.
-    const legacy = await env.GALLERY_BUCKET.get("manifest.json").catch(() => null);
-    if (legacy) {
-      return new Response(legacy.body, {
-        headers: { ...headers, "content-type": "application/json", etag: legacy.httpEtag },
-      });
-    }
+    // Catalog unavailable (e.g. migrations not applied yet): serve an
+    // empty manifest rather than failing the public gallery.
     return Response.json(
       buildManifest([], { title: env.GALLERY_TITLE ?? "", subtitle: "" }, baseUrl(request, env)),
       { headers },

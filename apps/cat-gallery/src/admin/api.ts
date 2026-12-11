@@ -11,22 +11,20 @@ import type { ProcessedImage, VariantName } from "./processImage";
  * scripts keep using Bearer tokens directly.
  */
 
-const LEGACY_TOKEN_KEY = "cat-gallery.adminToken";
-
 /**
  * Portal base URL for THIS deployment. Per-environment pairing, never a
  * source constant: the build-time `VITE_AUTH_PORTAL_URL` (injected by the
  * deploy workflow for the environment being built) wins; otherwise, on a
  * workers.dev hostname, derive the sibling gatekeeper worker
- * (`cat-gallery.<sub>.workers.dev` → `auth-gatekeeper.<sub>.workers.dev`).
- * Unset/other hosts → undefined (token fallback UI, no portal button).
+ * (`cat-gallery.<sub>.workers.dev` → `auth-gatekeeper.<sub>.workers.dev`,
+ * preview names map likewise). Unset/other hosts → undefined (token
+ * fallback UI only, no portal button).
  */
 export function derivePortalUrlFromHostname(hostname: string): string | undefined {
   const labels = hostname.split(".");
   if (labels.length < 3 || labels.at(-2) !== "workers" || labels.at(-1) !== "dev") {
     return undefined;
   }
-  // Production (`cat-gallery`) and preview (`cat-gallery-preview`) alike.
   const workerIndex = labels.findIndex(
     (label) => label === "cat-gallery" || label.startsWith("cat-gallery-"),
   );
@@ -79,27 +77,6 @@ export class AdminApiError extends Error {
     super(message);
     this.status = status;
     this.hint = hint;
-  }
-}
-
-/**
- * One-time migration: tokens stored by the previous sessionStorage flow.
- * `getStoredLegacyToken` reads them so AdminPage can exchange once for a
- * cookie and then clear the stored value.
- */
-export function getStoredLegacyToken(): string | null {
-  try {
-    return sessionStorage.getItem(LEGACY_TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function clearStoredLegacyToken(): void {
-  try {
-    sessionStorage.removeItem(LEGACY_TOKEN_KEY);
-  } catch {
-    /* ignore */
   }
 }
 
