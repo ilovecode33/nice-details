@@ -10,7 +10,9 @@ export default mergeConfig(
       alias: [
         {
           find: "cloudflare:workers",
-          replacement: fileURLToPath(new URL("./src/worker/cloudflare-workers.stub.ts", import.meta.url)),
+          replacement: fileURLToPath(
+            new URL("./src/worker/cloudflare-workers.stub.ts", import.meta.url),
+          ),
         },
       ],
     },

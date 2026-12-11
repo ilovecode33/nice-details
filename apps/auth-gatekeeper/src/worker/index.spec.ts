@@ -57,7 +57,11 @@ describe("gatekeeper worker routing", () => {
     const rpcEnv = {
       ...env,
       AUTH_APPS_JSON: JSON.stringify([
-        { id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "APP_SECRET_CAT_GALLERY" },
+        {
+          id: "cat-gallery",
+          origin: "https://cat.example.com",
+          secretEnv: "APP_SECRET_CAT_GALLERY",
+        },
       ]),
       APP_SECRET_CAT_GALLERY: "s3cret",
       DB: {
