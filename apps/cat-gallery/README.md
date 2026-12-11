@@ -40,6 +40,19 @@ reads a single `manifest.json`. There is no backend at runtime.
    bunx cf deploy
    ```
 
+### Upload page (local, no folder juggling)
+
+Instead of exporting to a folder first, run the local upload server and drag files (or a whole
+folder) onto the page — it saves them into `.uploads/` and runs the same script:
+
+```sh
+bun scripts/upload-server.mjs   # http://127.0.0.1:8788
+```
+
+Bound to loopback only: the R2 keys in `.env` never leave this machine, and the page is not part of
+the deployed app. Files accumulate in `.uploads/`, so each run republishes the whole gallery and
+already-uploaded variants are skipped by content hash.
+
 ## Local development
 
 Run the upload script with `--dry-run` to produce a manifest, serve it with any static server, and

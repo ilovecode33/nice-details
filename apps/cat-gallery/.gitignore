@@ -1,5 +1,6 @@
 # Local secrets for the upload script / cf tooling (see .env.example).
 .env
+.uploads/
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
