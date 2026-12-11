@@ -49,6 +49,22 @@ content and its final version number deploy together immediately on merge to `ma
   `CAT_GALLERY_ADMIN_TOKEN`, synced to the Worker's `ADMIN_TOKEN`) stay per-app and are documented
   in the app's README.
 
+## Preview branch (integration & regression)
+
+The long-lived `preview` branch is the pre-release integration environment: feature branches merge
+into it (individually or several at once) to run multi-branch regression before anything reaches
+`main`. Rules:
+
+- CI (`verify`, `Cat gallery Worker test`, e2e) runs on pushes to and PRs targeting `preview`;
+  branch protection requires those checks, forbids force-push/deletion, and allows admin bypass only
+  for the owner's integration merges.
+- Pushes to `preview` redeploy the isolated `*-preview` cat/auth environments (their own D1/R2 —
+  never production data), so the merged preview tip is always the testable pre-release package.
+- Promotion is a PR from `preview` to `main` with green checks; immediately after promotion, reset
+  `preview` to the new `main` (`git branch -f preview origin/main` from a clean tree, then
+  force-push — the one sanctioned force-push, since preview is a published integration tip, not
+  history anyone builds on).
+
 ## Checklist for a new deploy workflow
 
 ```md

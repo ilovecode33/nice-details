@@ -1,9 +1,11 @@
 name: Preview cat gallery + auth gatekeeper
 
-# PR previews for the cat-gallery / auth-gatekeeper pair. Deploys *-preview
+# Preview deployments for the cat-gallery / auth-gatekeeper pair: on PRs to
+# main/preview and on pushes to the long-lived `preview` integration branch
+# (the multi-branch regression/pre-release environment). Deploys *-preview
 # Workers with their own D1 databases and R2 buckets (never production data),
 # pairs them per-environment (portal preview URL injected into the gallery
-# preview at deploy time), and comments the URLs on the PR. Secret values are
+# preview at deploy time), and comments the URLs on PRs. Secret values are
 # synced from the same repository secrets as production; passkeys enrolled on
 # the preview portal are scoped to the preview RP ID and do not carry over to
 # production.
@@ -11,6 +13,10 @@ on:
   pull_request:
     branches:
       - main
+      - preview
+  push:
+    branches:
+      - preview
 
 permissions:
   contents: read
@@ -18,7 +24,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: preview-cat-auth-${{ github.event.pull_request.number }}
+  group: preview-cat-auth-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 env:
@@ -33,10 +39,11 @@ env:
 jobs:
   preview:
     # Forks do not have access to the Cloudflare secrets; the auto-merged
-    # version PR is validated by release.yml instead.
+    # version PR is validated by release.yml instead. Pushes to the preview
+    # integration branch always run.
     if:
-      github.head_ref != 'changeset-release/main' && github.event.pull_request.head.repo.full_name
-      == github.repository
+      github.event_name == 'push' || (github.head_ref != 'changeset-release/main' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -180,7 +187,9 @@ jobs:
           fi
 
       - name: Comment preview URLs
-        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        if: >-
+          github.event_name == 'pull_request' && steps.affected.outputs.affected == 'true' &&
+          env.CLOUDFLARE_API_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
