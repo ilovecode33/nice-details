@@ -74,6 +74,12 @@ for (const file of allSrcFiles) {
 // 3. CSS Modules & colocation: no orphan *.module.css, no styles/ or __tests__/ dirs, no new app global CSS
 const LEGACY_APP_GLOBAL_CSS = new Set([
   "apps/ui-landing/src/app.css",
+  // Imported parts of app.css / ComponentReference.module.css (ui-landing split).
+  "apps/ui-landing/src/appHero.css",
+  "apps/ui-landing/src/appPhotoWall.css",
+  "apps/ui-landing/src/referenceShell.css",
+  "apps/ui-landing/src/referencePreview.css",
+  "apps/ui-landing/src/referenceProps.css",
   "apps/editor/src/styles.css",
 ]);
 for (const file of appFiles) {
