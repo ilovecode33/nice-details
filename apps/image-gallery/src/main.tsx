@@ -8,7 +8,6 @@ import { ThemeProvider, AccentProvider } from "./ui";
 import { DEPLOY_UPDATE_EVENT } from "./utils/autoRefresh";
 import { softReload } from "./utils/softReload";
 import { logger } from "./utils/logger";
-import { isStaticManifestMode } from "./gallerySource";
 import "@ilovecode33/ui/styles.css";
 import "./main.module.css";
 
@@ -51,12 +50,8 @@ function App() {
         <I18nProvider>
           <GalleryProvider>
             <Routes>
-              {/* Root is just an entry point — everything lives under /control or /show.
-                  Static galleries have no console, so they land on the wall. */}
-              <Route
-                path="/"
-                element={<Navigate to={isStaticManifestMode() ? "/show" : "/control"} replace />}
-              />
+              {/* Root is just an entry point — everything lives under /control or /show. */}
+              <Route path="/" element={<Navigate to="/control" replace />} />
               <Route
                 path="/show"
                 element={

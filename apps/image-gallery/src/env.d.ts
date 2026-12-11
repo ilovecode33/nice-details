@@ -3,11 +3,6 @@
 /** Baked in at build time from package.json (see vite.config.ts). */
 declare const __APP_VERSION__: string;
 
-interface ImportMetaEnv {
-  /** Static-manifest mode: URL of gallery manifest JSON (see src/manifest.ts). */
-  readonly VITE_GALLERY_MANIFEST_URL?: string;
-}
-
 declare module "*.css";
 
 declare module "*.module.css" {

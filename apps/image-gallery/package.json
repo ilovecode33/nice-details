@@ -12,7 +12,6 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ilovecode33/image-gallery-r2": "workspace:*",
     "@ilovecode33/image-gallery-shared": "workspace:*",
     "@ilovecode33/photo-wall": "workspace:*",
     "@ilovecode33/ui": "workspace:*",
@@ -30,12 +29,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "aws4fetch": "^1.0.20",
-    "exifreader": "^4.58.0",
     "happy-dom": "^21.0.4",
-    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
-    "wrangler": "^4.173.1"
+    "vite": "^8.4.0"
   }
 }

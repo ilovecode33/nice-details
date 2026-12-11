@@ -1,6 +1,5 @@
 import type { RoomState, ShowerStatus, WsMessage } from "@ilovecode33/image-gallery-shared";
 import type { ImageReadyEvent } from "@ilovecode33/image-gallery-shared";
-import { isStaticManifestMode } from "./gallerySource";
 import { logger } from "./utils/logger";
 
 export type WsRole = "shower" | "controller";
@@ -30,8 +29,6 @@ export class RoomSocket {
   ) {}
 
   connect(): void {
-    // Static-manifest mode has no room backend; RoomContext defaults apply.
-    if (isStaticManifestMode()) return;
     if (this.closed) return;
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
     const url = `${protocol}//${location.host}/api/ws?role=${this.role}`;

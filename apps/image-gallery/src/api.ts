@@ -5,7 +5,6 @@ import type {
   UploadInput,
 } from "@ilovecode33/image-gallery-shared";
 import { logger } from "./utils/logger";
-import { assertWritable, isStaticManifestMode, r2Source } from "./gallerySource";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const method = init?.method ?? "GET";
@@ -42,18 +41,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export function fetchConfig(): Promise<GalleryConfig> {
-  if (r2Source) return r2Source.fetchConfig();
   return request<GalleryConfig>("/api/config");
 }
 
 /** Next random batch of photos for the screensaver wall. */
 export function fetchPlaylist(count: number): Promise<GalleryImage[]> {
-  if (r2Source) return r2Source.fetchPlaylist(count);
   return request<GalleryImage[]>(`/api/playlist?count=${count}`);
 }
 
 export function addImage(input: ImageInput): Promise<GalleryImage> {
-  assertWritable();
   return request<GalleryImage>("/api/images", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -87,7 +83,6 @@ export interface JobInfo {
 
 /** Poll the jobs table for transcode progress. */
 export function fetchJobs(): Promise<{ jobs: JobInfo[]; avgDurationMs: number }> {
-  if (isStaticManifestMode()) return Promise.resolve({ jobs: [], avgDurationMs: 0 });
   return request<{ jobs: JobInfo[]; avgDurationMs: number }>("/api/jobs");
 }
 
@@ -104,7 +99,6 @@ export function getJobStatus(id: string): Promise<JobStatus> {
 
 /** Upload returns immediately with a job id; transcode completes in the worker. */
 export function uploadImage(input: UploadInput): Promise<UploadJob> {
-  assertWritable();
   const form = new FormData();
   form.set("file", input.file);
   if (input.title) form.set("title", input.title);
@@ -117,7 +111,6 @@ export function uploadImage(input: UploadInput): Promise<UploadJob> {
 }
 
 export function deleteImage(id: string): Promise<{ ok: boolean; id: string }> {
-  assertWritable();
   return request<{ ok: boolean; id: string }>(`/api/images/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
@@ -127,7 +120,6 @@ export function updateImage(
   id: string,
   patch: { title?: string; description?: string; tags?: string[] | string },
 ): Promise<GalleryImage> {
-  assertWritable();
   return request<GalleryImage>(`/api/images/${encodeURIComponent(id)}`, {
     method: "PATCH",
     headers: { "content-type": "application/json" },
