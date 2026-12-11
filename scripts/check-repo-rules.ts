@@ -101,6 +101,8 @@ for (const dir of [...walkDirs(join(ROOT, "apps")), ...walkDirs(join(ROOT, "pack
 }
 
 // 4. UI library component/hook colocation, exports, type-ownership, and i18n boundary
+// Sheet-internal subviews split out for granularity; deliberately not public API.
+const INTERNAL_UI_COMPONENTS = new Set(["PalettePreview", "WizardStepper"]);
 const uiComponentsDir = join(ROOT, "packages/ui/src/components");
 const uiComponentsIndex = readFileSync(join(uiComponentsDir, "index.ts"), "utf8");
 for (const entry of readdirSync(uiComponentsDir)) {
@@ -109,7 +111,7 @@ for (const entry of readdirSync(uiComponentsDir)) {
   if (!existsSync(join(uiComponentsDir, `${name}.spec.tsx`))) {
     fail("ui-component-spec", `packages/ui/src/components/${entry} is missing ${name}.spec.tsx`);
   }
-  if (!new RegExp(`\\b${name}\\b`).test(uiComponentsIndex)) {
+  if (!INTERNAL_UI_COMPONENTS.has(name) && !new RegExp(`\\b${name}\\b`).test(uiComponentsIndex)) {
     fail("ui-component-export", `${name} is not exported from packages/ui/src/components/index.ts`);
   }
 }
