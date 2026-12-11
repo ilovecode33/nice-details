@@ -102,11 +102,13 @@ bunx wrangler d1 migrations apply cat-gallery --local >/dev/null 2>&1 \
   || fail "gatekeeper d1 migrations apply --local"
 
 echo "==> starting gatekeeper portal on ${PORTAL_BASE} + cat-gallery on ${BASE}"
-(cd "${PORTAL_DIR}" && bunx wrangler dev --local --port "${PORTAL_PORT}" >"${WORKDIR}/portal.log" 2>&1) &
+# Distinct inspector ports + staggered starts: two wrangler devs racing for
+# the default inspector socket fail with "Address already in use" (seen in CI).
+(cd "${PORTAL_DIR}" && bunx wrangler dev --local --port "${PORTAL_PORT}" --inspector-port 9230 >"${WORKDIR}/portal.log" 2>&1) &
 PORTAL_PID=$!
-bunx wrangler dev --local --port "${PORT}" >"${WORKDIR}/wrangler.log" 2>&1 &
-SERVER_PID=$!
 wait_ready "${PORTAL_BASE}/healthz" "gatekeeper portal"
+bunx wrangler dev --local --port "${PORT}" --inspector-port 9231 >"${WORKDIR}/wrangler.log" 2>&1 &
+SERVER_PID=$!
 wait_ready "${BASE}/api/gallery.json" "cat-gallery worker"
 
 manifest_field() {
