@@ -1,66 +1,78 @@
 # Cat Gallery
 
-Static, read-only photo gallery for the cat photos. It reuses the `apps/image-gallery` frontend
-(copied here so the migrated app stays untouched) plus the `@ilovecode33/image-gallery-r2`
-data-source plugin: photos live in Cloudflare R2 as content-addressed WebP variants, and the app
-reads a single `manifest.json`. There is no backend at runtime.
+Photo gallery for the cat photos, deployed as one Cloudflare Worker: the SPA, a D1-generated
+manifest (`/api/gallery.json`), and a token-protected admin API (`/api/admin/*`) live in `worker/`;
+photos are content-addressed WebP variants in R2 (`cat-gallery` bucket), originals in a private
+bucket (`cat-gallery-originals`). Image processing happens on the client — the web admin page at
+`/admin`, or the local bulk script — so no paid image-transformation plan is needed, and encoding
+through canvas/sharp strips EXIF/GPS by construction. D1 is the single source of truth: the manifest
+is generated from catalog rows, never from a hand-written `manifest.json` (the Worker still falls
+back to a legacy bucket `manifest.json` if D1 is unavailable).
 
-## Deploy (one time)
+## Deploy your own (one time)
 
-1. Create the bucket and copy `.env.example` to `.env` with R2 credentials and the bucket's public
-   base URL (custom domain):
-
-   ```sh
-   bunx wrangler r2 bucket create cat-gallery
-   ```
-
-2. Get the photos into one folder tree, then upload (local script, keeps the keys). From the macOS
-   Photos app: open the cat's album (or People & Pets), select the photos, then **File → Export →
-   Export Unmodified Originals…** into e.g. `~/Pictures/cat`. Camera cards can go in the same tree —
-   the script walks it recursively in one run. HEIC/HEIF originals are supported (decoded via sharp,
-   with macOS `sips` as fallback); Live Photo `.mov` companions and Android motion-photo videos are
-   counted and skipped, so the gallery shows the still key frame. The script reads EXIF time for
-   ordering, strips EXIF/GPS and location data, and writes 640/1280/2400 WebP variants plus
-   `manifest.json`:
-
-   ```sh
-   bun scripts/upload-to-r2.mjs ~/Pictures/cat
-   bun scripts/upload-to-r2.mjs ~/Pictures/cat --dry-run --out /tmp/manifest.json
-   ```
-
-   Captions are optional: `captions.json` next to the script, keyed by file name or source hash.
-   Object keys derive from each variant's own SHA-256, so re-running replaces stale variants of
-   changed photos.
-
-3. Build and deploy the Worker (serves the SPA and `/api/gallery.json`; images load straight from
-   the bucket's public domain):
-
-   ```sh
-   VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx vite build
-   bunx cf deploy
-   ```
-
-### Upload page (local, no folder juggling)
-
-Instead of exporting to a folder first, run the local upload server and drag files (or a whole
-folder) onto the page — it saves them into `.uploads/` and runs the same script:
+Account-side resources are provisioned by Wrangler on deploy; the admin secret must be set first:
 
 ```sh
-bun scripts/upload-server.mjs   # http://127.0.0.1:8788
+bunx wrangler r2 bucket create cat-gallery
+bunx wrangler r2 bucket create cat-gallery-originals
+bunx wrangler secret put ADMIN_TOKEN
+VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx vite build
+bunx cf deploy        # or: bunx wrangler deploy
+bunx wrangler d1 migrations apply cat-gallery --remote
 ```
 
-Bound to loopback only: the R2 keys in `.env` never leave this machine, and the page is not part of
-the deployed app. Files accumulate in `.uploads/`, so each run republishes the whole gallery and
-already-uploaded variants are skipped by content hash.
+Then open `https://<your-worker>/admin`, enter the token, and upload. Moving variants to a custom
+domain later only requires setting `PUBLIC_BASE_URL` in `wrangler.toml` — object keys stay the same.
+Without it, the Worker itself serves variants at `/v1/*`.
+
+## Upload photos
+
+**Web admin (day to day):** open `/admin` on the deployed site, enter the token, and pick or drop
+images. Each photo is converted in the browser (orientation baked in, EXIF/GPS stripped,
+640/1280/2400 WebP variants) and posted with its original. HEIC only decodes in Safari-class
+browsers; elsewhere the page shows a clear per-file error — use the bulk script below for those. The
+admin page also edits titles/descriptions/tags, moves photos to trash / restores / permanently
+purges them (purge is a two-step confirm), and edits the gallery title/subtitle.
+
+**Bulk script (whole folders, HEIC anywhere):** get the photos into one folder tree — from the macOS
+Photos app: open the cat's album (or People & Pets), select the photos, then **File → Export →
+Export Unmodified Originals…** into e.g. `~/Pictures/cat`. Camera cards can go in the same tree —
+the script walks it recursively in one run. HEIC/HEIF originals are supported (decoded via sharp,
+with macOS `sips` as fallback); Live Photo `.mov` companions and Android motion-photo videos are
+counted and skipped, so the gallery shows the still key frame. The script reads EXIF time for
+ordering and writes the same WebP variants, then posts each photo to the Worker:
+
+```sh
+export ADMIN_TOKEN=...   # the same token as the server secret
+bun scripts/upload-to-r2.mjs ~/Pictures/cat --api https://<your-worker>
+bun scripts/upload-to-r2.mjs ~/Pictures/cat --dry-run --out /tmp/manifest.json
+```
+
+Captions are optional: `captions.json` in the photos folder, keyed by file name or source hash.
+Object keys derive from each variant's own SHA-256, so re-running replaces stale variants of changed
+photos, and re-posting the same original is deduplicated by the Worker.
+
+**Legacy direct-to-R2 mode:** without `--api`, the script uploads variants plus a `manifest.json`
+straight to the bucket using the R2 S3 credentials in `.env` (see `.env.example`). The Worker serves
+that manifest only as a fallback when D1 is unavailable; prefer `--api` so the catalog stays the
+single source of truth.
 
 ## Local development
 
-Run the upload script with `--dry-run` to produce a manifest, serve it with any static server, and
-point the app at it:
+Run the Worker locally (API + D1 + local R2) and Vite against it — Vite proxies `/api` to
+`localhost:8787`:
 
 ```sh
-VITE_GALLERY_MANIFEST_URL=http://localhost:8787/gallery.json bunx vite dev
+bunx wrangler d1 migrations apply cat-gallery --local
+printf 'ADMIN_TOKEN=dev-token\n' > .dev.vars   # gitignored; delete when done
+bunx wrangler dev --local          # Worker on http://localhost:8787
+VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx vite dev   # http://127.0.0.1:3203
 ```
 
-The gallery is read-only: no WebSocket, no mutations. Internal controls (`/control`, `/photos`,
-`/settings`) are not reachable.
+Open `http://127.0.0.1:3203/admin` and sign in with `dev-token`. For a manifest-only preview without
+the Worker, run the upload script with `--dry-run`, serve the file with any static server, and point
+the app at it: `VITE_GALLERY_MANIFEST_URL=http://localhost:8787/gallery.json bunx vite dev`.
+
+The public gallery (`/show`) is read-only: no WebSocket, no mutations. Management lives at `/admin`;
+the legacy `/control` and `/upload` routes redirect there.

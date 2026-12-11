@@ -16,7 +16,7 @@ apps/
   editor/        # @ilovecode33/editor-app — minimal WYSIWYG demo built on editor-core (port 3000)
   image-gallery/ # @ilovecode33/image-gallery — photo wall display + control console, realtime (port 3202)
   image-gallery-api/ # Rust backend for image-gallery — HTTP/WebSocket API and transcode worker (port 3001, Cargo workspace)
-  cat-gallery/   # @ilovecode33/cat-gallery — static read-only cat photo gallery on Cloudflare R2 (port 3203)
+  cat-gallery/   # @ilovecode33/cat-gallery — cat photo gallery on Cloudflare: Worker + D1 catalog + R2 variants, web admin at /admin (port 3203)
   ui-landing/    # @ilovecode33/ui-landing — internal component gallery for @ilovecode33/ui (port 3200)
 packages/
   ai-rules/      # @ilovecode33/ai-rules — private, unpublished workspace indexing AI rules as topic-based Markdown

@@ -21,16 +21,28 @@
  *
  * Usage:
  *   bun scripts/upload-to-r2.mjs <photos-dir> [--prefix cat/] [--title 桂圓]
+ *   bun scripts/upload-to-r2.mjs <photos-dir> --api <worker-url>   (ADMIN_TOKEN env)
  *   bun scripts/upload-to-r2.mjs <photos-dir> --dry-run [--out manifest.json]
+ *
+ * Modes:
+ *  - Direct-to-R2 (default): uploads variants plus a manifest.json to the
+ *    bucket; the Worker serves it as a legacy fallback.
+ *  - --api <worker-url>: POSTs each photo (variants + original + metadata)
+ *    to the Worker's /api/admin/photos. D1 becomes the catalog and the
+ *    manifest is generated from it — no manifest.json is written, and
+ *    --prefix/--title do not apply. This is the recommended path; the
+ *    direct mode remains as a legacy fallback. --dry-run always wins and
+ *    only writes a local manifest.
  *
  * <photos-dir> is walked recursively, so one Photos app export (HEIC stills
  * plus .mov Live Photo companions, which are counted and skipped) or a
  * folder tree mixing camera and phone exports works in a single run.
  *
- * Env (real runs): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
+ * Env (direct runs): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
  * R2_BUCKET, R2_PUBLIC_BASE_URL (public base URL of the bucket, no trailing
- * slash). Optional sidecar: <photos-dir>/captions.json maps filenames (or
- * full source hashes) to { title?, description?, tags? }.
+ * slash). Env (--api runs): ADMIN_TOKEN. Optional sidecar:
+ * <photos-dir>/captions.json maps filenames (or full source hashes) to
+ * { title?, description?, tags? }.
  *
  * Exit code is non-zero when any image failed to process (the manifest is
  * still published from the successes), so a skipped photo is never silent.
@@ -69,10 +81,11 @@ const VARIANTS = [
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 
 function parseArgs(argv) {
-  const args = { dir: null, prefix: "", title: "", dryRun: false, out: "manifest.json" };
+  const args = { dir: null, prefix: "", title: "", dryRun: false, out: "manifest.json", api: "" };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--api") args.api = argv[++i] ?? "";
     else if (arg === "--prefix") args.prefix = argv[++i] ?? "";
     else if (arg === "--title") args.title = argv[++i] ?? "";
     else if (arg === "--out") args.out = argv[++i] ?? "manifest.json";
@@ -163,10 +176,11 @@ async function processImage(path, relPath, captions, prefix) {
       height: outMeta.height,
       bytes: body.length,
     };
-    uploads.push({ key, body });
+    uploads.push({ key, body, name: variant.name });
   }
 
   return {
+    originalBuffer: buffer,
     entry: {
       id,
       sourceHash,
@@ -185,12 +199,16 @@ async function processImage(path, relPath, captions, prefix) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const publicBase = args.dryRun ? "" : requireEnv("R2_PUBLIC_BASE_URL").replace(/\/$/, "");
+  const useApi = Boolean(args.api) && !args.dryRun;
+  const apiBase = args.api.replace(/\/$/, "");
+  if (useApi) requireEnv("ADMIN_TOKEN");
+  const publicBase =
+    args.dryRun || useApi ? "" : requireEnv("R2_PUBLIC_BASE_URL").replace(/\/$/, "");
 
   let client = null;
   let bucket = null;
   let accountId = null;
-  if (!args.dryRun) {
+  if (!args.dryRun && !useApi) {
     bucket = requireEnv("R2_BUCKET");
     accountId = requireEnv("R2_ACCOUNT_ID");
     client = new AwsClient({
@@ -230,6 +248,32 @@ async function main() {
       if (!deleted.ok) throw new Error(`DELETE ${key} failed: ${deleted.status}`);
       console.log(`removed stale variant ${key}`);
     }
+  }
+
+  /** POST one processed photo to the Worker admin API (D1 catalogs it). */
+  async function uploadViaApi(entry, uploads, originalBuffer, filename) {
+    const form = new FormData();
+    form.set("sourceHash", entry.sourceHash);
+    form.set("title", entry.title);
+    form.set("description", entry.description);
+    form.set("tags", JSON.stringify(entry.tags));
+    form.set("takenAt", entry.takenAt ?? "");
+    form.set("width", String(entry.width));
+    form.set("height", String(entry.height));
+    for (const { name, body } of uploads) {
+      form.set(`variant_${name}`, new Blob([body], { type: "image/webp" }), `${name}.webp`);
+    }
+    form.set("original", new Blob([originalBuffer]), basename(filename));
+    const response = await fetch(`${apiBase}/api/admin/photos`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${requireEnv("ADMIN_TOKEN")}` },
+      body: form,
+    });
+    if (!response.ok) {
+      throw new Error(`POST /api/admin/photos failed: ${response.status} ${await response.text()}`);
+    }
+    const payload = await response.json().catch(() => null);
+    return payload?.deduped ? "deduped" : "created";
   }
 
   let captions = {};
@@ -272,18 +316,23 @@ async function main() {
   const failures = [];
   for (const filename of imageFiles) {
     try {
-      const { entry, uploads, sourcePrefix } = await processImage(
+      const { entry, uploads, sourcePrefix, originalBuffer } = await processImage(
         join(args.dir, filename),
         filename,
         captions,
         args.prefix,
       );
-      for (const { key, body } of uploads) {
-        console.log(
-          `${filename} -> ${key}: ${await upload(key, body, "public, max-age=31536000, immutable")}`,
-        );
+      if (useApi) {
+        const result = await uploadViaApi(entry, uploads, originalBuffer, filename);
+        console.log(`${filename} -> ${entry.id}: ${result}`);
+      } else {
+        for (const { key, body } of uploads) {
+          console.log(
+            `${filename} -> ${key}: ${await upload(key, body, "public, max-age=31536000, immutable")}`,
+          );
+        }
+        await removeStaleVariants(sourcePrefix, new Set(uploads.map(({ key }) => key)));
       }
-      await removeStaleVariants(sourcePrefix, new Set(uploads.map(({ key }) => key)));
       images.push(entry);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -308,6 +357,10 @@ async function main() {
   if (args.dryRun) {
     await writeFile(args.out, JSON.stringify(manifest, null, 2));
     console.log(`Dry run: ${images.length} images, manifest written to ${args.out}`);
+  } else if (useApi) {
+    console.log(
+      `API mode: ${images.length} image(s) submitted — the Worker generates the manifest from D1.`,
+    );
   } else {
     const result = await upload(
       "manifest.json",
