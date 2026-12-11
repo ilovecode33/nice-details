@@ -6,6 +6,7 @@ import {
   MOBILE_SLOTS,
   TILE_SLOTS,
   cycleScreensaver,
+  wallStripMatchesImages,
   wrapImages,
 } from "../screensaver";
 import {
@@ -486,7 +487,12 @@ export function Presentation({
   // Restore synchronously on the FIRST render so a hot-swap (or reload) shows
   // the exact same strip immediately — no flash of a freshly shuffled wall.
   const restored = useRef(loadWallStrip());
-  const [wallStrip, setWallStrip] = useState<WallStrip | null>(restored.current);
+  // A strip saved by an earlier session may predate photos uploaded since
+  // (or reference purged ones) — only restore it when it still represents
+  // the current gallery, otherwise the first-fill effect rebuilds it.
+  const [wallStrip, setWallStrip] = useState<WallStrip | null>(() =>
+    restored.current && wallStripMatchesImages(restored.current, images) ? restored.current : null,
+  );
 
   // Batches come from the already-loaded gallery pool (props.images) with a
   // rotating offset — no per-batch network fetch on the static deployment.
@@ -501,28 +507,37 @@ export function Presentation({
     [images],
   );
 
-  // First fill: build the scrolling strip once from photos across the whole
-  // collection. Each tile gets its own 4 photos, fixed in place forever. The
-  // camera then glides along the strip; photos never swap, so nothing flickers.
+  // Build a strip from the whole current collection: each tile gets its
+  // own 4 photos, fixed in place until the gallery itself changes. The
+  // camera then glides along the strip; photos never swap mid-pan, so
+  // nothing flickers while it moves.
+  const buildStrip = useCallback(async (): Promise<WallStrip | null> => {
+    const batch = await fetchBatch(WALL_POOL_SIZE);
+    if (batch.length < FRAMES_PER_TILE) return null;
+    const tiles = Array.from(
+      { length: WALL_TILE_COUNT },
+      (_, i) => createWallTiles((seed >>> 0) + i * 7919, activeParams)[i % 2],
+    );
+    // Wrap the pool so every tile always has 4 photos even on small galleries.
+    const photos = wrapImages(batch, 0, WALL_TILE_COUNT * FRAMES_PER_TILE);
+    return { tiles, photos };
+  }, [fetchBatch, seed, activeParams]);
+
+  // First fill (or refills after uploads/purges): rebuild whenever there is
+  // no strip yet or the existing strip no longer matches the gallery.
   useEffect(() => {
-    if (!open || screensaver !== "wall" || wallStrip) return;
+    if (!open || screensaver !== "wall") return;
+    if (wallStrip && wallStripMatchesImages(wallStrip, images)) return;
     let cancelled = false;
-    void fetchBatch(WALL_POOL_SIZE).then((batch) => {
-      if (cancelled || batch.length < FRAMES_PER_TILE) return;
-      const tiles = Array.from(
-        { length: WALL_TILE_COUNT },
-        (_, i) => createWallTiles((seed >>> 0) + i * 7919, activeParams)[i % 2],
-      );
-      // Wrap the pool so every tile always has 4 photos even on small galleries.
-      const photos = wrapImages(batch, 0, WALL_TILE_COUNT * FRAMES_PER_TILE);
-      const strip: WallStrip = { tiles, photos };
+    void buildStrip().then((strip) => {
+      if (cancelled || !strip) return;
       setWallStrip(strip);
       saveWallStrip(strip);
     });
     return () => {
       cancelled = true;
     };
-  }, [open, screensaver, wallStrip, seed, activeParams, fetchBatch]);
+  }, [open, screensaver, wallStrip, images, buildStrip]);
 
   const [imageRatios, setImageRatios] = useState<Map<string, number>>(new Map());
 
