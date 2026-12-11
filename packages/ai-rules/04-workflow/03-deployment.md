@@ -66,7 +66,10 @@ into it (individually or several at once) to run multi-branch regression before 
   branch testing cannot interfere. `cleanup-preview.yml` deletes all associated resources (workers
   first, then D1 databases resolved by name, then R2 buckets) when a PR closes or its branch is
   deleted; the shared `preview` slug environment is never cleaned up. Pages PR previews are isolated
-  per PR by the platform (`pr-<number>` deployments).
+  per PR by the platform (`pr-<number>` deployments). (GitHub runs `delete`-event workflows from the
+  default branch, so the branch-deletion trigger only takes effect once `cleanup-preview.yml` is on
+  `main`; the PR-closed trigger works from the head branch immediately, and any slug can also be
+  cleaned up manually via `workflow_dispatch`.)
 - Promotion is a PR from `preview` to `main` with green checks; immediately after promotion, reset
   `preview` to the new `main` (`git branch -f preview origin/main` from a clean tree, then
   force-push — the one sanctioned force-push, since preview is a published integration tip, not
