@@ -8,6 +8,11 @@ interface ImportMetaEnv {
   readonly VITE_GALLERY_MANIFEST_URL?: string;
 }
 
+declare module "@ilovecode33/image-gallery-r2/package.json" {
+  const pkg: { readonly name: string; readonly version: string };
+  export default pkg;
+}
+
 declare module "*.css";
 
 declare module "*.module.css" {
