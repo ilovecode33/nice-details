@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { GalleryImage } from "@ilovecode33/image-gallery-shared";
+import type { GalleryImage } from "@ilovecode33/image-gallery-r2";
 import type { ScreensaverId } from "../screensaver";
 import {
   FLOAT_SLOTS,

@@ -22,9 +22,6 @@
     "test": "vitest run --config ../../vitest.shared.mts",
     "clean": "rm -rf dist"
   },
-  "dependencies": {
-    "@ilovecode33/image-gallery-shared": "workspace:*"
-  },
   "devDependencies": {
     "typescript": "^7.0.2"
   }

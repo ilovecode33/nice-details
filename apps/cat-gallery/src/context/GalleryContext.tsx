@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { GalleryImage } from "@ilovecode33/image-gallery-shared";
+import type { GalleryImage } from "@ilovecode33/image-gallery-r2";
 import { r2Source } from "../gallerySource";
 import { stableOrder } from "../utils/shuffle";
 import { appLogger } from "../telemetry";

@@ -1,5 +1,3 @@
-import type { GalleryImage } from "@ilovecode33/image-gallery-shared";
-
 /**
  * Static-manifest wire format produced by the upload tooling (see
  * apps/image-gallery/scripts/upload-to-r2.mjs) and served from object
@@ -10,6 +8,31 @@ import type { GalleryImage } from "@ilovecode33/image-gallery-shared";
  * stores keys plus `baseUrl` separately so the images domain can move
  * without rewriting every URL.
  */
+
+/** Display-ready image in the shape gallery UIs consume (owned by this
+ * package since the static-manifest strategy no longer needs the realtime
+ * protobuf types from image-gallery-shared). */
+export interface GalleryImage {
+  id: string;
+  /** Full-quality WebP for the display wall. */
+  src: string;
+  title: string;
+  description: string;
+  tags: string[];
+  createdAt: string;
+  width: number;
+  height: number;
+  /** Small WebP for grids. Empty when the manifest has no thumb variant. */
+  thumbSrc: string;
+  /** Full SHA-256 of the original uploaded file bytes (dedupe identity). */
+  sourceHash: string;
+}
+
+export interface GalleryConfig {
+  title: string;
+  subtitle: string;
+  images: GalleryImage[];
+}
 
 export interface ManifestVariant {
   /** Object key inside the bucket (not a URL). */

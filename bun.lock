@@ -88,7 +88,6 @@
       "dependencies": {
         "@ilovecode33/auth-passkey": "workspace:*",
         "@ilovecode33/image-gallery-r2": "workspace:*",
-        "@ilovecode33/image-gallery-shared": "workspace:*",
         "@ilovecode33/logger": "workspace:*",
         "@ilovecode33/photo-wall": "workspace:*",
         "@ilovecode33/telemetry": "workspace:*",
@@ -305,9 +304,6 @@
     "packages/image-gallery-r2": {
       "name": "@ilovecode33/image-gallery-r2",
       "version": "0.1.1",
-      "dependencies": {
-        "@ilovecode33/image-gallery-shared": "workspace:*",
-      },
       "devDependencies": {
         "typescript": "^7.0.2",
       },

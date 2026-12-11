@@ -1,5 +1,9 @@
-import type { GalleryConfig, GalleryImage } from "@ilovecode33/image-gallery-shared";
-import { manifestToGalleryImage, type GalleryManifest } from "./manifest";
+import {
+  manifestToGalleryImage,
+  type GalleryConfig,
+  type GalleryImage,
+  type GalleryManifest,
+} from "./manifest";
 
 /**
  * Read-side strategy for a gallery's data source. An app picks one
