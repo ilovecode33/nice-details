@@ -28,6 +28,28 @@ Yes — Workers Free includes D1, and a personal gallery uses a tiny fraction of
 Free daily limits are hard caps since 2026-09-01 (queries error until the UTC midnight reset; stored
 data is unaffected), but the Workers Free request limit (100K/day) binds long before D1 does.
 
+## Auth: gatekeeper passkeys, token fallback
+
+Browser sign-in is session-cookie based (HttpOnly, 30 days), minted three ways:
+
+- **Auth gatekeeper portal (primary)** — `@ilovecode33/auth-gatekeeper` owns passkey registration
+  and verification (credentials bound to the portal origin). The `/admin` gate's passkey button
+  sends you there; the portal redirects back with a one-time code to `/auth/callback`, this Worker
+  exchanges it server-to-server and sets the cookie. Portal pairing is per-environment: the deploy
+  workflow injects `AUTH_GATEKEEPER_URL` / `VITE_AUTH_PORTAL_URL` for the environment being built
+  (production portal for production builds, localhost in CI smoke), with a workers.dev
+  sibling-derivation fallback — no portal URL is hardcoded in source.
+- **Recovery/script token** — the Worker `ADMIN_TOKEN` secret still works directly: enter it once at
+  the gate to exchange for a session cookie (never stored in the browser), or use it as a
+  Bearer/`x-admin-token` header from scripts (the bulk upload script). It is also the bootstrap for
+  enrolling the first passkey at the portal (use the portal's own recovery token there).
+- **Legacy tab token** — a token stored by the previous sessionStorage flow is exchanged once for a
+  cookie on first visit and cleared.
+
+Cookie-authenticated mutations require a same-origin `Origin` (CSRF guard); Bearer requests are
+exempt. Until `AUTH_GATEKEEPER_CLIENT_SECRET` (and the portal's matching `APP_SECRET_CAT_GALLERY`)
+are set, the callback returns 503 and passkey sign-in cannot complete — token sign-in still works.
+
 ## CI test vs production deploy (this repo)
 
 Deployment is split in two, mirroring the other apps:

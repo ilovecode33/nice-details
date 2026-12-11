@@ -4,18 +4,21 @@ import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 import { Button, Card, Field, Segmented, Stack, TextInput } from "@ilovecode33/ui";
 import {
   AdminApiError,
-  clearAdminToken,
+  AUTH_PORTAL_URL,
+  checkAdminSession,
+  clearStoredLegacyToken,
   createAdminPhoto,
-  getAdminToken,
   getAdminSettings,
+  getStoredLegacyToken,
   listAdminPhotos,
+  loginWithToken,
+  logoutAdmin,
   patchAdminPhoto,
+  portalLoginUrl,
   purgeAdminPhoto,
   restoreAdminPhoto,
-  setAdminToken,
   trashAdminPhoto,
   updateAdminSettings,
-  verifyAdminToken,
   type AdminPhoto,
 } from "./api";
 import { AdminImageError, processImageFile } from "./processImage";
@@ -96,32 +99,41 @@ export default function AdminPage() {
     await Promise.all([loadList("photos"), loadSettings()]);
   }, [loadList, loadSettings]);
 
-  // On mount: a stored token (this tab only) skips the gate.
+  // On mount: an existing session cookie skips the gate. A token stored by
+  // the previous sessionStorage flow is exchanged for a cookie once, then
+  // cleared — the page never keeps the raw token again.
   useEffect(() => {
     let alive = true;
-    const stored = getAdminToken();
-    if (!stored) {
-      setAuth("needed");
-      return;
-    }
-    verifyAdminToken(stored)
-      .then(() => {
-        if (alive) void enterAdmin();
-      })
-      .catch((error: unknown) => {
+    const boot = async () => {
+      try {
+        await checkAdminSession();
+        if (alive) await enterAdmin();
+        return;
+      } catch (error) {
         if (!alive) return;
         if (error instanceof AdminApiError && error.status === 503) {
           setAuth("unconfigured");
-        } else {
-          clearAdminToken();
-          setAuthError(t("admin.unauthorized"));
-          setAuth("needed");
+          return;
         }
-      });
+      }
+      const legacy = getStoredLegacyToken();
+      if (legacy) {
+        try {
+          await loginWithToken(legacy);
+          clearStoredLegacyToken();
+          if (alive) await enterAdmin();
+          return;
+        } catch {
+          clearStoredLegacyToken();
+        }
+      }
+      if (alive) setAuth("needed");
+    };
+    void boot();
     return () => {
       alive = false;
     };
-  }, [enterAdmin, t]);
+  }, [enterAdmin]);
 
   const connect = async (event: FormEvent) => {
     event.preventDefault();
@@ -129,7 +141,7 @@ export default function AdminPage() {
     if (!token) return;
     setAuthError("");
     try {
-      await verifyAdminToken(token);
+      await loginWithToken(token);
     } catch (error) {
       if (error instanceof AdminApiError && error.status === 503) {
         setAuth("unconfigured");
@@ -138,13 +150,13 @@ export default function AdminPage() {
       }
       return;
     }
-    setAdminToken(token);
+    clearStoredLegacyToken();
     setTokenInput("");
     await enterAdmin();
   };
 
   const signOut = () => {
-    clearAdminToken();
+    void logoutAdmin().catch(() => undefined);
     setPhotos([]);
     setQueue([]);
     setAuth("needed");
@@ -286,6 +298,20 @@ export default function AdminPage() {
         {auth === "needed" && (
           <div className={styles.gate}>
             <Card title={t("admin.title")}>
+              {AUTH_PORTAL_URL && (
+                <div className={styles["portal-signin"]}>
+                  <Button
+                    variant="primary"
+                    block
+                    onClick={() => {
+                      window.location.href = portalLoginUrl("/admin");
+                    }}
+                  >
+                    {t("admin.portalPasskey")}
+                  </Button>
+                  <p className={styles.hint}>{t("admin.portalHint")}</p>
+                </div>
+              )}
               <form onSubmit={connect}>
                 <Field label={t("admin.tokenLabel")}>
                   <TextInput

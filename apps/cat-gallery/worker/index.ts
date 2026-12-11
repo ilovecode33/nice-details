@@ -13,10 +13,20 @@
  * needs no paid image-transformation plan and the catalog in D1 is the
  * single source of truth for what the public gallery shows.
  */
-import { isAdminConfigured, isAuthorized } from "./auth";
+import { authorize, isAdminConfigured, presentedBearerToken, timingSafeEqual } from "./auth";
+import { handleAuthCallback } from "./callback";
 import { getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, type GallerySettings } from "./manifest";
 import { createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
+import {
+  clearSessionCookie,
+  createSession,
+  hasForeignOrigin,
+  isSecureRequest,
+  revokeSession,
+  sessionCookie,
+  sessionTokenFromRequest,
+} from "./session";
 import type { Env } from "./types";
 
 function baseUrl(request: Request, env: Env): string {
@@ -58,24 +68,80 @@ async function serveVariant(request: Request, env: Env): Promise<Response> {
   });
 }
 
+function notConfigured(): Response {
+  return Response.json(
+    {
+      error: "admin_not_configured",
+      hint: "set the ADMIN_TOKEN secret (wrangler secret put ADMIN_TOKEN)",
+    },
+    { status: 503 },
+  );
+}
+
 async function adminRoute(request: Request, env: Env, pathname: string): Promise<Response> {
-  if (pathname === "/api/admin/me") {
-    if (!isAdminConfigured(env)) {
+  // Token -> session exchange: the browser presents the recovery/script
+  // ADMIN_TOKEN once and receives an HttpOnly session cookie instead of
+  // keeping the token in page storage.
+  if (pathname === "/api/admin/session" && request.method === "POST") {
+    if (!env.ADMIN_TOKEN) return notConfigured();
+    let presented = presentedBearerToken(request);
+    if (!presented) {
+      const body = (await request.json().catch(() => null)) as { token?: unknown } | null;
+      presented = typeof body?.token === "string" ? body.token : null;
+    }
+    if (!presented || !timingSafeEqual(presented, env.ADMIN_TOKEN)) {
+      return Response.json({ error: "unauthorized" }, { status: 401 });
+    }
+    try {
+      const token = await createSession(env);
+      return Response.json(
+        { ok: true },
+        { headers: { "set-cookie": sessionCookie(token, isSecureRequest(request)) } },
+      );
+    } catch (error) {
+      console.error("session creation failed", error);
       return Response.json(
         {
-          error: "admin_not_configured",
-          hint: "set the ADMIN_TOKEN secret (wrangler secret put ADMIN_TOKEN)",
+          error: "database_unavailable",
+          hint: "run: bunx wrangler d1 migrations apply cat-gallery --local",
         },
         { status: 503 },
       );
     }
-    if (!isAuthorized(request, env))
-      return Response.json({ error: "unauthorized" }, { status: 401 });
-    return Response.json({ ok: true });
   }
 
-  if (!isAuthorized(request, env)) {
+  if (pathname === "/api/admin/session" && request.method === "DELETE") {
+    if (!(await authorize(request, env))) {
+      return Response.json({ error: "unauthorized" }, { status: 401 });
+    }
+    const token = sessionTokenFromRequest(request);
+    if (token) await revokeSession(env, token).catch(() => undefined);
+    return Response.json(
+      { ok: true },
+      { headers: { "set-cookie": clearSessionCookie(isSecureRequest(request)) } },
+    );
+  }
+
+  const via = await authorize(request, env);
+
+  if (pathname === "/api/admin/me") {
+    if (via) return Response.json({ ok: true });
+    if (!isAdminConfigured(env)) return notConfigured();
     return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  if (!via) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+  // Cookie-authenticated mutations must come from this origin (CSRF guard);
+  // Bearer requests from scripts are exempt.
+  if (
+    via === "session" &&
+    request.method !== "GET" &&
+    request.method !== "HEAD" &&
+    hasForeignOrigin(request)
+  ) {
+    return Response.json({ error: "origin_mismatch" }, { status: 403 });
   }
 
   try {
@@ -129,6 +195,7 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api/gallery.json") return galleryManifest(request, env);
+    if (pathname === "/auth/callback") return handleAuthCallback(request, env);
     if (pathname.startsWith("/api/admin/")) return adminRoute(request, env, pathname);
     if (pathname.startsWith("/api/")) {
       return Response.json({ error: "not_found" }, { status: 404 });

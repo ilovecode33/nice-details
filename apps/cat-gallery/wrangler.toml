@@ -39,3 +39,10 @@ migrations_dir = "migrations"
 # Optional: public base URL for variant objects (custom domain or the
 # bucket's r2.dev URL). Empty means the Worker serves them at /v1/*.
 PUBLIC_BASE_URL = ""
+# Unified auth gatekeeper portal (passkey login lives there; this Worker only
+# exchanges its one-time codes at /auth/callback). AUTH_GATEKEEPER_URL is NOT
+# set here: it is a per-environment pairing injected at deploy time
+# (`wrangler deploy --var AUTH_GATEKEEPER_URL:<portal-url>` in the deploy
+# workflow; `.dev.vars` locally), with a workers.dev sibling-derivation
+# fallback in worker/callback.ts. The client secret is set with
+# `wrangler secret put AUTH_GATEKEEPER_CLIENT_SECRET`.

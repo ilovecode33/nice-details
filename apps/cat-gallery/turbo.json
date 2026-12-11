@@ -7,7 +7,8 @@
         "PUBLIC_APP_ENV",
         "PUBLIC_PR_NUMBER",
         "PUBLIC_APP_VERSION",
-        "VITE_GALLERY_MANIFEST_URL"
+        "VITE_GALLERY_MANIFEST_URL",
+        "VITE_AUTH_PORTAL_URL"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",

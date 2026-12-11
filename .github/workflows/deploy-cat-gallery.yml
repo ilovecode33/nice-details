@@ -33,6 +33,10 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CAT_GALLERY_ADMIN_TOKEN: ${{ secrets.CAT_GALLERY_ADMIN_TOKEN }}
+      AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY: ${{ secrets.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY }}
+      # Production pairing for this environment (injected per deploy, never
+      # hardcoded in wrangler.toml): the production gatekeeper portal.
+      AUTH_GATEKEEPER_URL: https://auth-gatekeeper.2y6ddt55g7.workers.dev
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -59,6 +63,7 @@ jobs:
       - name: Build cat-gallery (Worker manifest mode)
         env:
           VITE_GALLERY_MANIFEST_URL: /api/gallery.json
+          VITE_AUTH_PORTAL_URL: ${{ env.AUTH_GATEKEEPER_URL }}
         run: bunx turbo run build --filter=@ilovecode33/cat-gallery
 
       - name: Warn when Cloudflare credentials are missing
@@ -88,7 +93,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/cat-gallery
           packageManager: bun
-          command: deploy
+          command: deploy --var AUTH_GATEKEEPER_URL:${{ env.AUTH_GATEKEEPER_URL }}
 
       - name: Apply D1 migrations (remote)
         if: env.CLOUDFLARE_API_TOKEN != ''
@@ -109,3 +114,16 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
         run: printf '%s' "$CAT_GALLERY_ADMIN_TOKEN" | bunx wrangler secret put ADMIN_TOKEN
+
+      # Optional: when AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY is set, sync it
+      # as this Worker's gatekeeper client secret (must match the portal's
+      # APP_SECRET_CAT_GALLERY). Without it, portal login codes cannot be
+      # exchanged and the callback returns 503.
+      - name: Sync gatekeeper client secret
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: apps/cat-gallery
+        run: |
+          printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx wrangler secret put AUTH_GATEKEEPER_CLIENT_SECRET

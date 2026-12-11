@@ -153,7 +153,11 @@ const en = {
   "admin.title": "Photo admin",
   "admin.subtitle": "Upload and manage the photos shown in this gallery.",
   "admin.tokenLabel": "Admin token",
-  "admin.tokenHint": "Enter the ADMIN_TOKEN configured on the server. It is kept only in this tab.",
+  "admin.tokenHint":
+    "Script/recovery token for this gallery. It is exchanged for a session cookie and never stored. Day-to-day sign-in uses the auth portal passkey above.",
+  "admin.portalPasskey": "Sign in with passkey",
+  "admin.portalHint":
+    "Passkeys are managed by the unified auth portal. After signing in there you return here automatically.",
   "admin.connect": "Connect",
   "admin.signOut": "Sign out",
   "admin.notConfigured":
@@ -334,7 +338,10 @@ const zhTW: Dictionary = {
   "admin.title": "照片管理",
   "admin.subtitle": "上傳並管理此相簿顯示的照片。",
   "admin.tokenLabel": "管理員 Token",
-  "admin.tokenHint": "輸入伺服器上設定的 ADMIN_TOKEN；只保存在此分頁。",
+  "admin.tokenHint":
+    "此相簿的腳本/備援 token。它只會被換成 session cookie，不會被保存；日常登入請用上方的門戶 passkey。",
+  "admin.portalPasskey": "以 Passkey 登入",
+  "admin.portalHint": "Passkey 由統一的 auth 門戶管理，在門戶登入後你會自動回到這裡。",
   "admin.connect": "連線",
   "admin.signOut": "登出",
   "admin.notConfigured": "伺服器尚未設定管理員。請先設定 ADMIN_TOKEN secret，再重新整理。",
@@ -519,7 +526,10 @@ const de: Dictionary = {
   "admin.subtitle": "Laden Sie die Fotos hoch und verwalten Sie sie.",
   "admin.tokenLabel": "Admin-Token",
   "admin.tokenHint":
-    "Geben Sie das auf dem Server konfigurierte ADMIN_TOKEN ein. Es wird nur in diesem Tab gespeichert.",
+    "Skript-/Recovery-Token für diese Galerie. Er wird gegen ein Session-Cookie getauscht und nie gespeichert. Die tägliche Anmeldung läuft über das Passkey-Portal oben.",
+  "admin.portalPasskey": "Mit Passkey anmelden",
+  "admin.portalHint":
+    "Passkeys werden vom einheitlichen Auth-Portal verwaltet. Nach der Anmeldung dort kehren Sie automatisch hierher zurück.",
   "admin.connect": "Verbinden",
   "admin.signOut": "Abmelden",
   "admin.notConfigured":
