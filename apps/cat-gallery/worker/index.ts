@@ -13,6 +13,9 @@
  * needs no paid image-transformation plan and the catalog in D1 is the
  * single source of truth for what the public gallery shows.
  */
+// Load before @ilovecode33/auth-passkey pulls in SimpleWebAuthn/@peculiar
+// (tsyringe requires the reflect polyfill at module init).
+import "reflect-metadata";
 import { authorize, isAdminConfigured, presentedBearerToken, timingSafeEqual } from "./auth";
 import { handleAuthCallback } from "./callback";
 import { getSettings, listPhotos, setSettings } from "./catalog";

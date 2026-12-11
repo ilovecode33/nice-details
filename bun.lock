@@ -32,6 +32,7 @@
         "@ilovecode33/ui": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "reflect-metadata": "^0.2.2",
       },
       "devDependencies": {
         "@cloudflare/vite-plugin": "^2.0.0",
@@ -97,6 +98,7 @@
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-router-dom": "^7.18.7",
+        "reflect-metadata": "^0.2.2",
       },
       "devDependencies": {
         "@cloudflare/vite-plugin": "^2.0.0",

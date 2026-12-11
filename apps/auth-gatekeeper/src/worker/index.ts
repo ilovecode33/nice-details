@@ -17,6 +17,10 @@
  * Portal sessions (for passkey enrollment/revocation only) are separate
  * cookies on this origin; app sessions never touch portal state.
  */
+// Must load before @simplewebauthn/server (via @peculiar/* -> tsyringe):
+// the Vite-plugin bundler can treeshake the library's own polyfill import
+// when the library declares sideEffects:false, so apps import it first here.
+import "reflect-metadata";
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { PasskeyError } from "@ilovecode33/auth-passkey";
 import { issueLoginCode, consumeLoginCode } from "./codes";
