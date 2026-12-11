@@ -43,16 +43,21 @@ computer running Shor's algorithm could forge them from the stored public
 keys. An RP cannot change the algorithm an authenticator uses — it can
 only choose acceptable algorithms at registration and stay crypto-agile:
 
-- Registration currently offers Ed25519 (-8), ES256 (-7), then RS256
-  (-257) — in that preference order.
+- Registration offers, strongest first: ES384 (-35, ECDSA P-384, 192-bit
+  classical security) where the authenticator supports it, then Ed25519
+  (-8) and ES256 (-7) (128-bit; what mainstream platform passkeys use),
+  then RS256 (-257) as a legacy fallback. Authenticators pick the first
+  they support, so listing ES384 first is free on ES256-only devices.
 - ML-DSA identifiers (-48/-49/-50) are intentionally not offered yet:
   Cloudflare Workers' `crypto.subtle` cannot verify ML-DSA today, so
   accepting them could create credentials their owners cannot log in with.
-- Migration path when workerd supports ML-DSA verification: add the
-  ML-DSA identifiers to `supportedAlgorithmIDs` in `webauthnImpl.ts`,
-  enroll a PQC passkey alongside each existing ECDSA one (credentials are
-  per-algorithm; both can coexist), then revoke the ECDSA credentials.
-  Existing ECDSA passkeys keep working throughout — no flag day.
+- Migration path when workerd supports ML-DSA verification: prepend the
+  ML-DSA identifiers (ML-DSA-87, -50, first) to `supportedAlgorithmIDs` in
+  `webauthnImpl.ts`, enroll a PQC passkey alongside each existing ECDSA one
+  (credentials are per-algorithm; both can coexist), then revoke the ECDSA
+  credentials. Existing ECDSA passkeys keep working throughout — and can
+  be upgraded anytime today by revoking and re-enrolling to pick up the
+  strongest algorithm the authenticator offers — no flag day.
 
 ## Usage sketch
 

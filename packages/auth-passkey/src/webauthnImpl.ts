@@ -22,15 +22,18 @@ export const simpleWebAuthnImpl: WebAuthnImpl = {
       userID: opts.userId,
       userDisplayName: opts.userDisplayName,
       attestationType: "none",
-      // Explicit algorithm preference (EdDSA > ES256 > RSASSA-PKCS1v15):
-      // the authenticator picks the first it supports. Post-quantum
-      // ML-DSA identifiers (-48/-49/-50) are deliberately NOT offered yet:
-      // workerd's crypto.subtle cannot verify ML-DSA today, so an
-      // authenticator creating an ML-DSA passkey would produce a
-      // credential its owner could never log in with. Add them (and
-      // enroll PQC passkeys alongside existing ECDSA ones) once the
-      // runtime supports verification. See README "Post-quantum notes".
-      supportedAlgorithmIDs: [-8, -7, -257],
+      // Explicit algorithm preference, strongest first: ES384 (P-384,
+      // 192-bit classical security) where the authenticator supports it,
+      // then EdDSA/ES256 (128-bit, the mainstream platform passkeys), then
+      // RS256 as a legacy fallback. The authenticator picks the first it
+      // supports, so listing ES384 first costs nothing on devices that
+      // only offer ES256/Ed25519. Post-quantum ML-DSA identifiers
+      // (-48/-49/-50) are deliberately NOT offered yet: workerd's
+      // crypto.subtle cannot verify ML-DSA today, so an authenticator
+      // creating an ML-DSA passkey would produce a credential its owner
+      // could never log in with. Add them (preferring ML-DSA-87, -50) once
+      // the runtime supports verification. See README "Post-quantum notes".
+      supportedAlgorithmIDs: [-35, -8, -7, -257],
       excludeCredentials: opts.excludeCredentialIds.map((id) => ({ id })),
       authenticatorSelection: {
         // Prefer the device's own platform authenticator (Touch ID / Face ID /
