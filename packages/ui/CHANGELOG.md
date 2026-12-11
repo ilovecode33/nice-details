@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.16.2
+
+### Patch Changes
+
+- d61dfc5: Split `PersonalizedAccentSheet` (336 lines) further per the subcomponent rule: the
+  question panel moved to an internal `AccentQuestionStep` and the generated-palette panel to an
+  internal `AccentPreviewStep`, each with colocated specs, following the existing
+  `WizardStepper`/`PalettePreview` pattern. Behaviour unchanged.
+- Updated dependencies [342f3c5]
+  - @ilovecode33/ui-tokens@0.16.2
+  - @ilovecode33/ui-types@0.16.2
+  - @ilovecode33/ui-core@0.16.2
+
 ## 0.16.1
 
 ### Patch Changes

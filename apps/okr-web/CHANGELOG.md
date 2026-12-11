@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.14.7
+
+### Patch Changes
+
+- 697b435: Split the three largest `okr-web` files per the minimum-granularity rule: `SettingsView`
+  (375 lines) now delegates its home subpage to a new `SettingsHome` component (including the
+  update-status formatter), `App`'s thirteen action handlers moved verbatim into a `useAppHandlers`
+  hook, and the store's query-key/payload/prefetch helpers moved to `okrStoreCache`. Behaviour
+  unchanged.
+- Updated dependencies [342f3c5]
+- Updated dependencies [d61dfc5]
+- Updated dependencies [9578299]
+  - @ilovecode33/ui-tokens@0.16.2
+  - @ilovecode33/ui@0.16.2
+  - @ilovecode33/okr-shared@1.5.1
+  - @ilovecode33/ui-types@0.16.2
+
 ## 0.14.6
 
 ### Patch Changes

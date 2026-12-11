@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.2
+
+### Patch Changes
+
+- Updated dependencies [342f3c5]
+  - @ilovecode33/ui-tokens@0.16.2
+
 ## 0.16.1
 
 ### Patch Changes
