@@ -2,25 +2,35 @@
   "version": 1,
   "note": "Floored percentages from `bun run test:coverage`. Raise with `bun run coverage:update` after improvements.",
   "global": {
-    "statements": 86,
-    "functions": 82,
-    "lines": 86
+    "statements": 62,
+    "functions": 61,
+    "lines": 62
   },
   "workspaces": {
     "apps/blog": {
-      "statements": 89,
+      "statements": 91,
       "functions": 90,
-      "lines": 89
+      "lines": 91
     },
     "apps/blog-api": {
       "statements": 100,
       "functions": 100,
       "lines": 100
     },
+    "apps/cat-gallery": {
+      "statements": 2,
+      "functions": 2,
+      "lines": 2
+    },
     "apps/editor": {
       "statements": 8,
       "functions": 25,
       "lines": 8
+    },
+    "apps/image-gallery": {
+      "statements": 2,
+      "functions": 1,
+      "lines": 2
     },
     "apps/okr-realtime": {
       "statements": 32,
@@ -28,14 +38,14 @@
       "lines": 32
     },
     "apps/okr-web": {
-      "statements": 82,
-      "functions": 80,
-      "lines": 82
+      "statements": 85,
+      "functions": 83,
+      "lines": 85
     },
     "packages/app-updates": {
-      "statements": 98,
-      "functions": 90,
-      "lines": 98
+      "statements": 99,
+      "functions": 92,
+      "lines": 99
     },
     "packages/blog-posts": {
       "statements": 100,
@@ -52,8 +62,18 @@
       "functions": 79,
       "lines": 87
     },
+    "packages/image-gallery-r2": {
+      "statements": 100,
+      "functions": 100,
+      "lines": 100
+    },
+    "packages/image-gallery-shared": {
+      "statements": 1,
+      "functions": 0,
+      "lines": 1
+    },
     "packages/logger": {
-      "statements": 94,
+      "statements": 98,
       "functions": 100,
       "lines": 98
     },
@@ -63,9 +83,9 @@
       "lines": 100
     },
     "packages/okr-shared": {
-      "statements": 97,
+      "statements": 98,
       "functions": 100,
-      "lines": 97
+      "lines": 98
     },
     "packages/persistence": {
       "statements": 90,
@@ -88,18 +108,18 @@
       "lines": 100
     },
     "packages/telemetry": {
-      "statements": 91,
-      "functions": 93,
-      "lines": 93
+      "statements": 95,
+      "functions": 95,
+      "lines": 95
     },
     "packages/ui": {
-      "statements": 89,
-      "functions": 88,
-      "lines": 89
+      "statements": 92,
+      "functions": 91,
+      "lines": 92
     },
     "packages/ui-core": {
       "statements": 48,
-      "functions": 43,
+      "functions": 44,
       "lines": 48
     },
     "packages/ui-tokens": {
