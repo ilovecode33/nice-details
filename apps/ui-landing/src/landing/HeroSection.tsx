@@ -28,6 +28,7 @@ export function HeroSection({
     <section className="landing__hero" ref={heroRef} aria-labelledby="hero-title">
       <div className="landing__ambient" aria-hidden="true" />
       <HeroCanvas />
+      <div className="landing__hero-veil" aria-hidden="true" />
       <div className="landing__hero-inner">
         <p className="landing__eyebrow">{t("hero.eyebrow")}</p>
         <h1 id="hero-title">{t("hero.title")}</h1>
