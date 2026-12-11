@@ -47,6 +47,12 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Wrangler bundles from source and resolves workspace deps through
+      # their built dist/ (e.g. @ilovecode33/okr-shared/protocol), so the
+      # dependency graph must be built first — a fresh checkout has no dist.
+      - name: Build OKR realtime Worker and dependencies
+        run: bunx turbo run build --filter=@ilovecode33/okr-realtime...
+
       - name: Deploy realtime Worker
         if: env.CLOUDFLARE_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v4
