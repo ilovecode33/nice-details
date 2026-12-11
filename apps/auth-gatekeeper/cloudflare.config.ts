@@ -35,6 +35,9 @@ export default defineConfig(({ mode }) => {
 				),
 				DB: bindings.d1({
 					name: isPreview ? "auth-gatekeeper-preview" : "auth-gatekeeper",
+					id: isPreview
+						? "8bc8be27-3496-41ca-b161-8063d1a40004"
+						: "d5a595bc-03cb-488e-8249-07428855b133",
 				}),
 				ASSETS: bindings.assets(),
 			},

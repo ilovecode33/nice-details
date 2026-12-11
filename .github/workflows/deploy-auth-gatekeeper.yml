@@ -2,9 +2,9 @@ name: Deploy auth gatekeeper portal
 
 # Production only, mirroring deploy-cat-gallery.yml. The portal is a plain
 # Worker (login page served from the Worker itself) with its own D1, so the
-# deploy is: typecheck/test + wrangler dry-run build, deploy, migrate, sync
+# deploy is: typecheck/test + cf dry-run build, deploy, migrate, sync
 # secrets. Client-app pairings (per-environment origins) are injected at
-# literals in each environment's wrangler config (prod/preview).
+# literals in each mode of cloudflare.config.ts (prod/preview).
 on:
   push:
     branches:
@@ -67,7 +67,7 @@ jobs:
           echo "Set CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID repository secrets to enable deploys."
 
       # Deploy before migrating: the first deploy provisions the D1 database
-      # declared (without an ID) in wrangler.toml.
+      # declared (by name+id) in cloudflare.config.ts.
       - name: Deploy auth-gatekeeper Worker
         if: env.CLOUDFLARE_API_TOKEN != ''
         env:
@@ -82,20 +82,23 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/auth-gatekeeper
-        run: bunx wrangler d1 migrations apply auth-gatekeeper --remote
+        run: |
+          DB_ID=$(bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name==='auth-gatekeeper')?.uuid??'')")
+          test -n "$DB_ID"
+          bunx cf d1 migrations apply "$DB_ID" --dir migrations
 
       # Optional: keep the portal recovery token and the cat-gallery client
       # secret in sync when their repository secrets are set. Without the
       # recovery token the portal fails closed (passkey enrollment needs it
       # for the first sign-in); set by hand with:
-      #   bunx wrangler secret put AUTH_ADMIN_TOKEN
+      #   bunx cf workers secrets update AUTH_ADMIN_TOKEN --worker auth-gatekeeper --type secret_text
       - name: Sync portal recovery token
         if: env.CLOUDFLARE_API_TOKEN != '' && env.AUTH_PORTAL_ADMIN_TOKEN != ''
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/auth-gatekeeper
-        run: printf '%s' "$AUTH_PORTAL_ADMIN_TOKEN" | bunx wrangler secret put AUTH_ADMIN_TOKEN
+        run: printf '%s' "$AUTH_PORTAL_ADMIN_TOKEN" | bunx cf workers secrets update AUTH_ADMIN_TOKEN --worker auth-gatekeeper --type secret_text
 
       - name: Sync cat-gallery client secret
         if: env.CLOUDFLARE_API_TOKEN != '' && env.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY != ''
@@ -104,4 +107,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/auth-gatekeeper
         run: |
-          printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx wrangler secret put APP_SECRET_CAT_GALLERY
+          printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx cf workers secrets update APP_SECRET_CAT_GALLERY --worker auth-gatekeeper --type secret_text
