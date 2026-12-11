@@ -17,9 +17,11 @@ import { startAutoRefresh, DEPLOY_UPDATE_EVENT } from "../utils/autoRefresh";
 
 /**
  * Gallery data for the display wall — deliberately minimal for the static
- * Cloudflare deployment: load the D1-generated manifest once (via the
- * image-gallery-r2 source), shuffle deterministically per session, and
- * refetch when a new deployment is detected. All realtime-era machinery
+ * Cloudflare deployment: load the D1-generated manifest (via the
+ * image-gallery-r2 source), shuffle deterministically per session,
+ * periodically revalidate it (ETag; unchanged polls are 304s that do
+ * not churn state) so uploads/settings changes apply live, and refetch
+ * when a new deployment is detected. All realtime-era machinery
  * (jobs polling, upload queue stats, mutations) lived with the retired
  * Rust-console pages and was removed with them; management talks to
  * /api/admin/* directly from the admin page.
@@ -35,6 +37,9 @@ interface GalleryContextValue {
 
 const GalleryContext = createContext<GalleryContextValue | null>(null);
 
+/** Manifest revalidation cadence while the display stays open. */
+const GALLERY_POLL_MS = 15_000;
+
 export function GalleryProvider({ children }: { children: ReactNode }) {
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [speed, setSpeed] = useState(SPEED_DEFAULT);
@@ -44,12 +49,25 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
   const [shuffleKey] = useState(() => Math.floor(Math.random() * 0xffffffff));
   const initialRef = useRef(true);
 
-  const refresh = useCallback(async () => {
+  // Content signature of the last applied manifest, so a poll that finds
+  // nothing changed (the usual ETag 304) does not churn state/renders.
+  const signatureRef = useRef<string | null>(null);
+
+  const refresh = useCallback(async (forceRefresh = false) => {
     try {
       if (!r2Source) throw new Error("Gallery manifest source is not configured");
-      const config = await r2Source.fetchConfig();
-      setImages(config.images);
-      setSpeed(config.speed !== undefined ? clampSpeed(config.speed) : SPEED_DEFAULT);
+      const config = await r2Source.fetchConfig({ forceRefresh });
+      const signature = JSON.stringify([
+        config.title,
+        config.subtitle,
+        config.speed ?? null,
+        config.images.map((image) => image.id),
+      ]);
+      if (signatureRef.current !== signature) {
+        signatureRef.current = signature;
+        setImages(config.images);
+        setSpeed(config.speed !== undefined ? clampSpeed(config.speed) : SPEED_DEFAULT);
+      }
     } catch (e) {
       appLogger.error("Failed to load gallery manifest", e);
     } finally {
@@ -62,6 +80,15 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  // Runtime revalidation: a long-running display must pick up uploads,
+  // purges, and settings changes without a manual reload. The manifest
+  // is served with ETag + max-age=0, so unchanged polls cost a 304.
+  // (Same cadence as the deployment version poll in autoRefresh.)
+  useEffect(() => {
+    const timer = window.setInterval(() => void refresh(true), GALLERY_POLL_MS);
+    return () => window.clearInterval(timer);
   }, [refresh]);
 
   // Deployment auto-refresh: poll version.json; on a new build, softly

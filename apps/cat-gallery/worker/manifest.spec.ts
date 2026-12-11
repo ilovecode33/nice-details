@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildManifest } from "./manifest";
+import { buildManifest, etagMatches, manifestETag } from "./manifest";
 import type { PhotoEntry } from "./types";
 
 function photo(partial: Partial<PhotoEntry>): PhotoEntry {
@@ -32,5 +32,32 @@ describe("buildManifest", () => {
     expect(manifest.speed).toBe(2);
     expect(manifest.baseUrl).toBe("https://example.com");
     expect((manifest.images as PhotoEntry[]).map((p) => p.id)).toEqual(["c", "a", "b"]);
+  });
+});
+
+describe("manifestETag / etagMatches", () => {
+  const make = (speed = 1) =>
+    buildManifest([photo({})], { title: "t", subtitle: "", speed }, "https://example.com");
+
+  it("is a quoted sha256 prefix and stable across generatedAt changes", async () => {
+    const manifest = make();
+    const etag = await manifestETag(manifest);
+    expect(etag).toMatch(/^"[0-9a-f]{32}"$/);
+    const regenerated = { ...manifest, generatedAt: new Date(Date.now() + 60_000).toISOString() };
+    expect(await manifestETag(regenerated)).toBe(etag);
+  });
+
+  it("changes when gallery content changes", async () => {
+    expect(await manifestETag(make(2))).not.toBe(await manifestETag(make(1)));
+  });
+
+  it("matches exact, weak, list, and star If-None-Match values", () => {
+    const tag = '"abc123"';
+    expect(etagMatches(tag, tag)).toBe(true);
+    expect(etagMatches(`W/${tag}`, tag)).toBe(true);
+    expect(etagMatches(`"other", ${tag}`, tag)).toBe(true);
+    expect(etagMatches("*", tag)).toBe(true);
+    expect(etagMatches(null, tag)).toBe(false);
+    expect(etagMatches('"different"', tag)).toBe(false);
   });
 });

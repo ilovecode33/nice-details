@@ -58,6 +58,21 @@ describe("createR2ManifestSource", () => {
     expect(config.images[0]?.sourceHash).toHaveLength(64);
   });
 
+  it("forceRefresh refetches instead of serving the cached manifest", async () => {
+    const fetchImpl = fakeFetch();
+    const source = createR2ManifestSource("https://cdn.example.com/manifest.json", fetchImpl);
+
+    await source.fetchConfig();
+    await source.fetchConfig();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+
+    await source.fetchConfig({ forceRefresh: true });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+
+    await source.fetchPlaylist(1, { forceRefresh: true });
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
   it("fetches the manifest once across config and playlist calls", async () => {
     const fetchImpl = fakeFetch();
     const source = createR2ManifestSource("https://cdn.example.com/manifest.json", fetchImpl);

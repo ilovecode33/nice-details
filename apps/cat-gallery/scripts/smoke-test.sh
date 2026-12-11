@@ -199,6 +199,10 @@ curl -s -X PUT -H "Authorization: Bearer ${TOKEN}" -H 'content-type: application
   | grep -q "Smoke Gallery" || fail "PUT settings did not stick"
 [ "$(manifest_field "m.title")" = "Smoke Gallery" ] || fail "manifest title does not reflect settings"
 [ "$(manifest_field "m.speed")" = "2" ] || fail "manifest speed does not reflect settings"
+ETAG="$(curl -s -D - -o /dev/null "${BASE}/api/gallery.json" | grep -i '^etag:' | tr -d '\r' | awk '{print $2}')"
+[ -n "${ETAG}" ] || fail "manifest response has no etag"
+code="$(curl -s -o /dev/null -w '%{http_code}' -H "If-None-Match: ${ETAG}" "${BASE}/api/gallery.json")"
+[ "${code}" = "304" ] || fail "conditional manifest returned ${code}, expected 304"
 
 echo "==> trash / restore / purge lifecycle"
 code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${ID}/purge")"
