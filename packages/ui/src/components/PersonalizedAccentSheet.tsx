@@ -15,7 +15,9 @@ import {
   type CustomAccentConfig,
   type PersonalizedAccentAnswers,
 } from "@ilovecode33/ui-tokens";
-import { ArrowLeft, ChevronRight, RefreshCw, Sparkles } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import { AccentPreviewStep } from "./AccentPreviewStep";
+import { AccentQuestionStep } from "./AccentQuestionStep";
 import { Button } from "./Button";
 import { PalettePreview } from "./PalettePreview";
 import { Sheet } from "./Sheet";
@@ -241,90 +243,42 @@ export function PersonalizedAccentSheet({
             />
 
             {activeQuestion && (
-              <div key={activeQuestion.key} className={styles.stepPanel}>
-                {isFirstQuestion && <p className={styles.hint}>{l.hint}</p>}
-                <fieldset className={styles.question}>
-                  <legend className={styles.questionLegend}>{activeQuestion.legend}</legend>
-                  <div
-                    className={styles.choiceGrid}
-                    role="radiogroup"
-                    aria-label={activeQuestion.legend}
-                  >
-                    {activeQuestion.options.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={option.selected}
-                        className={
-                          option.selected
-                            ? `${styles.choice} ${styles.choiceSelected}`
-                            : styles.choice
-                        }
-                        onClick={option.onSelect}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-                <div className={styles.actions}>
-                  {isFirstQuestion ? (
-                    <Button variant="secondary" onClick={onClose}>
-                      {l.cancel}
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="secondary"
-                      icon={<ArrowLeft />}
-                      onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
-                    >
-                      {l.previous}
-                    </Button>
-                  )}
-                  {isLastQuestion ? (
-                    <Button
-                      variant="primary"
-                      icon={<Sparkles />}
-                      onClick={() => setStepIndex(PREVIEW_STEP_INDEX)}
-                    >
-                      {l.generate}
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="primary"
-                      icon={<ChevronRight />}
-                      onClick={() => setStepIndex((prev) => Math.min(PREVIEW_STEP_INDEX, prev + 1))}
-                    >
-                      {l.next}
-                    </Button>
-                  )}
-                </div>
-              </div>
+              <AccentQuestionStep
+                key={activeQuestion.key}
+                legend={activeQuestion.legend}
+                options={activeQuestion.options}
+                hint={isFirstQuestion ? l.hint : undefined}
+                isFirstQuestion={isFirstQuestion}
+                isLastQuestion={isLastQuestion}
+                cancelLabel={l.cancel}
+                previousLabel={l.previous}
+                nextLabel={l.next}
+                generateLabel={l.generate}
+                onClose={onClose}
+                onPrevious={() => setStepIndex((prev) => Math.max(0, prev - 1))}
+                onNext={() => setStepIndex((prev) => Math.min(PREVIEW_STEP_INDEX, prev + 1))}
+                onGenerate={() => setStepIndex(PREVIEW_STEP_INDEX)}
+              />
             )}
 
             {isPreviewStep && (
-              <div key="preview" className={styles.stepPanel}>
-                <PalettePreview palettes={generated.palette} resolved={resolvedTheme} labels={l} />
-                <div className={styles.actions}>
-                  <Button variant="secondary" icon={<ArrowLeft />} onClick={() => setStepIndex(0)}>
-                    {l.backToQuestions}
-                  </Button>
-                  <Button
-                    variant="primary"
-                    onClick={() =>
-                      onConfirm({
-                        version: generated.version,
-                        hue: generated.hue,
-                        saturation: generated.saturation,
-                        answers: generated.answers,
-                      })
-                    }
-                  >
-                    {l.confirm}
-                  </Button>
-                </div>
-              </div>
+              <AccentPreviewStep
+                key="preview"
+                palettes={generated.palette}
+                resolved={resolvedTheme}
+                labels={l}
+                backLabel={l.backToQuestions}
+                confirmLabel={l.confirm}
+                onBack={() => setStepIndex(0)}
+                onConfirm={() =>
+                  onConfirm({
+                    version: generated.version,
+                    hue: generated.hue,
+                    saturation: generated.saturation,
+                    answers: generated.answers,
+                  })
+                }
+              />
             )}
           </>
         )}

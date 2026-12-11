@@ -10,6 +10,7 @@ export const en = {
   "article.loading": "Loading article",
   "article.loadError": "Could not load the article right now.",
   "article.back": "Back to posts",
+  "article.breadcrumbLabel": "Breadcrumb",
   "posts.badge": "Posts",
   "posts.title": "Posts",
   "posts.subtitle": "Notes on engineering, architecture, and design details.",

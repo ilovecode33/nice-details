@@ -9,5 +9,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "UISwift"),
+        .testTarget(name: "UISwiftTests", dependencies: ["UISwift"]),
     ]
 )
