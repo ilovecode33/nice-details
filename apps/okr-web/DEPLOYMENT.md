@@ -118,12 +118,11 @@ newer data.
 
 ## Required GitHub secrets
 
-- `CLOUDFLARE_API_TOKEN` — Pages deployments
+- `CLOUDFLARE_API_TOKEN` — the unified deploy token for both Pages deployments and the realtime
+  Worker deploy; requires Pages:Edit, Workers Scripts:Edit, and Durable Objects:Edit
 - `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_WORKERS_API_TOKEN` — realtime Worker deploys; requires Workers Scripts:Edit and
-  Durable Objects:Edit
 
-Without the Workers token, the realtime Worker deploy is skipped; the Pages app still deploys.
+Without the token, the realtime Worker deploy is skipped; the Pages app still deploys.
 
 ## Cloudflare resources
 

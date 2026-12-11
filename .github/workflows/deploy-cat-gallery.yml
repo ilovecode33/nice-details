@@ -31,7 +31,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      CLOUDFLARE_WORKERS_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CAT_GALLERY_ADMIN_TOKEN: ${{ secrets.CAT_GALLERY_ADMIN_TOKEN }}
     steps:
       - name: Checkout
@@ -62,16 +62,16 @@ jobs:
         run: bunx turbo run build --filter=@ilovecode33/cat-gallery
 
       - name: Warn when Cloudflare credentials are missing
-        if: env.CLOUDFLARE_WORKERS_API_TOKEN == ''
+        if: env.CLOUDFLARE_API_TOKEN == ''
         run: |
-          echo "::warning::CLOUDFLARE_WORKERS_API_TOKEN is not configured; skipping the production deploy."
-          echo "Set CLOUDFLARE_WORKERS_API_TOKEN + CLOUDFLARE_ACCOUNT_ID repository secrets (Workers, D1, and R2 edit permissions) to enable deploys."
+          echo "::warning::CLOUDFLARE_API_TOKEN is not configured; skipping the production deploy."
+          echo "Set CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID repository secrets (Workers, D1, and R2 edit permissions) to enable deploys."
 
       # Idempotent: creating an existing bucket errors and is ignored.
       - name: Ensure R2 buckets exist
-        if: env.CLOUDFLARE_WORKERS_API_TOKEN != ''
+        if: env.CLOUDFLARE_API_TOKEN != ''
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
         run: |
@@ -81,19 +81,19 @@ jobs:
       # Deploy before migrating: the first deploy provisions the D1
       # database declared (without an ID) in wrangler.toml.
       - name: Deploy cat-gallery Worker
-        if: env.CLOUDFLARE_WORKERS_API_TOKEN != ''
+        if: env.CLOUDFLARE_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/cat-gallery
           packageManager: bun
           command: deploy
 
       - name: Apply D1 migrations (remote)
-        if: env.CLOUDFLARE_WORKERS_API_TOKEN != ''
+        if: env.CLOUDFLARE_API_TOKEN != ''
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
         run: bunx wrangler d1 migrations apply cat-gallery --remote
@@ -103,9 +103,9 @@ jobs:
       # Without it, set the Worker secret once by hand:
       #   bunx wrangler secret put ADMIN_TOKEN
       - name: Sync ADMIN_TOKEN Worker secret
-        if: env.CLOUDFLARE_WORKERS_API_TOKEN != '' && env.CAT_GALLERY_ADMIN_TOKEN != ''
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CAT_GALLERY_ADMIN_TOKEN != ''
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
         run: printf '%s' "$CAT_GALLERY_ADMIN_TOKEN" | bunx wrangler secret put ADMIN_TOKEN

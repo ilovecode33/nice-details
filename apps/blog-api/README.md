@@ -24,7 +24,7 @@ bunx turbo run typecheck build test --filter=@ilovecode33/blog-api
 ## Deploy
 
 Deployed via [`.github/workflows/deploy-blog-api.yml`](../../.github/workflows/deploy-blog-api.yml)
-on pushes to `main` using `CLOUDFLARE_WORKERS_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`:
+on pushes to `main` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`:
 
 ```bash
 bunx turbo run build --filter=@ilovecode33/blog-api
