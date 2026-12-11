@@ -18,6 +18,11 @@ interface ImportMetaEnv {
   readonly PUBLIC_POSTHOG_HOST?: string;
 }
 
+declare module "@ilovecode33/image-gallery-r2/package.json" {
+  const pkg: { readonly name: string; readonly version: string };
+  export default pkg;
+}
+
 declare module "*.css";
 
 declare module "*.module.css" {
