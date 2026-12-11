@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button, Card, Field, Stack, TextInput } from "@ilovecode33/ui";
 import {
   continueToApp,
@@ -63,11 +63,14 @@ export function App() {
     [enterManage],
   );
 
+  const loginInFlight = useRef(false);
   const runPasskeyLogin = useCallback(
     async (mediation: CredentialMediationRequirement = "optional") => {
-      // Conditional (autofill) attempts run in the background: they must not
-      // busy-lock the form — browsers without a platform authenticator may
-      // leave the ceremony pending indefinitely.
+      // Browsers allow exactly one WebAuthn request at a time; a second call
+      // fails with "A request is already pending". Guard re-entry so rapid
+      // double-clicks (or a leftover conditional attempt) can't collide.
+      if (loginInFlight.current) return;
+      loginInFlight.current = true;
       const interactive = mediation !== "conditional";
       if (interactive) setBusy(true);
       setError("");
@@ -79,6 +82,7 @@ export function App() {
           setError(cause instanceof Error ? cause.message : String(cause));
         }
       } finally {
+        loginInFlight.current = false;
         if (interactive) setBusy(false);
       }
     },
@@ -99,12 +103,14 @@ export function App() {
       }
       if (!alive) return;
       setMode("login");
-      if (pageKind === "handoff" && supported) void runPasskeyLogin("conditional");
+      // No conditional-autofill attempt on mount: this page has no username
+      // field for it to attach to, and a pending conditional request makes
+      // the explicit button fail with "A request is already pending".
     })();
     return () => {
       alive = false;
     };
-  }, [enterManage, pageKind, runPasskeyLogin, supported]);
+  }, [enterManage, pageKind, runPasskeyLogin]);
 
   const submitToken = async (event: FormEvent) => {
     event.preventDefault();
