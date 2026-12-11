@@ -114,7 +114,14 @@ jobs:
         working-directory: apps/auth-gatekeeper
         run: |
           set -o pipefail
-          bunx cf deploy --mode preview 2>&1 | tee /tmp/portal-deploy.log
+          : > /tmp/portal-secrets.env
+          [ -n "$AUTH_PORTAL_ADMIN_TOKEN" ] && printf 'AUTH_ADMIN_TOKEN=%s\n' "$AUTH_PORTAL_ADMIN_TOKEN" >> /tmp/portal-secrets.env
+          [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'APP_SECRET_CAT_GALLERY=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/portal-secrets.env
+          if [ -s /tmp/portal-secrets.env ]; then
+            bunx cf deploy --mode preview --secrets-file /tmp/portal-secrets.env 2>&1 | tee /tmp/portal-deploy.log
+          else
+            bunx cf deploy --mode preview 2>&1 | tee /tmp/portal-deploy.log
+          fi
           PORTAL_URL=$(grep -oE "https://auth-gatekeeper-${PREVIEW_SLUG}[[:alnum:].-]*\.workers\.dev" /tmp/portal-deploy.log | head -1)
           test -n "$PORTAL_URL"
           SUBDOMAIN="${PORTAL_URL#https://auth-gatekeeper-${PREVIEW_SLUG}.}"
@@ -132,21 +139,6 @@ jobs:
           DB_ID=$(bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name===`auth-gatekeeper-${PREVIEW_SLUG}`)?.uuid??'')")
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
-
-      - name: Sync gatekeeper preview secrets
-        if:
-          steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != '' &&
-          env.AUTH_PORTAL_ADMIN_TOKEN != ''
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
-        working-directory: apps/auth-gatekeeper
-        run: |
-          printf '%s' "$AUTH_PORTAL_ADMIN_TOKEN" | bunx cf workers secrets update AUTH_ADMIN_TOKEN --worker auth-gatekeeper-${PREVIEW_SLUG} --type secret_text
-          if [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ]; then
-            printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx cf workers secrets update APP_SECRET_CAT_GALLERY --worker auth-gatekeeper-${PREVIEW_SLUG} --type secret_text
-          fi
 
       - name: Ensure preview R2 buckets exist
         if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
@@ -175,7 +167,15 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
         working-directory: apps/cat-gallery
-        run: bunx cf deploy --mode preview
+        run: |
+          : > /tmp/cat-secrets.env
+          [ -n "$CAT_GALLERY_ADMIN_TOKEN" ] && printf 'ADMIN_TOKEN=%s\n' "$CAT_GALLERY_ADMIN_TOKEN" >> /tmp/cat-secrets.env
+          [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'AUTH_GATEKEEPER_CLIENT_SECRET=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/cat-secrets.env
+          if [ -s /tmp/cat-secrets.env ]; then
+            bunx cf deploy --mode preview --secrets-file /tmp/cat-secrets.env
+          else
+            bunx cf deploy --mode preview
+          fi
 
       - name: Apply cat-gallery preview migrations
         if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
@@ -188,21 +188,6 @@ jobs:
           DB_ID=$(bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name===`cat-gallery-${PREVIEW_SLUG}`)?.uuid??'')")
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
-
-      - name: Sync cat-gallery preview secrets
-        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
-        working-directory: apps/cat-gallery
-        run: |
-          if [ -n "$CAT_GALLERY_ADMIN_TOKEN" ]; then
-            printf '%s' "$CAT_GALLERY_ADMIN_TOKEN" | bunx cf workers secrets update ADMIN_TOKEN --worker cat-gallery-${PREVIEW_SLUG} --type secret_text
-          fi
-          if [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ]; then
-            printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx cf workers secrets update AUTH_GATEKEEPER_CLIENT_SECRET --worker cat-gallery-${PREVIEW_SLUG} --type secret_text
-          fi
 
       - name: Comment preview URLs
         if: >-

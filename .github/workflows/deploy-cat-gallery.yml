@@ -111,7 +111,15 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
-        run: bunx cf deploy
+        run: |
+          : > /tmp/cat-secrets.env
+          [ -n "$CAT_GALLERY_ADMIN_TOKEN" ] && printf 'ADMIN_TOKEN=%s\n' "$CAT_GALLERY_ADMIN_TOKEN" >> /tmp/cat-secrets.env
+          [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'AUTH_GATEKEEPER_CLIENT_SECRET=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/cat-secrets.env
+          if [ -s /tmp/cat-secrets.env ]; then
+            bunx cf deploy --secrets-file /tmp/cat-secrets.env
+          else
+            bunx cf deploy
+          fi
 
       - name: Apply D1 migrations (remote)
         if: env.CLOUDFLARE_API_TOKEN != ''
@@ -123,30 +131,3 @@ jobs:
           DB_ID=$(bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name==='cat-gallery')?.uuid??'')")
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
-
-      # Optional: when the CAT_GALLERY_ADMIN_TOKEN repository secret is set,
-      # keep the Worker's ADMIN_TOKEN in sync with it on every deploy.
-      # Without it, set the Worker secret once by hand:
-      #   bunx cf workers secrets update ADMIN_TOKEN --worker cat-gallery --type secret_text
-      - name: Sync ADMIN_TOKEN Worker secret
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CAT_GALLERY_ADMIN_TOKEN != ''
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        working-directory: apps/cat-gallery
-        run:
-          printf '%s' "$CAT_GALLERY_ADMIN_TOKEN" | bunx cf workers secrets update ADMIN_TOKEN
-          --worker cat-gallery --type secret_text
-
-      # Optional: when AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY is set, sync it
-      # as this Worker's gatekeeper client secret (must match the portal's
-      # APP_SECRET_CAT_GALLERY). Without it, portal login codes cannot be
-      # exchanged and the callback returns 503.
-      - name: Sync gatekeeper client secret
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY != ''
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        working-directory: apps/cat-gallery
-        run: |
-          printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx cf workers secrets update AUTH_GATEKEEPER_CLIENT_SECRET --worker cat-gallery --type secret_text
