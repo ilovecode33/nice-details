@@ -17,6 +17,11 @@
       "functions": 100,
       "lines": 100
     },
+    "apps/editor": {
+      "statements": 8,
+      "functions": 25,
+      "lines": 8
+    },
     "apps/okr-realtime": {
       "statements": 32,
       "functions": 30,
@@ -96,6 +101,11 @@
       "statements": 48,
       "functions": 43,
       "lines": 48
+    },
+    "packages/ui-tokens": {
+      "statements": 97,
+      "functions": 100,
+      "lines": 97
     }
   }
 }
