@@ -7,6 +7,12 @@
   padding-bottom: calc(var(--space-6) + var(--safe-bottom));
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .page h1 {
   margin: 0 0 var(--space-1);
   font-size: var(--text-xl);

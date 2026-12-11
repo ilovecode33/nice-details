@@ -11,20 +11,26 @@ import {
 import { isPasskeySupported, loginWithPasskey, registerPasskey } from "./passkeyClient";
 import styles from "./App.module.css";
 
-type Mode = "checking" | "login" | "manage";
+type Mode = "checking" | "login" | "manage" | "continue";
 
 /**
- * The unified sign-in portal page (built with @ilovecode33/ui):
- * passkey-first sign-in with a recovery-token fallback, then passkey
- * enrollment/revocation management. With an `app` query param, successful
- * sign-in redirects to the app via a one-time code; without one it lands
- * on management.
+ * The unified sign-in portal (built with @ilovecode33/ui), split by purpose:
+ *
+ * - **Handoff flow** (`/login?app=…&return_to=…`): the redirect page an app
+ *   sends unauthenticated users to. Its only jobs are to authenticate the
+ *   human (passkey, recovery-token fallback) and hand a one-time code back
+ *   to the app. It never shows enrollment/management.
+ * - **Management flow** (`/manage`, or bare `/login` without an app): sign
+ *   in (passkey or recovery token) to establish a portal session, then
+ *   enroll/revoke passkeys. It never redirects to an app.
  */
 export function App() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const app = params.get("app");
   const returnTo = params.get("return_to") ?? "/admin";
   const supported = isPasskeySupported();
+  const pageKind: "handoff" | "manage" =
+    !app || window.location.pathname.startsWith("/manage") ? "manage" : "handoff";
 
   const [mode, setMode] = useState<Mode>("checking");
   const [error, setError] = useState("");
@@ -75,23 +81,26 @@ export function App() {
     [app, returnTo, afterLogin],
   );
 
-  // Boot: existing management session → manage; otherwise login, with an
-  // autofill-style conditional passkey prompt when returning to an app.
+  // Boot by flow kind: an existing portal session goes straight to the
+  // kind's home (continue for handoff, manage for management); otherwise
+  // sign-in, with conditional autofill only on the handoff page.
   useEffect(() => {
     let alive = true;
     void (async () => {
       if (await fetchMe()) {
-        if (alive) await enterManage();
+        if (!alive) return;
+        if (pageKind === "handoff") setMode("continue");
+        else await enterManage();
         return;
       }
       if (!alive) return;
       setMode("login");
-      if (app && supported) void runPasskeyLogin("conditional");
+      if (pageKind === "handoff" && supported) void runPasskeyLogin("conditional");
     })();
     return () => {
       alive = false;
     };
-  }, [app, enterManage, runPasskeyLogin, supported]);
+  }, [enterManage, pageKind, runPasskeyLogin, supported]);
 
   const submitToken = async (event: FormEvent) => {
     event.preventDefault();
@@ -155,11 +164,16 @@ export function App() {
   return (
     <main className={styles.page}>
       <Stack gap="lg">
-        <header>
-          <h1>ilovecode33 Auth</h1>
-          <p data-ui="muted">
-            {app ? `Sign in to continue to ${app}.` : "Sign in to manage your passkeys."}
-          </p>
+        <header className={styles.brand}>
+          <img src="/icon.svg" alt="" width={40} height={40} />
+          <div>
+            <h1>ilovecode33 Auth</h1>
+            <p data-ui="muted">
+              {pageKind === "handoff"
+                ? `Sign in to continue to ${app}.`
+                : "Sign in to manage your passkeys."}
+            </p>
+          </div>
         </header>
 
         {mode === "checking" && <p data-ui="muted">Loading…</p>}
@@ -192,17 +206,15 @@ export function App() {
                   Use recovery token
                 </Button>
               </form>
-              <p data-ui="muted">
-                First time here? Sign in with the recovery token — the passkey enrollment panel
-                ("Add a passkey") appears right after.
-                {app && (
-                  <>
-                    {" "}
-                    To enroll instead of continuing to {app}, open{" "}
-                    <a href="/login">the bare login page</a>.
-                  </>
-                )}
-              </p>
+              {pageKind === "handoff" ? (
+                <p data-ui="muted">
+                  Enroll or revoke passkeys on the <a href="/manage">management page</a>.
+                </p>
+              ) : (
+                <p data-ui="muted">
+                  First time here? Sign in with the recovery token, then enroll your passkey below.
+                </p>
+              )}
             </div>
           </Card>
         )}
@@ -246,11 +258,22 @@ export function App() {
                   ))}
                 </ul>
               )}
-              {app && (
-                <Button block disabled={busy} onClick={() => void continueToSelectedApp()}>
-                  Continue to {app}
-                </Button>
-              )}
+            </div>
+          </Card>
+        )}
+
+        {mode === "continue" && app && (
+          <Card title={app}>
+            <div className={styles.section}>
+              <p data-ui="muted">You are signed in.</p>
+              <Button
+                variant="primary"
+                block
+                disabled={busy}
+                onClick={() => void continueToSelectedApp()}
+              >
+                Continue to {app}
+              </Button>
             </div>
           </Card>
         )}
