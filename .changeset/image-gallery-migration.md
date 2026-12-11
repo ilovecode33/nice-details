@@ -1,5 +1,6 @@
 ---
 "@ilovecode33/image-gallery": patch
+"@ilovecode33/image-gallery-r2": patch
 "@ilovecode33/image-gallery-shared": patch
 "@ilovecode33/photo-wall": patch
 ---

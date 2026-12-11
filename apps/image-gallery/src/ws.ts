@@ -1,6 +1,6 @@
 import type { RoomState, ShowerStatus, WsMessage } from "@ilovecode33/image-gallery-shared";
 import type { ImageReadyEvent } from "@ilovecode33/image-gallery-shared";
-import { isStaticManifestMode } from "./manifest";
+import { isStaticManifestMode } from "./gallerySource";
 import { logger } from "./utils/logger";
 
 export type WsRole = "shower" | "controller";

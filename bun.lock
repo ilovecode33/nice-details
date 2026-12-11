@@ -76,6 +76,7 @@
       "name": "@ilovecode33/image-gallery",
       "version": "0.1.0",
       "dependencies": {
+        "@ilovecode33/image-gallery-r2": "workspace:*",
         "@ilovecode33/image-gallery-shared": "workspace:*",
         "@ilovecode33/photo-wall": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
@@ -236,6 +237,16 @@
         "react",
         "react-dom",
       ],
+    },
+    "packages/image-gallery-r2": {
+      "name": "@ilovecode33/image-gallery-r2",
+      "version": "0.1.0",
+      "dependencies": {
+        "@ilovecode33/image-gallery-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "typescript": "^7.0.2",
+      },
     },
     "packages/image-gallery-shared": {
       "name": "@ilovecode33/image-gallery-shared",
@@ -548,6 +559,8 @@
     "@ilovecode33/editor-core": ["@ilovecode33/editor-core@workspace:packages/editor-core"],
 
     "@ilovecode33/image-gallery": ["@ilovecode33/image-gallery@workspace:apps/image-gallery"],
+
+    "@ilovecode33/image-gallery-r2": ["@ilovecode33/image-gallery-r2@workspace:packages/image-gallery-r2"],
 
     "@ilovecode33/image-gallery-shared": ["@ilovecode33/image-gallery-shared@workspace:packages/image-gallery-shared"],
 

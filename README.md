@@ -23,6 +23,7 @@ packages/
   blog-posts/    # @ilovecode33/blog-posts — pure Markdown blog articles (`posts/*.md`) for @ilovecode33/blog
   editor-core/   # @ilovecode33/editor-core — framework-agnostic Lexical SDK with a small typed controller
   image-gallery-shared/ # @ilovecode33/image-gallery-shared — gallery protobuf schema, generated types, and frontend contracts
+  image-gallery-r2/  # @ilovecode33/image-gallery-r2 — static R2 manifest strategy plugin (read-side GallerySource)
   md-render/     # @ilovecode33/md-render — marked-based Markdown to HTML for article content
   photo-wall/    # @ilovecode33/photo-wall — seedable, procedural framed-photo layout generator and renderer
   state-machine/ # @ilovecode33/state-machine — minimal typed state machine shared by gesture and UI logic
@@ -176,6 +177,7 @@ All npm workspaces have a README, as does the Swift package. Versions below are 
 | [`@ilovecode33/blog-posts`](packages/blog-posts/README.md)                     | 0.1.0   | Library                                    |
 | [`@ilovecode33/editor-core`](packages/editor-core/README.md)                   | 0.1.1   | SDK                                        |
 | [`@ilovecode33/image-gallery-shared`](packages/image-gallery-shared/README.md) | 0.1.0   | Library                                    |
+| [`@ilovecode33/image-gallery-r2`](packages/image-gallery-r2/README.md)         | 0.1.0   | Library                                    |
 | [`@ilovecode33/md-render`](packages/md-render/README.md)                       | 0.0.0   | Library                                    |
 | [`@ilovecode33/okr-shared`](packages/okr-shared/README.md)                     | 0.1.0   | Library                                    |
 | [`@ilovecode33/persistence`](packages/persistence/README.md)                   | 0.1.0   | Library                                    |

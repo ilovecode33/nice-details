@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  isStaticManifestMode,
   manifestToGalleryImage,
   variantUrl,
   type ManifestImage,
@@ -54,10 +53,11 @@ describe("variantUrl", () => {
     const legacy = { ...wall, key: "https://cdn.example.com/x.webp" };
     expect(variantUrl("https://img.example.com", legacy)).toBe("https://cdn.example.com/x.webp");
   });
-});
 
-describe("isStaticManifestMode", () => {
-  it("is off when VITE_GALLERY_MANIFEST_URL is unset (test env)", () => {
-    expect(isStaticManifestMode()).toBe(false);
+  it("joins baseUrl and key with exactly one slash", () => {
+    expect(variantUrl("https://img.example.com", wall)).toBe(`https://img.example.com/${wall.key}`);
+    expect(variantUrl("https://img.example.com/", wall)).toBe(
+      `https://img.example.com/${wall.key}`,
+    );
   });
 });

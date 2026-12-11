@@ -8,7 +8,7 @@ import { ThemeProvider, AccentProvider } from "./ui";
 import { DEPLOY_UPDATE_EVENT } from "./utils/autoRefresh";
 import { softReload } from "./utils/softReload";
 import { logger } from "./utils/logger";
-import { isStaticManifestMode } from "./manifest";
+import { isStaticManifestMode } from "./gallerySource";
 import "@ilovecode33/ui/styles.css";
 import "./main.module.css";
 

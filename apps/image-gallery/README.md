@@ -17,7 +17,9 @@ the fullscreen display.
 ## Static deployment on Cloudflare (e.g. a personal cat gallery)
 
 The same frontend also runs against a static manifest instead of the Rust backend — no realtime, no
-upload endpoint, no server to operate:
+upload endpoint, no server to operate. The read-side strategy lives in the
+[`@ilovecode33/image-gallery-r2`](../../../packages/image-gallery-r2/README.md) plugin package; this
+app only wires it up when `VITE_GALLERY_MANIFEST_URL` is set (see `src/gallerySource.ts`):
 
 1. **Upload photos locally** (compresses, strips EXIF/GPS, uploads WebP variants + `manifest.json`
    to R2):

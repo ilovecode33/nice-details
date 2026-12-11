@@ -5,12 +5,7 @@ import type {
   UploadInput,
 } from "@ilovecode33/image-gallery-shared";
 import { logger } from "./utils/logger";
-import {
-  assertWritable,
-  fetchManifestConfig,
-  fetchManifestPlaylist,
-  isStaticManifestMode,
-} from "./manifest";
+import { assertWritable, isStaticManifestMode, r2Source } from "./gallerySource";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const method = init?.method ?? "GET";
@@ -47,13 +42,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export function fetchConfig(): Promise<GalleryConfig> {
-  if (isStaticManifestMode()) return fetchManifestConfig();
+  if (r2Source) return r2Source.fetchConfig();
   return request<GalleryConfig>("/api/config");
 }
 
 /** Next random batch of photos for the screensaver wall. */
 export function fetchPlaylist(count: number): Promise<GalleryImage[]> {
-  if (isStaticManifestMode()) return fetchManifestPlaylist(count);
+  if (r2Source) return r2Source.fetchPlaylist(count);
   return request<GalleryImage[]>(`/api/playlist?count=${count}`);
 }
 
