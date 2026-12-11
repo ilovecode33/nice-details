@@ -1,6 +1,6 @@
 name: Deploy cat gallery Worker
 
-# Production only. Verification (typecheck/build/test, wrangler dry-run,
+# Production only. Verification (typecheck/build/test, cf dry-run,
 # and the local closed-loop smoke test) runs in CI's `cat-gallery-worker`
 # job on every PR and push to main; this workflow just ships main.
 on:
@@ -35,7 +35,7 @@ jobs:
       CAT_GALLERY_ADMIN_TOKEN: ${{ secrets.CAT_GALLERY_ADMIN_TOKEN }}
       AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY: ${{ secrets.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY }}
       # Production pairing for this environment (injected per deploy, never
-      # hardcoded in wrangler.toml): the production gatekeeper portal.
+      # hardcoded in cloudflare.config.ts): the production gatekeeper portal.
       AUTH_GATEKEEPER_URL: https://auth.ilovecode33.fyi
     steps:
       - name: Checkout
@@ -80,8 +80,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
         run: |
-          bunx wrangler r2 bucket create cat-gallery || true
-          bunx wrangler r2 bucket create cat-gallery-originals || true
+          bunx cf r2 buckets create --name cat-gallery || true
+          bunx cf r2 buckets create --name cat-gallery-originals || true
 
       # The AUTH_GATEKEEPER service binding requires the production portal
       # Worker to exist; both workflows trigger on the same push, so wait
@@ -94,7 +94,7 @@ jobs:
         working-directory: apps/cat-gallery
         run: |
           for i in $(seq 1 36); do
-            if bunx wrangler deployments list --name auth-gatekeeper >/dev/null 2>&1; then
+            if bunx cf workers deployments list --worker auth-gatekeeper >/dev/null 2>&1; then
               echo "auth-gatekeeper service exists"
               break
             fi
@@ -102,16 +102,14 @@ jobs:
           done
 
       # Deploy before migrating: the first deploy provisions the D1
-      # database declared (without an ID) in wrangler.toml.
+      # database declared (by name+id) in cloudflare.config.ts.
       - name: Deploy cat-gallery Worker
         if: env.CLOUDFLARE_API_TOKEN != ''
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: apps/cat-gallery
-          packageManager: bun
-          command: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: apps/cat-gallery
+        run: bunx cf deploy
 
       - name: Apply D1 migrations (remote)
         if: env.CLOUDFLARE_API_TOKEN != ''
@@ -119,19 +117,22 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
-        run: bunx wrangler d1 migrations apply cat-gallery --remote
+        run: |
+          DB_ID=$(bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name==='cat-gallery')?.uuid??'')")
+          test -n "$DB_ID"
+          bunx cf d1 migrations apply "$DB_ID" --dir migrations
 
       # Optional: when the CAT_GALLERY_ADMIN_TOKEN repository secret is set,
       # keep the Worker's ADMIN_TOKEN in sync with it on every deploy.
       # Without it, set the Worker secret once by hand:
-      #   bunx wrangler secret put ADMIN_TOKEN
+      #   bunx cf workers secrets update ADMIN_TOKEN --worker cat-gallery --type secret_text
       - name: Sync ADMIN_TOKEN Worker secret
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CAT_GALLERY_ADMIN_TOKEN != ''
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
-        run: printf '%s' "$CAT_GALLERY_ADMIN_TOKEN" | bunx wrangler secret put ADMIN_TOKEN
+        run: printf '%s' "$CAT_GALLERY_ADMIN_TOKEN" | bunx cf workers secrets update ADMIN_TOKEN --worker cat-gallery --type secret_text
 
       # Optional: when AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY is set, sync it
       # as this Worker's gatekeeper client secret (must match the portal's
@@ -144,4 +145,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
         run: |
-          printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx wrangler secret put AUTH_GATEKEEPER_CLIENT_SECRET
+          printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx cf workers secrets update AUTH_GATEKEEPER_CLIENT_SECRET --worker cat-gallery --type secret_text

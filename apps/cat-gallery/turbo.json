@@ -3,6 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
+      "outputs": [".cloudflare/output/**", "dist/**"],
       "env": [
         "PUBLIC_APP_ENV",
         "PUBLIC_PR_NUMBER",

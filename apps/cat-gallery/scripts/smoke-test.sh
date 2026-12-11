@@ -1,30 +1,32 @@
 #!/usr/bin/env bash
 # Local/CI smoke test for the cat-gallery Worker closed loop.
 #
-# Starts `wrangler dev --local` for BOTH the auth gatekeeper portal
-# (apps/auth-gatekeeper) and cat-gallery against throwaway .dev.vars +
-# local D1s, then exercises the real flows end to end: 401 without a
-# token, portal recovery-token login -> one-time code -> cat callback
-# session cookie (+ code-reuse rejection), token->session exchange and
-# logout, bulk-script upload via --api, D1-generated manifest, /v1/*
-# variant serving, dedupe, wrong-token rejection, PATCH + settings, and
-# the trash -> restore -> purge lifecycle. Real passkey ceremonies need a
-# physical authenticator and are covered by unit tests + manual testing;
-# here the portal's passkey options endpoint is asserted reachable.
-# Requires a built cat-gallery dist/ (wrangler's assets binding) and bun
-# on PATH. Exits non-zero on the first failed assertion. Pre-existing
-# .dev.vars files (both apps) are restored afterwards.
+# Starts `cf dev` for BOTH the auth gatekeeper portal (apps/auth-gatekeeper,
+# Vite + Cloudflare plugin on :3204) and cat-gallery (:3203) against
+# throwaway .dev.vars + local D1 simulations, then exercises the real flows
+# end to end: 401 without a token, portal recovery-token login -> one-time
+# code -> cat callback session cookie over the service binding (+ code-reuse
+# rejection), token->session exchange and logout, bulk-script upload via
+# --api, D1-generated manifest, /v1/* variant serving, dedupe, wrong-token
+# rejection, PATCH + settings, and the trash -> restore -> purge lifecycle.
+# Real passkey ceremonies need a physical authenticator and are covered by
+# unit tests + manual testing; here the portal's passkey options endpoint is
+# asserted reachable. Requires bun on PATH. Exits non-zero on the first
+# failed assertion. Pre-existing .dev.vars files (both apps) are restored.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-PORT="${SMOKE_PORT:-8787}"
-PORTAL_PORT="${SMOKE_PORTAL_PORT:-8788}"
+PORT="${SMOKE_PORT:-3203}"
+PORTAL_PORT="${SMOKE_PORTAL_PORT:-3204}"
 BASE="http://localhost:${PORT}"
 PORTAL_BASE="http://localhost:${PORTAL_PORT}"
 PORTAL_DIR="../auth-gatekeeper"
 TOKEN="smoke-token"
 PORTAL_TOKEN="smoke-recovery-token"
 CLIENT_SECRET="smoke-client-secret"
+# Local D1 ids must match cloudflare.config.ts bindings (default/prod mode).
+CAT_DB_ID="99c4f5c9-9660-4b1f-9465-68cf8f4bd056"
+PORTAL_DB_ID="d5a595bc-03cb-488e-8249-07428855b133"
 WORKDIR="$(mktemp -d)"
 DEV_VARS_BACKUP=""
 PORTAL_DEV_VARS_BACKUP=""
@@ -38,9 +40,13 @@ cleanup() {
   if [ -n "${PORTAL_PID}" ]; then
     kill "${PORTAL_PID}" 2>/dev/null || true
   fi
-  # bunx spawns wrangler as a child; make sure both ports are actually free.
-  pkill -f "wrangler dev --local --port ${PORT}" 2>/dev/null || true
-  pkill -f "wrangler dev --local --port ${PORTAL_PORT}" 2>/dev/null || true
+  # cf dev spawns vite/miniflare children; make sure both ports are free.
+  pkill -f "cf dev" 2>/dev/null || true
+  if command -v lsof >/dev/null 2>&1; then
+    for port in "${PORT}" "${PORTAL_PORT}"; do
+      lsof -tiTCP:"${port}" -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null || true
+    done
+  fi
   if [ -n "${DEV_VARS_BACKUP}" ]; then
     mv "${DEV_VARS_BACKUP}" .dev.vars
   else
@@ -57,23 +63,23 @@ trap cleanup EXIT
 
 fail() {
   echo "SMOKE FAIL: $1" >&2
-  echo "--- cat-gallery wrangler dev log (tail) ---" >&2
+  echo "--- cat-gallery cf dev log (tail) ---" >&2
   tail -20 "${WORKDIR}/wrangler.log" >&2 || true
-  echo "--- gatekeeper wrangler dev log (tail) ---" >&2
+  echo "--- gatekeeper cf dev log (tail) ---" >&2
   tail -20 "${WORKDIR}/portal.log" >&2 || true
   exit 1
 }
 
 wait_ready() {
   local url="$1" label="$2"
-  for _ in $(seq 1 30); do
+  for _ in $(seq 1 45); do
     if curl -s -o /dev/null "${url}"; then return 0; fi
     sleep 1
   done
   fail "${label} did not start"
 }
 
-echo "==> building gatekeeper dependency graph (auth-passkey dist)"
+echo "==> building gatekeeper dependency graph (auth-passkey dist for cf dev bundling)"
 (cd ../.. && bunx turbo run build --filter=@ilovecode33/auth-gatekeeper... >/dev/null 2>&1) \
   || fail "turbo build @ilovecode33/auth-gatekeeper..."
 
@@ -95,18 +101,16 @@ AUTH_ADMIN_TOKEN=${PORTAL_TOKEN}
 APP_SECRET_CAT_GALLERY=${CLIENT_SECRET}
 AUTH_APPS_JSON=[{"id":"cat-gallery","origin":"${BASE}","secretEnv":"APP_SECRET_CAT_GALLERY"}]
 EOF
-bunx wrangler d1 migrations apply cat-gallery --local >/dev/null 2>&1 \
-  || fail "cat-gallery d1 migrations apply --local"
-(cd "${PORTAL_DIR}" && bunx wrangler d1 migrations apply auth-gatekeeper --local >/dev/null 2>&1) \
-  || fail "gatekeeper d1 migrations apply --local"
+bunx cf d1 migrations apply "${CAT_DB_ID}" --local --dir migrations >/dev/null 2>&1 \
+  || fail "cat-gallery cf d1 migrations apply --local"
+(cd "${PORTAL_DIR}" && bunx cf d1 migrations apply "${PORTAL_DB_ID}" --local --dir migrations >/dev/null 2>&1) \
+  || fail "gatekeeper cf d1 migrations apply --local"
 
-echo "==> starting gatekeeper portal on ${PORTAL_BASE} + cat-gallery on ${BASE}"
-# Distinct inspector ports + staggered starts: two wrangler devs racing for
-# the default inspector socket fail with "Address already in use" (seen in CI).
-(cd "${PORTAL_DIR}" && bunx wrangler dev --local --port "${PORTAL_PORT}" --inspector-port 9230 >"${WORKDIR}/portal.log" 2>&1) &
+echo "==> starting gatekeeper portal on ${PORTAL_BASE} + cat-gallery on ${BASE} (cf dev)"
+(cd "${PORTAL_DIR}" && bunx cf dev >"${WORKDIR}/portal.log" 2>&1) &
 PORTAL_PID=$!
 wait_ready "${PORTAL_BASE}/healthz" "gatekeeper portal"
-bunx wrangler dev --local --port "${PORT}" --inspector-port 9231 >"${WORKDIR}/wrangler.log" 2>&1 &
+bunx cf dev >"${WORKDIR}/wrangler.log" 2>&1 &
 SERVER_PID=$!
 wait_ready "${BASE}/api/gallery.json" "cat-gallery worker"
 
@@ -138,8 +142,8 @@ CODE="$(printf '%s' "${LOGIN_RESP}" | bun -e "const d=JSON.parse(await new Respo
 [ -n "${CODE}" ] || fail "portal token login did not issue a redirect code: ${LOGIN_RESP}"
 # Accept: text/html matters: with the default assets handling, Cloudflare
 # serves the SPA fallback for browser navigations without invoking the
-# Worker (the callback would 200 and never set the cookie). run_worker_first
-# in wrangler.toml fixes prod; this assertion guards it in smoke.
+# Worker (the callback would 200 and never set the cookie). runWorkerFirst
+# in cloudflare.config.ts fixes prod; this assertion guards it in smoke.
 code="$(curl -s -c "${WORKDIR}/jar" -H 'Accept: text/html' -o /dev/null -w '%{http_code}' "${BASE}/auth/callback?code=${CODE}&return_to=/admin")"
 [ "${code}" = "302" ] || fail "cat callback returned ${code}, expected 302"
 grep -q "cat_admin_session" "${WORKDIR}/jar" || fail "callback did not set the session cookie"
@@ -161,7 +165,7 @@ mkdir -p "${WORKDIR}/photos"
 bun -e "import sharp from 'sharp'; await sharp({create:{width:1600,height:1200,channels:3,background:{r:200,g:120,b:60}}}).jpeg().toFile('${WORKDIR}/photos/cat-one.jpg');" \
   || fail "could not generate test photo"
 ADMIN_TOKEN="${TOKEN}" bun scripts/upload-to-r2.mjs "${WORKDIR}/photos" --api "${BASE}" \
-  | grep -q "created" || fail "bulk upload via --api did not create the photo"
+  | grep -q "created" || fail "bulk upload via --api did not succeed"
 
 ID="$(photo_id)"
 [ -n "${ID}" ] || fail "manifest does not contain the uploaded photo"
