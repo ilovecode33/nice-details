@@ -122,6 +122,15 @@
   font-size: var(--text-sm);
 }
 
+.queue-thumb {
+  width: 2.25rem;
+  height: 2.25rem;
+  align-self: center;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
 .queue-name {
   flex: 1 1 10rem;
   overflow: hidden;

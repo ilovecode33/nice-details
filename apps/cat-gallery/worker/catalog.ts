@@ -100,6 +100,13 @@ export async function updatePhoto(env: Env, id: string, patch: PhotoPatch): Prom
     .run();
 }
 
+/** Point `original_key` at the archived original (attached after create). */
+export async function setOriginalKey(env: Env, id: string, originalKey: string): Promise<void> {
+  await env.DB.prepare("UPDATE photos SET original_key = ? WHERE id = ?")
+    .bind(originalKey, id)
+    .run();
+}
+
 export async function setTrashed(env: Env, id: string, trashed: boolean): Promise<void> {
   await env.DB.prepare("UPDATE photos SET deleted_at = ? WHERE id = ?")
     .bind(trashed ? new Date().toISOString() : null, id)

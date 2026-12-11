@@ -25,7 +25,7 @@ const workerLogger = createLogger({
 import { handleAuthCallback } from "./callback";
 import { getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, type GallerySettings } from "./manifest";
-import { createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
+import { attachOriginal, createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
 import {
   clearSessionCookie,
   createSession,
@@ -168,10 +168,14 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
       return Response.json({ settings });
     }
 
-    const photoMatch = pathname.match(/^\/api\/admin\/photos\/([^/]+)(\/(trash|restore|purge))?$/);
+    const photoMatch = pathname.match(
+      /^\/api\/admin\/photos\/([^/]+)(\/(trash|restore|purge|original))?$/,
+    );
     if (photoMatch) {
       const id = decodeURIComponent(photoMatch[1]);
       const action = photoMatch[3];
+      if (action === "original" && request.method === "POST")
+        return attachOriginal(request, env, id);
       if (action === "trash" && request.method === "POST") return trashPhoto(env, id, true);
       if (action === "restore" && request.method === "POST") return trashPhoto(env, id, false);
       if (action === "purge" && request.method === "POST") return purgePhoto(env, id);
