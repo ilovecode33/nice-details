@@ -59,7 +59,7 @@ describe("handleAuthCallback", () => {
     expect(res.headers.get("location")).toBe("https://cat.example.com/admin");
     // The Set-Cookie value itself is covered by session.spec.ts (happy-dom
     // drops set-cookie headers on Response construction) and end-to-end by
-    // scripts/smoke-test.sh against real wrangler.
+    // scripts/smoke-test.sh against real cf dev.
   });
 
   it("rejects a failed exchange without setting a cookie", async () => {

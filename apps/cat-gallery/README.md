@@ -57,8 +57,8 @@ are set, the callback returns 503 and passkey sign-in cannot complete — token 
 Deployment is split in two, mirroring the other apps:
 
 - **CI test** — the `cat-gallery-worker` job in `.github/workflows/ci.yml` runs on every PR and push
-  to `main` (when cat-gallery is affected): typecheck/build/test, `wrangler deploy --dry-run`, and
-  `scripts/smoke-test.sh`, which boots `wrangler dev --local` and verifies the whole closed loop
+  to `main` (when cat-gallery is affected): typecheck/build/test, `cf deploy --dry-run`, and
+  `scripts/smoke-test.sh`, which boots both workers via `cf dev` and verifies the whole closed loop
   (401 without token, `--api` upload, D1 manifest, variant serving, trash/restore/purge) against
   local D1/R2. Nothing is deployed.
 - **Production** — `.github/workflows/deploy-cat-gallery.yml` runs only on pushes to `main` (plus
@@ -71,20 +71,21 @@ Deployment is split in two, mirroring the other apps:
 
 ## Deploy your own (one time)
 
-Account-side resources are provisioned by Wrangler on deploy; the admin secret must be set first:
+Account-side resources are provisioned by `cf deploy`; set the admin secret afterwards:
 
 ```sh
-bunx wrangler r2 bucket create cat-gallery
-bunx wrangler r2 bucket create cat-gallery-originals
-bunx wrangler secret put ADMIN_TOKEN
-VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx vite build
-bunx cf deploy        # or: bunx wrangler deploy
-bunx wrangler d1 migrations apply cat-gallery --remote
+bunx cf r2 buckets create --name cat-gallery
+bunx cf r2 buckets create --name cat-gallery-originals
+VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx cf build
+bunx cf deploy
+# database id from `bunx cf d1 list`, then:
+bunx cf d1 migrations apply <database-id> --dir migrations
+printf '%s' "<your-admin-token>" | bunx cf workers secrets update ADMIN_TOKEN --worker cat-gallery --type secret_text
 ```
 
 Then open `https://<your-worker>/admin`, enter the token, and upload. Moving variants to a custom
-domain later only requires setting `PUBLIC_BASE_URL` in `wrangler.toml` — object keys stay the same.
-Without it, the Worker itself serves variants at `/v1/*`.
+domain later only requires setting `PUBLIC_BASE_URL` in `cloudflare.config.ts` — object keys stay
+the same. Without it, the Worker itself serves variants at `/v1/*`.
 
 ## Upload photos
 
@@ -120,14 +121,13 @@ single source of truth.
 
 ## Local development
 
-Run the Worker locally (API + D1 + local R2) and Vite against it — Vite proxies `/api` to
-`localhost:8787`:
+`cf dev` runs the frontend and the Worker (API + local D1/R2) in one Vite dev server via the
+Cloudflare Vite plugin:
 
 ```sh
-bunx wrangler d1 migrations apply cat-gallery --local
+bunx cf d1 migrations apply <database-id from cloudflare.config.ts> --local --dir migrations
 printf 'ADMIN_TOKEN=dev-token\n' > .dev.vars   # gitignored; delete when done
-bunx wrangler dev --local          # Worker on http://localhost:8787
-VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx vite dev   # http://127.0.0.1:3203
+VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx cf dev   # http://127.0.0.1:3203
 ```
 
 Open `http://127.0.0.1:3203/admin` and sign in with `dev-token`. For a manifest-only preview without

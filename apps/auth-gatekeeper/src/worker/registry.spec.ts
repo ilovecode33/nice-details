@@ -24,7 +24,7 @@ describe("parseApps / findApp", () => {
     expect(parseApps("not json")).toEqual([]);
   });
 
-  it("accepts an already-parsed array (wrangler --var JSON injection)", () => {
+  it("accepts an already-parsed array (JSON injection path)", () => {
     const apps = parseApps([
       { id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "APP_SECRET_CAT_GALLERY" },
     ]);
@@ -33,8 +33,8 @@ describe("parseApps / findApp", () => {
     ]);
     expect(parseApps({ id: "cat-gallery" })).toEqual([]);
     expect(parseApps(42)).toEqual([]);
-    // Quoted JSON string form (wrangler --var AUTH_APPS_JSON:"[...]" arrives
-    // as a JSON string containing the registry JSON).
+    // Quoted JSON string form (some injection paths wrap the registry JSON
+    // in an outer JSON string).
     expect(
       parseApps(
         '"[{\\"id\\":\\"cat-gallery\\",\\"origin\\":\\"https://cat.example.com\\",\\"secretEnv\\":\\"S\\"}]"',

@@ -64,7 +64,7 @@ trap cleanup EXIT
 fail() {
   echo "SMOKE FAIL: $1" >&2
   echo "--- cat-gallery cf dev log (tail) ---" >&2
-  tail -20 "${WORKDIR}/wrangler.log" >&2 || true
+  tail -20 "${WORKDIR}/cf-dev.log" >&2 || true
   echo "--- gatekeeper cf dev log (tail) ---" >&2
   tail -20 "${WORKDIR}/portal.log" >&2 || true
   exit 1
@@ -110,7 +110,7 @@ echo "==> starting gatekeeper portal on ${PORTAL_BASE} + cat-gallery on ${BASE} 
 (cd "${PORTAL_DIR}" && bunx cf dev >"${WORKDIR}/portal.log" 2>&1) &
 PORTAL_PID=$!
 wait_ready "${PORTAL_BASE}/healthz" "gatekeeper portal"
-bunx cf dev >"${WORKDIR}/wrangler.log" 2>&1 &
+bunx cf dev >"${WORKDIR}/cf-dev.log" 2>&1 &
 SERVER_PID=$!
 wait_ready "${BASE}/api/gallery.json" "cat-gallery worker"
 

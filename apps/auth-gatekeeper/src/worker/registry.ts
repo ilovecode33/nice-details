@@ -21,8 +21,8 @@ export interface RegisteredApp {
  */
 export function parseApps(raw: unknown): RegisteredApp[] {
   let parsed: unknown = raw;
-  // Unwrap up to two JSON layers: wrangler --var injection can arrive as an
-  // array, a JSON string, or a quoted JSON string (\"[{...}]\").
+  // Unwrap up to two JSON layers: injection can arrive as an array, a
+  // JSON string, or a quoted JSON string ("[{...}]").
   for (let i = 0; i < 3 && typeof parsed === "string"; i++) {
     if (!parsed) return [];
     try {

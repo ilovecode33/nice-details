@@ -72,7 +72,7 @@ function notConfigured(): Response {
   return Response.json(
     {
       error: "admin_not_configured",
-      hint: "set the ADMIN_TOKEN secret (wrangler secret put ADMIN_TOKEN)",
+      hint: "set the ADMIN_TOKEN secret (bunx cf workers secrets update ADMIN_TOKEN --worker cat-gallery --type secret_text)",
     },
     { status: 503 },
   );
@@ -103,7 +103,7 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
       return Response.json(
         {
           error: "database_unavailable",
-          hint: "run: bunx wrangler d1 migrations apply cat-gallery --local",
+          hint: "run: bunx cf d1 migrations apply <database-id> --local --dir migrations",
         },
         { status: 503 },
       );
@@ -181,7 +181,7 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
     return Response.json(
       {
         error: "database_unavailable",
-        hint: "run: bunx wrangler d1 migrations apply cat-gallery --remote",
+        hint: "run: bunx cf d1 migrations apply <database-id> --dir migrations",
       },
       { status: 503 },
     );

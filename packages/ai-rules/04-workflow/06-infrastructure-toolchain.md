@@ -5,19 +5,19 @@ workspace under `apps/*` and `packages/*`.
 
 ## 1. Standard toolchain
 
-| Concern              | Tool                                  | Authoritative config / entry                            |
-| -------------------- | ------------------------------------- | ------------------------------------------------------- |
-| Package manager      | Bun (`devEngines.packageManager`)     | `package.json`, `bun.lock`                              |
-| Monorepo task runner | Turborepo                             | `turbo.json`, `apps/*/turbo.json`                       |
-| App bundler & dev    | Vite 8 + `@vitejs/plugin-react`       | `apps/*/vite.config.ts`, `apps/*/index.html`            |
-| Library bundler      | tsdown (`@tsdown/css`)                | `packages/*/tsdown.config.ts`, `scripts/tsdown-lib.mjs` |
-| Worker bundler       | Wrangler                              | `apps/okr-realtime/wrangler.jsonc`                      |
-| Unit tests & cov     | Vitest (`@vitest/coverage-v8`, happy) | `vitest.shared.mts`, `scripts/vitest-setup.ts`          |
-| Code linter          | Oxlint (`--deny-warnings`)            | `.oxlintrc.json`                                        |
-| Code formatter       | Oxfmt                                 | `.oxfmtrc.json`, `.prettierignore`                      |
-| Markdown lint        | markdownlint-cli2                     | `.markdownlint-cli2.jsonc`                              |
-| Typechecker          | TypeScript 7 (`tsc --noEmit`)         | `tsconfig.base.json`, `<ws>/tsconfig.json`              |
-| E2E & visual tests   | Playwright (Chromium)                 | `e2e/playwright.config.ts` (`vite preview`)             |
+| Concern              | Tool                                    | Authoritative config / entry                            |
+| -------------------- | --------------------------------------- | ------------------------------------------------------- |
+| Package manager      | Bun (`devEngines.packageManager`)       | `package.json`, `bun.lock`                              |
+| Monorepo task runner | Turborepo                               | `turbo.json`, `apps/*/turbo.json`                       |
+| App bundler & dev    | Vite 8 + `@vitejs/plugin-react`         | `apps/*/vite.config.ts`, `apps/*/index.html`            |
+| Library bundler      | tsdown (`@tsdown/css`)                  | `packages/*/tsdown.config.ts`, `scripts/tsdown-lib.mjs` |
+| Worker CLI & bundler | cf CLI (delegates bundling to Wrangler) | `apps/okr-realtime/cloudflare.config.ts`                |
+| Unit tests & cov     | Vitest (`@vitest/coverage-v8`, happy)   | `vitest.shared.mts`, `scripts/vitest-setup.ts`          |
+| Code linter          | Oxlint (`--deny-warnings`)              | `.oxlintrc.json`                                        |
+| Code formatter       | Oxfmt                                   | `.oxfmtrc.json`, `.prettierignore`                      |
+| Markdown lint        | markdownlint-cli2                       | `.markdownlint-cli2.jsonc`                              |
+| Typechecker          | TypeScript 7 (`tsc --noEmit`)           | `tsconfig.base.json`, `<ws>/tsconfig.json`              |
+| E2E & visual tests   | Playwright (Chromium)                   | `e2e/playwright.config.ts` (`vite preview`)             |
 
 ## 2. Frontend apps (`apps/*` except Workers)
 

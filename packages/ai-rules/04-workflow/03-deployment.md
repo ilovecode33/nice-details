@@ -2,9 +2,9 @@
 
 Scope: every production deploy workflow in `.github/workflows/` (currently `deploy-okr-web`,
 `deploy-blog`, `deploy-blog-api`, `deploy-okr-realtime`, and `deploy-cat-gallery`) and the release
-workflow. `cat-gallery` additionally has a dedicated `cat-gallery-worker` CI job (wrangler dry-run +
-local closed-loop smoke test) in `ci.yml`; its production workflow deploys the Worker before
-applying D1 migrations, so the first deploy provisions the database declared without an ID.
+workflow. `cat-gallery` additionally has a dedicated `cat-gallery-worker` CI job (cf dry-run + local
+closed-loop smoke test) in `ci.yml`; its production workflow deploys the Worker before applying D1
+migrations, so the first deploy provisions the database declared without an ID.
 
 ## Why
 
@@ -31,6 +31,14 @@ content and its final version number deploy together immediately on merge to `ma
   names both the workspace package and Cloudflare Pages project alongside mobile Lighthouse scores,
   and production static deploys run the same Lighthouse audit.
 - Every deploy workflow keeps `workflow_dispatch` so an operator can deploy by hand at any time.
+- **Worker deploys run on `cf`, Pages deploys keep `wrangler-action`.** Worker workflows
+  (`deploy-blog-api`, `deploy-okr-realtime`, `deploy-cat-gallery`, `deploy-auth-gatekeeper`, and the
+  cat/gatekeeper preview) deploy with `bunx cf deploy` from each app's `cloudflare.config.ts`
+  (wrangler remains only as cf's internal bundler dependency); D1 migrations use
+  `cf d1 migrations apply <database-id> --dir migrations` and secret syncs use
+  `cf workers secrets update --type secret_text`. Pages workflows are the one documented exception:
+  `cf pages deploy` has no project/branch directory-deploy equivalent (only the low-level manifest
+  protocol), so `cloudflare/wrangler-action` still performs Pages direct uploads until cf ships one.
 - **One Cloudflare API token for every deploy.** All workflows (Pages deploys and previews, Workers,
   and cat-gallery) share the single `CLOUDFLARE_API_TOKEN` secret plus `CLOUDFLARE_ACCOUNT_ID` and
   the identical `TURBO_*` remote-cache env block — do not introduce a second token name. The token

@@ -15,6 +15,7 @@ const IGNORED_DIRS = new Set([
   "coverage",
   "generated",
   ".wrangler",
+  ".cloudflare",
 ]);
 
 function walk(dir: string, acc: string[] = []): string[] {

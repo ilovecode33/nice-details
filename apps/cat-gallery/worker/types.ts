@@ -6,7 +6,7 @@ export interface Env {
   /** Photo catalog — the single source of truth for the manifest. */
   DB: D1Database;
   ASSETS: Fetcher;
-  /** Admin access token (wrangler secret). Unset means admin APIs fail closed. */
+  /** Admin access token (cf secret). Unset means admin APIs fail closed. */
   ADMIN_TOKEN?: string;
   /** Optional public base URL (custom domain / r2.dev) for variant URLs; defaults to the Worker origin. */
   PUBLIC_BASE_URL?: string;

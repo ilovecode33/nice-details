@@ -17,10 +17,10 @@ and handles `/api/*` itself) — no hand-written HTML.
    (`{appId, code, clientSecret}` — public-URL fetch between Workers is blocked by Cloudflare's loop
    protection), then mint your own session cookie and redirect to the validated relative
    `return_to`.
-3. **Register the app.** The deployment injects `AUTH_APPS_JSON` (see `wrangler.toml`): each entry
-   pins the app's origin for this environment and names the env var holding its exchange secret.
-   Pairings are per-environment (production portal ↔ production app, local portal ↔ local app) —
-   nothing is hardcoded in source.
+3. **Register the app.** The deployment injects `AUTH_APPS_JSON` (see `cloudflare.config.ts`): each
+   entry pins the app's origin for this environment and names the env var holding its exchange
+   secret. Pairings are per-environment (production portal ↔ production app, local portal ↔ local
+   app) — nothing is hardcoded in source.
 
 The portal issues codes only for registered apps, validates `return_to` as a same-origin relative
 path, stores only SHA-256 hashes of codes, and spends each code atomically (2-minute TTL, single
@@ -64,8 +64,7 @@ deploy, then migrations apply `--remote`.
 Local development (with cat-gallery):
 
 ```sh
-bunx wrangler d1 migrations apply auth-gatekeeper --local
-# .dev.vars: AUTH_ADMIN_TOKEN=..., APP_SECRET_CAT_GALLERY=..., AUTH_APPS_JSON=[...]
-bunx wrangler dev --local --port 8788   # Worker API + built SPA on http://localhost:8788/login
-bun run dev                             # or the Vite SPA standalone on :3204 (proxies /api to 8788)
+bunx cf d1 migrations apply <database-id from cloudflare.config.ts> --local --dir migrations
+# .dev.vars: AUTH_ADMIN_TOKEN=..., APP_SECRET_CAT_GALLERY=...
+bunx cf dev   # Worker API + built SPA via the Cloudflare Vite plugin on http://localhost:3204/login
 ```

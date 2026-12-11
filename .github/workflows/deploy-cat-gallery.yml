@@ -132,7 +132,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/cat-gallery
-        run: printf '%s' "$CAT_GALLERY_ADMIN_TOKEN" | bunx cf workers secrets update ADMIN_TOKEN --worker cat-gallery --type secret_text
+        run:
+          printf '%s' "$CAT_GALLERY_ADMIN_TOKEN" | bunx cf workers secrets update ADMIN_TOKEN
+          --worker cat-gallery --type secret_text
 
       # Optional: when AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY is set, sync it
       # as this Worker's gatekeeper client secret (must match the portal's
