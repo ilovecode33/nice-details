@@ -7,6 +7,11 @@
     "lines": 62
   },
   "workspaces": {
+    "apps/auth-gatekeeper": {
+      "statements": 19,
+      "functions": 37,
+      "lines": 19
+    },
     "apps/blog": {
       "statements": 91,
       "functions": 90,
@@ -18,9 +23,9 @@
       "lines": 100
     },
     "apps/cat-gallery": {
-      "statements": 2,
+      "statements": 3,
       "functions": 2,
-      "lines": 2
+      "lines": 3
     },
     "apps/editor": {
       "statements": 8,
@@ -46,6 +51,11 @@
       "statements": 99,
       "functions": 92,
       "lines": 99
+    },
+    "packages/auth-passkey": {
+      "statements": 72,
+      "functions": 59,
+      "lines": 72
     },
     "packages/blog-posts": {
       "statements": 100,
