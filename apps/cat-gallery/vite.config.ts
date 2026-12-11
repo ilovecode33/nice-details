@@ -56,6 +56,11 @@ export default defineConfig({
   },
   server: {
     port: 3203,
+    // `bunx wrangler dev` serves the Worker API on 8787; proxy /api there so
+    // the admin page talks to a real backend during development.
+    proxy: {
+      "/api": "http://localhost:8787",
+    },
   },
   preview: {
     port: 3203,

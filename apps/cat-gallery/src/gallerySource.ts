@@ -19,7 +19,7 @@ export function isStaticManifestMode(): boolean {
 }
 
 const READ_ONLY_MESSAGE =
-  "This gallery is read-only (static manifest mode); upload via scripts/upload-to-r2.mjs.";
+  "This gallery is managed from the admin page at /admin (or scripts/upload-to-r2.mjs --api).";
 
 export function assertWritable(): void {
   if (r2Source) throw new Error(READ_ONLY_MESSAGE);

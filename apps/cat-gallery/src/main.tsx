@@ -14,12 +14,7 @@ import "./main.module.css";
 
 // Route-level code splitting: each page is loaded on demand.
 const ShowPage = lazy(() => import("./pages/ShowPage"));
-const DashboardLayout = lazy(() =>
-  import("./pages/DashboardLayout").then((m) => ({ default: m.DashboardLayout })),
-);
-const WallSettingsPage = lazy(() => import("./pages/WallSettingsPage"));
-const PhotosPage = lazy(() => import("./pages/PhotosPage"));
-// Upload is merged into /control/photos — the single photo experience.
+const AdminPage = lazy(() => import("./admin/AdminPage"));
 
 function Loading() {
   const { t } = useI18n();
@@ -51,11 +46,10 @@ function App() {
         <I18nProvider>
           <GalleryProvider>
             <Routes>
-              {/* Root is just an entry point — everything lives under /control or /show.
-                  Static galleries have no console, so they land on the wall. */}
+              {/* Root is just an entry point: the wall at /show, admin at /admin. */}
               <Route
                 path="/"
-                element={<Navigate to={isStaticManifestMode() ? "/show" : "/control"} replace />}
+                element={<Navigate to={isStaticManifestMode() ? "/show" : "/admin"} replace />}
               />
               <Route
                 path="/show"
@@ -68,36 +62,19 @@ function App() {
                 }
               />
               <Route
-                path="/control"
+                path="/admin"
                 element={
-                  <RoomProvider role="controller">
-                    <Suspense fallback={<Loading />}>
-                      <DashboardLayout />
-                    </Suspense>
-                  </RoomProvider>
+                  <Suspense fallback={<Loading />}>
+                    <AdminPage />
+                  </Suspense>
                 }
-              >
-                <Route index element={<Navigate to="/control/wall" replace />} />
-                <Route
-                  path="wall"
-                  element={
-                    <Suspense fallback={<Loading />}>
-                      <WallSettingsPage />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="photos"
-                  element={
-                    <Suspense fallback={<Loading />}>
-                      <PhotosPage />
-                    </Suspense>
-                  }
-                />
-              </Route>
-              {/* Legacy: /upload now redirects to the unified photo page. */}
-              <Route path="/upload" element={<Navigate to="/control/photos" replace />} />
-              <Route path="*" element={<Navigate to="/control" replace />} />
+              />
+              {/* The realtime console is gone in the Cloudflare build:
+                  /control and the legacy /upload both land on /admin. */}
+              <Route path="/control" element={<Navigate to="/admin" replace />} />
+              <Route path="/control/*" element={<Navigate to="/admin" replace />} />
+              <Route path="/upload" element={<Navigate to="/admin" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </GalleryProvider>
         </I18nProvider>
