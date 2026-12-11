@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.6
+
+### Patch Changes
+
+- 9a4f57b: Split the two oversized `ui-landing` stylesheets into imported parts per the
+  minimum-granularity rule: `app.css` (330 lines) into `appHero.css` + `appPhotoWall.css`, and
+  `ComponentReference.module.css` (557 lines, shared by ten files) into `referenceShell.css` +
+  `referencePreview.css` + `referenceProps.css` imported in original order by the module file.
+  Verified in the build output that all scoped class mappings survive the split.
+- 0937d90: Add `Calendar` and `FloatingBar` to the Component details section (Forms card inline
+  calendar picker with status readout; Floating group collapsible top bar demo), so every shipped
+  component appears in a real usage scenario. New `floating.showBar` / `floating.hideBar` /
+  `floating.collapse` / `floating.expand` locale strings.
+- Updated dependencies [d61dfc5]
+  - @ilovecode33/ui@0.16.2
+  - @ilovecode33/ui-types@0.16.2
+
 ## 0.3.5
 
 ### Patch Changes
