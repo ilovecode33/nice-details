@@ -89,7 +89,7 @@ jobs:
         run: |
           set -o pipefail
           bunx cf deploy --mode preview 2>&1 | tee /tmp/blog-api-preview-deploy.log
-          PREVIEW_URL=$(grep -oE 'https://ilovecode33-blog-api-preview[[:alnum:].-]*\.workers\.dev' /tmp/blog-api-preview-deploy.log | head -1)
+          PREVIEW_URL=$(grep -oE "https://ilovecode33-blog-api-${PREVIEW_SLUG}[[:alnum:].-]*\.workers\.dev" /tmp/blog-api-preview-deploy.log | head -1)
           test -n "$PREVIEW_URL"
           echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
 

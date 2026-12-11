@@ -4,17 +4,30 @@ import { bindings, defineConfig } from "cf/config";
  * Auth gatekeeper portal (migrated from wrangler.toml via `cf migrate`).
  *
  * One config, two modes: production (default) serves auth.ilovecode33.fyi
- * against the production D1; `--mode preview` serves the *-preview worker
- * against the preview D1 for PR previews. D1 schema migrations are applied
- * with `cf d1 migrations apply <database> --dir migrations` (cf does not
- * carry migrations_dir in config) — see the deploy workflows and
- * apps/cat-gallery/scripts/smoke-test.sh.
+ * against the production D1; `--mode preview` serves a per-branch preview
+ * worker (`auth-gatekeeper-<slug>`, slug from PREVIEW_SLUG, defaulting to
+ * the shared `preview` integration environment) against that branch's own
+ * preview D1. Preview deployments for different branches are fully
+ * isolated (own worker, database, and passkey RP ID) and are deleted by
+ * cleanup-preview.yml when their PR/branch goes away. D1 schema migrations
+ * are applied with `cf d1 migrations apply <database-id> --dir migrations`
+ * (cf does not carry migrations_dir in config).
  */
+function previewSlug(): string {
+  const raw = (process.env.PREVIEW_SLUG ?? "preview").toLowerCase();
+  const slug = raw
+    .replace(/[^a-z0-9-]/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+  return slug || "preview";
+}
+
 export default defineConfig(({ mode }) => {
   const isPreview = mode === "preview";
+  const slug = previewSlug();
   return {
     worker: {
-      name: isPreview ? "auth-gatekeeper-preview" : "auth-gatekeeper",
+      name: isPreview ? `auth-gatekeeper-${slug}` : "auth-gatekeeper",
       compatibilityDate: "2026-12-01",
       entrypoint: "src/worker/index.ts",
       assets: {
@@ -27,17 +40,22 @@ export default defineConfig(({ mode }) => {
             {
               id: "cat-gallery",
               origin: isPreview
-                ? "https://cat-gallery-preview.2y6ddt55g7.workers.dev"
+                ? (process.env.CAT_PREVIEW_ORIGIN ??
+                  `https://cat-gallery-${slug}.2y6ddt55g7.workers.dev`)
                 : "https://cat.ilovecode33.fyi",
               secretEnv: "APP_SECRET_CAT_GALLERY",
             },
           ]),
         ),
         DB: bindings.d1({
-          name: isPreview ? "auth-gatekeeper-preview" : "auth-gatekeeper",
-          id: isPreview
-            ? "8bc8be27-3496-41ca-b161-8063d1a40004"
-            : "d5a595bc-03cb-488e-8249-07428855b133",
+          name: isPreview ? `auth-gatekeeper-${slug}` : "auth-gatekeeper",
+          // Only the shared preview environment has a pre-provisioned id;
+          // per-branch preview databases are provisioned by name on deploy.
+          ...(isPreview && slug === "preview"
+            ? { id: "8bc8be27-3496-41ca-b161-8063d1a40004" }
+            : isPreview
+              ? {}
+              : { id: "d5a595bc-03cb-488e-8249-07428855b133" }),
         }),
         ASSETS: bindings.assets(),
         AUTH_ADMIN_TOKEN: bindings.secret(),

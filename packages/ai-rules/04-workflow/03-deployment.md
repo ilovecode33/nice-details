@@ -60,6 +60,13 @@ into it (individually or several at once) to run multi-branch regression before 
   for the owner's integration merges.
 - Pushes to `preview` redeploy the isolated `*-preview` cat/auth environments (their own D1/R2 —
   never production data), so the merged preview tip is always the testable pre-release package.
+- Per-branch preview isolation: PR/feature-branch previews use slug-suffixed workers
+  (`cat-gallery-<slug>`, `auth-gatekeeper-<slug>`, `ilovecode33-blog-api-<slug>`,
+  `ilovecode33-okr-realtime-<slug>`) with their own D1 databases and R2 buckets, so concurrent
+  branch testing cannot interfere. `cleanup-preview.yml` deletes all associated resources (workers
+  first, then D1 databases resolved by name, then R2 buckets) when a PR closes or its branch is
+  deleted; the shared `preview` slug environment is never cleaned up. Pages PR previews are isolated
+  per PR by the platform (`pr-<number>` deployments).
 - Promotion is a PR from `preview` to `main` with green checks; immediately after promotion, reset
   `preview` to the new `main` (`git branch -f preview origin/main` from a clean tree, then
   force-push — the one sanctioned force-push, since preview is a published integration tip, not

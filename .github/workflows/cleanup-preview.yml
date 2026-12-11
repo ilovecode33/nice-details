@@ -1,0 +1,98 @@
+name: Cleanup branch preview resources
+
+# Per-branch preview environments (see preview-cat-auth.yml and the
+# deploy-preview-* workflows) are named by branch slug. When a PR closes or
+# a branch is deleted, delete every associated resource for that slug:
+# the Workers first (so bindings release them), then their D1 databases
+# (resolved by name) and R2 buckets. Best-effort: every deletion is
+# idempotent-tolerant. The shared `preview` integration environment and
+# `main` are never touched.
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+      - preview
+  delete:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Branch slug to clean up (e.g. feat-my-change)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    if:
+      github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name ==
+      github.repository
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Compute preview slug
+        id: slug
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            BRANCH="${{ inputs.slug }}"
+          elif [ "${{ github.event_name }}" = "delete" ]; then
+            BRANCH="${{ github.event.ref }}"
+          else
+            BRANCH="${{ github.event.pull_request.head.ref }}"
+          fi
+          SLUG=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g; s/^-\+//; s/-\+$//' | cut -c1-40)
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Skip shared environments
+        if:
+          steps.slug.outputs.slug == 'preview' || steps.slug.outputs.slug == 'main' ||
+          steps.slug.outputs.slug == ''
+        run:
+          echo "slug '${{ steps.slug.outputs.slug }}' is a shared environment — nothing to clean
+          up."
+
+      - name: Delete preview workers
+        if: >-
+          env.CLOUDFLARE_API_TOKEN != '' && steps.slug.outputs.slug != 'preview' &&
+          steps.slug.outputs.slug != 'main' && steps.slug.outputs.slug != ''
+        env:
+          SLUG: ${{ steps.slug.outputs.slug }}
+        run: |
+          for worker in "auth-gatekeeper-$SLUG" "cat-gallery-$SLUG" "ilovecode33-blog-api-$SLUG" "ilovecode33-okr-realtime-$SLUG"; do
+            echo "deleting worker $worker"
+            bunx -y cf@latest workers delete "$worker" || true
+          done
+
+      - name: Delete preview D1 databases
+        if: >-
+          env.CLOUDFLARE_API_TOKEN != '' && steps.slug.outputs.slug != 'preview' &&
+          steps.slug.outputs.slug != 'main' && steps.slug.outputs.slug != ''
+        env:
+          SLUG: ${{ steps.slug.outputs.slug }}
+        run: |
+          for dbname in "auth-gatekeeper-$SLUG" "cat-gallery-$SLUG"; do
+            DB_ID=$(bunx -y cf@latest d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); console.log(a.find(d=>d.name==='$dbname')?.uuid??'')")
+            if [ -n "$DB_ID" ]; then
+              echo "deleting d1 $dbname ($DB_ID)"
+              bunx -y cf@latest d1 delete "$DB_ID" || true
+            else
+              echo "d1 $dbname not found (already gone)"
+            fi
+          done
+
+      - name: Delete preview R2 buckets
+        if: >-
+          env.CLOUDFLARE_API_TOKEN != '' && steps.slug.outputs.slug != 'preview' &&
+          steps.slug.outputs.slug != 'main' && steps.slug.outputs.slug != ''
+        env:
+          SLUG: ${{ steps.slug.outputs.slug }}
+        run: |
+          for bucket in "cat-gallery-$SLUG" "cat-gallery-originals-$SLUG"; do
+            echo "deleting bucket $bucket"
+            bunx -y cf@latest r2 buckets delete "$bucket" || true
+          done
