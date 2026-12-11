@@ -13,8 +13,13 @@ import {
  */
 export interface GallerySource {
   readonly readOnly: boolean;
-  fetchConfig(): Promise<GalleryConfig>;
-  fetchPlaylist(count: number): Promise<GalleryImage[]>;
+  /**
+   * Load the gallery config. The manifest is fetched once and cached;
+   * pass `{ forceRefresh: true }` to revalidate against the origin
+   * (conditional requests make an unchanged manifest a cheap 304).
+   */
+  fetchConfig(options?: { forceRefresh?: boolean }): Promise<GalleryConfig>;
+  fetchPlaylist(count: number, options?: { forceRefresh?: boolean }): Promise<GalleryImage[]>;
 }
 
 /**
@@ -30,7 +35,8 @@ export function createR2ManifestSource(
 ): GallerySource {
   let manifestCache: Promise<GalleryManifest> | null = null;
 
-  function loadManifest(): Promise<GalleryManifest> {
+  function loadManifest(forceRefresh = false): Promise<GalleryManifest> {
+    if (forceRefresh) manifestCache = null;
     manifestCache ??= fetchImpl(manifestUrl).then(async (response) => {
       if (!response.ok) throw new Error(`Manifest request failed with status ${response.status}.`);
       return (await response.json()) as GalleryManifest;
@@ -41,8 +47,8 @@ export function createR2ManifestSource(
   return {
     readOnly: true,
 
-    async fetchConfig(): Promise<GalleryConfig> {
-      const manifest = await loadManifest();
+    async fetchConfig(options?: { forceRefresh?: boolean }): Promise<GalleryConfig> {
+      const manifest = await loadManifest(options?.forceRefresh ?? false);
       return {
         title: manifest.title,
         subtitle: manifest.subtitle,
@@ -52,8 +58,11 @@ export function createR2ManifestSource(
     },
 
     /** Random batch each call, mirroring the API playlist semantics. */
-    async fetchPlaylist(count: number): Promise<GalleryImage[]> {
-      const manifest = await loadManifest();
+    async fetchPlaylist(
+      count: number,
+      options?: { forceRefresh?: boolean },
+    ): Promise<GalleryImage[]> {
+      const manifest = await loadManifest(options?.forceRefresh ?? false);
       const images = [...manifest.images];
       for (let i = images.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
