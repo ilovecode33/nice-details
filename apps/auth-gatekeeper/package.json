@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && wrangler deploy --dry-run",
+    "dev": "cf dev",
+    "build": "cf build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "test": "vitest run --config vitest.config.mts",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "deploy": "cf deploy"
   },
   "dependencies": {
     "@ilovecode33/auth-passkey": "workspace:*",
@@ -18,12 +19,13 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@cloudflare/workers-types": "^5.20261209.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "cf": "^1.1.0",
     "typescript": "^7.0.2",
-    "vite": "8.4.0",
-    "wrangler": "^4.173.1"
+    "vite": "8.4.0"
   }
 }

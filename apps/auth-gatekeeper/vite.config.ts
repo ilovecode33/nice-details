@@ -1,3 +1,4 @@
+import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { themeBootstrapScript } from "@ilovecode33/ui/theme";
@@ -5,6 +6,7 @@ import { htmlTagsPlugin } from "../../scripts/vite-plugins.mjs";
 
 export default defineConfig({
   plugins: [
+    cloudflare(),
     react(),
     htmlTagsPlugin([
       {
@@ -21,12 +23,8 @@ export default defineConfig({
   },
   server: {
     port: 3204,
-    // `wrangler dev` serves the portal API on 8788; proxy API calls there so
-    // the Vite dev server exercises the real Worker backend.
-    proxy: {
-      "/api": "http://localhost:8788",
-      "/healthz": "http://localhost:8788",
-    },
+    // No /api proxy: the Cloudflare Vite plugin runs the Worker itself
+    // (via cloudflare.config.ts) inside the Vite dev server.
   },
   preview: {
     port: 3204,
