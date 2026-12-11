@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { buildHeroCat, type HeroCat } from "./heroCat";
 
 /**
  * Interactive Three.js backdrop for the hero. Two translucent wave ribbons
@@ -115,7 +116,7 @@ const SHAPES: {
 ];
 
 interface ShapeState {
-  mesh: import("three").Mesh;
+  mesh: import("three").Object3D;
   hitMesh: import("three").Mesh;
   home: import("three").Vector3;
   velocity: import("three").Vector3;
@@ -125,6 +126,8 @@ interface ShapeState {
   /** 1D spring for press squash (1 = rest, <1 = squashed). */
   squash: number;
   squashVelocity: number;
+  /** Set for the cat: drives its idle animation instead of the shape spin. */
+  cat?: HeroCat;
 }
 
 function initScene(THREE: ThreeModule, canvas: HTMLCanvasElement): () => void {
@@ -234,6 +237,37 @@ function initScene(THREE: ThreeModule, canvas: HTMLCanvasElement): () => void {
     });
   }
 
+  // Guiyuan the cat, sitting at the edge like another shape: same springs,
+  // same grab/squash physics, plus his own idle life (blink, tail, ears).
+  // Home position is set by layoutCat() from the canvas aspect.
+  const catBuilt = buildHeroCat(THREE);
+  catBuilt.hitMesh.userData.shapeIndex = shapes.length;
+  const catGroup = catBuilt.group;
+  catGroup.scale.setScalar(0.62);
+  scene.add(catGroup);
+  const catShape: ShapeState = {
+    mesh: catGroup,
+    hitMesh: catBuilt.hitMesh,
+    home: new THREE.Vector3(3.55, -1.5, 0.6),
+    velocity: new THREE.Vector3(),
+    baseScale: 0.62,
+    speed: 0.5,
+    phase: 0,
+    squash: 1,
+    squashVelocity: 0,
+    cat: catBuilt,
+  };
+  catGroup.position.copy(catShape.home);
+  shapes.push(catShape);
+
+  const layoutCat = (aspect: number) => {
+    // Wide screens: bottom-right, clear of the centred text column. Narrow
+    // screens: still visible in the lower-right corner below the text.
+    if (aspect < 1.05) catShape.home.set(1.0, -1.8, 0.9);
+    else if (aspect < 1.5) catShape.home.set(2.2, -1.9, 0.7);
+    else catShape.home.set(3.55, -1.5, 0.6);
+  };
+
   // Drifting dust points for depth.
   const pointCount = 90;
   const positions = new Float32Array(pointCount * 3);
@@ -276,6 +310,7 @@ function initScene(THREE: ThreeModule, canvas: HTMLCanvasElement): () => void {
     if (width === 0 || height === 0) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    layoutCat(camera.aspect);
     camera.updateProjectionMatrix();
   };
   const resizeObserver = new ResizeObserver(resize);
@@ -368,6 +403,8 @@ function initScene(THREE: ThreeModule, canvas: HTMLCanvasElement): () => void {
       // Flick the shape upward; the home spring flings it back with overshoot.
       shape.velocity.y += 2.4;
       shape.velocity.x += (Math.random() - 0.5) * 1.6;
+      // Tapping the cat pets him instead of flinging: purr, hearts, meow.
+      shape.cat?.pet(elapsed);
     }
     grabbedIndex = -1;
     pressInfo = null;
@@ -417,7 +454,12 @@ function initScene(THREE: ThreeModule, canvas: HTMLCanvasElement): () => void {
       shape.velocity.addScaledVector(target.clone().sub(shape.mesh.position), stiffness * dt);
       shape.velocity.multiplyScalar(Math.max(0, 1 - damping * dt));
       shape.mesh.position.addScaledVector(shape.velocity, dt);
-      meshSpin(shape, dt);
+      if (shape.cat) {
+        const excitement = grabbed ? 1 : Math.min(1, shape.velocity.length() * 0.35);
+        shape.cat.update(elapsed, dt, excitement);
+      } else {
+        meshSpin(shape, dt);
+      }
       // Press squash spring plus velocity stretch, volume-ish preserved.
       const squashTarget = grabbed ? 0.8 : 1;
       shape.squashVelocity += (squashTarget - shape.squash) * 180 * dt;
