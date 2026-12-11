@@ -12,6 +12,7 @@ export const de: BlogMessages = {
   "article.loading": "Artikel wird geladen",
   "article.loadError": "Der Artikel konnte gerade nicht geladen werden.",
   "article.back": "Zurück zu den Beiträgen",
+  "article.breadcrumbLabel": "Brotkrumen",
   "posts.badge": "Beiträge",
   "posts.title": "Beiträge",
   "posts.subtitle": "Notizen zu Softwareentwicklung, Architektur und Designdetails.",

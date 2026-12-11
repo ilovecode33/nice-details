@@ -1,13 +1,40 @@
+import "@ilovecode33/ui/styles.css";
 import "./styles.css";
 import { createEditor, type HeadingLevel } from "@ilovecode33/editor-core";
+import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from "@ilovecode33/ui/theme";
+import { THEME_LABELS, nextThemePref, parseThemePref, type ThemePref } from "./themeCycle";
 
 const surface = document.querySelector<HTMLElement>("#editor");
 const status = document.querySelector<HTMLElement>("#status");
 const output = document.querySelector<HTMLElement>("#output");
+const themeToggle = document.querySelector<HTMLButtonElement>("#theme-toggle");
 
 if (!surface || !status || !output) {
   throw new Error("Editor template is missing required elements");
 }
+
+// Theme cycle: system -> light -> dark. The theme bootstrap script reads the
+// persisted value before first paint; this keeps the runtime in sync.
+let theme: ThemePref = "system";
+try {
+  theme = parseThemePref(localStorage.getItem(THEME_STORAGE_KEY));
+} catch {
+  /* storage may be unavailable */
+}
+const applyTheme = () => {
+  document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
+  if (themeToggle) themeToggle.textContent = THEME_LABELS[theme];
+};
+applyTheme();
+themeToggle?.addEventListener("click", () => {
+  theme = nextThemePref(theme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    /* storage may be unavailable */
+  }
+  applyTheme();
+});
 
 const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-command]"));
 

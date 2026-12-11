@@ -21,7 +21,8 @@
     "dev": "tsdown --watch --no-dts",
     "typecheck": "tsc --noEmit",
     "generate": "bun scripts/generate.ts",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test": "vitest run --config ../../vitest.shared.mts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
