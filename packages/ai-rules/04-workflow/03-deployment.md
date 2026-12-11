@@ -39,6 +39,17 @@ content and its final version number deploy together immediately on merge to `ma
   `cf workers secrets update --type secret_text`. Pages workflows are the one documented exception:
   `cf pages deploy` has no project/branch directory-deploy equivalent (only the low-level manifest
   protocol), so `cloudflare/wrangler-action` still performs Pages direct uploads until cf ships one.
+- **Build-time env must also be on the `cf deploy` step for Vite apps.** `cf deploy` re-runs the
+  Vite build ("Delegating to vite build") instead of uploading the turbo-built output, so the
+  shipped bundle is inlined from the deploy step's environment, not the build step's. Every
+  build-time variable set on the turbo build step (`VITE_*`, plus any `PUBLIC_*` the Vite build
+  reads) must be repeated verbatim on the deploy step — including per-environment pairings such as
+  `VITE_AUTH_PORTAL_URL` taken from the portal deploy output. Pages workflows are unaffected (they
+  upload the prebuilt `dist/`). Missing variables fail silently: Vite inlines `undefined` and
+  dead-code elimination can collapse the affected source into a constant throw (cat-gallery's
+  manifest source became "not configured", leaving `/show` permanently empty while `/admin` worked),
+  even though `turbo run build` looks healthy. After changing deploy env, verify the deployed bundle
+  contains the inlined literals and render-check the affected route.
 - **One Cloudflare API token for every deploy.** All workflows (Pages deploys and previews, Workers,
   and cat-gallery) share the single `CLOUDFLARE_API_TOKEN` secret plus `CLOUDFLARE_ACCOUNT_ID` and
   the identical `TURBO_*` remote-cache env block — do not introduce a second token name. The token
