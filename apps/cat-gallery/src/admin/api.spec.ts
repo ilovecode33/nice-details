@@ -8,6 +8,12 @@ describe("derivePortalUrlFromHostname", () => {
     );
   });
 
+  it("maps preview workers to their gatekeeper counterparts", () => {
+    expect(derivePortalUrlFromHostname("cat-gallery-preview.2y6ddt55g7.workers.dev")).toBe(
+      "https://auth-gatekeeper-preview.2y6ddt55g7.workers.dev",
+    );
+  });
+
   it("returns undefined for non-workers.dev hosts (explicit build env required)", () => {
     expect(derivePortalUrlFromHostname("gallery.example.com")).toBeUndefined();
     expect(derivePortalUrlFromHostname("localhost")).toBeUndefined();

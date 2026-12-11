@@ -33,9 +33,13 @@ export function deriveWorkersDevSibling(hostname: string): string | undefined {
   if (labels.length < 3 || labels.at(-2) !== "workers" || labels.at(-1) !== "dev") {
     return undefined;
   }
-  const workerIndex = labels.indexOf("cat-gallery");
+  // Matches production (`cat-gallery`) and preview (`cat-gallery-preview`)
+  // worker labels, mapping each to its gatekeeper counterpart.
+  const workerIndex = labels.findIndex(
+    (label) => label === "cat-gallery" || label.startsWith("cat-gallery-"),
+  );
   if (workerIndex === -1) return undefined;
-  labels[workerIndex] = "auth-gatekeeper";
+  labels[workerIndex] = labels[workerIndex].replace("cat-gallery", "auth-gatekeeper");
   return labels.join(".");
 }
 

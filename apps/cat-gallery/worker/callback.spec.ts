@@ -38,6 +38,9 @@ describe("resolveGatekeeperUrl (per-environment pairing, not a constant)", () =>
       "https://auth-gatekeeper.2y6ddt55g7.workers.dev",
     );
     expect(deriveWorkersDevSibling("gallery.example.com")).toBeUndefined();
+    expect(deriveWorkersDevSibling("cat-gallery-preview.2y6ddt55g7.workers.dev")).toBe(
+      "auth-gatekeeper-preview.2y6ddt55g7.workers.dev",
+    );
   });
 });
 

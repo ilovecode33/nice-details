@@ -1,0 +1,12 @@
+# PR preview variant of wrangler.toml: separate worker/D1 so preview passkeys
+# and login codes never touch production state. Deployed by
+# preview-cat-auth.yml, which injects this environment's AUTH_APPS_JSON
+# (preview gallery origin) at deploy time.
+name = "auth-gatekeeper-preview"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "auth-gatekeeper-preview"
+migrations_dir = "migrations"

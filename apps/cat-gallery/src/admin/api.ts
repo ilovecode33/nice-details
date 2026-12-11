@@ -26,9 +26,12 @@ export function derivePortalUrlFromHostname(hostname: string): string | undefine
   if (labels.length < 3 || labels.at(-2) !== "workers" || labels.at(-1) !== "dev") {
     return undefined;
   }
-  const workerIndex = labels.indexOf("cat-gallery");
+  // Production (`cat-gallery`) and preview (`cat-gallery-preview`) alike.
+  const workerIndex = labels.findIndex(
+    (label) => label === "cat-gallery" || label.startsWith("cat-gallery-"),
+  );
   if (workerIndex === -1) return undefined;
-  labels[workerIndex] = "auth-gatekeeper";
+  labels[workerIndex] = labels[workerIndex].replace("cat-gallery", "auth-gatekeeper");
   return `https://${labels.join(".")}`;
 }
 

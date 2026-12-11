@@ -1,0 +1,28 @@
+# PR preview variant of wrangler.toml: separate worker/D1/R2 names so preview
+# deployments never touch production data. The gatekeeper pairing URL is
+# injected at deploy time by preview-cat-auth.yml (preview portal sibling);
+# secrets are synced from the same repository secrets as production.
+name = "cat-gallery-preview"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[r2_buckets]]
+binding = "GALLERY_BUCKET"
+bucket_name = "cat-gallery-preview"
+
+[[r2_buckets]]
+binding = "ORIGINALS_BUCKET"
+bucket_name = "cat-gallery-originals-preview"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cat-gallery-preview"
+migrations_dir = "migrations"
+
+[vars]
+PUBLIC_BASE_URL = ""
