@@ -1,7 +1,10 @@
 # Deployment workflows
 
 Scope: every production deploy workflow in `.github/workflows/` (currently `deploy-okr-web`,
-`deploy-blog`, `deploy-blog-api`, and `deploy-okr-realtime`) and the release workflow.
+`deploy-blog`, `deploy-blog-api`, `deploy-okr-realtime`, and `deploy-cat-gallery`) and the release
+workflow. `cat-gallery` additionally has a dedicated `cat-gallery-worker` CI job (wrangler dry-run +
+local closed-loop smoke test) in `ci.yml`; its production workflow deploys the Worker before
+applying D1 migrations, so the first deploy provisions the database declared without an ID.
 
 ## Why
 

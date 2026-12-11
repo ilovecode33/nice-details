@@ -9,6 +9,22 @@ through canvas/sharp strips EXIF/GPS by construction. D1 is the single source of
 is generated from catalog rows, never from a hand-written `manifest.json` (the Worker still falls
 back to a legacy bucket `manifest.json` if D1 is unavailable).
 
+## CI test vs production deploy (this repo)
+
+Deployment is split in two, mirroring the other apps:
+
+- **CI test** — the `cat-gallery-worker` job in `.github/workflows/ci.yml` runs on every PR and push
+  to `main` (when cat-gallery is affected): typecheck/build/test, `wrangler deploy --dry-run`, and
+  `scripts/smoke-test.sh`, which boots `wrangler dev --local` and verifies the whole closed loop
+  (401 without token, `--api` upload, D1 manifest, variant serving, trash/restore/purge) against
+  local D1/R2. Nothing is deployed.
+- **Production** — `.github/workflows/deploy-cat-gallery.yml` runs only on pushes to `main` (plus
+  manual `workflow_dispatch`): builds with `VITE_GALLERY_MANIFEST_URL=/api/gallery.json`, ensures
+  the two R2 buckets exist, deploys the Worker, applies D1 migrations `--remote`, and — when the
+  `CAT_GALLERY_ADMIN_TOKEN` repository secret is set — syncs it to the Worker's `ADMIN_TOKEN`.
+  Required repository secrets: `CLOUDFLARE_WORKERS_API_TOKEN` (Workers/D1/R2 edit) and
+  `CLOUDFLARE_ACCOUNT_ID`. Without the token the workflow builds, warns, and skips the deploy.
+
 ## Deploy your own (one time)
 
 Account-side resources are provisioned by Wrangler on deploy; the admin secret must be set first:
