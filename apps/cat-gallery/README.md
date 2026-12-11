@@ -14,12 +14,18 @@ reads a single `manifest.json`. There is no backend at runtime.
    bunx wrangler r2 bucket create cat-gallery
    ```
 
-2. Upload photos (local script, keeps the keys): reads EXIF time for ordering, strips EXIF/GPS and
-   location data, writes 640/1280/2400 WebP variants plus `manifest.json`:
+2. Get the photos into one folder tree, then upload (local script, keeps the keys). From the macOS
+   Photos app: open the cat's album (or People & Pets), select the photos, then **File → Export →
+   Export Unmodified Originals…** into e.g. `~/Pictures/cat`. Camera cards can go in the same tree —
+   the script walks it recursively in one run. HEIC/HEIF originals are supported (decoded via sharp,
+   with macOS `sips` as fallback); Live Photo `.mov` companions and Android motion-photo videos are
+   counted and skipped, so the gallery shows the still key frame. The script reads EXIF time for
+   ordering, strips EXIF/GPS and location data, and writes 640/1280/2400 WebP variants plus
+   `manifest.json`:
 
    ```sh
-   bun scripts/upload-to-r2.mjs /path/to/photos
-   bun scripts/upload-to-r2.mjs /path/to/photos --dry-run --out /tmp/manifest.json
+   bun scripts/upload-to-r2.mjs ~/Pictures/cat
+   bun scripts/upload-to-r2.mjs ~/Pictures/cat --dry-run --out /tmp/manifest.json
    ```
 
    Captions are optional: `captions.json` next to the script, keyed by file name or source hash.

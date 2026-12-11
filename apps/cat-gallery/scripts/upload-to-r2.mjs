@@ -23,6 +23,10 @@
  *   bun scripts/upload-to-r2.mjs <photos-dir> [--prefix cat/] [--title 桂圓]
  *   bun scripts/upload-to-r2.mjs <photos-dir> --dry-run [--out manifest.json]
  *
+ * <photos-dir> is walked recursively, so one Photos app export (HEIC stills
+ * plus .mov Live Photo companions, which are counted and skipped) or a
+ * folder tree mixing camera and phone exports works in a single run.
+ *
  * Env (real runs): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
  * R2_BUCKET, R2_PUBLIC_BASE_URL (public base URL of the bucket, no trailing
  * slash). Optional sidecar: <photos-dir>/captions.json maps filenames (or
@@ -31,14 +35,31 @@
  * Exit code is non-zero when any image failed to process (the manifest is
  * still published from the successes), so a skipped photo is never silent.
  */
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile, readdir, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, extname, join } from "node:path";
+import { promisify } from "node:util";
 import { AwsClient } from "aws4fetch";
 import exifr from "exifreader";
 import sharp from "sharp";
 
-const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"]);
+const execFileAsync = promisify(execFile);
+
+// .heic/.heif cover iPhone Photos exports; .mov/.mp4 are Live Photo / motion
+// companions handled separately (the gallery shows the static key frame).
+const IMAGE_EXTENSIONS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".avif",
+  ".gif",
+  ".heic",
+  ".heif",
+]);
+const VIDEO_EXTENSIONS = new Set([".mov", ".mp4"]);
 const VARIANTS = [
   { name: "thumb", width: 640, quality: 75 },
   { name: "wall", width: 1280, quality: 82 },
@@ -86,22 +107,48 @@ function defaultTitle(filename) {
     .trim();
 }
 
-async function processImage(path, filename, captions, prefix) {
+/**
+ * Return bytes sharp can decode. The source hash always covers the original
+ * file; this only swaps the working buffer when sharp cannot read the
+ * format (e.g. HEIC builds without libheif), via macOS `sips` on darwin.
+ */
+async function decodeSource(path, buffer) {
+  try {
+    // Force a real pixel decode: some builds read HEIF metadata but ship
+    // without an HEVC decoder, which only fails at encode time.
+    await sharp(buffer).resize({ width: 1 }).png().toBuffer();
+    return buffer;
+  } catch (error) {
+    if (process.platform !== "darwin") throw error;
+    const dir = await mkdtemp(join(tmpdir(), "cat-gallery-"));
+    try {
+      const out = join(dir, "decoded.jpg");
+      await execFileAsync("sips", ["-s", "format", "jpeg", path, "--out", out]);
+      return await readFile(out);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+}
+
+async function processImage(path, relPath, captions, prefix) {
+  const filename = basename(relPath);
   const buffer = await readFile(path);
   const sourceHash = sha256(buffer);
   const id = sourceHash.slice(0, 16);
   const caption = captions[sourceHash] ?? captions[id] ?? captions[filename];
+  const decoded = await decodeSource(path, buffer);
 
   // rotate() bakes in EXIF orientation; no .withMetadata(), so the output
   // carries no EXIF/GPS at all.
-  const meta = await sharp(buffer).rotate().metadata();
+  const meta = await sharp(decoded).rotate().metadata();
   if (!meta.width || !meta.height) throw new Error("could not read dimensions");
 
   const variants = {};
   const uploads = [];
   for (const variant of VARIANTS) {
     if (variant.name === "full" && meta.width <= 1280) continue;
-    const body = await sharp(buffer)
+    const body = await sharp(decoded)
       .rotate()
       .resize({ width: variant.width, withoutEnlargement: true })
       .webp({ quality: variant.quality })
@@ -192,13 +239,38 @@ async function main() {
     // Sidecar is optional.
   }
 
-  const filenames = (await readdir(args.dir))
-    .filter((name) => IMAGE_EXTENSIONS.has(name.slice(name.lastIndexOf(".")).toLowerCase()))
-    .sort();
+  // Recursive walk: a Photos app export (or several camera/phone folders
+  // nested under one root) can be processed in a single run.
+  async function collect(dirAbsolute, dirRelative = "") {
+    const found = [];
+    const entries = await readdir(dirAbsolute, { withFileTypes: true });
+    for (const entry of entries) {
+      const rel = dirRelative ? `${dirRelative}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) found.push(...(await collect(join(dirAbsolute, entry.name), rel)));
+      else found.push(rel);
+    }
+    return found;
+  }
+
+  const allFiles = (await collect(args.dir)).sort();
+  const imageFiles = allFiles.filter((name) => IMAGE_EXTENSIONS.has(extname(name).toLowerCase()));
+  const videoStems = new Set(
+    allFiles
+      .filter((name) => VIDEO_EXTENSIONS.has(extname(name).toLowerCase()))
+      .map((name) => name.slice(0, -extname(name).length)),
+  );
+  const liveCompanions = imageFiles.filter((name) =>
+    videoStems.has(name.slice(0, -extname(name).length)),
+  );
+  if (liveCompanions.length > 0) {
+    console.log(
+      `${liveCompanions.length} live/motion companion video(s) found; uploading the still frame only.`,
+    );
+  }
 
   const images = [];
   const failures = [];
-  for (const filename of filenames) {
+  for (const filename of imageFiles) {
     try {
       const { entry, uploads, sourcePrefix } = await processImage(
         join(args.dir, filename),
