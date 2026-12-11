@@ -76,7 +76,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/auth-gatekeeper
-        run: bunx wrangler deploy --var "AUTH_APPS_JSON=$AUTH_APPS_JSON"
+        run: |
+          # Base64: wrangler --var splits on the first colon and mangles raw
+          # JSON (colons in keys/URLs); the portal decodes AUTH_APPS_JSON_B64.
+          B64=$(printf '%s' "$AUTH_APPS_JSON" | base64 | tr -d '\n')
+          bunx wrangler deploy --var "AUTH_APPS_JSON_B64:$B64"
 
       - name: Apply D1 migrations (remote)
         if: env.CLOUDFLARE_API_TOKEN != ''

@@ -189,8 +189,9 @@ jobs:
             '[{"id":"cat-gallery","origin":"${{ steps.portal.outputs.cat_origin
             }}","secretEnv":"APP_SECRET_CAT_GALLERY"}]'
         working-directory: apps/auth-gatekeeper
-        run:
-          bunx wrangler deploy --config wrangler.preview.toml --var "AUTH_APPS_JSON=$AUTH_APPS_JSON"
+        run: |
+          B64=$(printf '%s' "$AUTH_APPS_JSON" | base64 | tr -d '\n')
+          bunx wrangler deploy --config wrangler.preview.toml --var "AUTH_APPS_JSON_B64:$B64"
 
       - name: Comment preview URLs
         if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''

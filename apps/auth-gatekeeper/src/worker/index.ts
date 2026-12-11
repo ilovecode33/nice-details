@@ -23,7 +23,7 @@ import { clearCookie, serializeCookie, timingSafeEqual } from "./crypto";
 import type { Env } from "./env";
 import { ADMIN_HANDLE } from "./env";
 import { gatekeeperFor } from "./passkey";
-import { appSecret, callbackUrl, findApp, parseApps, validateReturnTo } from "./registry";
+import { appSecret, callbackUrl, findApp, parseAppsFromEnv, validateReturnTo } from "./registry";
 import {
   createPortalSession,
   isPortalSessionValid,
@@ -81,7 +81,7 @@ async function issueRedirect(
   appId: unknown,
   returnToRaw: unknown,
 ): Promise<Response> {
-  const app = findApp(parseApps(env.AUTH_APPS_JSON), typeof appId === "string" ? appId : null);
+  const app = findApp(parseAppsFromEnv(env), typeof appId === "string" ? appId : null);
   if (!app) return jsonError("unknown_app", 400);
   const returnTo = validateReturnTo(returnToRaw, "/admin");
   const code = await issueLoginCode(env.DB, app.id, ADMIN_HANDLE, returnTo);
@@ -122,7 +122,7 @@ export default {
         }
         const sessionToken = await createPortalSession(env.DB);
         if (typeof body?.app === "string" && body.app) {
-          const app = findApp(parseApps(env.AUTH_APPS_JSON), body.app);
+          const app = findApp(parseAppsFromEnv(env), body.app);
           if (!app) return jsonError("unknown_app", 400);
           const returnTo = validateReturnTo(body.return_to ?? body.returnTo, "/admin");
           const code = await issueLoginCode(env.DB, app.id, ADMIN_HANDLE, returnTo);
@@ -211,7 +211,7 @@ export default {
       if (pathname === "/api/gatekeeper/exchange" && method === "POST") {
         const body = await jsonBody(request);
         const appId = typeof body?.appId === "string" ? body.appId : null;
-        const app = findApp(parseApps(env.AUTH_APPS_JSON), appId);
+        const app = findApp(parseAppsFromEnv(env), appId);
         const secret = app ? appSecret(env, app) : undefined;
         const presented = typeof body?.clientSecret === "string" ? body.clientSecret : "";
         if (!app || !secret || !timingSafeEqual(presented, secret)) {

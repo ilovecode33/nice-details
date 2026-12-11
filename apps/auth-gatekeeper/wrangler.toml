@@ -20,7 +20,9 @@ migrations_dir = "migrations"
 
 [vars]
 # Registered client apps (id -> public origin + secret env var name) are
-# injected per environment at deploy time, not fixed here:
-#   wrangler deploy --var AUTH_APPS_JSON:'[{"id":"cat-gallery","origin":"<this-env gallery origin>","secretEnv":"APP_SECRET_CAT_GALLERY"}]'
-# Locally they come from .dev.vars. Each environment's portal only redirects
-# back to origins registered for that same environment.
+# injected per environment at deploy time, not fixed here, as base64
+# (wrangler --var splits on the first colon and mangles raw JSON):
+#   wrangler deploy --var AUTH_APPS_JSON_B64:<base64 of the registry JSON>
+# Locally they come from .dev.vars (plain AUTH_APPS_JSON also works there).
+# Each environment's portal only redirects back to origins registered for
+# that same environment.

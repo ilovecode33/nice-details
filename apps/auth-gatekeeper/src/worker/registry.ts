@@ -13,22 +13,53 @@ export interface RegisteredApp {
   secretEnv: string;
 }
 
-export function parseApps(json: string | undefined): RegisteredApp[] {
-  if (!json) return [];
-  try {
-    const parsed: unknown = JSON.parse(json);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (entry): entry is RegisteredApp =>
-        typeof entry === "object" &&
-        entry !== null &&
-        typeof (entry as RegisteredApp).id === "string" &&
-        typeof (entry as RegisteredApp).origin === "string" &&
-        typeof (entry as RegisteredApp).secretEnv === "string",
-    );
-  } catch {
-    return [];
+/**
+ * Accepts the registry as a JSON string (.dev.vars / dashboard string var)
+ * OR as an already-parsed array (`wrangler --var AUTH_APPS_JSON:[...]` is
+ * parsed as JSON by wrangler and arrives as an array at runtime).
+ */
+export function parseApps(raw: unknown): RegisteredApp[] {
+  let parsed: unknown = raw;
+  // Unwrap up to two JSON layers: wrangler --var injection can arrive as an
+  // array, a JSON string, or a quoted JSON string (\"[{...}]\").
+  for (let i = 0; i < 3 && typeof parsed === "string"; i++) {
+    if (!parsed) return [];
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      return [];
+    }
   }
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter(
+    (entry): entry is RegisteredApp =>
+      typeof entry === "object" &&
+      entry !== null &&
+      typeof (entry as RegisteredApp).id === "string" &&
+      typeof (entry as RegisteredApp).origin === "string" &&
+      typeof (entry as RegisteredApp).secretEnv === "string",
+  );
+}
+
+/**
+ * Resolve the registry from env. Preferred: `AUTH_APPS_JSON_B64` (base64) —
+ * wrangler `--var` splits on the first colon and mangles raw JSON (colons in
+ * keys/URLs), while base64 has no colon and survives every injection mode
+ * (deploy `--var`, `.dev.vars`, dashboard). Falls back to plain
+ * `AUTH_APPS_JSON` (string or array) for local `.dev.vars` convenience.
+ */
+export function parseAppsFromEnv(env: {
+  AUTH_APPS_JSON?: unknown;
+  AUTH_APPS_JSON_B64?: string;
+}): RegisteredApp[] {
+  if (env.AUTH_APPS_JSON_B64) {
+    try {
+      return parseApps(atob(env.AUTH_APPS_JSON_B64));
+    } catch {
+      return [];
+    }
+  }
+  return parseApps(env.AUTH_APPS_JSON);
 }
 
 export function findApp(apps: RegisteredApp[], id: string | null): RegisteredApp | null {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callbackUrl, findApp, parseApps, validateReturnTo } from "./registry";
+import { callbackUrl, findApp, parseApps, parseAppsFromEnv, validateReturnTo } from "./registry";
 
 describe("parseApps / findApp", () => {
   it("parses well-formed entries and ignores junk", () => {
@@ -22,6 +22,37 @@ describe("parseApps / findApp", () => {
     expect(findApp(apps, null)).toBeNull();
     expect(parseApps(undefined)).toEqual([]);
     expect(parseApps("not json")).toEqual([]);
+  });
+
+  it("accepts an already-parsed array (wrangler --var JSON injection)", () => {
+    const apps = parseApps([
+      { id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "APP_SECRET_CAT_GALLERY" },
+    ]);
+    expect(apps).toEqual([
+      { id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "APP_SECRET_CAT_GALLERY" },
+    ]);
+    expect(parseApps({ id: "cat-gallery" })).toEqual([]);
+    expect(parseApps(42)).toEqual([]);
+    // Quoted JSON string form (wrangler --var AUTH_APPS_JSON:"[...]" arrives
+    // as a JSON string containing the registry JSON).
+    expect(
+      parseApps(
+        '"[{\\"id\\":\\"cat-gallery\\",\\"origin\\":\\"https://cat.example.com\\",\\"secretEnv\\":\\"S\\"}]"',
+      ),
+    ).toEqual([{ id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "S" }]);
+  });
+});
+
+describe("parseAppsFromEnv", () => {
+  it("decodes the base64 form used by deploy-time --var injection", () => {
+    const json = JSON.stringify([
+      { id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "S" },
+    ]);
+    expect(parseAppsFromEnv({ AUTH_APPS_JSON_B64: btoa(json) })).toEqual([
+      { id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "S" },
+    ]);
+    expect(parseAppsFromEnv({ AUTH_APPS_JSON_B64: "not-base64!!" })).toEqual([]);
+    expect(parseAppsFromEnv({})).toEqual([]);
   });
 });
 

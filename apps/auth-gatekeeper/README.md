@@ -25,6 +25,17 @@ path, stores only SHA-256 hashes of codes, and spends each code atomically (2-mi
 use). Scripts keep using direct Bearer tokens against each app's own API — the portal is for browser
 humans.
 
+## Flow division (by first principles)
+
+Each page has exactly one job; necessary information stays with the flow that needs it:
+
+| Flow               | Entry                        | Purpose                                        | Shows                                                              | Never shows                  |
+| ------------------ | ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------------ | ---------------------------- |
+| Handoff (redirect) | `/login?app=…&return_to=…`   | Authenticate, then return to the app           | Sign-in methods; "Continue" when already signed in                 | Enrollment, credential lists |
+| Management         | `/manage` (or bare `/login`) | Enroll/revoke passkeys for the portal identity | Sign-in (to establish a session), enrollment form, credential list | App redirects                |
+| Exchange           | server-to-server             | Spend a one-time code for a client app         | —                                                                  | —                            |
+| Script access      | app API directly             | Automation with Bearer tokens                  | —                                                                  | —                            |
+
 ## Sign-in and enrollment
 
 - **Passkey (primary):** usernameless/discoverable credentials with user verification required;
@@ -43,7 +54,8 @@ there (the recovery token bootstraps again).
 ## Deploy
 
 Production deploys run from `.github/workflows/deploy-auth-gatekeeper.yml` (push to `main` / manual
-dispatch): it injects the production `AUTH_APPS_JSON` pairing and syncs `AUTH_ADMIN_TOKEN` /
+dispatch): it injects the production registry as `AUTH_APPS_JSON_B64` (wrangler `--var` mangles raw
+JSON on its first-colon split; base64 survives every injection mode) and syncs `AUTH_ADMIN_TOKEN` /
 `APP_SECRET_CAT_GALLERY` from the `AUTH_PORTAL_ADMIN_TOKEN` /
 `AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY` repository secrets when set. D1 is provisioned by the first
 deploy, then migrations apply `--remote`.
