@@ -100,6 +100,9 @@ jobs:
 
       - name: Build gatekeeper dependency graph
         if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CF_BUILD_MODE: preview
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
         run: bunx turbo run build --filter=@ilovecode33/auth-gatekeeper...
 
       # Single portal preview deploy (registry lives in the preview mode of
@@ -118,9 +121,9 @@ jobs:
           [ -n "$AUTH_PORTAL_ADMIN_TOKEN" ] && printf 'AUTH_ADMIN_TOKEN=%s\n' "$AUTH_PORTAL_ADMIN_TOKEN" >> /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'APP_SECRET_CAT_GALLERY=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/portal-secrets.env
           if [ -s /tmp/portal-secrets.env ]; then
-            bunx cf deploy --mode preview --secrets-file /tmp/portal-secrets.env 2>&1 | tee /tmp/portal-deploy.log
+            bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/portal-secrets.env 2>&1 | tee /tmp/portal-deploy.log
           else
-            bunx cf deploy --mode preview 2>&1 | tee /tmp/portal-deploy.log
+            bunx cf deploy --prebuilt --mode preview 2>&1 | tee /tmp/portal-deploy.log
           fi
           PORTAL_URL=$(grep -oE "https://auth-gatekeeper-${PREVIEW_SLUG}[[:alnum:].-]*\.workers\.dev" /tmp/portal-deploy.log | head -1)
           test -n "$PORTAL_URL"
@@ -159,6 +162,8 @@ jobs:
       - name: Build cat-gallery (preview portal pairing)
         if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
         env:
+          CF_BUILD_MODE: preview
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
           VITE_GALLERY_MANIFEST_URL: /api/gallery.json
           VITE_AUTH_PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
           PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
@@ -171,9 +176,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
-          # cf deploy re-runs the Vite build, so build-time VITE_* env must be
-          # present here too — otherwise the bundle is rebuilt without the
-          # manifest URL and /show silently renders an empty gallery.
+          # --prebuilt ships the turbo-built output above (built in preview
+          # mode); VITE_* env is repeated so even a fallback rebuild inlines
+          # the same values.
           VITE_GALLERY_MANIFEST_URL: /api/gallery.json
           VITE_AUTH_PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
         working-directory: apps/cat-gallery
@@ -182,9 +187,9 @@ jobs:
           [ -n "$CAT_GALLERY_ADMIN_TOKEN" ] && printf 'ADMIN_TOKEN=%s\n' "$CAT_GALLERY_ADMIN_TOKEN" >> /tmp/cat-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'AUTH_GATEKEEPER_CLIENT_SECRET=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/cat-secrets.env
           if [ -s /tmp/cat-secrets.env ]; then
-            bunx cf deploy --mode preview --secrets-file /tmp/cat-secrets.env
+            bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/cat-secrets.env
           else
-            bunx cf deploy --mode preview
+            bunx cf deploy --prebuilt --mode preview
           fi
 
       - name: Apply cat-gallery preview migrations

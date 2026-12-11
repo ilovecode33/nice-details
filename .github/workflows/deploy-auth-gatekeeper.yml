@@ -79,9 +79,9 @@ jobs:
           [ -n "$AUTH_PORTAL_ADMIN_TOKEN" ] && printf 'AUTH_ADMIN_TOKEN=%s\n' "$AUTH_PORTAL_ADMIN_TOKEN" >> /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'APP_SECRET_CAT_GALLERY=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/portal-secrets.env
           if [ -s /tmp/portal-secrets.env ]; then
-            bunx cf deploy --secrets-file /tmp/portal-secrets.env
+            bunx cf deploy --prebuilt --secrets-file /tmp/portal-secrets.env
           else
-            bunx cf deploy
+            bunx cf deploy --prebuilt
           fi
 
       - name: Apply D1 migrations (remote)

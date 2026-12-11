@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "cf dev",
-    "build": "cf build && grep -q defineMetadata .cloudflare/output/v1/workers/default/bundle/index.js",
+    "build": "cf build --mode ${CF_BUILD_MODE:-production} && grep -q defineMetadata .cloudflare/output/v1/workers/default/bundle/index.js",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
     "test": "vitest run --config vitest.config.mts",
