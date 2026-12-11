@@ -9,6 +9,7 @@ import {
   type Locale,
   type Translate,
 } from "../i18n";
+import { HeroCanvas } from "./HeroCanvas";
 
 export function HeroSection({
   heroRef,
@@ -26,6 +27,7 @@ export function HeroSection({
   return (
     <section className="landing__hero" ref={heroRef} aria-labelledby="hero-title">
       <div className="landing__ambient" aria-hidden="true" />
+      <HeroCanvas />
       <div className="landing__hero-inner">
         <p className="landing__eyebrow">{t("hero.eyebrow")}</p>
         <h1 id="hero-title">{t("hero.title")}</h1>
