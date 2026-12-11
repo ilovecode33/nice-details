@@ -32,6 +32,8 @@ export interface GalleryConfig {
   title: string;
   subtitle: string;
   images: GalleryImage[];
+  /** Display-wall playback speed multiplier; absent in older manifests. */
+  speed?: number;
 }
 
 export interface ManifestVariant {
@@ -70,6 +72,8 @@ export interface GalleryManifest {
   version: number;
   title: string;
   subtitle: string;
+  /** Display-wall playback speed multiplier; absent in older manifests. */
+  speed?: number;
   generatedAt: string;
   /** Public base URL of the image bucket; variant keys resolve against it. */
   baseUrl: string;

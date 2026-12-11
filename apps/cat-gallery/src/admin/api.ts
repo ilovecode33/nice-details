@@ -68,6 +68,8 @@ export interface AdminPhoto {
 export interface GallerySettings {
   title: string;
   subtitle: string;
+  /** Display-wall playback speed multiplier (0.25–3, step 0.25). */
+  speed: number;
 }
 
 export class AdminApiError extends Error {

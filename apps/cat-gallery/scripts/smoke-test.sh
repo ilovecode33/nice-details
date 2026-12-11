@@ -195,9 +195,10 @@ curl -s -X PATCH -H "Authorization: Bearer ${TOKEN}" -H 'content-type: applicati
   -d '{"title":"Smoke Cat","tags":["smoke"]}' "${BASE}/api/admin/photos/${ID}" \
   | grep -q "Smoke Cat" || fail "PATCH did not update the title"
 curl -s -X PUT -H "Authorization: Bearer ${TOKEN}" -H 'content-type: application/json' \
-  -d '{"title":"Smoke Gallery","subtitle":"ci"}' "${BASE}/api/admin/settings" \
+  -d '{"title":"Smoke Gallery","subtitle":"ci","speed":2}' "${BASE}/api/admin/settings" \
   | grep -q "Smoke Gallery" || fail "PUT settings did not stick"
 [ "$(manifest_field "m.title")" = "Smoke Gallery" ] || fail "manifest title does not reflect settings"
+[ "$(manifest_field "m.speed")" = "2" ] || fail "manifest speed does not reflect settings"
 
 echo "==> trash / restore / purge lifecycle"
 code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${ID}/purge")"

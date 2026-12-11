@@ -113,7 +113,6 @@ const en = {
 
   "show.fullscreenTitle": "Click to enter fullscreen",
   "show.fullscreenSub": "or press F · Esc to exit",
-  "show.speed": "Speed",
   "presentation.fullscreenAria": "Fullscreen presentation",
 
   "upload.title": "Upload photos",
@@ -198,6 +197,7 @@ const en = {
   "admin.settingsTitle": "Gallery settings",
   "admin.galleryTitle": "Gallery title",
   "admin.gallerySubtitle": "Gallery subtitle",
+  "admin.speed": "Playback speed",
   "admin.saveSettings": "Save settings",
   "admin.loadFailed": "Could not load the gallery. Check the connection and reload.",
   "admin.saved": "Saved.",
@@ -305,7 +305,6 @@ const zhTW: Dictionary = {
 
   "show.fullscreenTitle": "點擊進入全螢幕",
   "show.fullscreenSub": "或按 F · Esc 退出",
-  "show.speed": "速度",
   "presentation.fullscreenAria": "全螢幕展示",
 
   "upload.title": "上傳照片",
@@ -382,6 +381,7 @@ const zhTW: Dictionary = {
   "admin.settingsTitle": "相簿設定",
   "admin.galleryTitle": "相簿標題",
   "admin.gallerySubtitle": "相簿副標題",
+  "admin.speed": "播放速度",
   "admin.saveSettings": "儲存設定",
   "admin.loadFailed": "無法載入相簿，請檢查連線並重新整理。",
   "admin.saved": "已儲存。",
@@ -487,7 +487,6 @@ const de: Dictionary = {
 
   "show.fullscreenTitle": "Klicken Sie, um den Vollbildmodus zu aktivieren",
   "show.fullscreenSub": "oder drücken Sie F · Esc zum Beenden",
-  "show.speed": "Geschwindigkeit",
   "presentation.fullscreenAria": "Vollbildpräsentation",
 
   "upload.title": "Fotos hochladen",
@@ -576,6 +575,7 @@ const de: Dictionary = {
   "admin.settingsTitle": "Galerie-Einstellungen",
   "admin.galleryTitle": "Galerietitel",
   "admin.gallerySubtitle": "Galerie-Untertitel",
+  "admin.speed": "Wiedergabegeschwindigkeit",
   "admin.saveSettings": "Einstellungen speichern",
   "admin.loadFailed":
     "Die Galerie konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie neu.",
