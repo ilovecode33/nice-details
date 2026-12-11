@@ -102,7 +102,12 @@ for (const dir of [...walkDirs(join(ROOT, "apps")), ...walkDirs(join(ROOT, "pack
 
 // 4. UI library component/hook colocation, exports, type-ownership, and i18n boundary
 // Sheet-internal subviews split out for granularity; deliberately not public API.
-const INTERNAL_UI_COMPONENTS = new Set(["PalettePreview", "WizardStepper"]);
+const INTERNAL_UI_COMPONENTS = new Set([
+  "AccentPreviewStep",
+  "AccentQuestionStep",
+  "PalettePreview",
+  "WizardStepper",
+]);
 const uiComponentsDir = join(ROOT, "packages/ui/src/components");
 const uiComponentsIndex = readFileSync(join(uiComponentsDir, "index.ts"), "utf8");
 for (const entry of readdirSync(uiComponentsDir)) {
