@@ -4,7 +4,7 @@ name: Deploy auth gatekeeper portal
 # Worker (login page served from the Worker itself) with its own D1, so the
 # deploy is: typecheck/test + wrangler dry-run build, deploy, migrate, sync
 # secrets. Client-app pairings (per-environment origins) are injected at
-# deploy time via AUTH_APPS_JSON — never hardcoded in wrangler.toml.
+# literals in each environment's wrangler config (prod/preview).
 on:
   push:
     branches:
@@ -34,8 +34,6 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       AUTH_PORTAL_ADMIN_TOKEN: ${{ secrets.AUTH_PORTAL_ADMIN_TOKEN }}
       AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY: ${{ secrets.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY }}
-      # Production pairing for this environment: cat-gallery's production origin.
-      AUTH_APPS_JSON: '[{"id":"cat-gallery","origin":"https://cat-gallery.2y6ddt55g7.workers.dev","secretEnv":"APP_SECRET_CAT_GALLERY"}]'
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -76,11 +74,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: apps/auth-gatekeeper
-        run: |
-          # Base64: wrangler --var splits on the first colon and mangles raw
-          # JSON (colons in keys/URLs); the portal decodes AUTH_APPS_JSON_B64.
-          B64=$(printf '%s' "$AUTH_APPS_JSON" | base64 | tr -d '\n')
-          bunx wrangler deploy --var "AUTH_APPS_JSON_B64:$B64"
+        run: bunx wrangler deploy
 
       - name: Apply D1 migrations (remote)
         if: env.CLOUDFLARE_API_TOKEN != ''

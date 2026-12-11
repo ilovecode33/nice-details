@@ -12,8 +12,6 @@ export interface Env {
   PUBLIC_BASE_URL?: string;
   /** Fallback gallery title when no title is stored in settings. */
   GALLERY_TITLE?: string;
-  /** Base URL of the unified auth gatekeeper portal (callback code exchange). */
-  AUTH_GATEKEEPER_URL?: string;
   /** Shared secret authenticating this app to the gatekeeper exchange endpoint. */
   AUTH_GATEKEEPER_CLIENT_SECRET?: string;
   /** Service binding to the gatekeeper Worker (RPC code exchange). */

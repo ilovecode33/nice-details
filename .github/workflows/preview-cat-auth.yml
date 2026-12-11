@@ -178,21 +178,6 @@ jobs:
             printf '%s' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" | bunx wrangler secret put AUTH_GATEKEEPER_CLIENT_SECRET --config wrangler.preview.toml
           fi
 
-      # Second portal deploy: now the registry can name this environment's
-      # gallery origin, learned from the first deploy's URL above.
-      - name: Redeploy gatekeeper preview with app registry
-        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          AUTH_APPS_JSON:
-            '[{"id":"cat-gallery","origin":"${{ steps.portal.outputs.cat_origin
-            }}","secretEnv":"APP_SECRET_CAT_GALLERY"}]'
-        working-directory: apps/auth-gatekeeper
-        run: |
-          B64=$(printf '%s' "$AUTH_APPS_JSON" | base64 | tr -d '\n')
-          bunx wrangler deploy --config wrangler.preview.toml --var "AUTH_APPS_JSON_B64:$B64"
-
       - name: Comment preview URLs
         if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
         env:

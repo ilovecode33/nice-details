@@ -14,9 +14,10 @@ export interface RegisteredApp {
 }
 
 /**
- * Accepts the registry as a JSON string (.dev.vars / dashboard string var)
- * OR as an already-parsed array (`wrangler --var AUTH_APPS_JSON:[...]` is
- * parsed as JSON by wrangler and arrives as an array at runtime).
+ * Per-environment wrangler configs carry the registry as a literal
+ * AUTH_APPS_JSON string in [vars]; .dev.vars may also supply it unquoted
+ * (arrives parsed). Both shapes — and a doubly-encoded JSON string — are
+ * accepted here.
  */
 export function parseApps(raw: unknown): RegisteredApp[] {
   let parsed: unknown = raw;
@@ -39,27 +40,6 @@ export function parseApps(raw: unknown): RegisteredApp[] {
       typeof (entry as RegisteredApp).origin === "string" &&
       typeof (entry as RegisteredApp).secretEnv === "string",
   );
-}
-
-/**
- * Resolve the registry from env. Preferred: `AUTH_APPS_JSON_B64` (base64) —
- * wrangler `--var` splits on the first colon and mangles raw JSON (colons in
- * keys/URLs), while base64 has no colon and survives every injection mode
- * (deploy `--var`, `.dev.vars`, dashboard). Falls back to plain
- * `AUTH_APPS_JSON` (string or array) for local `.dev.vars` convenience.
- */
-export function parseAppsFromEnv(env: {
-  AUTH_APPS_JSON?: unknown;
-  AUTH_APPS_JSON_B64?: string;
-}): RegisteredApp[] {
-  if (env.AUTH_APPS_JSON_B64) {
-    try {
-      return parseApps(atob(env.AUTH_APPS_JSON_B64));
-    } catch {
-      return [];
-    }
-  }
-  return parseApps(env.AUTH_APPS_JSON);
 }
 
 export function findApp(apps: RegisteredApp[], id: string | null): RegisteredApp | null {

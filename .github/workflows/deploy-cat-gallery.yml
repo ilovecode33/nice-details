@@ -111,7 +111,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/cat-gallery
           packageManager: bun
-          command: deploy --var AUTH_GATEKEEPER_URL:${{ env.AUTH_GATEKEEPER_URL }}
+          command: deploy
 
       - name: Apply D1 migrations (remote)
         if: env.CLOUDFLARE_API_TOKEN != ''

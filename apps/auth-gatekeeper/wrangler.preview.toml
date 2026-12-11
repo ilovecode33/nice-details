@@ -15,3 +15,8 @@ not_found_handling = "single-page-application"
 binding = "DB"
 database_name = "auth-gatekeeper-preview"
 migrations_dir = "migrations"
+
+[vars]
+# Preview-environment registry (see wrangler.toml): only the preview
+# gallery origin may receive handoffs from preview portals.
+AUTH_APPS_JSON = '[{"id":"cat-gallery","origin":"https://cat-gallery-preview.2y6ddt55g7.workers.dev","secretEnv":"APP_SECRET_CAT_GALLERY"}]'

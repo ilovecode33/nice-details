@@ -13,8 +13,10 @@ and handles `/api/*` itself) — no hand-written HTML.
    `/login?app=<app-id>&return_to=<relative-path>` (for example the gallery's `/admin` page links
    here with its passkey button).
 2. **Receive the callback.** Implement `GET /auth/callback?code=…&return_to=…`: exchange the code
-   server-to-server at `POST /api/gatekeeper/exchange` (`{appId, code, clientSecret}`), then mint
-   your own session cookie and redirect to the validated relative `return_to`.
+   server-to-server via this Worker's `exchangeCode` service-binding RPC
+   (`{appId, code, clientSecret}` — public-URL fetch between Workers is blocked by Cloudflare's loop
+   protection), then mint your own session cookie and redirect to the validated relative
+   `return_to`.
 3. **Register the app.** The deployment injects `AUTH_APPS_JSON` (see `wrangler.toml`): each entry
    pins the app's origin for this environment and names the env var holding its exchange secret.
    Pairings are per-environment (production portal ↔ production app, local portal ↔ local app) —
@@ -54,9 +56,8 @@ there (the recovery token bootstraps again).
 ## Deploy
 
 Production deploys run from `.github/workflows/deploy-auth-gatekeeper.yml` (push to `main` / manual
-dispatch): it injects the production registry as `AUTH_APPS_JSON_B64` (wrangler `--var` mangles raw
-JSON on its first-colon split; base64 survives every injection mode) and syncs `AUTH_ADMIN_TOKEN` /
-`APP_SECRET_CAT_GALLERY` from the `AUTH_PORTAL_ADMIN_TOKEN` /
+dispatch): the registry lives literally in each environment's wrangler config `[vars]`, and it syncs
+`AUTH_ADMIN_TOKEN` / `APP_SECRET_CAT_GALLERY` from the `AUTH_PORTAL_ADMIN_TOKEN` /
 `AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY` repository secrets when set. D1 is provisioned by the first
 deploy, then migrations apply `--remote`.
 

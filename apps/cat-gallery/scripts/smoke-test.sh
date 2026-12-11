@@ -88,7 +88,6 @@ if [ -f "${PORTAL_DIR}/.dev.vars" ]; then
 fi
 cat > .dev.vars <<EOF
 ADMIN_TOKEN=${TOKEN}
-AUTH_GATEKEEPER_URL=${PORTAL_BASE}
 AUTH_GATEKEEPER_CLIENT_SECRET=${CLIENT_SECRET}
 EOF
 cat > "${PORTAL_DIR}/.dev.vars" <<EOF

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callbackUrl, findApp, parseApps, parseAppsFromEnv, validateReturnTo } from "./registry";
+import { callbackUrl, findApp, parseApps, validateReturnTo } from "./registry";
 
 describe("parseApps / findApp", () => {
   it("parses well-formed entries and ignores junk", () => {
@@ -40,19 +40,6 @@ describe("parseApps / findApp", () => {
         '"[{\\"id\\":\\"cat-gallery\\",\\"origin\\":\\"https://cat.example.com\\",\\"secretEnv\\":\\"S\\"}]"',
       ),
     ).toEqual([{ id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "S" }]);
-  });
-});
-
-describe("parseAppsFromEnv", () => {
-  it("decodes the base64 form used by deploy-time --var injection", () => {
-    const json = JSON.stringify([
-      { id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "S" },
-    ]);
-    expect(parseAppsFromEnv({ AUTH_APPS_JSON_B64: btoa(json) })).toEqual([
-      { id: "cat-gallery", origin: "https://cat.example.com", secretEnv: "S" },
-    ]);
-    expect(parseAppsFromEnv({ AUTH_APPS_JSON_B64: "not-base64!!" })).toEqual([]);
-    expect(parseAppsFromEnv({})).toEqual([]);
   });
 });
 
