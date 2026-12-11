@@ -6,12 +6,25 @@ export interface Env {
   /** Photo catalog — the single source of truth for the manifest. */
   DB: D1Database;
   ASSETS: Fetcher;
-  /** Admin access token (wrangler secret). Unset means admin APIs fail closed. */
+  /** Admin access token (cf secret). Unset means admin APIs fail closed. */
   ADMIN_TOKEN?: string;
   /** Optional public base URL (custom domain / r2.dev) for variant URLs; defaults to the Worker origin. */
   PUBLIC_BASE_URL?: string;
   /** Fallback gallery title when no title is stored in settings. */
   GALLERY_TITLE?: string;
+  /** Shared secret authenticating this app to the gatekeeper exchange endpoint. */
+  AUTH_GATEKEEPER_CLIENT_SECRET?: string;
+  /** Service binding to the gatekeeper Worker (RPC code exchange). */
+  AUTH_GATEKEEPER?: GatekeeperBinding;
+}
+
+/** RPC surface of the auth-gatekeeper Worker (see apps/auth-gatekeeper). */
+export interface GatekeeperBinding {
+  exchangeCode(args: {
+    appId: string;
+    code: string;
+    clientSecret: string;
+  }): Promise<{ ok: boolean; userHandle?: string; returnTo?: string }>;
 }
 
 export type VariantName = "thumb" | "wall" | "full";

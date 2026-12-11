@@ -13,7 +13,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
     "build": "tsdown",
@@ -21,9 +22,6 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --config ../../vitest.shared.mts",
     "clean": "rm -rf dist"
-  },
-  "dependencies": {
-    "@ilovecode33/image-gallery-shared": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

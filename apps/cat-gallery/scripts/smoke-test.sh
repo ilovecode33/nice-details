@@ -1,33 +1,61 @@
 #!/usr/bin/env bash
 # Local/CI smoke test for the cat-gallery Worker closed loop.
 #
-# Starts `wrangler dev --local` against a throwaway .dev.vars token and a
-# local D1, then exercises the real flows end to end: 401 without a token,
-# bulk-script upload via --api, D1-generated manifest, /v1/* variant
-# serving, dedupe, wrong-token rejection, PATCH + settings, and the
-# trash → restore → purge lifecycle. Requires a built dist/
-# (for wrangler's assets binding) and bun on PATH. Exits non-zero on the
-# first failed assertion. A pre-existing .dev.vars is restored afterwards.
+# Starts `cf dev` for BOTH the auth gatekeeper portal (apps/auth-gatekeeper,
+# Vite + Cloudflare plugin on :3204) and cat-gallery (:3203) against
+# throwaway .dev.vars + local D1 simulations, then exercises the real flows
+# end to end: 401 without a token, portal recovery-token login -> one-time
+# code -> cat callback session cookie over the service binding (+ code-reuse
+# rejection), token->session exchange and logout, bulk-script upload via
+# --api, D1-generated manifest, /v1/* variant serving, dedupe, wrong-token
+# rejection, PATCH + settings, and the trash -> restore -> purge lifecycle.
+# Real passkey ceremonies need a physical authenticator and are covered by
+# unit tests + manual testing; here the portal's passkey options endpoint is
+# asserted reachable. Requires bun on PATH. Exits non-zero on the first
+# failed assertion. Pre-existing .dev.vars files (both apps) are restored.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-PORT="${SMOKE_PORT:-8787}"
+PORT="${SMOKE_PORT:-3203}"
+PORTAL_PORT="${SMOKE_PORTAL_PORT:-3204}"
 BASE="http://localhost:${PORT}"
+PORTAL_BASE="http://localhost:${PORTAL_PORT}"
+PORTAL_DIR="../auth-gatekeeper"
 TOKEN="smoke-token"
+PORTAL_TOKEN="smoke-recovery-token"
+CLIENT_SECRET="smoke-client-secret"
+# Local D1 ids must match cloudflare.config.ts bindings (default/prod mode).
+CAT_DB_ID="99c4f5c9-9660-4b1f-9465-68cf8f4bd056"
+PORTAL_DB_ID="d5a595bc-03cb-488e-8249-07428855b133"
 WORKDIR="$(mktemp -d)"
 DEV_VARS_BACKUP=""
+PORTAL_DEV_VARS_BACKUP=""
 SERVER_PID=""
+PORTAL_PID=""
 
 cleanup() {
   if [ -n "${SERVER_PID}" ]; then
     kill "${SERVER_PID}" 2>/dev/null || true
   fi
-  # bunx spawns wrangler as a child; make sure the port is actually free.
-  pkill -f "wrangler dev --local --port ${PORT}" 2>/dev/null || true
+  if [ -n "${PORTAL_PID}" ]; then
+    kill "${PORTAL_PID}" 2>/dev/null || true
+  fi
+  # cf dev spawns vite/miniflare children; make sure both ports are free.
+  pkill -f "cf dev" 2>/dev/null || true
+  if command -v lsof >/dev/null 2>&1; then
+    for port in "${PORT}" "${PORTAL_PORT}"; do
+      lsof -tiTCP:"${port}" -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null || true
+    done
+  fi
   if [ -n "${DEV_VARS_BACKUP}" ]; then
     mv "${DEV_VARS_BACKUP}" .dev.vars
   else
     rm -f .dev.vars
+  fi
+  if [ -n "${PORTAL_DEV_VARS_BACKUP}" ]; then
+    mv "${PORTAL_DEV_VARS_BACKUP}" "${PORTAL_DIR}/.dev.vars"
+  else
+    rm -f "${PORTAL_DIR}/.dev.vars"
   fi
   rm -rf "${WORKDIR}"
 }
@@ -35,28 +63,56 @@ trap cleanup EXIT
 
 fail() {
   echo "SMOKE FAIL: $1" >&2
-  echo "--- wrangler dev log (tail) ---" >&2
-  tail -20 "${WORKDIR}/wrangler.log" >&2 || true
+  echo "--- cat-gallery cf dev log (tail) ---" >&2
+  tail -20 "${WORKDIR}/cf-dev.log" >&2 || true
+  echo "--- gatekeeper cf dev log (tail) ---" >&2
+  tail -20 "${WORKDIR}/portal.log" >&2 || true
   exit 1
 }
 
-echo "==> preparing local D1 + throwaway token"
+wait_ready() {
+  local url="$1" label="$2"
+  for _ in $(seq 1 45); do
+    if curl -s -o /dev/null "${url}"; then return 0; fi
+    sleep 1
+  done
+  fail "${label} did not start"
+}
+
+echo "==> building gatekeeper dependency graph (auth-passkey dist for cf dev bundling)"
+(cd ../.. && bunx turbo run build --filter=@ilovecode33/auth-gatekeeper... >/dev/null 2>&1) \
+  || fail "turbo build @ilovecode33/auth-gatekeeper..."
+
+echo "==> preparing local D1s + throwaway tokens"
 if [ -f .dev.vars ]; then
   DEV_VARS_BACKUP="$(mktemp)"
   cp .dev.vars "${DEV_VARS_BACKUP}"
 fi
-printf 'ADMIN_TOKEN=%s\n' "${TOKEN}" >.dev.vars
-bunx wrangler d1 migrations apply cat-gallery --local >/dev/null 2>&1 \
-  || fail "d1 migrations apply --local"
+if [ -f "${PORTAL_DIR}/.dev.vars" ]; then
+  PORTAL_DEV_VARS_BACKUP="$(mktemp)"
+  cp "${PORTAL_DIR}/.dev.vars" "${PORTAL_DEV_VARS_BACKUP}"
+fi
+cat > .dev.vars <<EOF
+ADMIN_TOKEN=${TOKEN}
+AUTH_GATEKEEPER_CLIENT_SECRET=${CLIENT_SECRET}
+EOF
+cat > "${PORTAL_DIR}/.dev.vars" <<EOF
+AUTH_ADMIN_TOKEN=${PORTAL_TOKEN}
+APP_SECRET_CAT_GALLERY=${CLIENT_SECRET}
+AUTH_APPS_JSON=[{"id":"cat-gallery","origin":"${BASE}","secretEnv":"APP_SECRET_CAT_GALLERY"}]
+EOF
+bunx cf d1 migrations apply "${CAT_DB_ID}" --local --dir migrations >/dev/null 2>&1 \
+  || fail "cat-gallery cf d1 migrations apply --local"
+(cd "${PORTAL_DIR}" && bunx cf d1 migrations apply "${PORTAL_DB_ID}" --local --dir migrations >/dev/null 2>&1) \
+  || fail "gatekeeper cf d1 migrations apply --local"
 
-echo "==> starting wrangler dev on ${BASE}"
-bunx wrangler dev --local --port "${PORT}" >"${WORKDIR}/wrangler.log" 2>&1 &
+echo "==> starting gatekeeper portal on ${PORTAL_BASE} + cat-gallery on ${BASE} (cf dev)"
+(cd "${PORTAL_DIR}" && bunx cf dev >"${WORKDIR}/portal.log" 2>&1) &
+PORTAL_PID=$!
+wait_ready "${PORTAL_BASE}/health" "gatekeeper portal"
+bunx cf dev >"${WORKDIR}/cf-dev.log" 2>&1 &
 SERVER_PID=$!
-for _ in $(seq 1 30); do
-  if curl -s -o /dev/null "${BASE}/api/gallery.json"; then break; fi
-  sleep 1
-done
-curl -s -o /dev/null "${BASE}/api/gallery.json" || fail "worker did not start"
+wait_ready "${BASE}/api/gallery.json" "cat-gallery worker"
 
 manifest_field() {
   curl -s "${BASE}/api/gallery.json" | bun -e "const m=await new Response(Bun.stdin.stream()).json(); console.log($1);"
@@ -74,12 +130,42 @@ code="$(curl -s -o /dev/null -w '%{http_code}' "${BASE}/api/admin/me")"
 curl -s -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/me" | grep -q '"ok":true' \
   || fail "GET /api/admin/me with token did not return ok"
 
+echo "==> gatekeeper portal: passkey options + recovery-token code exchange"
+curl -s "${PORTAL_BASE}/login?app=cat-gallery&return_to=/admin" | grep -q 'id="root"' \
+  || fail "portal login SPA not served at /login"
+curl -s "${PORTAL_BASE}/api/passkey/login/options" | grep -q '"challenge"' \
+  || fail "portal passkey login options missing challenge"
+LOGIN_RESP="$(curl -s -X POST -H 'content-type: application/json' \
+  -d "{\"token\":\"${PORTAL_TOKEN}\",\"app\":\"cat-gallery\",\"returnTo\":\"/admin\"}" \
+  "${PORTAL_BASE}/api/auth/token")"
+CODE="$(printf '%s' "${LOGIN_RESP}" | bun -e "const d=JSON.parse(await new Response(Bun.stdin.stream()).text()); console.log(new URL(d.redirect).searchParams.get('code') ?? '');")"
+[ -n "${CODE}" ] || fail "portal token login did not issue a redirect code: ${LOGIN_RESP}"
+# Accept: text/html matters: with the default assets handling, Cloudflare
+# serves the SPA fallback for browser navigations without invoking the
+# Worker (the callback would 200 and never set the cookie). runWorkerFirst
+# in cloudflare.config.ts fixes prod; this assertion guards it in smoke.
+code="$(curl -s -c "${WORKDIR}/jar" -H 'Accept: text/html' -o /dev/null -w '%{http_code}' "${BASE}/auth/callback?code=${CODE}&return_to=/admin")"
+[ "${code}" = "302" ] || fail "cat callback returned ${code}, expected 302"
+grep -q "cat_admin_session" "${WORKDIR}/jar" || fail "callback did not set the session cookie"
+curl -s -b "${WORKDIR}/jar" "${BASE}/api/admin/photos" | grep -q '"photos"' \
+  || fail "session cookie from portal code was not accepted"
+code="$(curl -s -o /dev/null -w '%{http_code}' "${BASE}/auth/callback?code=${CODE}&return_to=/admin")"
+[ "${code}" = "401" ] || fail "replayed login code returned ${code}, expected 401"
+
+echo "==> token -> session exchange + logout"
+curl -s -c "${WORKDIR}/jar2" -H "Authorization: Bearer ${TOKEN}" -X POST "${BASE}/api/admin/session" \
+  | grep -q '"ok":true' || fail "POST /api/admin/session did not exchange the token"
+grep -q "cat_admin_session" "${WORKDIR}/jar2" || fail "session exchange did not set a cookie"
+curl -s -b "${WORKDIR}/jar2" -X DELETE "${BASE}/api/admin/session" >/dev/null
+code="$(curl -s -b "${WORKDIR}/jar2" -o /dev/null -w '%{http_code}' "${BASE}/api/admin/photos")"
+[ "${code}" = "401" ] || fail "session still valid after logout (returned ${code})"
+
 echo "==> upload one photo via the bulk script (--api)"
 mkdir -p "${WORKDIR}/photos"
 bun -e "import sharp from 'sharp'; await sharp({create:{width:1600,height:1200,channels:3,background:{r:200,g:120,b:60}}}).jpeg().toFile('${WORKDIR}/photos/cat-one.jpg');" \
   || fail "could not generate test photo"
 ADMIN_TOKEN="${TOKEN}" bun scripts/upload-to-r2.mjs "${WORKDIR}/photos" --api "${BASE}" \
-  | grep -q "created" || fail "bulk upload via --api did not create the photo"
+  | grep -q "created" || fail "bulk upload via --api did not succeed"
 
 ID="$(photo_id)"
 [ -n "${ID}" ] || fail "manifest does not contain the uploaded photo"
@@ -94,14 +180,25 @@ if ADMIN_TOKEN=wrong bun scripts/upload-to-r2.mjs "${WORKDIR}/photos" --api "${B
   fail "upload with a wrong token unexpectedly succeeded"
 fi
 
+echo "==> attach original after create (web-admin background flow)"
+curl -s -X POST -H "Authorization: Bearer ${TOKEN}" \
+  -F "original=@${WORKDIR}/photos/cat-one.jpg" "${BASE}/api/admin/photos/${ID}/original" \
+  | grep -q '"ok":true' || fail "attach original did not succeed"
+if curl -s -X POST -H "Authorization: Bearer wrong" \
+  -F "original=@${WORKDIR}/photos/cat-one.jpg" "${BASE}/api/admin/photos/${ID}/original" \
+  | grep -q '"ok":true'; then
+  fail "attach original unexpectedly succeeded with a wrong token"
+fi
+
 echo "==> PATCH photo + PUT settings"
 curl -s -X PATCH -H "Authorization: Bearer ${TOKEN}" -H 'content-type: application/json' \
   -d '{"title":"Smoke Cat","tags":["smoke"]}' "${BASE}/api/admin/photos/${ID}" \
   | grep -q "Smoke Cat" || fail "PATCH did not update the title"
 curl -s -X PUT -H "Authorization: Bearer ${TOKEN}" -H 'content-type: application/json' \
-  -d '{"title":"Smoke Gallery","subtitle":"ci"}' "${BASE}/api/admin/settings" \
+  -d '{"title":"Smoke Gallery","subtitle":"ci","speed":2}' "${BASE}/api/admin/settings" \
   | grep -q "Smoke Gallery" || fail "PUT settings did not stick"
 [ "$(manifest_field "m.title")" = "Smoke Gallery" ] || fail "manifest title does not reflect settings"
+[ "$(manifest_field "m.speed")" = "2" ] || fail "manifest speed does not reflect settings"
 
 echo "==> trash / restore / purge lifecycle"
 code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${ID}/purge")"
@@ -116,4 +213,4 @@ curl -s -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${
 code="$(curl -s -o /dev/null -w '%{http_code}' "${BASE}/${KEY}")"
 [ "${code}" = "404" ] || fail "purged variant returned ${code}, expected 404"
 
-echo "SMOKE OK: cat-gallery Worker closed loop verified on ${BASE}"
+echo "SMOKE OK: cat-gallery + gatekeeper closed loop verified on ${BASE} / ${PORTAL_BASE}"

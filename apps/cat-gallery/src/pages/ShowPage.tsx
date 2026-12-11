@@ -2,15 +2,18 @@ import { useCallback, useEffect, useState } from "react";
 import { Presentation } from "../components/Presentation";
 import { VersionBadge } from "../components/VersionBadge";
 import { useGallery } from "../context/GalleryContext";
-import { useRoom } from "../context/RoomContext";
-import { enterFullscreen, isFullscreen } from "@ilovecode33/photo-wall";
+import { DEFAULT_WALL_PARAMS, enterFullscreen, isFullscreen } from "@ilovecode33/photo-wall";
 import { useI18n } from "../i18n/I18nContext";
 import styles from "./ShowPage.module.css";
 
 export default function ShowPage() {
-  const { shuffled, loading } = useGallery();
-  const { params, state, sendStatus } = useRoom();
+  // `speed` is the server-side gallery setting (set from the admin page and
+  // delivered with the manifest) — this display device just applies it.
+  const { shuffled, loading, speed } = useGallery();
   const { t } = useI18n();
+  // Static deployment: no realtime room — wall params are the photo-wall
+  // defaults and the seed is fixed for this session.
+  const [wallSeed] = useState(() => Math.floor(Math.random() * 0xffffffff));
   const [full, setFull] = useState(isFullscreen());
 
   // Track fullscreen state (also handles Esc / F11 exit).
@@ -40,19 +43,6 @@ export default function ShowPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [goFull]);
 
-  const handleStatus = useCallback(
-    (status: { frames: number; images: number }) => {
-      sendStatus({
-        seed: state.seed,
-        frames: status.frames,
-        images: status.images,
-        online: true,
-        updatedAt: new Date().toISOString(),
-      });
-    },
-    [sendStatus, state.seed],
-  );
-
   return (
     <div className={styles["show-page"]} onClick={full ? undefined : goFull}>
       {loading ? (
@@ -63,11 +53,9 @@ export default function ShowPage() {
           screensaver="wall"
           open={shuffled.length > 0}
           standalone
-          wallParams={params}
-          wallSeed={state.seed}
-          playing={state.playing}
-          speed={state.speed}
-          onStatus={handleStatus}
+          wallParams={DEFAULT_WALL_PARAMS}
+          wallSeed={wallSeed}
+          speed={speed}
         />
       )}
 

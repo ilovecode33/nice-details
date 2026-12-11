@@ -2,7 +2,6 @@
  * Cat gallery Worker — the whole backend, in one deployable unit:
  *
  *  - GET  /api/gallery.json     manifest generated from the D1 catalog
- *                               (falls back to a legacy bucket manifest.json)
  *  - GET  /v1/<id>/<hash>.webp  variant objects from R2, immutable caching
  *                               (skipped when PUBLIC_BASE_URL points straight at the bucket)
  *  - /api/admin/*               token-authenticated upload/manage API
@@ -13,10 +12,29 @@
  * needs no paid image-transformation plan and the catalog in D1 is the
  * single source of truth for what the public gallery shows.
  */
-import { isAdminConfigured, isAuthorized } from "./auth";
-import { getSettings, listPhotos, setSettings } from "./catalog";
+// Load before @ilovecode33/auth-passkey pulls in SimpleWebAuthn/@peculiar
+// (tsyringe requires the reflect polyfill at module init).
+import "reflect-metadata";
+import { createConsolePlugin, createLogger } from "@ilovecode33/logger";
+import { authorize, isAdminConfigured, presentedBearerToken, timingSafeEqual } from "./auth";
+
+const workerLogger = createLogger({
+  namespace: "cat-gallery-worker",
+  plugins: [createConsolePlugin()],
+});
+import { handleAuthCallback } from "./callback";
+import { clampGallerySpeed, getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, type GallerySettings } from "./manifest";
-import { createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
+import { attachOriginal, createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
+import {
+  clearSessionCookie,
+  createSession,
+  hasForeignOrigin,
+  isSecureRequest,
+  revokeSession,
+  sessionCookie,
+  sessionTokenFromRequest,
+} from "./session";
 import type { Env } from "./types";
 
 function baseUrl(request: Request, env: Env): string {
@@ -30,16 +48,14 @@ async function galleryManifest(request: Request, env: Env): Promise<Response> {
     const [photos, settings] = await Promise.all([listPhotos(env, false), getSettings(env)]);
     return Response.json(buildManifest(photos, settings, baseUrl(request, env)), { headers });
   } catch {
-    // Catalog unavailable (e.g. migrations not applied yet): keep the
-    // public gallery alive from a legacy script-uploaded manifest.json.
-    const legacy = await env.GALLERY_BUCKET.get("manifest.json").catch(() => null);
-    if (legacy) {
-      return new Response(legacy.body, {
-        headers: { ...headers, "content-type": "application/json", etag: legacy.httpEtag },
-      });
-    }
+    // Catalog unavailable (e.g. migrations not applied yet): serve an
+    // empty manifest rather than failing the public gallery.
     return Response.json(
-      buildManifest([], { title: env.GALLERY_TITLE ?? "", subtitle: "" }, baseUrl(request, env)),
+      buildManifest(
+        [],
+        { title: env.GALLERY_TITLE ?? "", subtitle: "", speed: 1 },
+        baseUrl(request, env),
+      ),
       { headers },
     );
   }
@@ -58,24 +74,80 @@ async function serveVariant(request: Request, env: Env): Promise<Response> {
   });
 }
 
+function notConfigured(): Response {
+  return Response.json(
+    {
+      error: "admin_not_configured",
+      hint: "set the ADMIN_TOKEN secret (bunx cf workers secrets update ADMIN_TOKEN --worker cat-gallery --type secret_text)",
+    },
+    { status: 503 },
+  );
+}
+
 async function adminRoute(request: Request, env: Env, pathname: string): Promise<Response> {
-  if (pathname === "/api/admin/me") {
-    if (!isAdminConfigured(env)) {
+  // Token -> session exchange: the browser presents the recovery/script
+  // ADMIN_TOKEN once and receives an HttpOnly session cookie instead of
+  // keeping the token in page storage.
+  if (pathname === "/api/admin/session" && request.method === "POST") {
+    if (!env.ADMIN_TOKEN) return notConfigured();
+    let presented = presentedBearerToken(request);
+    if (!presented) {
+      const body = (await request.json().catch(() => null)) as { token?: unknown } | null;
+      presented = typeof body?.token === "string" ? body.token : null;
+    }
+    if (!presented || !timingSafeEqual(presented, env.ADMIN_TOKEN)) {
+      return Response.json({ error: "unauthorized" }, { status: 401 });
+    }
+    try {
+      const token = await createSession(env);
+      return Response.json(
+        { ok: true },
+        { headers: { "set-cookie": sessionCookie(token, isSecureRequest(request)) } },
+      );
+    } catch (error) {
+      workerLogger.error("session creation failed", error);
       return Response.json(
         {
-          error: "admin_not_configured",
-          hint: "set the ADMIN_TOKEN secret (wrangler secret put ADMIN_TOKEN)",
+          error: "database_unavailable",
+          hint: "run: bunx cf d1 migrations apply <database-id> --local --dir migrations",
         },
         { status: 503 },
       );
     }
-    if (!isAuthorized(request, env))
-      return Response.json({ error: "unauthorized" }, { status: 401 });
-    return Response.json({ ok: true });
   }
 
-  if (!isAuthorized(request, env)) {
+  if (pathname === "/api/admin/session" && request.method === "DELETE") {
+    if (!(await authorize(request, env))) {
+      return Response.json({ error: "unauthorized" }, { status: 401 });
+    }
+    const token = sessionTokenFromRequest(request);
+    if (token) await revokeSession(env, token).catch(() => undefined);
+    return Response.json(
+      { ok: true },
+      { headers: { "set-cookie": clearSessionCookie(isSecureRequest(request)) } },
+    );
+  }
+
+  const via = await authorize(request, env);
+
+  if (pathname === "/api/admin/me") {
+    if (via) return Response.json({ ok: true });
+    if (!isAdminConfigured(env)) return notConfigured();
     return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  if (!via) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+  // Cookie-authenticated mutations must come from this origin (CSRF guard);
+  // Bearer requests from scripts are exempt.
+  if (
+    via === "session" &&
+    request.method !== "GET" &&
+    request.method !== "HEAD" &&
+    hasForeignOrigin(request)
+  ) {
+    return Response.json({ error: "origin_mismatch" }, { status: 403 });
   }
 
   try {
@@ -95,15 +167,20 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
       const settings: GallerySettings = {
         title: typeof body?.title === "string" ? body.title : current.title,
         subtitle: typeof body?.subtitle === "string" ? body.subtitle : current.subtitle,
+        speed: typeof body?.speed === "number" ? clampGallerySpeed(body.speed) : current.speed,
       };
       await setSettings(env, settings);
       return Response.json({ settings });
     }
 
-    const photoMatch = pathname.match(/^\/api\/admin\/photos\/([^/]+)(\/(trash|restore|purge))?$/);
+    const photoMatch = pathname.match(
+      /^\/api\/admin\/photos\/([^/]+)(\/(trash|restore|purge|original))?$/,
+    );
     if (photoMatch) {
       const id = decodeURIComponent(photoMatch[1]);
       const action = photoMatch[3];
+      if (action === "original" && request.method === "POST")
+        return attachOriginal(request, env, id);
       if (action === "trash" && request.method === "POST") return trashPhoto(env, id, true);
       if (action === "restore" && request.method === "POST") return trashPhoto(env, id, false);
       if (action === "purge" && request.method === "POST") return purgePhoto(env, id);
@@ -111,11 +188,11 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
       if (!action && request.method === "DELETE") return trashPhoto(env, id, true);
     }
   } catch (error) {
-    console.error("admin route failed", pathname, error);
+    workerLogger.error("admin route failed", error, { pathname });
     return Response.json(
       {
         error: "database_unavailable",
-        hint: "run: bunx wrangler d1 migrations apply cat-gallery --remote",
+        hint: "run: bunx cf d1 migrations apply <database-id> --dir migrations",
       },
       { status: 503 },
     );
@@ -129,6 +206,7 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api/gallery.json") return galleryManifest(request, env);
+    if (pathname === "/auth/callback") return handleAuthCallback(request, env);
     if (pathname.startsWith("/api/admin/")) return adminRoute(request, env, pathname);
     if (pathname.startsWith("/api/")) {
       return Response.json({ error: "not_found" }, { status: 404 });

@@ -153,7 +153,11 @@ const en = {
   "admin.title": "Photo admin",
   "admin.subtitle": "Upload and manage the photos shown in this gallery.",
   "admin.tokenLabel": "Admin token",
-  "admin.tokenHint": "Enter the ADMIN_TOKEN configured on the server. It is kept only in this tab.",
+  "admin.tokenHint":
+    "Script/recovery token for this gallery. It is exchanged for a session cookie and never stored. Day-to-day sign-in uses the auth portal passkey above.",
+  "admin.portalPasskey": "Sign in with passkey",
+  "admin.portalHint":
+    "Passkeys are managed by the unified auth portal. After signing in there you return here automatically.",
   "admin.connect": "Connect",
   "admin.signOut": "Sign out",
   "admin.notConfigured":
@@ -162,7 +166,7 @@ const en = {
   "admin.viewGallery": "View gallery",
   "admin.uploadTitle": "Upload photos",
   "admin.uploadHint":
-    "Choose or drop images — each one is converted to WebP here (EXIF/GPS stripped) and uploaded with its original. HEIC needs a browser that can decode it (Safari); elsewhere use the bulk upload script.",
+    "Choose or drop images — each one is converted to WebP here (EXIF/GPS stripped) and goes live in the gallery as soon as the variants upload; the original file follows in the background. HEIC needs a browser that can decode it (Safari); elsewhere use the bulk upload script.",
   "admin.pick": "Choose photos",
   "admin.dropHint": "or drop images here",
   "admin.tags": "Tags for this batch (comma-separated)",
@@ -175,7 +179,9 @@ const en = {
   "admin.heicUnsupported":
     "This browser cannot decode HEIC — use Safari or the bulk upload script (--api).",
   "admin.decodeFailed": "This browser could not decode this image.",
-  "admin.webpUnsupported": "This browser cannot encode WebP — try current Safari or Chrome.",
+  "admin.webpUnsupported": "WebP encoding failed in this browser — try updating the browser.",
+  "admin.originalUploadFailed":
+    "Uploaded, but the original file could not be attached — re-upload to retry.",
   "admin.photos": "Photos",
   "admin.trash": "Trash",
   "admin.photoCount": "{count} photos",
@@ -191,6 +197,7 @@ const en = {
   "admin.settingsTitle": "Gallery settings",
   "admin.galleryTitle": "Gallery title",
   "admin.gallerySubtitle": "Gallery subtitle",
+  "admin.speed": "Playback speed",
   "admin.saveSettings": "Save settings",
   "admin.loadFailed": "Could not load the gallery. Check the connection and reload.",
   "admin.saved": "Saved.",
@@ -334,7 +341,10 @@ const zhTW: Dictionary = {
   "admin.title": "照片管理",
   "admin.subtitle": "上傳並管理此相簿顯示的照片。",
   "admin.tokenLabel": "管理員 Token",
-  "admin.tokenHint": "輸入伺服器上設定的 ADMIN_TOKEN；只保存在此分頁。",
+  "admin.tokenHint":
+    "此相簿的腳本/備援 token。它只會被換成 session cookie，不會被保存；日常登入請用上方的門戶 passkey。",
+  "admin.portalPasskey": "以 Passkey 登入",
+  "admin.portalHint": "Passkey 由統一的 auth 門戶管理，在門戶登入後你會自動回到這裡。",
   "admin.connect": "連線",
   "admin.signOut": "登出",
   "admin.notConfigured": "伺服器尚未設定管理員。請先設定 ADMIN_TOKEN secret，再重新整理。",
@@ -342,7 +352,7 @@ const zhTW: Dictionary = {
   "admin.viewGallery": "查看相簿",
   "admin.uploadTitle": "上傳照片",
   "admin.uploadHint":
-    "選擇或拖放圖片——每張都會在此轉成 WebP（去除 EXIF/GPS），並連同原圖上傳。HEIC 需要能解碼的瀏覽器（Safari）；其他瀏覽器請使用批次上傳腳本。",
+    "選擇或拖放圖片——每張都會在此轉成 WebP（去除 EXIF/GPS），variants 上傳完成即出現在相簿，原圖隨後在背景上傳。HEIC 需要能解碼的瀏覽器（Safari）；其他瀏覽器請使用批次上傳腳本。",
   "admin.pick": "選擇照片",
   "admin.dropHint": "或將圖片拖放到這裡",
   "admin.tags": "本批次標籤（以逗號分隔）",
@@ -354,7 +364,8 @@ const zhTW: Dictionary = {
   "admin.status.failed": "失敗",
   "admin.heicUnsupported": "此瀏覽器無法解碼 HEIC——請使用 Safari 或批次上傳腳本（--api）。",
   "admin.decodeFailed": "此瀏覽器無法解碼這張圖片。",
-  "admin.webpUnsupported": "此瀏覽器無法編碼 WebP——請使用新版 Safari 或 Chrome。",
+  "admin.webpUnsupported": "此瀏覽器 WebP 編碼失敗——請試試更新瀏覽器。",
+  "admin.originalUploadFailed": "已上傳，但原圖附加失敗——重新上傳可再試一次。",
   "admin.photos": "照片",
   "admin.trash": "垃圾桶",
   "admin.photoCount": "{count} 張照片",
@@ -370,6 +381,7 @@ const zhTW: Dictionary = {
   "admin.settingsTitle": "相簿設定",
   "admin.galleryTitle": "相簿標題",
   "admin.gallerySubtitle": "相簿副標題",
+  "admin.speed": "播放速度",
   "admin.saveSettings": "儲存設定",
   "admin.loadFailed": "無法載入相簿，請檢查連線並重新整理。",
   "admin.saved": "已儲存。",
@@ -519,7 +531,10 @@ const de: Dictionary = {
   "admin.subtitle": "Laden Sie die Fotos hoch und verwalten Sie sie.",
   "admin.tokenLabel": "Admin-Token",
   "admin.tokenHint":
-    "Geben Sie das auf dem Server konfigurierte ADMIN_TOKEN ein. Es wird nur in diesem Tab gespeichert.",
+    "Skript-/Recovery-Token für diese Galerie. Er wird gegen ein Session-Cookie getauscht und nie gespeichert. Die tägliche Anmeldung läuft über das Passkey-Portal oben.",
+  "admin.portalPasskey": "Mit Passkey anmelden",
+  "admin.portalHint":
+    "Passkeys werden vom einheitlichen Auth-Portal verwaltet. Nach der Anmeldung dort kehren Sie automatisch hierher zurück.",
   "admin.connect": "Verbinden",
   "admin.signOut": "Abmelden",
   "admin.notConfigured":
@@ -528,7 +543,7 @@ const de: Dictionary = {
   "admin.viewGallery": "Galerie ansehen",
   "admin.uploadTitle": "Fotos hochladen",
   "admin.uploadHint":
-    "Wählen Sie Bilder aus oder ziehen Sie sie hierher — jedes Bild wird hier in WebP konvertiert (EXIF/GPS entfernt) und zusammen mit dem Original hochgeladen. HEIC braucht einen Browser, der es dekodieren kann (Safari); andernfalls nutzen Sie das Batch-Skript.",
+    "Wählen Sie Bilder aus oder ziehen Sie sie hierher — jedes Bild wird hier in WebP konvertiert (EXIF/GPS entfernt) und erscheint in der Galerie, sobald die Varianten hochgeladen sind; das Original folgt im Hintergrund. HEIC braucht einen Browser, der es dekodieren kann (Safari); andernfalls nutzen Sie das Batch-Skript.",
   "admin.pick": "Fotos auswählen",
   "admin.dropHint": "oder Bilder hier ablegen",
   "admin.tags": "Schlagwörter für diese Auswahl (durch Kommas getrennt)",
@@ -542,7 +557,9 @@ const de: Dictionary = {
     "Dieser Browser kann HEIC nicht dekodieren — nutzen Sie Safari oder das Batch-Skript (--api).",
   "admin.decodeFailed": "Dieser Browser konnte dieses Bild nicht dekodieren.",
   "admin.webpUnsupported":
-    "Dieser Browser kann kein WebP kodieren — versuchen Sie aktuelles Safari oder Chrome.",
+    "Die WebP-Kodierung ist fehlgeschlagen — versuchen Sie, den Browser zu aktualisieren.",
+  "admin.originalUploadFailed":
+    "Hochgeladen, aber das Original konnte nicht angehängt werden — laden Sie erneut hoch, um es zu versuchen.",
   "admin.photos": "Fotos",
   "admin.trash": "Papierkorb",
   "admin.photoCount": "{count} Fotos",
@@ -558,6 +575,7 @@ const de: Dictionary = {
   "admin.settingsTitle": "Galerie-Einstellungen",
   "admin.galleryTitle": "Galerietitel",
   "admin.gallerySubtitle": "Galerie-Untertitel",
+  "admin.speed": "Wiedergabegeschwindigkeit",
   "admin.saveSettings": "Einstellungen speichern",
   "admin.loadFailed":
     "Die Galerie konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie neu.",

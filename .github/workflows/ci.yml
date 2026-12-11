@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - preview
   pull_request:
     branches:
       - main
+      - preview
   workflow_dispatch:
 
 permissions:
@@ -83,7 +85,7 @@ jobs:
 
   cat-gallery-worker:
     # Worker-specific verification the all-package `verify` job cannot do:
-    # a wrangler dry-run against the real config, plus a local closed-loop
+    # a cf dry-run against the real config, plus a local closed-loop
     # smoke test (D1 migrations, upload via --api, manifest, purge).
     # Production deploys live in deploy-cat-gallery.yml, never here.
     if: github.head_ref != 'changeset-release/main'
@@ -132,7 +134,7 @@ jobs:
       - name: Wrangler deploy dry-run
         if: steps.affected.outputs.affected == 'true'
         working-directory: apps/cat-gallery
-        run: bunx wrangler deploy --dry-run
+        run: bunx cf deploy --dry-run
 
       - name: Worker closed-loop smoke test (local D1/R2)
         if: steps.affected.outputs.affected == 'true'

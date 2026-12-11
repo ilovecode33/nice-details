@@ -1,12 +1,23 @@
 import ExifReader from "exifreader";
-import { isHeic } from "../utils/prepareUpload";
+import { encodeWebp } from "./webpEncoder";
+
+const HEIC_NAME = /\.(heic|heif)$/i;
+const HEIC_MIME = /^image\/hei[cf]$/i;
+
+function isHeic(file: File): boolean {
+  return HEIC_NAME.test(file.name) || HEIC_MIME.test(file.type);
+}
 
 /**
  * Browser-side image processing for the admin page. Mirrors the bulk
  * script (scripts/upload-to-r2.mjs): bake EXIF orientation, emit WebP
- * variants at 640/1280/2400 with no enlargement — encoding through a
- * canvas strips EXIF/GPS by construction. The Worker only validates,
- * hashes, and catalogs, so no server-side transcoding is needed.
+ * variants at 640/1280/2400 with no enlargement — re-encoding the
+ * pixels strips EXIF/GPS by construction. Decoding stays native
+ * (hardware-accelerated, and the only way Safari can decode HEIC);
+ * resizing is a stepwise canvas downscale; WebP encoding uses the
+ * shipped WASM libwebp codec in a worker (see webpEncoder.ts) so it
+ * also works where the canvas has no WebP encoder (Safari). The
+ * server Worker only validates, hashes, and catalogs.
  */
 
 export type VariantName = "thumb" | "wall" | "full";
@@ -156,33 +167,52 @@ async function decodeImage(file: File): Promise<DecodedImage> {
   }
 }
 
-function encodeVariant(decoded: DecodedImage, plan: PlannedVariant): Promise<Blob> {
-  const height = Math.max(1, Math.round((decoded.height * plan.targetWidth) / decoded.width));
-  const canvas = document.createElement("canvas");
-  canvas.width = plan.targetWidth;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    return Promise.reject(new AdminImageError("decode-failed", "Canvas is unavailable"));
+/**
+ * Render every planned variant by stepwise downscale: the largest
+ * canvas draws from the decoded bitmap, each smaller one draws from
+ * the previous canvas — one full-resolution sampling pass instead of
+ * three, and better downscale quality than a single big shrink.
+ */
+function renderVariantCanvases(
+  decoded: DecodedImage,
+  plans: PlannedVariant[],
+): Map<VariantName, HTMLCanvasElement> {
+  const canvases = new Map<VariantName, HTMLCanvasElement>();
+  let source: CanvasImageSource = decoded.source;
+  const descending = [...plans].sort((a, b) => b.targetWidth - a.targetWidth);
+  for (const plan of descending) {
+    const height = Math.max(1, Math.round((decoded.height * plan.targetWidth) / decoded.width));
+    const canvas = document.createElement("canvas");
+    canvas.width = plan.targetWidth;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new AdminImageError("decode-failed", "Canvas is unavailable");
+    ctx.drawImage(source, 0, 0, plan.targetWidth, height);
+    canvases.set(plan.name, canvas);
+    source = canvas;
   }
-  ctx.drawImage(decoded.source, 0, 0, plan.targetWidth, height);
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) {
-          reject(new AdminImageError("decode-failed", "WebP encoding failed"));
-        } else if (blob.type !== "image/webp") {
-          // Older Safari silently falls back to PNG — refuse it: the Worker
-          // only accepts WebP, and a clear error beats a confusing 400.
-          reject(new AdminImageError("webp-unsupported", "This browser cannot encode WebP"));
-        } else {
-          resolve(blob);
-        }
-      },
-      "image/webp",
-      plan.quality / 100,
-    );
-  });
+  return canvases;
+}
+
+async function encodeVariantCanvas(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new AdminImageError("decode-failed", "Canvas is unavailable");
+  try {
+    return await encodeWebp(() => ctx.getImageData(0, 0, canvas.width, canvas.height), quality);
+  } catch {
+    // WASM paths failed; last resort is the native canvas encoder.
+  }
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/webp", quality / 100),
+  );
+  if (!blob) throw new AdminImageError("decode-failed", "WebP encoding failed");
+  if (blob.type !== "image/webp") {
+    // Safari has no canvas WebP encoder and silently falls back to PNG —
+    // refuse it: the Worker only accepts WebP, and a clear error beats a
+    // confusing 400. (The WASM paths above normally make this unreachable.)
+    throw new AdminImageError("webp-unsupported", "This browser cannot encode WebP");
+  }
+  return blob;
 }
 
 /**
@@ -198,16 +228,28 @@ export async function processImageFile(
   const decoded = await decodeImage(file);
   try {
     const plans = planVariants(decoded.width);
-    const variants: ProcessedImage["variants"] = [];
-    for (const plan of plans) {
-      variants.push({ name: plan.name, blob: await encodeVariant(decoded, plan) });
-    }
+    const canvases = renderVariantCanvases(decoded, plans);
+    // Encode every variant concurrently and hash/read EXIF from the
+    // original file at the same time — none of them depend on each other.
+    const [variants, sourceHash, takenAt] = await Promise.all([
+      Promise.all(
+        plans.map(async (plan) => ({
+          name: plan.name,
+          blob: await encodeVariantCanvas(
+            canvases.get(plan.name) as HTMLCanvasElement,
+            plan.quality,
+          ),
+        })),
+      ),
+      sha256Hex(file),
+      exifTakenAt(file),
+    ]);
     return {
-      sourceHash: await sha256Hex(file),
+      sourceHash,
       title: meta.title?.trim() || defaultTitle(file.name),
       description: meta.description ?? "",
       tags: meta.tags ?? [],
-      takenAt: await exifTakenAt(file),
+      takenAt,
       width: decoded.width,
       height: decoded.height,
       variants,

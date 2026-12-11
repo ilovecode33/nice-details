@@ -1,12 +1,48 @@
 import type { ProcessedImage, VariantName } from "./processImage";
 
 /**
- * Admin API client for the Worker (`/api/admin/*`). The token comes from
- * the user at the gate and lives only in sessionStorage (this tab) — it
- * is never baked into the bundle and never sent anywhere but this origin.
+ * Admin API client for the Worker (`/api/admin/*`).
+ *
+ * Browser authentication is session-cookie based: sign-in happens either
+ * by exchanging the recovery/script ADMIN_TOKEN once at
+ * `POST /api/admin/session` (the Worker sets an HttpOnly cookie), or via
+ * the auth-gatekeeper portal passkey flow (portal → one-time code →
+ * `/auth/callback`). The raw token is never kept in browser storage;
+ * scripts keep using Bearer tokens directly.
  */
 
-const TOKEN_KEY = "cat-gallery.adminToken";
+/**
+ * Portal base URL for THIS deployment. Per-environment pairing, never a
+ * source constant: the build-time `VITE_AUTH_PORTAL_URL` (injected by the
+ * deploy workflow for the environment being built) wins; otherwise, on a
+ * workers.dev hostname, derive the sibling gatekeeper worker
+ * (`cat-gallery.<sub>.workers.dev` → `auth-gatekeeper.<sub>.workers.dev`,
+ * preview names map likewise). Unset/other hosts → undefined (token
+ * fallback UI only, no portal button).
+ */
+export function derivePortalUrlFromHostname(hostname: string): string | undefined {
+  const labels = hostname.split(".");
+  if (labels.length < 3 || labels.at(-2) !== "workers" || labels.at(-1) !== "dev") {
+    return undefined;
+  }
+  const workerIndex = labels.findIndex(
+    (label) => label === "cat-gallery" || label.startsWith("cat-gallery-"),
+  );
+  if (workerIndex === -1) return undefined;
+  labels[workerIndex] = labels[workerIndex].replace("cat-gallery", "auth-gatekeeper");
+  return `https://${labels.join(".")}`;
+}
+
+export const AUTH_PORTAL_URL: string | undefined =
+  (import.meta.env.VITE_AUTH_PORTAL_URL as string | undefined) ??
+  (typeof window !== "undefined"
+    ? derivePortalUrlFromHostname(window.location.hostname)
+    : undefined);
+
+export function portalLoginUrl(returnTo = "/admin"): string {
+  const base = (AUTH_PORTAL_URL ?? "").replace(/\/$/, "");
+  return `${base}/login?app=cat-gallery&return_to=${encodeURIComponent(returnTo)}`;
+}
 
 export interface VariantMeta {
   key: string;
@@ -32,6 +68,8 @@ export interface AdminPhoto {
 export interface GallerySettings {
   title: string;
   subtitle: string;
+  /** Display-wall playback speed multiplier (0.25–3, step 0.25). */
+  speed: number;
 }
 
 export class AdminApiError extends Error {
@@ -44,41 +82,10 @@ export class AdminApiError extends Error {
   }
 }
 
-export function getAdminToken(): string | null {
-  try {
-    return sessionStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function setAdminToken(token: string): void {
-  try {
-    sessionStorage.setItem(TOKEN_KEY, token);
-  } catch {
-    /* private mode: the gate will simply ask again next visit */
-  }
-}
-
-export function clearAdminToken(): void {
-  try {
-    sessionStorage.removeItem(TOKEN_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
-async function adminRequest<T>(
-  path: string,
-  init: RequestInit & { token?: string } = {},
-): Promise<T> {
-  const { token, ...rest } = init;
-  const headers = new Headers(rest.headers);
-  const presented = token ?? getAdminToken();
-  if (presented) headers.set("Authorization", `Bearer ${presented}`);
+async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(path, { ...rest, headers });
+    response = await fetch(path, { ...init, credentials: "same-origin" });
   } catch {
     throw new AdminApiError("network_error", 0);
   }
@@ -92,9 +99,23 @@ async function adminRequest<T>(
   return payload as T;
 }
 
-/** Verify a token against GET /api/admin/me (503 = not configured, 401 = wrong). */
-export async function verifyAdminToken(token: string): Promise<void> {
-  await adminRequest("/api/admin/me", { token });
+/** Probe the current session cookie (200 ok / 401 none / 503 not configured). */
+export async function checkAdminSession(): Promise<void> {
+  await adminRequest("/api/admin/me");
+}
+
+/** Exchange the recovery/script token for an HttpOnly session cookie. */
+export async function loginWithToken(token: string): Promise<void> {
+  await adminRequest("/api/admin/session", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+}
+
+/** Revoke the current session cookie server-side. */
+export async function logoutAdmin(): Promise<void> {
+  await adminRequest("/api/admin/session", { method: "DELETE" });
 }
 
 export async function listAdminPhotos(trashed: boolean): Promise<AdminPhoto[]> {
@@ -104,7 +125,12 @@ export async function listAdminPhotos(trashed: boolean): Promise<AdminPhoto[]> {
   return data.photos;
 }
 
-/** Upload one processed image (variants + original + metadata) to the Worker. */
+/**
+ * Upload one processed image's variants + metadata (not the original).
+ * The photo is live in the gallery as soon as this resolves; the
+ * original file follows in the background via `attachAdminOriginal`,
+ * so a slow uplink never gates the visible upload on the big file.
+ */
 export async function createAdminPhoto(processed: ProcessedImage): Promise<AdminPhoto> {
   const form = new FormData();
   form.set("sourceHash", processed.sourceHash);
@@ -117,12 +143,21 @@ export async function createAdminPhoto(processed: ProcessedImage): Promise<Admin
   for (const variant of processed.variants) {
     form.set(`variant_${variant.name}`, variant.blob, `${variant.name}.webp`);
   }
-  form.set("original", processed.original, processed.original.name);
   const data = await adminRequest<{ photo: AdminPhoto }>("/api/admin/photos", {
     method: "POST",
     body: form,
   });
   return data.photo;
+}
+
+/** Attach the original file to an already-created photo (background upload). */
+export async function attachAdminOriginal(photoId: string, original: File): Promise<void> {
+  const form = new FormData();
+  form.set("original", original, original.name);
+  await adminRequest(`/api/admin/photos/${encodeURIComponent(photoId)}/original`, {
+    method: "POST",
+    body: form,
+  });
 }
 
 export async function patchAdminPhoto(

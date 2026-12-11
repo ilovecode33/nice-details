@@ -28,7 +28,7 @@ on pushes to `main` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`:
 
 ```bash
 bunx turbo run build --filter=@ilovecode33/blog-api
-cd apps/blog-api && bunx wrangler deploy
+cd apps/blog-api && bunx cf deploy
 ```
 
 ## URLs

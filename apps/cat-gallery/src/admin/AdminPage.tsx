@@ -1,24 +1,28 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useI18n } from "../i18n/I18nContext";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
-import { Button, Card, Field, Segmented, Stack, TextInput } from "@ilovecode33/ui";
+import { Button, Card, Field, Segmented, SliderRow, Stack, TextInput } from "@ilovecode33/ui";
 import {
   AdminApiError,
-  clearAdminToken,
+  attachAdminOriginal,
+  AUTH_PORTAL_URL,
+  checkAdminSession,
   createAdminPhoto,
-  getAdminToken,
   getAdminSettings,
   listAdminPhotos,
+  loginWithToken,
+  logoutAdmin,
   patchAdminPhoto,
+  portalLoginUrl,
   purgeAdminPhoto,
   restoreAdminPhoto,
-  setAdminToken,
   trashAdminPhoto,
   updateAdminSettings,
-  verifyAdminToken,
   type AdminPhoto,
 } from "./api";
 import { AdminImageError, processImageFile } from "./processImage";
+import { clampSpeed, SPEED_MAX, SPEED_MIN, SPEED_STEP } from "../utils/speed";
+import { createRequestPool, type RequestPool } from "./requestPool";
 import { PhotoCard, type PhotoPatch } from "./PhotoCard";
 import styles from "./AdminPage.module.css";
 
@@ -31,7 +35,18 @@ interface QueueItem {
   name: string;
   status: QueueStatus;
   message?: string;
+  /** Local object URL shown instantly while the file processes/uploads. */
+  previewUrl?: string;
 }
+
+/**
+ * Upload pipeline concurrency. Decoding is serialized (one full-size
+ * bitmap in memory at a time); HTTP requests run through a small pool
+ * so variant uploads for the next photos are not blocked behind a
+ * multi-MB original attach.
+ */
+const PROCESS_CONCURRENCY = 1;
+const REQUEST_CONCURRENCY = 2;
 
 const isImageFile = (f: File) =>
   f.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|avif|heic|heif)$/i.test(f.name);
@@ -64,7 +79,26 @@ export default function AdminPage() {
   const [batchTags, setBatchTags] = useState("");
   const [dragging, setDragging] = useState(false);
   const queueCounter = useRef(0);
+  const poolsRef = useRef<{ process: RequestPool; request: RequestPool } | null>(null);
+  if (!poolsRef.current) {
+    poolsRef.current = {
+      process: createRequestPool(PROCESS_CONCURRENCY),
+      request: createRequestPool(REQUEST_CONCURRENCY),
+    };
+  }
+  const tabRef = useRef<ListTab>("photos");
+  const pendingUploads = useRef(0);
+  const previewUrls = useRef<Set<string>>(new Set());
 
+  const revokePreviewUrls = useCallback(() => {
+    for (const url of previewUrls.current) URL.revokeObjectURL(url);
+    previewUrls.current.clear();
+  }, []);
+
+  // Object URLs are only for instant queue thumbnails; release on unmount.
+  useEffect(() => revokePreviewUrls, [revokePreviewUrls]);
+
+  const [gallerySpeed, setGallerySpeed] = useState(1);
   const [galleryTitle, setGalleryTitle] = useState("");
   const [gallerySubtitle, setGallerySubtitle] = useState("");
   const [settingsSaved, setSettingsSaved] = useState(false);
@@ -86,6 +120,7 @@ export default function AdminPage() {
       const settings = await getAdminSettings();
       setGalleryTitle(settings.title);
       setGallerySubtitle(settings.subtitle);
+      setGallerySpeed(clampSpeed(settings.speed));
     } catch {
       /* settings are best-effort; the list error below covers outages */
     }
@@ -96,32 +131,28 @@ export default function AdminPage() {
     await Promise.all([loadList("photos"), loadSettings()]);
   }, [loadList, loadSettings]);
 
-  // On mount: a stored token (this tab only) skips the gate.
+  // On mount: an existing session cookie skips the gate.
   useEffect(() => {
     let alive = true;
-    const stored = getAdminToken();
-    if (!stored) {
-      setAuth("needed");
-      return;
-    }
-    verifyAdminToken(stored)
-      .then(() => {
-        if (alive) void enterAdmin();
-      })
-      .catch((error: unknown) => {
+    const boot = async () => {
+      try {
+        await checkAdminSession();
+        if (alive) await enterAdmin();
+        return;
+      } catch (error) {
         if (!alive) return;
         if (error instanceof AdminApiError && error.status === 503) {
           setAuth("unconfigured");
-        } else {
-          clearAdminToken();
-          setAuthError(t("admin.unauthorized"));
-          setAuth("needed");
+          return;
         }
-      });
+      }
+      if (alive) setAuth("needed");
+    };
+    void boot();
     return () => {
       alive = false;
     };
-  }, [enterAdmin, t]);
+  }, [enterAdmin]);
 
   const connect = async (event: FormEvent) => {
     event.preventDefault();
@@ -129,7 +160,7 @@ export default function AdminPage() {
     if (!token) return;
     setAuthError("");
     try {
-      await verifyAdminToken(token);
+      await loginWithToken(token);
     } catch (error) {
       if (error instanceof AdminApiError && error.status === 503) {
         setAuth("unconfigured");
@@ -138,13 +169,13 @@ export default function AdminPage() {
       }
       return;
     }
-    setAdminToken(token);
     setTokenInput("");
     await enterAdmin();
   };
 
   const signOut = () => {
-    clearAdminToken();
+    void logoutAdmin().catch(() => undefined);
+    revokePreviewUrls();
     setPhotos([]);
     setQueue([]);
     setAuth("needed");
@@ -153,7 +184,13 @@ export default function AdminPage() {
 
   const switchTab = (next: string) => {
     const which = next === "trash" ? "trash" : "photos";
+    tabRef.current = which;
     setTab(which);
+    // Never render one tab's list under the other: clear first, then load.
+    // Card keys also carry the tab prefix below, so switching remounts
+    // every card instead of reusing instances (and their edit drafts).
+    setPhotos([]);
+    setListError("");
     void loadList(which);
   };
 
@@ -169,37 +206,69 @@ export default function AdminPage() {
     return error instanceof Error ? error.message : String(error);
   };
 
-  const handleFiles = async (incoming: File[]) => {
+  /**
+   * One file's background pipeline: convert (serialized pool) → upload
+   * variants through the request pool → insert into the list right away
+   * → attach the original afterwards without blocking on it. The caller
+   * (file picker) returns immediately; failures land on the queue item.
+   */
+  const runUploadItem = async (item: QueueItem, file: File, tags: string[]): Promise<void> => {
+    const pools = poolsRef.current as { process: RequestPool; request: RequestPool };
+    try {
+      const processed = await pools.process.submit(() => {
+        updateQueueItem(item.key, { status: "processing" });
+        return processImageFile(file, { tags });
+      });
+      updateQueueItem(item.key, { status: "uploading" });
+      const photo = await pools.request.submit(() => createAdminPhoto(processed));
+      if (tabRef.current === "photos") {
+        setPhotos((prev) =>
+          prev.some((p) => p.id === photo.id)
+            ? prev.map((p) => (p.id === photo.id ? photo : p))
+            : [photo, ...prev],
+        );
+      }
+      updateQueueItem(item.key, { status: "done" });
+      // The photo is already live; the original archive upload trails
+      // behind through the same request pool and never fails the item.
+      void pools.request
+        .submit(() => attachAdminOriginal(photo.id, processed.original))
+        .catch(() => {
+          updateQueueItem(item.key, { message: t("admin.originalUploadFailed") });
+        });
+    } catch (error) {
+      updateQueueItem(item.key, { status: "failed", message: errorMessage(error) });
+    } finally {
+      pendingUploads.current -= 1;
+      if (pendingUploads.current === 0) void loadList(tabRef.current);
+    }
+  };
+
+  const handleFiles = (incoming: File[]) => {
     const picked = incoming.filter(isImageFile);
     if (picked.length === 0) return;
     const tags = parseTags(batchTags);
-    const items: QueueItem[] = picked.map((file) => ({
-      key: `q${++queueCounter.current}`,
-      name: file.name,
-      status: "queued" as QueueStatus,
-    }));
+    const items: QueueItem[] = picked.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      previewUrls.current.add(previewUrl);
+      return {
+        key: `q${++queueCounter.current}`,
+        name: file.name,
+        status: "queued" as QueueStatus,
+        previewUrl,
+      };
+    });
     setQueue((prev) => [...items, ...prev]);
-
-    for (let i = 0; i < picked.length; i++) {
-      const file = picked[i];
-      const key = items[i].key;
-      try {
-        updateQueueItem(key, { status: "processing" });
-        const processed = await processImageFile(file, { tags });
-        updateQueueItem(key, { status: "uploading" });
-        await createAdminPhoto(processed);
-        updateQueueItem(key, { status: "done" });
-      } catch (error) {
-        updateQueueItem(key, { status: "failed", message: errorMessage(error) });
-      }
-    }
-    if (tab === "photos") await loadList("photos");
+    picked.forEach((file, i) => {
+      pendingUploads.current += 1;
+      void runUploadItem(items[i], file, tags);
+    });
   };
 
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setDragging(false);
-    void handleFiles(Array.from(event.dataTransfer.files));
+    handleFiles(Array.from(event.dataTransfer.files));
   };
 
   const withBusy = async (action: () => Promise<void>) => {
@@ -243,9 +312,11 @@ export default function AdminPage() {
       const saved = await updateAdminSettings({
         title: galleryTitle,
         subtitle: gallerySubtitle,
+        speed: gallerySpeed,
       });
       setGalleryTitle(saved.title);
       setGallerySubtitle(saved.subtitle);
+      setGallerySpeed(saved.speed);
       setSettingsSaved(true);
     });
   };
@@ -286,21 +357,41 @@ export default function AdminPage() {
         {auth === "needed" && (
           <div className={styles.gate}>
             <Card title={t("admin.title")}>
-              <form onSubmit={connect}>
-                <Field label={t("admin.tokenLabel")}>
-                  <TextInput
-                    type="password"
-                    autoComplete="current-password"
-                    value={tokenInput}
-                    onChange={(e) => setTokenInput(e.target.value)}
-                  />
-                </Field>
-                <p className={styles.hint}>{t("admin.tokenHint")}</p>
-                {authError && <p data-ui="error">{authError}</p>}
-                <Button variant="primary" type="submit" disabled={!tokenInput.trim()}>
-                  {t("admin.connect")}
-                </Button>
-              </form>
+              {AUTH_PORTAL_URL && (
+                <div className={styles["portal-signin"]}>
+                  <Button
+                    variant="primary"
+                    block
+                    onClick={() => {
+                      window.location.href = portalLoginUrl("/admin");
+                    }}
+                  >
+                    {t("admin.portalPasskey")}
+                  </Button>
+                  <p className={styles.hint}>{t("admin.portalHint")}</p>
+                </div>
+              )}
+              {/* Token entry is a local-dev fallback only: when a portal URL
+                  resolves (production/preview workers.dev), the gate is
+                  passkey-only. The Bearer token still works for scripts and
+                  for curl session exchange (POST /api/admin/session). */}
+              {!AUTH_PORTAL_URL && (
+                <form onSubmit={connect}>
+                  <Field label={t("admin.tokenLabel")}>
+                    <TextInput
+                      type="password"
+                      autoComplete="current-password"
+                      value={tokenInput}
+                      onChange={(e) => setTokenInput(e.target.value)}
+                    />
+                  </Field>
+                  <p className={styles.hint}>{t("admin.tokenHint")}</p>
+                  {authError && <p data-ui="error">{authError}</p>}
+                  <Button variant="primary" type="submit" disabled={!tokenInput.trim()}>
+                    {t("admin.connect")}
+                  </Button>
+                </form>
+              )}
             </Card>
           </div>
         )}
@@ -326,7 +417,7 @@ export default function AdminPage() {
                     multiple
                     accept="image/*,.heic,.heif"
                     onChange={(e) => {
-                      void handleFiles(Array.from(e.target.files ?? []));
+                      handleFiles(Array.from(e.target.files ?? []));
                       e.target.value = "";
                     }}
                   />
@@ -344,6 +435,9 @@ export default function AdminPage() {
                 <ul className={styles.queue}>
                   {queue.map((item) => (
                     <li className={styles["queue-item"]} key={item.key}>
+                      {item.previewUrl && (
+                        <img className={styles["queue-thumb"]} src={item.previewUrl} alt="" />
+                      )}
                       <span className={styles["queue-name"]} title={item.name}>
                         {item.name}
                       </span>
@@ -379,7 +473,7 @@ export default function AdminPage() {
                 <div className={styles.grid}>
                   {photos.map((photo) => (
                     <PhotoCard
-                      key={photo.id}
+                      key={`${tab}:${photo.id}`}
                       photo={photo}
                       trashed={tab === "trash"}
                       busy={busy}
@@ -415,6 +509,18 @@ export default function AdminPage() {
                     />
                   </Field>
                 </div>
+                <SliderRow
+                  label={t("admin.speed")}
+                  min={SPEED_MIN}
+                  max={SPEED_MAX}
+                  step={SPEED_STEP}
+                  value={gallerySpeed}
+                  fmt={(v) => `${v}×`}
+                  onChange={(v) => {
+                    setGallerySpeed(clampSpeed(v));
+                    setSettingsSaved(false);
+                  }}
+                />
                 <div className={styles["settings-actions"]}>
                   <Button variant="primary" type="submit" disabled={busy}>
                     {t("admin.saveSettings")}

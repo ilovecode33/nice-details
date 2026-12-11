@@ -6,6 +6,7 @@ const manifest: GalleryManifest = {
   version: 2,
   title: "Guiyuan",
   subtitle: "",
+  speed: 2,
   generatedAt: "2026-12-11T00:00:00.000Z",
   baseUrl: "https://img.example.com",
   images: ["a", "b", "c"].map((letter) => ({
@@ -51,6 +52,7 @@ describe("createR2ManifestSource", () => {
 
     const config = await source.fetchConfig();
     expect(config.title).toBe("Guiyuan");
+    expect(config.speed).toBe(2);
     expect(config.images).toHaveLength(3);
     expect(config.images[0]?.src).toBe("https://img.example.com/a/wall.webp");
     expect(config.images[0]?.sourceHash).toHaveLength(64);

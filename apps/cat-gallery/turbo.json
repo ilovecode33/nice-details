@@ -3,11 +3,17 @@
   "extends": ["//"],
   "tasks": {
     "build": {
+      "outputs": [".cloudflare/output/**", "dist/**"],
       "env": [
         "PUBLIC_APP_ENV",
         "PUBLIC_PR_NUMBER",
         "PUBLIC_APP_VERSION",
-        "VITE_GALLERY_MANIFEST_URL"
+        "VITE_GALLERY_MANIFEST_URL",
+        "VITE_AUTH_PORTAL_URL",
+        "PUBLIC_POSTHOG_KEY",
+        "PUBLIC_POSTHOG_HOST",
+        "CF_BUILD_MODE",
+        "PREVIEW_SLUG"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",

@@ -1,0 +1,226 @@
+name: Preview cat gallery + auth gatekeeper
+
+# Preview deployments for the cat-gallery / auth-gatekeeper pair: on PRs to
+# main/preview and on pushes to the long-lived `preview` integration branch
+# (the multi-branch regression/pre-release environment). Deploys *-preview
+# Workers with their own D1 databases and R2 buckets (never production data),
+# pairs them per-environment (portal preview URL injected into the gallery
+# preview at deploy time), and comments the URLs on PRs. Secret values are
+# synced from the same repository secrets as production; passkeys enrolled on
+# the preview portal are scoped to the preview RP ID and do not carry over to
+# production.
+on:
+  pull_request:
+    branches:
+      - main
+      - preview
+  push:
+    branches:
+      - preview
+
+permissions:
+  contents: read
+  deployments: write
+  pull-requests: write
+
+concurrency:
+  group: preview-cat-auth-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  # Remote cache. Set `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) in the
+  # repository settings; empty values leave remote caching disabled and the job falls back to the
+  # GitHub Actions cache restored by `./.github/actions/turbo-cache`.
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+  TURBO_API: ${{ vars.TURBO_API }}
+  TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+jobs:
+  preview:
+    # Forks do not have access to the Cloudflare secrets; the auto-merged
+    # version PR is validated by release.yml instead. Pushes to the preview
+    # integration branch always run.
+    if:
+      github.event_name == 'push' || (github.head_ref != 'changeset-release/main' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      AUTH_PORTAL_ADMIN_TOKEN: ${{ secrets.AUTH_PORTAL_ADMIN_TOKEN }}
+      AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY: ${{ secrets.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY }}
+      CAT_GALLERY_ADMIN_TOKEN: ${{ secrets.CAT_GALLERY_ADMIN_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Restore toolchain caches
+        uses: ./.github/actions/turbo-cache
+        with:
+          scope: cat-auth-preview
+          remote: ${{ env.TURBO_TOKEN != '' }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check whether cat-gallery or the gatekeeper is affected
+        id: affected
+        run: |
+          bun scripts/is-affected.mjs @ilovecode33/cat-gallery \
+            --extra-paths=apps/auth-gatekeeper/,packages/auth-passkey/,scripts/smoke-test.sh \
+            >> "$GITHUB_OUTPUT"
+
+      # Per-branch isolation: every branch/PR gets its own *-preview workers,
+      # D1 databases, and buckets named by this slug (the preview integration
+      # branch itself uses slug "preview"). Cleanup runs on PR close/branch
+      # delete (cleanup-preview.yml).
+      - name: Compute preview slug
+        id: slug
+        run: |
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+          SLUG=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g; s/^\-+//; s/-\+$//' | cut -c1-40)
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+
+      - name: Warn when Cloudflare credentials are missing
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN == ''
+        run: |
+          echo "::warning::CLOUDFLARE_API_TOKEN is not configured; skipping preview deploys."
+
+      - name: Build gatekeeper dependency graph
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CF_BUILD_MODE: preview
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        run: bunx turbo run build --filter=@ilovecode33/auth-gatekeeper...
+
+      # Single portal preview deploy (registry lives in the preview mode of
+      # cloudflare.config.ts); capture its URL to pair the gallery build.
+      - name: Deploy gatekeeper preview (discover URL)
+        id: portal
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        working-directory: apps/auth-gatekeeper
+        run: |
+          set -o pipefail
+          : > /tmp/portal-secrets.env
+          [ -n "$AUTH_PORTAL_ADMIN_TOKEN" ] && printf 'AUTH_ADMIN_TOKEN=%s\n' "$AUTH_PORTAL_ADMIN_TOKEN" >> /tmp/portal-secrets.env
+          [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'APP_SECRET_CAT_GALLERY=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/portal-secrets.env
+          if [ -s /tmp/portal-secrets.env ]; then
+            bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/portal-secrets.env 2>&1 | tee /tmp/portal-deploy.log
+          else
+            bunx cf deploy --prebuilt --mode preview 2>&1 | tee /tmp/portal-deploy.log
+          fi
+          PORTAL_URL=$(grep -oE "https://auth-gatekeeper-${PREVIEW_SLUG}[[:alnum:].-]*\.workers\.dev" /tmp/portal-deploy.log | head -1)
+          test -n "$PORTAL_URL"
+          SUBDOMAIN="${PORTAL_URL#https://auth-gatekeeper-${PREVIEW_SLUG}.}"
+          echo "portal_url=$PORTAL_URL" >> "$GITHUB_OUTPUT"
+          echo "cat_origin=https://cat-gallery-${PREVIEW_SLUG}.$SUBDOMAIN" >> "$GITHUB_OUTPUT"
+
+      - name: Apply gatekeeper preview migrations
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        working-directory: apps/auth-gatekeeper
+        run: |
+          DB_ID=""
+          for i in $(seq 1 12); do
+            DB_ID=$(bunx cf d1 list 2>/dev/null | DB_NAME="auth-gatekeeper-${PREVIEW_SLUG}" bun -e "const t=await new Response(Bun.stdin.stream()).text(); let id=''; try { const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); id=a.find(d=>d.name===process.env.DB_NAME)?.uuid??''; } catch {} if(!id){ for(const line of t.split('\n')){ if(line.includes(process.env.DB_NAME)){ const m=line.match(/[0-9a-f]{8}-[0-9a-f-]{27,}/); if(m){ id=m[0]; break; } } } } console.log(id)")
+            [ -n "$DB_ID" ] && break
+            sleep 5
+          done
+          test -n "$DB_ID"
+          bunx cf d1 migrations apply "$DB_ID" --dir migrations
+
+      - name: Ensure preview R2 buckets exist
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        working-directory: apps/cat-gallery
+        run: |
+          bunx cf r2 buckets create --name "cat-gallery-${PREVIEW_SLUG}" || true
+          bunx cf r2 buckets create --name "cat-gallery-originals-${PREVIEW_SLUG}" || true
+
+      - name: Build cat-gallery (preview portal pairing)
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CF_BUILD_MODE: preview
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+          VITE_GALLERY_MANIFEST_URL: /api/gallery.json
+          VITE_AUTH_PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
+        run: bunx turbo run build --filter=@ilovecode33/cat-gallery
+
+      - name: Deploy cat-gallery preview
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+          # --prebuilt ships the turbo-built output above (built in preview
+          # mode); VITE_* env is repeated so even a fallback rebuild inlines
+          # the same values.
+          VITE_GALLERY_MANIFEST_URL: /api/gallery.json
+          VITE_AUTH_PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
+        working-directory: apps/cat-gallery
+        run: |
+          : > /tmp/cat-secrets.env
+          [ -n "$CAT_GALLERY_ADMIN_TOKEN" ] && printf 'ADMIN_TOKEN=%s\n' "$CAT_GALLERY_ADMIN_TOKEN" >> /tmp/cat-secrets.env
+          [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'AUTH_GATEKEEPER_CLIENT_SECRET=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/cat-secrets.env
+          if [ -s /tmp/cat-secrets.env ]; then
+            bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/cat-secrets.env
+          else
+            bunx cf deploy --prebuilt --mode preview
+          fi
+
+      - name: Apply cat-gallery preview migrations
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        working-directory: apps/cat-gallery
+        run: |
+          DB_ID=""
+          for i in $(seq 1 12); do
+            DB_ID=$(bunx cf d1 list 2>/dev/null | DB_NAME="cat-gallery-${PREVIEW_SLUG}" bun -e "const t=await new Response(Bun.stdin.stream()).text(); let id=''; try { const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); id=a.find(d=>d.name===process.env.DB_NAME)?.uuid??''; } catch {} if(!id){ for(const line of t.split('\n')){ if(line.includes(process.env.DB_NAME)){ const m=line.match(/[0-9a-f]{8}-[0-9a-f-]{27,}/); if(m){ id=m[0]; break; } } } } console.log(id)")
+            [ -n "$DB_ID" ] && break
+            sleep 5
+          done
+          test -n "$DB_ID"
+          bunx cf d1 migrations apply "$DB_ID" --dir migrations
+
+      - name: Comment preview URLs
+        if: >-
+          github.event_name == 'pull_request' && steps.affected.outputs.affected == 'true' &&
+          env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
+          CAT_ORIGIN: ${{ steps.portal.outputs.cat_origin }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --body "Preview environment (isolated preview D1/R2 — uploads here do not affect production):
+
+          - Gallery: $CAT_ORIGIN/admin
+          - Auth portal: $PORTAL_URL/login?app=cat-gallery&return_to=/admin
+
+          Sign in at the portal with the recovery token to enroll a passkey for this preview RP ID, then use the gallery's passkey button. Preview passkeys do not carry over to production."

@@ -40,7 +40,7 @@ The OKR app's sync link is `https://okr.ilovecode33.fyi/#sync=<room>`.
 
 ```sh
 bunx turbo run build --filter=@ilovecode33/okr-realtime
-cd apps/okr-realtime && bunx wrangler deploy
+cd apps/okr-realtime && bunx cf deploy
 ```
 
 GitHub Actions:

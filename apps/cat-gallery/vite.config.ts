@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { themeBootstrapScript } from "@ilovecode33/ui/theme";
@@ -35,6 +36,7 @@ function versionManifestPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [
+    cloudflare(),
     react(),
     htmlTagsPlugin([
       {
@@ -54,13 +56,15 @@ export default defineConfig({
     assetsDir: "static",
     emptyOutDir: true,
   },
+  optimizeDeps: {
+    // @jsquash/webp loads its WASM via import.meta.url-relative paths,
+    // which breaks when Vite prebundles it in dev.
+    exclude: ["@jsquash/webp"],
+  },
   server: {
     port: 3203,
-    // `bunx wrangler dev` serves the Worker API on 8787; proxy /api there so
-    // the admin page talks to a real backend during development.
-    proxy: {
-      "/api": "http://localhost:8787",
-    },
+    // No /api proxy: the Cloudflare Vite plugin runs the Worker itself
+    // (via cloudflare.config.ts) inside the Vite dev server.
   },
   preview: {
     port: 3203,

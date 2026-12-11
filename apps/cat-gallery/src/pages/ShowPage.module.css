@@ -37,11 +37,3 @@
   font-size: 12px;
   color: rgba(255, 255, 255, 0.55);
 }
-
-.page-loading {
-  display: grid;
-  place-items: center;
-  height: 100vh;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 14px;
-}

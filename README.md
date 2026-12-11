@@ -17,6 +17,7 @@ apps/
   image-gallery/ # @ilovecode33/image-gallery — photo wall display + control console, realtime (port 3202)
   image-gallery-api/ # Rust backend for image-gallery — HTTP/WebSocket API and transcode worker (port 3001, Cargo workspace)
   cat-gallery/   # @ilovecode33/cat-gallery — cat photo gallery on Cloudflare: Worker + D1 catalog + R2 variants, web admin at /admin (port 3203)
+  auth-gatekeeper/ # @ilovecode33/auth-gatekeeper — unified passkey login portal: apps redirect here, exchange a one-time code, and mint their own session (port 3204)
   ui-landing/    # @ilovecode33/ui-landing — internal component gallery for @ilovecode33/ui (port 3200)
 packages/
   ai-rules/      # @ilovecode33/ai-rules — private, unpublished workspace indexing AI rules as topic-based Markdown
@@ -25,6 +26,7 @@ packages/
   editor-core/   # @ilovecode33/editor-core — framework-agnostic Lexical SDK with a small typed controller
   image-gallery-shared/ # @ilovecode33/image-gallery-shared — gallery protobuf schema, generated types, and frontend contracts
   image-gallery-r2/  # @ilovecode33/image-gallery-r2 — static R2 manifest strategy plugin (read-side GallerySource)
+  auth-passkey/      # @ilovecode33/auth-passkey — passkey (WebAuthn) gatekeeper ceremonies + D1 credential/challenge store
   md-render/     # @ilovecode33/md-render — marked-based Markdown to HTML for article content
   photo-wall/    # @ilovecode33/photo-wall — seedable, procedural framed-photo layout generator and renderer
   state-machine/ # @ilovecode33/state-machine — minimal typed state machine shared by gesture and UI logic
@@ -170,6 +172,7 @@ All npm workspaces have a README, as does the Swift package. Versions below are 
 | [`@ilovecode33/editor-app`](apps/editor/README.md)                             | 0.1.1   | App                                        |
 | [`@ilovecode33/image-gallery`](apps/image-gallery/README.md)                   | 0.1.0   | App                                        |
 | [`@ilovecode33/cat-gallery`](apps/cat-gallery/README.md)                       | 0.1.0   | App                                        |
+| [`@ilovecode33/auth-gatekeeper`](apps/auth-gatekeeper/README.md)               | 0.1.0   | Worker                                     |
 | `gallery-api` (`apps/image-gallery-api`)                                       | —       | [README](apps/image-gallery-api/README.md) |
 | [`@ilovecode33/ui-landing`](apps/ui-landing/README.md)                         | 0.1.1   | App                                        |
 | [`@ilovecode33/okr-web`](apps/okr-web/README.md)                               | 0.1.0   | App                                        |

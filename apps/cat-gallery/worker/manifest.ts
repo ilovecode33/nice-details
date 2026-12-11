@@ -3,6 +3,8 @@ import type { PhotoEntry } from "./types";
 export interface GallerySettings {
   title: string;
   subtitle: string;
+  /** Display-wall playback speed multiplier (0.25–3, step 0.25). */
+  speed: number;
 }
 
 /**
@@ -22,6 +24,7 @@ export function buildManifest(
     version: 2,
     title: settings.title,
     subtitle: settings.subtitle,
+    speed: settings.speed,
     generatedAt: new Date().toISOString(),
     baseUrl: baseUrl.replace(/\/$/, ""),
     images,

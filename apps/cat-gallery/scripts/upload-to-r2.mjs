@@ -9,38 +9,32 @@
  *    object key is derived from it (`<source-id>/<target-hash-prefix>.webp`),
  *    so a name never lies: immutable caching is only sound when the URL is a
  *    function of the exact bytes served. If the encode settings change, the
- *    target hash changes, new objects are uploaded, and stale variants of
- *    that source are deleted from the bucket.
+ *    target hash changes and the Worker catalogs the new variant objects
+ *    (superseded objects are reclaimed when the entry is purged).
  *
  * For each image: read EXIF capture time (kept for sorting), strip all
  * metadata (sharp does not copy EXIF unless .withMetadata() is called),
- * apply orientation, then emit WebP variants (640 / 1280 / 2400). A
- * manifest.json is uploaded last; the Worker serves it at /api/gallery.json.
- * The manifest stores object keys plus the public base URL separately, so
- * moving to a new images domain only rewrites the manifest.
+ * apply orientation, then emit WebP variants (640 / 1280 / 2400) and POST
+ * them with the original to the Worker, which catalogs the entry in D1 —
+ * the manifest at /api/gallery.json is generated from D1 rows, never from
+ * a file this script writes.
  *
  * Usage:
- *   bun scripts/upload-to-r2.mjs <photos-dir> [--prefix cat/] [--title 桂圓]
  *   bun scripts/upload-to-r2.mjs <photos-dir> --api <worker-url>   (ADMIN_TOKEN env)
- *   bun scripts/upload-to-r2.mjs <photos-dir> --dry-run [--out manifest.json]
+ *   bun scripts/upload-to-r2.mjs <photos-dir> --dry-run [--out manifest.json] [--title 桂圓]
  *
  * Modes:
- *  - Direct-to-R2 (default): uploads variants plus a manifest.json to the
- *    bucket; the Worker serves it as a legacy fallback.
  *  - --api <worker-url>: POSTs each photo (variants + original + metadata)
- *    to the Worker's /api/admin/photos. D1 becomes the catalog and the
- *    manifest is generated from it — no manifest.json is written, and
- *    --prefix/--title do not apply. This is the recommended path; the
- *    direct mode remains as a legacy fallback. --dry-run always wins and
- *    only writes a local manifest.
+ *    to the Worker's /api/admin/photos. D1 is the catalog and the manifest
+ *    is generated from it — no manifest.json is written. (The former
+ *    direct-to-R2 mode was retired once the Worker closed loop landed.)
+ *  - --dry-run: only writes a local manifest for previewing; --api is ignored.
  *
  * <photos-dir> is walked recursively, so one Photos app export (HEIC stills
  * plus .mov Live Photo companions, which are counted and skipped) or a
  * folder tree mixing camera and phone exports works in a single run.
  *
- * Env (direct runs): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
- * R2_BUCKET, R2_PUBLIC_BASE_URL (public base URL of the bucket, no trailing
- * slash). Env (--api runs): ADMIN_TOKEN. Optional sidecar:
+ * Env (--api runs): ADMIN_TOKEN. Optional sidecar:
  * <photos-dir>/captions.json maps filenames (or full source hashes) to
  * { title?, description?, tags? }.
  *
@@ -53,7 +47,6 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { promisify } from "node:util";
-import { AwsClient } from "aws4fetch";
 import exifr from "exifreader";
 import sharp from "sharp";
 
@@ -81,19 +74,17 @@ const VARIANTS = [
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 
 function parseArgs(argv) {
-  const args = { dir: null, prefix: "", title: "", dryRun: false, out: "manifest.json", api: "" };
+  const args = { dir: null, title: "", dryRun: false, out: "manifest.json", api: "" };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--dry-run") args.dryRun = true;
     else if (arg === "--api") args.api = argv[++i] ?? "";
-    else if (arg === "--prefix") args.prefix = argv[++i] ?? "";
     else if (arg === "--title") args.title = argv[++i] ?? "";
     else if (arg === "--out") args.out = argv[++i] ?? "manifest.json";
     else if (!arg.startsWith("-") && !args.dir) args.dir = arg;
     else throw new Error(`Unknown argument: ${arg}`);
   }
   if (!args.dir) throw new Error("Usage: upload-to-r2.mjs <photos-dir> [--dry-run]");
-  if (args.prefix && !args.prefix.endsWith("/")) args.prefix += "/";
   return args;
 }
 
@@ -144,7 +135,8 @@ async function decodeSource(path, buffer) {
   }
 }
 
-async function processImage(path, relPath, captions, prefix) {
+async function processImage(path, relPath, captions) {
+  const prefix = "";
   const filename = basename(relPath);
   const buffer = await readFile(path);
   const sourceHash = sha256(buffer);
@@ -193,7 +185,6 @@ async function processImage(path, relPath, captions, prefix) {
       variants,
     },
     uploads,
-    sourcePrefix: `${prefix}${id}/`,
   };
 }
 
@@ -201,54 +192,12 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const useApi = Boolean(args.api) && !args.dryRun;
   const apiBase = args.api.replace(/\/$/, "");
+  if (!args.dryRun && !args.api) {
+    throw new Error(
+      "Usage: upload-to-r2.mjs <photos-dir> --api <worker-url> (direct-to-R2 mode retired)",
+    );
+  }
   if (useApi) requireEnv("ADMIN_TOKEN");
-  const publicBase =
-    args.dryRun || useApi ? "" : requireEnv("R2_PUBLIC_BASE_URL").replace(/\/$/, "");
-
-  let client = null;
-  let bucket = null;
-  let accountId = null;
-  if (!args.dryRun && !useApi) {
-    bucket = requireEnv("R2_BUCKET");
-    accountId = requireEnv("R2_ACCOUNT_ID");
-    client = new AwsClient({
-      accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
-      secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
-      region: "auto",
-      service: "s3",
-    });
-  }
-  const objectUrl = (key = "") => `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${key}`;
-
-  async function upload(key, body, cacheControl) {
-    if (args.dryRun) return "dry-run";
-    const head = await client.fetch(objectUrl(key), { method: "HEAD" });
-    if (head.ok) return "exists";
-    const response = await client.fetch(objectUrl(key), {
-      method: "PUT",
-      body,
-      headers: { "cache-control": cacheControl },
-    });
-    if (!response.ok)
-      throw new Error(`PUT ${key} failed: ${response.status} ${await response.text()}`);
-    return "uploaded";
-  }
-
-  /** Delete variant objects of this source that the current encode no longer produces. */
-  async function removeStaleVariants(sourcePrefix, expectedKeys) {
-    if (args.dryRun) return;
-    const listUrl = `${objectUrl("")}?list-type=2&prefix=${encodeURIComponent(sourcePrefix)}`;
-    const response = await client.fetch(listUrl);
-    if (!response.ok) throw new Error(`LIST ${sourcePrefix} failed: ${response.status}`);
-    const xml = await response.text();
-    const existing = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
-    for (const key of existing) {
-      if (expectedKeys.has(key)) continue;
-      const deleted = await client.fetch(objectUrl(key), { method: "DELETE" });
-      if (!deleted.ok) throw new Error(`DELETE ${key} failed: ${deleted.status}`);
-      console.log(`removed stale variant ${key}`);
-    }
-  }
 
   /** POST one processed photo to the Worker admin API (D1 catalogs it). */
   async function uploadViaApi(entry, uploads, originalBuffer, filename) {
@@ -316,22 +265,14 @@ async function main() {
   const failures = [];
   for (const filename of imageFiles) {
     try {
-      const { entry, uploads, sourcePrefix, originalBuffer } = await processImage(
+      const { entry, uploads, originalBuffer } = await processImage(
         join(args.dir, filename),
         filename,
         captions,
-        args.prefix,
       );
       if (useApi) {
         const result = await uploadViaApi(entry, uploads, originalBuffer, filename);
         console.log(`${filename} -> ${entry.id}: ${result}`);
-      } else {
-        for (const { key, body } of uploads) {
-          console.log(
-            `${filename} -> ${key}: ${await upload(key, body, "public, max-age=31536000, immutable")}`,
-          );
-        }
-        await removeStaleVariants(sourcePrefix, new Set(uploads.map(({ key }) => key)));
       }
       images.push(entry);
     } catch (error) {
@@ -350,24 +291,17 @@ async function main() {
     title: args.title,
     subtitle: "",
     generatedAt: new Date().toISOString(),
-    baseUrl: publicBase,
+    baseUrl: "",
     images,
   };
 
   if (args.dryRun) {
     await writeFile(args.out, JSON.stringify(manifest, null, 2));
     console.log(`Dry run: ${images.length} images, manifest written to ${args.out}`);
-  } else if (useApi) {
+  } else {
     console.log(
       `API mode: ${images.length} image(s) submitted — the Worker generates the manifest from D1.`,
     );
-  } else {
-    const result = await upload(
-      "manifest.json",
-      JSON.stringify(manifest),
-      "public, max-age=60, stale-while-revalidate=86400",
-    );
-    console.log(`manifest.json: ${result} (${images.length} images)`);
   }
 
   if (failures.length > 0) {

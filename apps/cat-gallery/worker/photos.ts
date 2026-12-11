@@ -1,9 +1,17 @@
+import { sha256Hex } from "@ilovecode33/auth-passkey";
+import { createConsolePlugin, createLogger } from "@ilovecode33/logger";
+
+const workerLogger = createLogger({
+  namespace: "cat-gallery-worker",
+  plugins: [createConsolePlugin()],
+});
 import {
   deletePhotoRow,
   getPhotoById,
   getPhotoBySourceHash,
   insertPhoto,
   rowToPhoto,
+  setOriginalKey,
   setTrashed,
   updatePhoto,
   type PhotoPatch,
@@ -13,11 +21,6 @@ import { isWebP, webpDimensions } from "./webp";
 
 const VARIANT_NAMES: VariantName[] = ["thumb", "wall", "full"];
 const SOURCE_HASH_PATTERN = /^[a-f0-9]{64}$/;
-
-async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 function jsonError(message: string, status: number): Response {
   return Response.json({ error: message }, { status });
@@ -42,6 +45,9 @@ function parseTags(raw: string | null): string[] {
  * WebP variants — the Worker only validates, content-addresses, stores,
  * and catalogs. That keeps image processing off Cloudflare (no paid
  * Images transform needed) while the catalog stays the single truth.
+ * The original bytes are optional here: the bulk script sends them in
+ * the same request, the web admin attaches them afterwards (see
+ * `attachOriginal`) so the photo goes live as soon as variants land.
  */
 export async function createPhoto(request: Request, env: Env): Promise<Response> {
   let form: FormData;
@@ -77,38 +83,58 @@ export async function createPhoto(request: Request, env: Env): Promise<Response>
 
   const uploadedKeys: string[] = [];
   try {
+    // Validate and hash every variant before storing anything, then put
+    // them all in parallel — a bad variant can no longer leave orphaned
+    // objects behind, and three sequential R2 round-trips become one.
+    interface PreparedVariant {
+      name: VariantName;
+      key: string;
+      meta: VariantMeta;
+      bytes: Uint8Array;
+    }
+    const prepared: PreparedVariant[] = [];
     for (const name of VARIANT_NAMES) {
       const file = form.get(`variant_${name}`);
       if (!(file instanceof File)) continue;
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const reject = async (message: string): Promise<Response> => {
-        await Promise.allSettled(uploadedKeys.map((k) => env.GALLERY_BUCKET.delete(k)));
-        return jsonError(message, 400);
-      };
-      if (!isWebP(bytes)) return reject(`variant_${name} is not a WebP image`);
+      if (!isWebP(bytes)) return jsonError(`variant_${name} is not a WebP image`, 400);
       const dims = webpDimensions(bytes);
-      if (!dims) return reject(`variant_${name} has unreadable dimensions`);
+      if (!dims) return jsonError(`variant_${name} has unreadable dimensions`, 400);
       const hash = await sha256Hex(bytes);
       const key = `v1/${entry.id}/${hash.slice(0, 16)}.webp`;
-      await env.GALLERY_BUCKET.put(key, bytes, {
-        httpMetadata: {
-          contentType: "image/webp",
-          cacheControl: "public, max-age=31536000, immutable",
-        },
-      });
-      uploadedKeys.push(key);
-      const meta: VariantMeta = {
+      prepared.push({
+        name,
         key,
-        hash,
-        width: dims.width,
-        height: dims.height,
-        bytes: bytes.byteLength,
-      };
-      entry.variants[name] = meta;
+        bytes,
+        meta: { key, hash, width: dims.width, height: dims.height, bytes: bytes.byteLength },
+      });
     }
-    if (Object.keys(entry.variants).length === 0) {
+    if (prepared.length === 0) {
       return jsonError("at least one variant_<name> WebP file is required", 400);
     }
+    const puts = await Promise.allSettled(
+      prepared.map((variant) =>
+        env.GALLERY_BUCKET.put(variant.key, variant.bytes, {
+          httpMetadata: {
+            contentType: "image/webp",
+            cacheControl: "public, max-age=31536000, immutable",
+          },
+        }),
+      ),
+    );
+    prepared.forEach((variant, i) => {
+      if (puts[i].status === "fulfilled") uploadedKeys.push(variant.key);
+    });
+    if (puts.some((result) => result.status === "rejected")) {
+      const failed = puts.find((result) => result.status === "rejected");
+      workerLogger.error(
+        "createPhoto variant store failed",
+        failed && failed.status === "rejected" ? failed.reason : undefined,
+      );
+      await Promise.allSettled(uploadedKeys.map((k) => env.GALLERY_BUCKET.delete(k)));
+      return jsonError("failed to store photo", 500);
+    }
+    for (const variant of prepared) entry.variants[variant.name] = variant.meta;
     if (!entry.width || !entry.height) {
       const largest = entry.variants.full ?? entry.variants.wall ?? entry.variants.thumb;
       if (largest) {
@@ -130,11 +156,41 @@ export async function createPhoto(request: Request, env: Env): Promise<Response>
     await insertPhoto(env, { entry, originalKey });
   } catch (error) {
     await Promise.allSettled(uploadedKeys.map((k) => env.GALLERY_BUCKET.delete(k)));
-    console.error("createPhoto failed", error);
+    workerLogger.error("createPhoto failed", error);
     return jsonError("failed to store photo", 500);
   }
 
   return Response.json({ photo: entry }, { status: 201 });
+}
+
+/**
+ * Attach the original file to a photo that was created from variants
+ * alone (the web admin uploads variants first so the photo goes live
+ * immediately, then sends the original in the background). Idempotent:
+ * the key is content-addressed by source hash, so re-attaching simply
+ * overwrites the same object. The create endpoint still accepts an
+ * `original` part for the bulk script's single-request flow.
+ */
+export async function attachOriginal(request: Request, env: Env, id: string): Promise<Response> {
+  const row = await getPhotoById(env, id);
+  if (!row) return jsonError("photo not found", 404);
+  if (!env.ORIGINALS_BUCKET) return jsonError("originals bucket not configured", 503);
+
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return jsonError("expected multipart form data", 400);
+  }
+  const original = form.get("original");
+  if (!(original instanceof File)) return jsonError("original file is required", 400);
+
+  const originalKey = `blobs/${row.source_hash}`;
+  await env.ORIGINALS_BUCKET.put(originalKey, await original.arrayBuffer(), {
+    httpMetadata: { contentType: original.type || "application/octet-stream" },
+  });
+  await setOriginalKey(env, id, originalKey);
+  return Response.json({ ok: true });
 }
 
 export async function patchPhoto(request: Request, env: Env, id: string): Promise<Response> {

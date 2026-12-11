@@ -25,10 +25,11 @@ describe("buildManifest", () => {
         photo({ id: "a", takenAt: "2026-01-01T00:00:00" }),
         photo({ id: "c", takenAt: null }),
       ],
-      { title: "桂圓", subtitle: "" },
+      { title: "桂圓", subtitle: "", speed: 2 },
       "https://example.com/",
     );
     expect(manifest.version).toBe(2);
+    expect(manifest.speed).toBe(2);
     expect(manifest.baseUrl).toBe("https://example.com");
     expect((manifest.images as PhotoEntry[]).map((p) => p.id)).toEqual(["c", "a", "b"]);
   });

@@ -2,14 +2,12 @@ import { lazy, Suspense, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { GalleryProvider } from "./context/GalleryContext";
-import { RoomProvider } from "./context/RoomContext";
 import { I18nProvider, useI18n } from "./i18n/I18nContext";
-import { ThemeProvider, AccentProvider } from "./ui";
+import { UIFoundation } from "@ilovecode33/ui";
 import { DEPLOY_UPDATE_EVENT } from "./utils/autoRefresh";
 import { softReload } from "./utils/softReload";
-import { logger } from "./utils/logger";
+import { appLogger, initTelemetry, rootErrorHandlers } from "./telemetry";
 import { isStaticManifestMode } from "./gallerySource";
-import "@ilovecode33/ui/styles.css";
 import "./main.module.css";
 
 // Route-level code splitting: each page is loaded on demand.
@@ -41,45 +39,51 @@ function App() {
   }, [location.pathname]);
 
   return (
-    <ThemeProvider>
-      <AccentProvider>
-        <I18nProvider>
-          <GalleryProvider>
-            <Routes>
-              {/* Root is just an entry point: the wall at /show, admin at /admin. */}
-              <Route
-                path="/"
-                element={<Navigate to={isStaticManifestMode() ? "/show" : "/admin"} replace />}
-              />
-              <Route
-                path="/show"
-                element={
-                  <RoomProvider role="shower">
-                    <Suspense fallback={<Loading />}>
-                      <ShowPage />
-                    </Suspense>
-                  </RoomProvider>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <Suspense fallback={<Loading />}>
-                    <AdminPage />
-                  </Suspense>
-                }
-              />
-              {/* The realtime console is gone in the Cloudflare build:
+    <I18nProvider>
+      <ThemedRoutes />
+    </I18nProvider>
+  );
+}
+
+function ThemedRoutes() {
+  const { locale } = useI18n();
+  return (
+    <UIFoundation locale={locale}>
+      <Routes>
+        {/* Root is just an entry point: the wall at /show, admin at /admin. */}
+        <Route
+          path="/"
+          element={<Navigate to={isStaticManifestMode() ? "/show" : "/admin"} replace />}
+        />
+        {/* GalleryProvider (config fetch + jobs/version polling) scopes
+                  to the display route only — the admin page talks exclusively
+                  to /api/admin/* and must not poll gallery endpoints. */}
+        <Route
+          path="/show"
+          element={
+            <GalleryProvider>
+              <Suspense fallback={<Loading />}>
+                <ShowPage />
+              </Suspense>
+            </GalleryProvider>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={<Loading />}>
+              <AdminPage />
+            </Suspense>
+          }
+        />
+        {/* The realtime console is gone in the Cloudflare build:
                   /control and the legacy /upload both land on /admin. */}
-              <Route path="/control" element={<Navigate to="/admin" replace />} />
-              <Route path="/control/*" element={<Navigate to="/admin" replace />} />
-              <Route path="/upload" element={<Navigate to="/admin" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </GalleryProvider>
-        </I18nProvider>
-      </AccentProvider>
-    </ThemeProvider>
+        <Route path="/control" element={<Navigate to="/admin" replace />} />
+        <Route path="/control/*" element={<Navigate to="/admin" replace />} />
+        <Route path="/upload" element={<Navigate to="/admin" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </UIFoundation>
   );
 }
 
@@ -93,23 +97,11 @@ if (!root) throw new Error("Missing #root element.");
 const globalWithRoot = window as Window & { __galleryRoot?: Root };
 globalWithRoot.__galleryRoot?.unmount();
 
-logger.info(`Frontend started at ${window.location.pathname}`);
-globalWithRoot.__galleryRoot = createRoot(root);
+initTelemetry();
+appLogger.info(`Frontend started at ${window.location.pathname}`);
+globalWithRoot.__galleryRoot = createRoot(root, rootErrorHandlers);
 globalWithRoot.__galleryRoot.render(
   <BrowserRouter>
     <App />
   </BrowserRouter>,
 );
-
-// Register the service worker once per page load. It only caches static assets
-// and uploads — version.json / index.html / API stay network-only so deploys
-// and the in-place hot-swap are never masked by a stale cache.
-if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("/sw.js", { scope: "/", updateViaCache: "none" })
-      .catch((e) => {
-        logger.warn("Service worker registration failed", e);
-      });
-  });
-}

@@ -4,39 +4,41 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "cf dev",
+    "build": "cf build --mode ${CF_BUILD_MODE:-production} && grep -q defineMetadata .cloudflare/output/v1/workers/default/bundle/index.js",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
     "test": "vitest run --config vitest.config.mts",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "deploy": "cf deploy"
   },
   "dependencies": {
+    "@ilovecode33/auth-passkey": "workspace:*",
     "@ilovecode33/image-gallery-r2": "workspace:*",
-    "@ilovecode33/image-gallery-shared": "workspace:*",
+    "@ilovecode33/logger": "workspace:*",
     "@ilovecode33/photo-wall": "workspace:*",
+    "@ilovecode33/telemetry": "workspace:*",
     "@ilovecode33/ui": "workspace:*",
     "@ilovecode33/ui-types": "workspace:*",
+    "@jsquash/webp": "^1.5.0",
     "exifreader": "^4.58.0",
-    "lucide-react": "^1.82.0",
-    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "reflect-metadata": "^0.2.2"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@cloudflare/workers-types": "^5.20261209.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "aws4fetch": "^1.0.20",
+    "cf": "^1.1.0",
     "happy-dom": "^21.0.4",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
-    "wrangler": "^4.173.1"
+    "vite": "^8.4.0"
   }
 }

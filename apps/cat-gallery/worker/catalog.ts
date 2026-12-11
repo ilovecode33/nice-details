@@ -100,6 +100,13 @@ export async function updatePhoto(env: Env, id: string, patch: PhotoPatch): Prom
     .run();
 }
 
+/** Point `original_key` at the archived original (attached after create). */
+export async function setOriginalKey(env: Env, id: string, originalKey: string): Promise<void> {
+  await env.DB.prepare("UPDATE photos SET original_key = ? WHERE id = ?")
+    .bind(originalKey, id)
+    .run();
+}
+
 export async function setTrashed(env: Env, id: string, trashed: boolean): Promise<void> {
   await env.DB.prepare("UPDATE photos SET deleted_at = ? WHERE id = ?")
     .bind(trashed ? new Date().toISOString() : null, id)
@@ -108,6 +115,14 @@ export async function setTrashed(env: Env, id: string, trashed: boolean): Promis
 
 export async function deletePhotoRow(env: Env, id: string): Promise<void> {
   await env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(id).run();
+}
+
+/** Clamp a playback speed to the UI slider's range/step; unusable → 1. */
+export function clampGallerySpeed(value: unknown): number {
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(parsed)) return 1;
+  const stepped = Math.round(parsed / 0.25) * 0.25;
+  return Math.min(3, Math.max(0.25, stepped));
 }
 
 export async function getSettings(env: Env): Promise<GallerySettings> {
@@ -119,6 +134,7 @@ export async function getSettings(env: Env): Promise<GallerySettings> {
   return {
     title: map.get("title") ?? env.GALLERY_TITLE ?? "",
     subtitle: map.get("subtitle") ?? "",
+    speed: clampGallerySpeed(map.get("speed") ?? 1),
   };
 }
 
@@ -129,5 +145,6 @@ export async function setSettings(env: Env, settings: GallerySettings): Promise<
   await env.DB.batch([
     stmt.bind("title", settings.title),
     stmt.bind("subtitle", settings.subtitle),
+    stmt.bind("speed", String(clampGallerySpeed(settings.speed))),
   ]);
 }
