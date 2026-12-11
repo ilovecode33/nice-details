@@ -23,7 +23,7 @@ const workerLogger = createLogger({
   plugins: [createConsolePlugin()],
 });
 import { handleAuthCallback } from "./callback";
-import { getSettings, listPhotos, setSettings } from "./catalog";
+import { clampGallerySpeed, getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, type GallerySettings } from "./manifest";
 import { attachOriginal, createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
 import {
@@ -51,7 +51,11 @@ async function galleryManifest(request: Request, env: Env): Promise<Response> {
     // Catalog unavailable (e.g. migrations not applied yet): serve an
     // empty manifest rather than failing the public gallery.
     return Response.json(
-      buildManifest([], { title: env.GALLERY_TITLE ?? "", subtitle: "" }, baseUrl(request, env)),
+      buildManifest(
+        [],
+        { title: env.GALLERY_TITLE ?? "", subtitle: "", speed: 1 },
+        baseUrl(request, env),
+      ),
       { headers },
     );
   }
@@ -163,6 +167,7 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
       const settings: GallerySettings = {
         title: typeof body?.title === "string" ? body.title : current.title,
         subtitle: typeof body?.subtitle === "string" ? body.subtitle : current.subtitle,
+        speed: typeof body?.speed === "number" ? clampGallerySpeed(body.speed) : current.speed,
       };
       await setSettings(env, settings);
       return Response.json({ settings });

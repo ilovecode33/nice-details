@@ -105,7 +105,8 @@ Safari's canvas has no WebP encoder at all — it silently returns PNG — so wi
 could not run in Safari. HEIC only decodes in Safari-class browsers; elsewhere the page shows a
 clear per-file error — use the bulk script below for those. The admin page also edits
 titles/descriptions/tags, moves photos to trash / restores / permanently purges them (purge is a
-two-step confirm), and edits the gallery title/subtitle.
+two-step confirm), and edits the gallery title/subtitle and the display-wall playback speed (the
+speed slider lives here in the admin settings; `/show` applies the stored value from the manifest).
 
 **Bulk script (whole folders, HEIC anywhere):** get the photos into one folder tree — from the macOS
 Photos app: open the cat's album (or People & Pets), select the photos, then **File → Export →

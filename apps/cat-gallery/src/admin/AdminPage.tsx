@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useI18n } from "../i18n/I18nContext";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
-import { Button, Card, Field, Segmented, Stack, TextInput } from "@ilovecode33/ui";
+import { Button, Card, Field, Segmented, SliderRow, Stack, TextInput } from "@ilovecode33/ui";
 import {
   AdminApiError,
   attachAdminOriginal,
@@ -21,6 +21,7 @@ import {
   type AdminPhoto,
 } from "./api";
 import { AdminImageError, processImageFile } from "./processImage";
+import { clampSpeed, SPEED_MAX, SPEED_MIN, SPEED_STEP } from "../utils/speed";
 import { createRequestPool, type RequestPool } from "./requestPool";
 import { PhotoCard, type PhotoPatch } from "./PhotoCard";
 import styles from "./AdminPage.module.css";
@@ -97,6 +98,7 @@ export default function AdminPage() {
   // Object URLs are only for instant queue thumbnails; release on unmount.
   useEffect(() => revokePreviewUrls, [revokePreviewUrls]);
 
+  const [gallerySpeed, setGallerySpeed] = useState(1);
   const [galleryTitle, setGalleryTitle] = useState("");
   const [gallerySubtitle, setGallerySubtitle] = useState("");
   const [settingsSaved, setSettingsSaved] = useState(false);
@@ -118,6 +120,7 @@ export default function AdminPage() {
       const settings = await getAdminSettings();
       setGalleryTitle(settings.title);
       setGallerySubtitle(settings.subtitle);
+      setGallerySpeed(clampSpeed(settings.speed));
     } catch {
       /* settings are best-effort; the list error below covers outages */
     }
@@ -309,9 +312,11 @@ export default function AdminPage() {
       const saved = await updateAdminSettings({
         title: galleryTitle,
         subtitle: gallerySubtitle,
+        speed: gallerySpeed,
       });
       setGalleryTitle(saved.title);
       setGallerySubtitle(saved.subtitle);
+      setGallerySpeed(saved.speed);
       setSettingsSaved(true);
     });
   };
@@ -504,6 +509,18 @@ export default function AdminPage() {
                     />
                   </Field>
                 </div>
+                <SliderRow
+                  label={t("admin.speed")}
+                  min={SPEED_MIN}
+                  max={SPEED_MAX}
+                  step={SPEED_STEP}
+                  value={gallerySpeed}
+                  fmt={(v) => `${v}×`}
+                  onChange={(v) => {
+                    setGallerySpeed(clampSpeed(v));
+                    setSettingsSaved(false);
+                  }}
+                />
                 <div className={styles["settings-actions"]}>
                   <Button variant="primary" type="submit" disabled={busy}>
                     {t("admin.saveSettings")}

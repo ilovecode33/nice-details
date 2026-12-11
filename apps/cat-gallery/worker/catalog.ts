@@ -117,6 +117,14 @@ export async function deletePhotoRow(env: Env, id: string): Promise<void> {
   await env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(id).run();
 }
 
+/** Clamp a playback speed to the UI slider's range/step; unusable → 1. */
+export function clampGallerySpeed(value: unknown): number {
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(parsed)) return 1;
+  const stepped = Math.round(parsed / 0.25) * 0.25;
+  return Math.min(3, Math.max(0.25, stepped));
+}
+
 export async function getSettings(env: Env): Promise<GallerySettings> {
   const { results } = await env.DB.prepare("SELECT k, v FROM settings").all<{
     k: string;
@@ -126,6 +134,7 @@ export async function getSettings(env: Env): Promise<GallerySettings> {
   return {
     title: map.get("title") ?? env.GALLERY_TITLE ?? "",
     subtitle: map.get("subtitle") ?? "",
+    speed: clampGallerySpeed(map.get("speed") ?? 1),
   };
 }
 
@@ -136,5 +145,6 @@ export async function setSettings(env: Env, settings: GallerySettings): Promise<
   await env.DB.batch([
     stmt.bind("title", settings.title),
     stmt.bind("subtitle", settings.subtitle),
+    stmt.bind("speed", String(clampGallerySpeed(settings.speed))),
   ]);
 }

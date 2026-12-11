@@ -12,6 +12,7 @@ import type { GalleryImage } from "@ilovecode33/image-gallery-r2";
 import { r2Source } from "../gallerySource";
 import { stableOrder } from "../utils/shuffle";
 import { appLogger } from "../telemetry";
+import { clampSpeed, SPEED_DEFAULT } from "../utils/speed";
 import { startAutoRefresh, DEPLOY_UPDATE_EVENT } from "../utils/autoRefresh";
 
 /**
@@ -28,12 +29,15 @@ interface GalleryContextValue {
   /** Images in uniformly random (Fisher–Yates) order for display. */
   shuffled: GalleryImage[];
   loading: boolean;
+  /** Server-side playback speed setting from the manifest (admin-controlled). */
+  speed: number;
 }
 
 const GalleryContext = createContext<GalleryContextValue | null>(null);
 
 export function GalleryProvider({ children }: { children: ReactNode }) {
   const [images, setImages] = useState<GalleryImage[]>([]);
+  const [speed, setSpeed] = useState(SPEED_DEFAULT);
   const [loading, setLoading] = useState(true);
   // Random seed chosen once per session; stable across refreshes so the wall
   // never re-lays-out when the manifest refetches.
@@ -45,6 +49,7 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
       if (!r2Source) throw new Error("Gallery manifest source is not configured");
       const config = await r2Source.fetchConfig();
       setImages(config.images);
+      setSpeed(config.speed !== undefined ? clampSpeed(config.speed) : SPEED_DEFAULT);
     } catch (e) {
       appLogger.error("Failed to load gallery manifest", e);
     } finally {
@@ -74,8 +79,8 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
   const shuffled = useMemo(() => stableOrder(images, shuffleKey), [images, shuffleKey]);
 
   const value = useMemo<GalleryContextValue>(
-    () => ({ images, shuffled, loading }),
-    [images, shuffled, loading],
+    () => ({ images, shuffled, loading, speed }),
+    [images, shuffled, loading, speed],
   );
 
   return <GalleryContext.Provider value={value}>{children}</GalleryContext.Provider>;

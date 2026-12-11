@@ -47,6 +47,7 @@ export function createR2ManifestSource(
         title: manifest.title,
         subtitle: manifest.subtitle,
         images: manifest.images.map((image) => manifestToGalleryImage(image, manifest.baseUrl)),
+        speed: manifest.speed,
       };
     },
 
