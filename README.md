@@ -17,7 +17,7 @@ apps/
   image-gallery/ # @ilovecode33/image-gallery — photo wall display + control console, realtime (port 3202)
   image-gallery-api/ # Rust backend for image-gallery — HTTP/WebSocket API and transcode worker (port 3001, Cargo workspace)
   cat-gallery/   # @ilovecode33/cat-gallery — cat photo gallery on Cloudflare: Worker + D1 catalog + R2 variants, web admin at /admin (port 3203)
-  auth-gatekeeper/ # @ilovecode33/auth-gatekeeper — unified passkey login portal: apps redirect here, exchange a one-time code, and mint their own session
+  auth-gatekeeper/ # @ilovecode33/auth-gatekeeper — unified passkey login portal: apps redirect here, exchange a one-time code, and mint their own session (port 3204)
   ui-landing/    # @ilovecode33/ui-landing — internal component gallery for @ilovecode33/ui (port 3200)
 packages/
   ai-rules/      # @ilovecode33/ai-rules — private, unpublished workspace indexing AI rules as topic-based Markdown

@@ -1,9 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2022"],
-    "types": ["@cloudflare/workers-types"],
-    "rootDir": "src"
+    "jsx": "react-jsx"
   },
-  "include": ["src", "../../types/vitest.d.ts"]
+  "include": ["src", "vite.config.ts", "../../types/vitest.d.ts"],
+  "exclude": ["src/worker"]
 }

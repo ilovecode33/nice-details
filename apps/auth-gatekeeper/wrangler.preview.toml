@@ -3,8 +3,13 @@
 # preview-cat-auth.yml, which injects this environment's AUTH_APPS_JSON
 # (preview gallery origin) at deploy time.
 name = "auth-gatekeeper-preview"
-main = "src/index.ts"
+main = "src/worker/index.ts"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"

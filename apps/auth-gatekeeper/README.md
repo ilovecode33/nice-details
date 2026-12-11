@@ -3,7 +3,9 @@
 The unified login portal for `@ilovecode33/*` apps. Passkey credentials are registered and verified
 **here** (bound to this portal's origin); client apps never handle WebAuthn. The ceremony logic
 lives in [`@ilovecode33/auth-passkey`](../../packages/auth-passkey/README.md); this Worker is the
-deployable portal front door plus the one-time-code handoff.
+deployable portal front door plus the one-time-code handoff. The login page itself is a small Vite +
+React SPA built with `@ilovecode33/ui` (`src/App.tsx`; the Worker serves it from its assets binding
+and handles `/api/*` itself) — no hand-written HTML.
 
 ## How an app integrates (3 steps)
 
@@ -51,5 +53,6 @@ Local development (with cat-gallery):
 ```sh
 bunx wrangler d1 migrations apply auth-gatekeeper --local
 # .dev.vars: AUTH_ADMIN_TOKEN=..., APP_SECRET_CAT_GALLERY=..., AUTH_APPS_JSON=[...]
-bunx wrangler dev --local --port 8788   # http://localhost:8788/login
+bunx wrangler dev --local --port 8788   # Worker API + built SPA on http://localhost:8788/login
+bun run dev                             # or the Vite SPA standalone on :3204 (proxies /api to 8788)
 ```

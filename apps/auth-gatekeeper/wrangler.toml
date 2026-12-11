@@ -5,8 +5,13 @@
 # Credentials are bound to THIS origin (the passkey RP ID), so apps never handle
 # WebAuthn themselves. See src/index.ts for the flow.
 name = "auth-gatekeeper"
-main = "src/index.ts"
+main = "src/worker/index.ts"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"

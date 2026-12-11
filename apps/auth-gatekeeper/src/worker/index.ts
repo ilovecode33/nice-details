@@ -22,7 +22,6 @@ import { issueLoginCode, consumeLoginCode } from "./codes";
 import { clearCookie, serializeCookie, timingSafeEqual } from "./crypto";
 import type { Env } from "./env";
 import { ADMIN_HANDLE } from "./env";
-import { loginPageHtml } from "./loginPage";
 import { gatekeeperFor } from "./passkey";
 import { appSecret, callbackUrl, findApp, parseApps, validateReturnTo } from "./registry";
 import {
@@ -95,11 +94,6 @@ export default {
     const { pathname } = url;
     const method = request.method;
 
-    if (method === "GET" && (pathname === "/" || pathname === "/login")) {
-      return new Response(loginPageHtml(), {
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
-    }
     if (method === "GET" && pathname === "/healthz") return json({ ok: true });
 
     try {
@@ -239,6 +233,7 @@ export default {
     }
 
     if (pathname.startsWith("/api/")) return jsonError("not_found", 404);
-    return new Response("Not Found", { status: 404 });
+    // Everything else is the built SPA (login page), served from assets.
+    return env.ASSETS.fetch(request);
   },
 };

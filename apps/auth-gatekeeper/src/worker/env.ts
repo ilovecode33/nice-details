@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database;
+  /** Built SPA assets (login page), served for all non-API paths. */
+  ASSETS: Fetcher;
   /** Recovery/bootstrap token for the portal admin (wrangler secret). Unset = fail closed. */
   AUTH_ADMIN_TOKEN?: string;
   /** JSON array of registered client apps (see registry.ts). */

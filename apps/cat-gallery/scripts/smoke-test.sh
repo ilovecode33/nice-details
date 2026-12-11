@@ -128,6 +128,8 @@ curl -s -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/me" | grep -q '"o
   || fail "GET /api/admin/me with token did not return ok"
 
 echo "==> gatekeeper portal: passkey options + recovery-token code exchange"
+curl -s "${PORTAL_BASE}/login?app=cat-gallery&return_to=/admin" | grep -q 'id="root"' \
+  || fail "portal login SPA not served at /login"
 curl -s "${PORTAL_BASE}/api/passkey/login/options" | grep -q '"challenge"' \
   || fail "portal passkey login options missing challenge"
 LOGIN_RESP="$(curl -s -X POST -H 'content-type: application/json' \
