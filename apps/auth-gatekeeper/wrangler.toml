@@ -8,6 +8,10 @@ name = "auth-gatekeeper"
 main = "src/worker/index.ts"
 compatibility_date = "2026-12-01"
 
+[[routes]]
+pattern = "auth.ilovecode33.fyi"
+custom_domain = true
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
@@ -23,4 +27,4 @@ migrations_dir = "migrations"
 # declared per environment: this file is the production registry, the
 # preview config carries the preview registry. Each environment's portal
 # only redirects back to origins registered for that same environment.
-AUTH_APPS_JSON = '[{"id":"cat-gallery","origin":"https://cat-gallery.2y6ddt55g7.workers.dev","secretEnv":"APP_SECRET_CAT_GALLERY"}]'
+AUTH_APPS_JSON = '[{"id":"cat-gallery","origin":"https://cat.ilovecode33.fyi","secretEnv":"APP_SECRET_CAT_GALLERY"}]'

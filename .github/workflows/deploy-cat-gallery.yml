@@ -36,7 +36,7 @@ jobs:
       AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY: ${{ secrets.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY }}
       # Production pairing for this environment (injected per deploy, never
       # hardcoded in wrangler.toml): the production gatekeeper portal.
-      AUTH_GATEKEEPER_URL: https://auth-gatekeeper.2y6ddt55g7.workers.dev
+      AUTH_GATEKEEPER_URL: https://auth.ilovecode33.fyi
     steps:
       - name: Checkout
         uses: actions/checkout@v6
