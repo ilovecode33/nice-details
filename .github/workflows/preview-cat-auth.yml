@@ -95,8 +95,8 @@ jobs:
         working-directory: apps/auth-gatekeeper
         run: |
           set -o pipefail
-          OUT=$(bunx cf deploy --mode preview 2>&1 | tee /tmp/portal-deploy.log)
-          PORTAL_URL=$(printf '%s' "$OUT" | grep -oE 'https://auth-gatekeeper-preview[[:alnum:].-]*\.workers\.dev' | head -1)
+          bunx cf deploy --mode preview 2>&1 | tee /tmp/portal-deploy.log
+          PORTAL_URL=$(grep -oE 'https://auth-gatekeeper-preview[[:alnum:].-]*\.workers\.dev' /tmp/portal-deploy.log | head -1)
           test -n "$PORTAL_URL"
           SUBDOMAIN="${PORTAL_URL#https://auth-gatekeeper-preview.}"
           echo "portal_url=$PORTAL_URL" >> "$GITHUB_OUTPUT"
