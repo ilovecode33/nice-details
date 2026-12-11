@@ -1,0 +1,18 @@
+# Static cat-gallery deployment on Cloudflare Workers.
+# Deploy with the current `cf` CLI (preferred) or Wrangler:
+#   bunx cf deploy        (or: bunx wrangler deploy)
+# The bucket must exist before deploy; create it once with:
+#   bunx wrangler r2 bucket create cat-gallery
+# Images are uploaded separately by scripts/upload-to-r2.mjs.
+name = "cat-gallery"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[r2_buckets]]
+binding = "GALLERY_BUCKET"
+bucket_name = "cat-gallery"

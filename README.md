@@ -14,8 +14,9 @@ apps/
   blog/          # @ilovecode33/blog — React Router blog consuming @ilovecode33/blog-api and rendering Markdown client-side (port 3100)
   blog-api/      # @ilovecode33/blog-api — Cloudflare Worker serving article summaries & raw Markdown from @ilovecode33/blog-posts (port 8787)
   editor/        # @ilovecode33/editor-app — minimal WYSIWYG demo built on editor-core (port 3000)
-  image-gallery/ # @ilovecode33/image-gallery — photo wall display + control console, realtime or static-manifest (port 3202)
+  image-gallery/ # @ilovecode33/image-gallery — photo wall display + control console, realtime (port 3202)
   image-gallery-api/ # Rust backend for image-gallery — HTTP/WebSocket API and transcode worker (port 3001, Cargo workspace)
+  cat-gallery/   # @ilovecode33/cat-gallery — static read-only cat photo gallery on Cloudflare R2 (port 3203)
   ui-landing/    # @ilovecode33/ui-landing — internal component gallery for @ilovecode33/ui (port 3200)
 packages/
   ai-rules/      # @ilovecode33/ai-rules — private, unpublished workspace indexing AI rules as topic-based Markdown
@@ -168,6 +169,7 @@ All npm workspaces have a README, as does the Swift package. Versions below are 
 | [`@ilovecode33/blog-api`](apps/blog-api/README.md)                             | 0.1.0   | Worker                                     |
 | [`@ilovecode33/editor-app`](apps/editor/README.md)                             | 0.1.1   | App                                        |
 | [`@ilovecode33/image-gallery`](apps/image-gallery/README.md)                   | 0.1.0   | App                                        |
+| [`@ilovecode33/cat-gallery`](apps/cat-gallery/README.md)                       | 0.1.0   | App                                        |
 | `gallery-api` (`apps/image-gallery-api`)                                       | —       | [README](apps/image-gallery-api/README.md) |
 | [`@ilovecode33/ui-landing`](apps/ui-landing/README.md)                         | 0.1.1   | App                                        |
 | [`@ilovecode33/okr-web`](apps/okr-web/README.md)                               | 0.1.0   | App                                        |
