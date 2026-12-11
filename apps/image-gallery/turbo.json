@@ -3,7 +3,12 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["PUBLIC_APP_ENV", "PUBLIC_PR_NUMBER", "PUBLIC_APP_VERSION", "VITE_GALLERY_MANIFEST_URL"],
+      "env": [
+        "PUBLIC_APP_ENV",
+        "PUBLIC_PR_NUMBER",
+        "PUBLIC_APP_VERSION",
+        "VITE_GALLERY_MANIFEST_URL"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!src/**/*.spec.*",

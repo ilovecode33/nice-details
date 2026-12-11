@@ -28,9 +28,12 @@ upload endpoint, no server to operate:
    ```
 
    Add `--dry-run [--out manifest.json]` to preview the manifest without touching R2. An optional
-   `captions.json` in the photos folder maps filenames to `{ title, description, tags }`. One
-   gallery per bucket: `manifest.json` lives at the bucket root, `--prefix` only namespaces the
-   image objects. Re-runs skip objects that already exist (content-hash keys).
+   `captions.json` in the photos folder maps filenames (or full source hashes) to
+   `{ title, description, tags }`. Each entry stores the source SHA-256 plus every variant's own
+   content hash, and object keys derive from the variant hash — changing encode settings uploads new
+   objects and deletes the stale ones. One gallery per bucket: `manifest.json` lives at the bucket
+   root, `--prefix` only namespaces the image objects. Re-runs skip objects that already exist
+   (content-hash keys).
 
 2. **Build in static-manifest mode** (the Worker serves the manifest at `/api/gallery.json`, and `/`
    lands on the wall):

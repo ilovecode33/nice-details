@@ -2,12 +2,22 @@
 /**
  * Upload a folder of originals to Cloudflare R2 as a static gallery.
  *
+ * Identity model (content addressing, two levels):
+ *  - sourceHash: full SHA-256 of the original file bytes. Lineage and dedupe
+ *    identity — the same original always maps to the same gallery entry.
+ *  - target hash (per variant): full SHA-256 of the encoded WebP bytes. The
+ *    object key is derived from it (`<source-id>/<target-hash-prefix>.webp`),
+ *    so a name never lies: immutable caching is only sound when the URL is a
+ *    function of the exact bytes served. If the encode settings change, the
+ *    target hash changes, new objects are uploaded, and stale variants of
+ *    that source are deleted from the bucket.
+ *
  * For each image: read EXIF capture time (kept for sorting), strip all
  * metadata (sharp does not copy EXIF unless .withMetadata() is called),
- * apply orientation, then emit WebP variants (640 / 1280 / 2400) plus a
- * tiny blur placeholder. Objects are content-hash named, so re-runs skip
- * anything already present. A manifest.json is uploaded last; the Worker
- * serves it at /api/gallery.json.
+ * apply orientation, then emit WebP variants (640 / 1280 / 2400). A
+ * manifest.json is uploaded last; the Worker serves it at /api/gallery.json.
+ * The manifest stores object keys plus the public base URL separately, so
+ * moving to a new images domain only rewrites the manifest.
  *
  * Usage:
  *   bun scripts/upload-to-r2.mjs <photos-dir> [--prefix cat/] [--title 桂圓]
@@ -15,8 +25,11 @@
  *
  * Env (real runs): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
  * R2_BUCKET, R2_PUBLIC_BASE_URL (public base URL of the bucket, no trailing
- * slash). Optional sidecar: <photos-dir>/captions.json maps filenames to
- * { title?, description?, tags? }.
+ * slash). Optional sidecar: <photos-dir>/captions.json maps filenames (or
+ * full source hashes) to { title?, description?, tags? }.
+ *
+ * Exit code is non-zero when any image failed to process (the manifest is
+ * still published from the successes), so a skipped photo is never silent.
  */
 import { createHash } from "node:crypto";
 import { readFile, readdir, writeFile } from "node:fs/promises";
@@ -31,6 +44,8 @@ const VARIANTS = [
   { name: "wall", width: 1280, quality: 82 },
   { name: "full", width: 2400, quality: 85 },
 ];
+
+const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 
 function parseArgs(argv) {
   const args = { dir: null, prefix: "", title: "", dryRun: false, out: "manifest.json" };
@@ -71,10 +86,11 @@ function defaultTitle(filename) {
     .trim();
 }
 
-async function processImage(path, filename, caption, prefix, publicBase) {
+async function processImage(path, filename, captions, prefix) {
   const buffer = await readFile(path);
-  const id = createHash("sha256").update(buffer).digest("hex").slice(0, 16);
-  const takenAt = exifTakenAt(buffer);
+  const sourceHash = sha256(buffer);
+  const id = sourceHash.slice(0, 16);
+  const caption = captions[sourceHash] ?? captions[id] ?? captions[filename];
 
   // rotate() bakes in EXIF orientation; no .withMetadata(), so the output
   // carries no EXIF/GPS at all.
@@ -90,52 +106,54 @@ async function processImage(path, filename, caption, prefix, publicBase) {
       .resize({ width: variant.width, withoutEnlargement: true })
       .webp({ quality: variant.quality })
       .toBuffer();
-    const key = `${prefix}${id}-${variant.width}.webp`;
-    variants[variant.name] = publicBase ? `${publicBase}/${key}` : key;
+    const outMeta = await sharp(body).metadata();
+    const hash = sha256(body);
+    const key = `${prefix}${id}/${hash.slice(0, 16)}.webp`;
+    variants[variant.name] = {
+      key,
+      hash,
+      width: outMeta.width,
+      height: outMeta.height,
+      bytes: body.length,
+    };
     uploads.push({ key, body });
   }
-
-  const placeholderBuffer = await sharp(buffer)
-    .rotate()
-    .resize({ width: 24, withoutEnlargement: true })
-    .jpeg({ quality: 50 })
-    .toBuffer();
 
   return {
     entry: {
       id,
+      sourceHash,
       title: caption?.title ?? defaultTitle(filename),
       description: caption?.description ?? "",
       tags: caption?.tags ?? [],
-      takenAt,
+      takenAt: exifTakenAt(buffer),
       width: meta.width,
       height: meta.height,
       variants,
-      placeholder: `data:image/jpeg;base64,${placeholderBuffer.toString("base64")}`,
     },
     uploads,
+    sourcePrefix: `${prefix}${id}/`,
   };
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const publicBase = args.dryRun ? null : requireEnv("R2_PUBLIC_BASE_URL").replace(/\/$/, "");
+  const publicBase = args.dryRun ? "" : requireEnv("R2_PUBLIC_BASE_URL").replace(/\/$/, "");
 
   let client = null;
   let bucket = null;
+  let accountId = null;
   if (!args.dryRun) {
     bucket = requireEnv("R2_BUCKET");
-    const accountId = requireEnv("R2_ACCOUNT_ID");
+    accountId = requireEnv("R2_ACCOUNT_ID");
     client = new AwsClient({
       accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
       secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
       region: "auto",
       service: "s3",
     });
-    client.accountId = accountId;
   }
-  const objectUrl = (key) =>
-    `https://${client.accountId}.r2.cloudflarestorage.com/${bucket}/${key}`;
+  const objectUrl = (key = "") => `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${key}`;
 
   async function upload(key, body, cacheControl) {
     if (args.dryRun) return "dry-run";
@@ -151,6 +169,22 @@ async function main() {
     return "uploaded";
   }
 
+  /** Delete variant objects of this source that the current encode no longer produces. */
+  async function removeStaleVariants(sourcePrefix, expectedKeys) {
+    if (args.dryRun) return;
+    const listUrl = `${objectUrl("")}?list-type=2&prefix=${encodeURIComponent(sourcePrefix)}`;
+    const response = await client.fetch(listUrl);
+    if (!response.ok) throw new Error(`LIST ${sourcePrefix} failed: ${response.status}`);
+    const xml = await response.text();
+    const existing = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+    for (const key of existing) {
+      if (expectedKeys.has(key)) continue;
+      const deleted = await client.fetch(objectUrl(key), { method: "DELETE" });
+      if (!deleted.ok) throw new Error(`DELETE ${key} failed: ${deleted.status}`);
+      console.log(`removed stale variant ${key}`);
+    }
+  }
+
   let captions = {};
   try {
     captions = JSON.parse(await readFile(join(args.dir, "captions.json"), "utf8"));
@@ -163,25 +197,26 @@ async function main() {
     .sort();
 
   const images = [];
+  const failures = [];
   for (const filename of filenames) {
     try {
-      const { entry, uploads } = await processImage(
+      const { entry, uploads, sourcePrefix } = await processImage(
         join(args.dir, filename),
         filename,
-        captions[filename],
+        captions,
         args.prefix,
-        publicBase,
       );
       for (const { key, body } of uploads) {
         console.log(
           `${filename} -> ${key}: ${await upload(key, body, "public, max-age=31536000, immutable")}`,
         );
       }
+      await removeStaleVariants(sourcePrefix, new Set(uploads.map(({ key }) => key)));
       images.push(entry);
     } catch (error) {
-      console.error(
-        `${filename}: skipped (${error instanceof Error ? error.message : String(error)})`,
-      );
+      const message = error instanceof Error ? error.message : String(error);
+      failures.push(`${filename}: ${message}`);
+      console.error(`${filename}: skipped (${message})`);
     }
   }
 
@@ -190,25 +225,31 @@ async function main() {
   );
 
   const manifest = {
-    version: 1,
+    version: 2,
     title: args.title,
     subtitle: "",
     generatedAt: new Date().toISOString(),
+    baseUrl: publicBase,
     images,
   };
 
   if (args.dryRun) {
     await writeFile(args.out, JSON.stringify(manifest, null, 2));
     console.log(`Dry run: ${images.length} images, manifest written to ${args.out}`);
-    return;
+  } else {
+    const result = await upload(
+      "manifest.json",
+      JSON.stringify(manifest),
+      "public, max-age=60, stale-while-revalidate=86400",
+    );
+    console.log(`manifest.json: ${result} (${images.length} images)`);
   }
 
-  const result = await upload(
-    "manifest.json",
-    JSON.stringify(manifest),
-    "public, max-age=60, stale-while-revalidate=86400",
-  );
-  console.log(`manifest.json: ${result} (${images.length} images)`);
+  if (failures.length > 0) {
+    console.error(`\n${failures.length} image(s) failed to process:`);
+    for (const failure of failures) console.error(`  ${failure}`);
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error) => {

@@ -5,11 +5,30 @@ import type { GalleryConfig, GalleryImage } from "@ilovecode33/image-gallery-sha
  * scripts/upload-to-r2.mjs and served from object storage) instead of the
  * Rust API. Enabled when VITE_GALLERY_MANIFEST_URL points at the manifest;
  * unset means the classic API-backed mode.
+ *
+ * Identity is two-level content addressing: `sourceHash` is the full
+ * SHA-256 of the original photo (lineage/dedupe, same definition as the
+ * Rust backend), and each variant carries the SHA-256 of its encoded bytes
+ * (`hash`), which the object key is derived from. The manifest stores keys
+ * plus `baseUrl` separately so the images domain can move without
+ * rewriting every URL.
  */
 
+export interface ManifestVariant {
+  /** Object key inside the bucket (not a URL). */
+  key: string;
+  /** Full SHA-256 of the encoded variant bytes. */
+  hash: string;
+  width: number;
+  height: number;
+  bytes: number;
+}
+
 export interface ManifestImage {
-  /** Short content hash of the original file (also the object key prefix). */
+  /** Short prefix of sourceHash, used as the gallery entry id. */
   id: string;
+  /** Full SHA-256 (64 hex chars) of the original file bytes. */
+  sourceHash: string;
   title: string;
   description: string;
   tags: string[];
@@ -19,14 +38,12 @@ export interface ManifestImage {
   height: number;
   variants: {
     /** ~640px WebP for grids. */
-    thumb: string;
+    thumb: ManifestVariant;
     /** ~1280px WebP for the display wall (GalleryImage.src). */
-    wall: string;
+    wall: ManifestVariant;
     /** ~2400px WebP, present only when the original is larger. */
-    full?: string;
+    full?: ManifestVariant;
   };
-  /** Tiny blurred placeholder as a data URI, when generated. */
-  placeholder?: string;
 }
 
 export interface GalleryManifest {
@@ -34,6 +51,8 @@ export interface GalleryManifest {
   title: string;
   subtitle: string;
   generatedAt: string;
+  /** Public base URL of the image bucket; variant keys resolve against it. */
+  baseUrl: string;
   images: ManifestImage[];
 }
 
@@ -61,18 +80,24 @@ export function loadManifest(): Promise<GalleryManifest> {
   return manifestCache;
 }
 
-export function manifestToGalleryImage(image: ManifestImage): GalleryImage {
+/** Resolve a variant to a URL; tolerates legacy absolute URLs as keys. */
+export function variantUrl(baseUrl: string, variant: ManifestVariant): string {
+  if (variant.key.startsWith("http")) return variant.key;
+  return `${baseUrl.replace(/\/$/, "")}/${variant.key}`;
+}
+
+export function manifestToGalleryImage(image: ManifestImage, baseUrl: string): GalleryImage {
   return {
     id: image.id,
-    src: image.variants.wall,
-    thumbSrc: image.variants.thumb,
+    src: variantUrl(baseUrl, image.variants.wall),
+    thumbSrc: variantUrl(baseUrl, image.variants.thumb),
     title: image.title,
     description: image.description,
     tags: image.tags,
     createdAt: image.takenAt ?? "",
     width: image.width,
     height: image.height,
-    sourceHash: image.id,
+    sourceHash: image.sourceHash,
   };
 }
 
@@ -81,7 +106,7 @@ export async function fetchManifestConfig(): Promise<GalleryConfig> {
   return {
     title: manifest.title,
     subtitle: manifest.subtitle,
-    images: manifest.images.map(manifestToGalleryImage),
+    images: manifest.images.map((image) => manifestToGalleryImage(image, manifest.baseUrl)),
   };
 }
 
@@ -93,5 +118,5 @@ export async function fetchManifestPlaylist(count: number): Promise<GalleryImage
     const j = Math.floor(Math.random() * (i + 1));
     [images[i], images[j]] = [images[j]!, images[i]!];
   }
-  return images.slice(0, count).map(manifestToGalleryImage);
+  return images.slice(0, count).map((image) => manifestToGalleryImage(image, manifest.baseUrl));
 }
