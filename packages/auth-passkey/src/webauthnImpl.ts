@@ -1,0 +1,79 @@
+import {
+  generateAuthenticationOptions,
+  generateRegistrationOptions,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+} from "@simplewebauthn/server";
+import { isoBase64URL } from "@simplewebauthn/server/helpers";
+import type { WebAuthnImpl } from "./types";
+
+/**
+ * Default WebAuthn operations backed by @simplewebauthn/server, which runs
+ * on WebCrypto (`crypto.subtle`) and therefore natively in Cloudflare
+ * Workers. Responses are the JSON shapes the browser's
+ * `navigator.credentials` calls produce, passed through untouched.
+ */
+export const simpleWebAuthnImpl: WebAuthnImpl = {
+  async generateRegistrationOptions(opts) {
+    const options = await generateRegistrationOptions({
+      rpName: opts.rpName,
+      rpID: opts.rpId,
+      userName: opts.userName,
+      userID: opts.userId,
+      userDisplayName: opts.userDisplayName,
+      attestationType: "none",
+      excludeCredentials: opts.excludeCredentialIds.map((id) => ({ id })),
+      authenticatorSelection: {
+        residentKey: "preferred",
+        userVerification: "required",
+      },
+    });
+    return options as unknown as Record<string, unknown> & { challenge: string };
+  },
+
+  async verifyRegistration(opts) {
+    const result = await verifyRegistrationResponse({
+      response: opts.response as Parameters<typeof verifyRegistrationResponse>[0]["response"],
+      expectedChallenge: opts.expectedChallenge,
+      expectedOrigin: opts.expectedOrigin,
+      expectedRPID: opts.expectedRPID,
+      requireUserVerification: true,
+    });
+    if (!result.verified) return { verified: false };
+    const { credential } = result.registrationInfo;
+    return {
+      verified: true,
+      credentialId: credential.id,
+      publicKey: isoBase64URL.fromBuffer(credential.publicKey),
+      counter: credential.counter,
+      transports: [...(credential.transports ?? [])],
+    };
+  },
+
+  async generateAuthenticationOptions(opts) {
+    const options = await generateAuthenticationOptions({
+      rpID: opts.rpId,
+      userVerification: "required",
+    });
+    return options as unknown as Record<string, unknown> & { challenge: string };
+  },
+
+  async verifyAuthentication(opts) {
+    const result = await verifyAuthenticationResponse({
+      response: opts.response as Parameters<typeof verifyAuthenticationResponse>[0]["response"],
+      expectedChallenge: opts.expectedChallenge,
+      expectedOrigin: opts.expectedOrigin,
+      expectedRPID: opts.expectedRPID,
+      requireUserVerification: true,
+      credential: {
+        id: opts.credential.id,
+        publicKey: isoBase64URL.toBuffer(opts.credential.publicKey),
+        counter: opts.credential.counter,
+        transports: opts.credential.transports as
+          | Parameters<typeof verifyAuthenticationResponse>[0]["credential"]["transports"]
+          | undefined,
+      },
+    });
+    return { verified: result.verified, newCounter: result.authenticationInfo?.newCounter };
+  },
+};
