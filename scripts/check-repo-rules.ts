@@ -90,11 +90,15 @@ for (const file of appFiles) {
     }
   }
 }
+// Compare against walked file names, not existsSync: case-insensitive
+// filesystems (macOS) would mask App.tsx vs app.module.css mismatches that
+// fail on Linux CI.
+const srcFileSet = new Set(allSrcFiles);
 for (const file of allSrcFiles) {
   const rel = relative(ROOT, file);
   if (!rel.includes("/src/") || !rel.endsWith(".module.css")) continue;
   const base = file.replace(/\.module\.css$/, "");
-  if (!existsSync(`${base}.tsx`) && !existsSync(`${base}.ts`)) {
+  if (!srcFileSet.has(`${base}.tsx`) && !srcFileSet.has(`${base}.ts`)) {
     fail("no-orphan-css-module", `${rel} has no matching .tsx/.ts component`);
   }
 }

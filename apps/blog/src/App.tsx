@@ -7,7 +7,7 @@ import { PostList } from "./components/PostList";
 import { ServicesView } from "./components/ServicesView";
 import { SiteNavigation } from "./components/SiteNavigation";
 import { ROUTES } from "./routes";
-import styles from "./app.module.css";
+import styles from "./App.module.css";
 
 /**
  * Scroll restoration (routing rule §4): reset to the top on forward
