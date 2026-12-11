@@ -65,17 +65,21 @@ export function App() {
 
   const runPasskeyLogin = useCallback(
     async (mediation: CredentialMediationRequirement = "optional") => {
-      setBusy(true);
+      // Conditional (autofill) attempts run in the background: they must not
+      // busy-lock the form — browsers without a platform authenticator may
+      // leave the ceremony pending indefinitely.
+      const interactive = mediation !== "conditional";
+      if (interactive) setBusy(true);
       setError("");
       try {
         const result = await loginWithPasskey({ app, returnTo, mediation });
         await afterLogin(result);
       } catch (cause) {
-        if (mediation !== "conditional") {
+        if (interactive) {
           setError(cause instanceof Error ? cause.message : String(cause));
         }
       } finally {
-        setBusy(false);
+        if (interactive) setBusy(false);
       }
     },
     [app, returnTo, afterLogin],

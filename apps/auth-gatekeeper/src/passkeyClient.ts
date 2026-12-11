@@ -71,13 +71,24 @@ export async function loginWithPasskey(opts: {
   mediation?: CredentialMediationRequirement;
 }): Promise<PasskeyLoginResult> {
   const options = await passkeyLoginOptions();
-  const credential = (await navigator.credentials.get({
-    publicKey: {
-      ...(options as object),
-      challenge: fromBase64Url(options.challenge as string),
-    } as unknown as PublicKeyCredentialRequestOptions,
-    mediation: opts.mediation ?? "optional",
-  })) as PublicKeyCredential | null;
+  // Conditional mediation can pend forever on devices without a platform
+  // authenticator (e.g. an embedded browser shell); abort it after 20s so
+  // the background attempt never blocks the explicit-button path.
+  const controller = opts.mediation === "conditional" ? new AbortController() : undefined;
+  const timer = controller ? setTimeout(() => controller.abort(), 20_000) : undefined;
+  let credential: PublicKeyCredential | null;
+  try {
+    credential = (await navigator.credentials.get({
+      publicKey: {
+        ...(options as object),
+        challenge: fromBase64Url(options.challenge as string),
+        ...(controller ? { signal: controller.signal } : {}),
+      } as unknown as PublicKeyCredentialRequestOptions,
+      mediation: opts.mediation ?? "optional",
+    })) as PublicKeyCredential | null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   if (!credential) throw new Error("cancelled");
   return passkeyLoginVerify({
     app: opts.app,
