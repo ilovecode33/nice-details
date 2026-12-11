@@ -8,6 +8,14 @@ interface ImportMetaEnv {
   readonly VITE_GALLERY_MANIFEST_URL?: string;
   /** Auth gatekeeper portal base URL (passkey sign-in redirect target). */
   readonly VITE_AUTH_PORTAL_URL?: string;
+  /** Telemetry environment override (production/staging/preview) */
+  readonly PUBLIC_APP_ENV?: string;
+  /** PR number for preview telemetry tagging */
+  readonly PUBLIC_PR_NUMBER?: string;
+  /** PostHog project key for telemetry transport (optional) */
+  readonly PUBLIC_POSTHOG_KEY?: string;
+  /** PostHog host override for telemetry transport (optional) */
+  readonly PUBLIC_POSTHOG_HOST?: string;
 }
 
 declare module "*.css";

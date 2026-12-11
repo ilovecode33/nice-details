@@ -142,6 +142,8 @@ jobs:
         env:
           VITE_GALLERY_MANIFEST_URL: /api/gallery.json
           VITE_AUTH_PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         run: bunx turbo run build --filter=@ilovecode33/cat-gallery
 
       - name: Deploy cat-gallery preview

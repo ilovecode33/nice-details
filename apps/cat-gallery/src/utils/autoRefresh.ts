@@ -13,7 +13,7 @@
  *  - ignore 404 (dev server has no version.json) and transient network errors
  */
 
-import { logger } from "./logger";
+import { appLogger } from "../telemetry";
 
 const VERSION_URL = "/version.json";
 const POLL_MS = 15_000;
@@ -51,7 +51,7 @@ async function poll(): Promise<void> {
       return;
     }
     if (data.id !== currentId) {
-      logger.info(`New deployment detected (${data.id.slice(0, 8)})`);
+      appLogger.info(`New deployment detected (${data.id.slice(0, 8)})`);
       currentId = data.id;
       pending = true;
       maybeNotify();

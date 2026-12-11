@@ -9,7 +9,9 @@
         "PUBLIC_PR_NUMBER",
         "PUBLIC_APP_VERSION",
         "VITE_GALLERY_MANIFEST_URL",
-        "VITE_AUTH_PORTAL_URL"
+        "VITE_AUTH_PORTAL_URL",
+        "PUBLIC_POSTHOG_KEY",
+        "PUBLIC_POSTHOG_HOST"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",

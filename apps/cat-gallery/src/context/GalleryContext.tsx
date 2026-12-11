@@ -20,7 +20,7 @@ import {
   type UploadJob,
 } from "../api";
 import { stableOrder } from "../utils/shuffle";
-import { logger } from "../utils/logger";
+import { appLogger } from "../telemetry";
 import { startAutoRefresh, setAutoRefreshBusy, DEPLOY_UPDATE_EVENT } from "../utils/autoRefresh";
 
 interface GalleryContextValue {
@@ -87,7 +87,7 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
       setConfig(await fetchConfig());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load the gallery.");
-      logger.error("Failed to load gallery config", e);
+      appLogger.error("Failed to load gallery config", e);
     } finally {
       if (initial) setLoading(false);
     }
@@ -142,10 +142,10 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
           prevFinishedRef.current.add(j.id);
           if (j.status === "done") {
             newDone++;
-            logger.info(`Transcode succeeded: ${j.filename}`);
+            appLogger.info(`Transcode succeeded: ${j.filename}`);
           } else {
             newFailed++;
-            logger.error(`Transcode failed: ${j.filename} — ${j.error ?? "unknown error"}`);
+            appLogger.error(`Transcode failed: ${j.filename} — ${j.error ?? "unknown error"}`);
           }
         }
         if (newDone) setSessionDone((n) => n + newDone);
@@ -203,7 +203,7 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
       if (job.status === "reused") {
         // Identical bytes already transcode-complete — no new job, just make
         // sure the gallery reflects the reused image.
-        logger.info(`Upload deduped (reused image ${job.image?.id ?? "?"})`);
+        appLogger.info(`Upload deduped (reused image ${job.image?.id ?? "?"})`);
         await refresh();
       } else if (job.status === "queued") {
         pendingRef.current += 1;

@@ -1,7 +1,7 @@
 import type { RoomState, ShowerStatus, WsMessage } from "@ilovecode33/image-gallery-shared";
 import type { ImageReadyEvent } from "@ilovecode33/image-gallery-shared";
 import { isStaticManifestMode } from "./gallerySource";
-import { logger } from "./utils/logger";
+import { appLogger } from "./telemetry";
 
 export type WsRole = "shower" | "controller";
 
@@ -39,7 +39,7 @@ export class RoomSocket {
     this.socket = socket;
 
     socket.addEventListener("open", () => {
-      if (this.retry > 0) logger.info(`WebSocket reconnected after ${this.retry} attempt(s)`);
+      if (this.retry > 0) appLogger.info(`WebSocket reconnected after ${this.retry} attempt(s)`);
       this.retry = 0;
       this.handlers.onOpen?.();
       this.send({ type: "hello", role: this.role });
@@ -61,7 +61,7 @@ export class RoomSocket {
 
     socket.addEventListener("close", () => {
       this.socket = null;
-      logger.warn(`WebSocket closed (role=${this.role}), scheduling reconnect`);
+      appLogger.warn(`WebSocket closed (role=${this.role}), scheduling reconnect`);
       this.handlers.onClose?.();
       if (!this.closed) this.scheduleReconnect();
     });

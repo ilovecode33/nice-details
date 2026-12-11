@@ -10,7 +10,7 @@
  * The Photo Wall's queue + offset live in sessionStorage, so the visible wall
  * is restored by the new tree and does not change during the swap.
  */
-import { logger } from "./logger";
+import { appLogger } from "../telemetry";
 
 const INDEX_URL = "/index.html";
 // Guard lives on window (not module scope) so it survives across the old/new
@@ -89,7 +89,7 @@ export async function softReload(): Promise<boolean> {
     // Nothing to do only if BOTH are byte-identical (e.g. just version.json
     // changed). The badge updates itself from version.json.
     if (sameJs && sameCss) {
-      logger.info("softReload: same bundle, nothing to swap");
+      appLogger.info("softReload: same bundle, nothing to swap");
       return false;
     }
 
@@ -99,7 +99,7 @@ export async function softReload(): Promise<boolean> {
       // CSS-only deploy: just swap the stylesheet, no JS re-mount needed.
       if (css) await loadStylesheet(css);
       oldCss.forEach((link) => link.remove());
-      logger.info("softReload: swapped CSS in place");
+      appLogger.info("softReload: swapped CSS in place");
       return true;
     }
 
@@ -108,11 +108,11 @@ export async function softReload(): Promise<boolean> {
     if (css && !sameCss) await loadStylesheet(css);
     await loadScript(entry);
     if (!sameCss) oldCss.forEach((link) => link.remove());
-    logger.info("softReload: swapped JS + CSS in place (no page reload)");
+    appLogger.info("softReload: swapped JS + CSS in place (no page reload)");
     return true;
   } catch (e) {
     // Last-resort fallback so a broken deploy still recovers.
-    logger.warn("softReload failed; falling back to full reload", e);
+    appLogger.warn("softReload failed; falling back to full reload", { error: e });
     window.location.reload();
     return false;
   } finally {

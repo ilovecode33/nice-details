@@ -21,7 +21,7 @@ import {
 import { fetchPlaylist } from "../api";
 import { EFFECTS, type EffectId } from "../effects";
 import { useI18n } from "../i18n/I18nContext";
-import { logger } from "../utils/logger";
+import { appLogger } from "../telemetry";
 import styles from "./Presentation.module.css";
 
 const cx = (...parts: Array<string | undefined | false>) => parts.filter(Boolean).join(" ");
@@ -496,7 +496,7 @@ export function Presentation({
       return batch.length > 0 ? batch : [];
     } catch (e) {
       // Keep the current photos on screen if the API is unavailable.
-      logger.warn("Playlist fetch failed; keeping current wall photos", e);
+      appLogger.warn("Playlist fetch failed; keeping current wall photos", { error: e });
       return [];
     }
   }, []);

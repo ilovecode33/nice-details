@@ -48,6 +48,14 @@ Browser sign-in is session-cookie based (HttpOnly, 30 days), minted three ways:
 - **Legacy tab token** — a token stored by the previous sessionStorage flow is exchanged once for a
   cookie on first visit and cleared.
 
+Frontend logging/telemetry uses the repo-standard `@ilovecode33/logger` + `@ilovecode33/telemetry`
+stack (`src/telemetry.ts`, same wiring as ui-landing/okr-web): console output in development, and
+errors/page-views/events forwarded to PostHog in deployed environments when the
+`PUBLIC_POSTHOG_KEY`/`PUBLIC_POSTHOG_HOST` build vars are set. The Worker logs through the same
+logger to Workers Logs (`bunx cf observability tail --worker cat-gallery`). The gallery data
+provider (manifest/jobs/version polling) is scoped to the `/show` route only, so the admin page
+makes no gallery requests.
+
 Cookie-authenticated mutations require a same-origin `Origin` (CSRF guard); Bearer requests are
 exempt. Until `AUTH_GATEKEEPER_CLIENT_SECRET` (and the portal's matching `APP_SECRET_CAT_GALLERY`)
 are set, the callback returns 503 and passkey sign-in cannot complete — token sign-in still works.

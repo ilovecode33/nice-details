@@ -1,4 +1,10 @@
 import { sha256Hex } from "@ilovecode33/auth-passkey";
+import { createConsolePlugin, createLogger } from "@ilovecode33/logger";
+
+const workerLogger = createLogger({
+  namespace: "cat-gallery-worker",
+  plugins: [createConsolePlugin()],
+});
 import {
   deletePhotoRow,
   getPhotoById,
@@ -126,7 +132,7 @@ export async function createPhoto(request: Request, env: Env): Promise<Response>
     await insertPhoto(env, { entry, originalKey });
   } catch (error) {
     await Promise.allSettled(uploadedKeys.map((k) => env.GALLERY_BUCKET.delete(k)));
-    console.error("createPhoto failed", error);
+    workerLogger.error("createPhoto failed", error);
     return jsonError("failed to store photo", 500);
   }
 

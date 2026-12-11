@@ -4,7 +4,7 @@ import type {
   ImageInput,
   UploadInput,
 } from "@ilovecode33/image-gallery-shared";
-import { logger } from "./utils/logger";
+import { appLogger } from "./telemetry";
 import { assertWritable, isStaticManifestMode, r2Source } from "./gallerySource";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -22,20 +22,22 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         typeof payload.error === "string"
           ? payload.error
           : `Request failed with status ${response.status}.`;
-      logger.warn(
+      appLogger.warn(
         `HTTP ${method} ${path} -> ${response.status} in ${Math.round(performance.now() - start)}ms: ${message}`,
       );
       throw new Error(message);
     }
 
-    logger.debug(
+    appLogger.debug(
       `HTTP ${method} ${path} -> ${response.status} in ${Math.round(performance.now() - start)}ms`,
     );
     return payload as T;
   } catch (e) {
     // Avoid double-reporting HTTP errors we already logged above.
     if (!(e instanceof Error && e.message.startsWith("Request failed"))) {
-      logger.error(`HTTP ${method} ${path} failed: ${e instanceof Error ? e.message : String(e)}`);
+      appLogger.error(
+        `HTTP ${method} ${path} failed: ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
     throw e;
   }

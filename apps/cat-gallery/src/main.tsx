@@ -7,7 +7,7 @@ import { I18nProvider, useI18n } from "./i18n/I18nContext";
 import { ThemeProvider, AccentProvider } from "./ui";
 import { DEPLOY_UPDATE_EVENT } from "./utils/autoRefresh";
 import { softReload } from "./utils/softReload";
-import { logger } from "./utils/logger";
+import { appLogger, initTelemetry, rootErrorHandlers } from "./telemetry";
 import { isStaticManifestMode } from "./gallerySource";
 import "@ilovecode33/ui/styles.css";
 import "./main.module.css";
@@ -44,39 +44,42 @@ function App() {
     <ThemeProvider>
       <AccentProvider>
         <I18nProvider>
-          <GalleryProvider>
-            <Routes>
-              {/* Root is just an entry point: the wall at /show, admin at /admin. */}
-              <Route
-                path="/"
-                element={<Navigate to={isStaticManifestMode() ? "/show" : "/admin"} replace />}
-              />
-              <Route
-                path="/show"
-                element={
+          <Routes>
+            {/* Root is just an entry point: the wall at /show, admin at /admin. */}
+            <Route
+              path="/"
+              element={<Navigate to={isStaticManifestMode() ? "/show" : "/admin"} replace />}
+            />
+            {/* GalleryProvider (config fetch + jobs/version polling) scopes
+                  to the display route only — the admin page talks exclusively
+                  to /api/admin/* and must not poll gallery endpoints. */}
+            <Route
+              path="/show"
+              element={
+                <GalleryProvider>
                   <RoomProvider role="shower">
                     <Suspense fallback={<Loading />}>
                       <ShowPage />
                     </Suspense>
                   </RoomProvider>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <Suspense fallback={<Loading />}>
-                    <AdminPage />
-                  </Suspense>
-                }
-              />
-              {/* The realtime console is gone in the Cloudflare build:
+                </GalleryProvider>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <Suspense fallback={<Loading />}>
+                  <AdminPage />
+                </Suspense>
+              }
+            />
+            {/* The realtime console is gone in the Cloudflare build:
                   /control and the legacy /upload both land on /admin. */}
-              <Route path="/control" element={<Navigate to="/admin" replace />} />
-              <Route path="/control/*" element={<Navigate to="/admin" replace />} />
-              <Route path="/upload" element={<Navigate to="/admin" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </GalleryProvider>
+            <Route path="/control" element={<Navigate to="/admin" replace />} />
+            <Route path="/control/*" element={<Navigate to="/admin" replace />} />
+            <Route path="/upload" element={<Navigate to="/admin" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </I18nProvider>
       </AccentProvider>
     </ThemeProvider>
@@ -93,8 +96,9 @@ if (!root) throw new Error("Missing #root element.");
 const globalWithRoot = window as Window & { __galleryRoot?: Root };
 globalWithRoot.__galleryRoot?.unmount();
 
-logger.info(`Frontend started at ${window.location.pathname}`);
-globalWithRoot.__galleryRoot = createRoot(root);
+initTelemetry();
+appLogger.info(`Frontend started at ${window.location.pathname}`);
+globalWithRoot.__galleryRoot = createRoot(root, rootErrorHandlers);
 globalWithRoot.__galleryRoot.render(
   <BrowserRouter>
     <App />
@@ -109,7 +113,7 @@ if ("serviceWorker" in navigator && window.location.protocol.startsWith("http"))
     navigator.serviceWorker
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
       .catch((e) => {
-        logger.warn("Service worker registration failed", e);
+        appLogger.warn("Service worker registration failed", { error: e });
       });
   });
 }
