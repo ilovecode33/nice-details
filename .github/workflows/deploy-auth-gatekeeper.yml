@@ -93,7 +93,7 @@ jobs:
         run: |
           DB_ID=""
           for i in $(seq 1 12); do
-            DB_ID=$(DB_NAME="auth-gatekeeper" bunx cf d1 list 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); let id=''; try { const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); id=a.find(d=>d.name===process.env.DB_NAME)?.uuid??''; } catch {} if(!id){ for(const u of t.matchAll(/[0-9a-f]{8}-[0-9a-f-]{27,}/g)){ if(t.slice(Math.max(0,u.index-200),u.index).includes(process.env.DB_NAME)){ id=u[0]; break; } } } console.log(id)")
+            DB_ID=$(bunx cf d1 list 2>/dev/null | DB_NAME="auth-gatekeeper" bun -e "const t=await new Response(Bun.stdin.stream()).text(); let id=''; try { const i=t.indexOf('['); const j=JSON.parse(t.slice(i)); const a=Array.isArray(j)?j:(j.result??[]); id=a.find(d=>d.name===process.env.DB_NAME)?.uuid??''; } catch {} if(!id){ for(const line of t.split('\n')){ if(line.includes(process.env.DB_NAME)){ const m=line.match(/[0-9a-f]{8}-[0-9a-f-]{27,}/); if(m){ id=m[0]; break; } } } } console.log(id)")
             [ -n "$DB_ID" ] && break
             sleep 5
           done
