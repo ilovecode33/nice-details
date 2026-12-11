@@ -24,7 +24,7 @@ const workerLogger = createLogger({
 });
 import { handleAuthCallback } from "./callback";
 import { clampGallerySpeed, getSettings, listPhotos, setSettings } from "./catalog";
-import { buildManifest, type GallerySettings } from "./manifest";
+import { buildManifest, etagMatches, manifestETag, type GallerySettings } from "./manifest";
 import { attachOriginal, createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
 import {
   clearSessionCookie,
@@ -43,22 +43,29 @@ function baseUrl(request: Request, env: Env): string {
 }
 
 async function galleryManifest(request: Request, env: Env): Promise<Response> {
-  const headers = { "cache-control": "public, max-age=60, stale-while-revalidate=86400" };
+  // No strong caching: the manifest must revalidate on every fetch so a
+  // long-running display picks up uploads/settings changes promptly.
+  // The ETag makes unchanged revalidation a bodyless 304.
+  const cacheHeaders = { "cache-control": "public, max-age=0, must-revalidate" };
+  let manifest: Record<string, unknown>;
   try {
     const [photos, settings] = await Promise.all([listPhotos(env, false), getSettings(env)]);
-    return Response.json(buildManifest(photos, settings, baseUrl(request, env)), { headers });
+    manifest = buildManifest(photos, settings, baseUrl(request, env));
   } catch {
     // Catalog unavailable (e.g. migrations not applied yet): serve an
     // empty manifest rather than failing the public gallery.
-    return Response.json(
-      buildManifest(
-        [],
-        { title: env.GALLERY_TITLE ?? "", subtitle: "", speed: 1 },
-        baseUrl(request, env),
-      ),
-      { headers },
+    manifest = buildManifest(
+      [],
+      { title: env.GALLERY_TITLE ?? "", subtitle: "", speed: 1 },
+      baseUrl(request, env),
     );
   }
+  const etag = await manifestETag(manifest);
+  const headers = { ...cacheHeaders, etag };
+  if (etagMatches(request.headers.get("if-none-match"), etag)) {
+    return new Response(null, { status: 304, headers });
+  }
+  return Response.json(manifest, { headers });
 }
 
 async function serveVariant(request: Request, env: Env): Promise<Response> {

@@ -30,3 +30,29 @@ export function buildManifest(
     images,
   };
 }
+
+/**
+ * Strong ETag for a manifest: a content hash over everything except
+ * `generatedAt` (which changes per request and must not bust caches).
+ * Identical gallery/settings content always yields the same tag, so
+ * conditional requests (`If-None-Match`) answer 304 until an upload,
+ * purge, or settings change actually alters the manifest.
+ */
+export async function manifestETag(manifest: Record<string, unknown>): Promise<string> {
+  const { generatedAt: _generatedAt, ...stable } = manifest;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify(stable)),
+  );
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `"${hex.slice(0, 32)}"`;
+}
+
+/** Whether an `If-None-Match` header value matches `etag` (weak/list/`*` aware). */
+export function etagMatches(ifNoneMatch: string | null, etag: string): boolean {
+  if (!ifNoneMatch) return false;
+  return ifNoneMatch
+    .split(",")
+    .map((tag) => tag.trim().replace(/^W\//, ""))
+    .some((tag) => tag === "*" || tag === etag);
+}
