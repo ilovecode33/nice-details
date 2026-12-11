@@ -10,6 +10,8 @@ compatibility_date = "2026-12-01"
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+# See wrangler.toml: navigations must reach the Worker (auth callback).
+run_worker_first = true
 
 [[r2_buckets]]
 binding = "GALLERY_BUCKET"

@@ -137,7 +137,11 @@ LOGIN_RESP="$(curl -s -X POST -H 'content-type: application/json' \
   "${PORTAL_BASE}/api/auth/token")"
 CODE="$(printf '%s' "${LOGIN_RESP}" | bun -e "const d=JSON.parse(await new Response(Bun.stdin.stream()).text()); console.log(new URL(d.redirect).searchParams.get('code') ?? '');")"
 [ -n "${CODE}" ] || fail "portal token login did not issue a redirect code: ${LOGIN_RESP}"
-code="$(curl -s -c "${WORKDIR}/jar" -o /dev/null -w '%{http_code}' "${BASE}/auth/callback?code=${CODE}&return_to=/admin")"
+# Accept: text/html matters: with the default assets handling, Cloudflare
+# serves the SPA fallback for browser navigations without invoking the
+# Worker (the callback would 200 and never set the cookie). run_worker_first
+# in wrangler.toml fixes prod; this assertion guards it in smoke.
+code="$(curl -s -c "${WORKDIR}/jar" -H 'Accept: text/html' -o /dev/null -w '%{http_code}' "${BASE}/auth/callback?code=${CODE}&return_to=/admin")"
 [ "${code}" = "302" ] || fail "cat callback returned ${code}, expected 302"
 grep -q "cat_admin_session" "${WORKDIR}/jar" || fail "callback did not set the session cookie"
 curl -s -b "${WORKDIR}/jar" "${BASE}/api/admin/photos" | grep -q '"photos"' \
