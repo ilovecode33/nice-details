@@ -1,0 +1,21 @@
+.dashboard-root {
+  display: block;
+  min-height: 100vh;
+  padding: 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9aa1b0;
+}
+
+@media (min-width: 761px) {
+  .dashboard-root {
+    padding: 20px;
+  }
+}
