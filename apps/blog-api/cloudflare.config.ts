@@ -3,7 +3,7 @@ import { defineConfig } from "cf/config";
 /**
  * Blog API Worker (migrated from wrangler.jsonc via `cf migrate`).
  * Modes: production (default) and `preview` (a per-branch preview worker
- * `ilovecode33-blog-api-<slug>` deployed by deploy-preview-blog-api.yml;
+ * `ilovecode33-blog-api-<slug>` deployed by preview-blog-api.yml;
  * slug from PREVIEW_SLUG, defaulting to the shared `preview` environment).
  */
 function previewSlug(): string {

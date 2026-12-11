@@ -4,7 +4,7 @@ import { bindings, defineConfig, exports } from "cf/config";
  * OKR realtime Worker (migrated from wrangler.jsonc via `cf migrate`).
  * Modes: production (default) and `preview` (a per-branch preview worker
  * `ilovecode33-okr-realtime-<slug>` deployed by
- * deploy-preview-okr-realtime.yml; its Durable Objects live in the preview
+ * preview-okr-realtime.yml; its Durable Objects live in the preview
  * worker's own namespace, never production rooms). Slug comes from
  * PREVIEW_SLUG and defaults to the shared `preview` environment.
  */
