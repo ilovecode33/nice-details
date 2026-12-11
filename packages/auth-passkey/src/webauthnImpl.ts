@@ -1,3 +1,8 @@
+// @simplewebauthn/server uses tsyringe internally, which requires the
+// reflect-metadata polyfill to be loaded before it initializes. Bundlers
+// (notably the Cloudflare Vite plugin) may otherwise drop the side-effect
+// import and the Worker fails startup validation (error 10021).
+import "reflect-metadata";
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
