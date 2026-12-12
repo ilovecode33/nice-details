@@ -79,7 +79,7 @@ jobs:
           # binding, so deleting the gatekeeper while cat-gallery exists
           # fails and orphans it (this is how stale auth previews accumulated).
           FAILED=""
-          for worker in "cat-gallery-$SLUG" "auth-gatekeeper-$SLUG" "ilovecode33-blog-api-$SLUG" "ilovecode33-okr-realtime-$SLUG"; do
+          for worker in "dev-dashboard-$SLUG" "cat-gallery-$SLUG" "auth-gatekeeper-$SLUG" "ilovecode33-blog-api-$SLUG" "ilovecode33-okr-realtime-$SLUG"; do
             deleted=""
             for attempt in 1 2; do
               bunx -y cf@latest workers delete "$worker" --force >/dev/null 2>&1 || true

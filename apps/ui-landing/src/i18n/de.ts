@@ -7,7 +7,6 @@ export const de: Dictionary = {
   "hero.subtitle": "React-Komponentenbibliothek",
   "hero.lead": "Buttons, Formulare, Datenanzeige und Overlays – gemeinsam in echten Ansichten.",
   "hero.ctaDemo": "Ausprobieren",
-  "hero.ctaDetails": "Details ansehen",
   "hero.ctaReference": "API-Referenz",
   "hero.ctaRoadmap": "Roadmap",
   "roadmap.title": "Komponenten-Roadmap",

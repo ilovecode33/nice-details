@@ -7,7 +7,6 @@ export const zhTW: Dictionary = {
   "hero.subtitle": "React 組件庫",
   "hero.lead": "按鈕、表單、資訊呈現與彈出層，在實際畫面中一起看。",
   "hero.ctaDemo": "立即體驗",
-  "hero.ctaDetails": "查看明細",
   "hero.ctaReference": "API 參考",
   "hero.ctaRoadmap": "路線圖",
   "roadmap.title": "組件庫路線圖",
