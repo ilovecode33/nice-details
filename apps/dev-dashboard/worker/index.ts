@@ -468,6 +468,18 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/healthz") return new Response("ok");
     if (url.pathname === "/api/summary") {
+      // Cross-isolate cache layer: the in-module cache dies with each
+      // isolate, and cold isolates re-hitting the unauthenticated GitHub
+      // API from shared Cloudflare egress IPs is what produced chronic
+      // 403s. The Cache API persists the built summary per colo for the
+      // same 5-minute window, so GitHub is called at most once per colo
+      // per window (plus ETag revalidation after expiry).
+      const cacheApi = typeof caches !== "undefined" ? caches.default : undefined;
+      const cacheKey = new Request(`${url.origin}/api/summary`);
+      if (cacheApi) {
+        const hit = await cacheApi.match(cacheKey);
+        if (hit) return hit;
+      }
       const data = await getSummary(env).catch((err) => {
         cache = null;
         serverLogger(env, url.hostname, ctx ? (p) => ctx.waitUntil(p) : undefined).error(
@@ -476,9 +488,19 @@ export default {
         );
         throw err;
       });
-      return Response.json(data, {
+      const response = Response.json(data, {
         headers: { "cache-control": "public, max-age=60" },
       });
+      if (cacheApi) {
+        const stored = new Response(JSON.stringify(data), {
+          headers: {
+            "content-type": "application/json",
+            "cache-control": `public, max-age=${CACHE_TTL_MS / 1000}`,
+          },
+        });
+        await cacheApi.put(cacheKey, stored);
+      }
+      return response;
     }
     return env.ASSETS.fetch(request);
   },

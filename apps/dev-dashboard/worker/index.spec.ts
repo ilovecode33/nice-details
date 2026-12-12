@@ -224,6 +224,21 @@ describe("dev-dashboard worker", () => {
     expect(summary.cloudflare.errors.join(" ")).not.toContain("github pulls");
   });
 
+  it("serves /api/summary from the Cache API without calling GitHub", async () => {
+    const cachedBody = { generatedAt: "2026-01-01T00:00:00.000Z", fromCacheApi: true };
+    const match = vi.fn(async () =>
+      Response.json(cachedBody, { headers: { "cache-control": "public, max-age=300" } }),
+    );
+    vi.stubGlobal("caches", { default: { match, put: vi.fn(async () => {}) } });
+    const fetchSpy = mockFetch(GITHUB_ROUTES);
+    const worker = await loadWorker();
+    const summary = (await (
+      await worker.default.fetch(new Request("http://localhost/api/summary"), envWith())
+    ).json()) as Summary;
+    expect(summary).toMatchObject(cachedBody);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("revalidates GitHub responses with ETag after the summary cache expires", async () => {
     const seenIfNoneMatch: Array<string | null> = [];
     vi.stubGlobal(
