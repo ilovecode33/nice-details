@@ -162,7 +162,8 @@ Reference:
   corresponding target branch, reports link/head/checks state immediately, and watches checks in the
   background instead of blocking on them. See
   [`01-git-workflow.md`](packages/ai-rules/04-workflow/01-git-workflow.md); install the local guard
-  with `bun run hooks:install`.
+  with `bun run hooks:install` (pre-commit auto-formats staged files with Oxfmt so format-only CI
+  failures cannot happen; pre-push re-runs the fast format/lint/md gates).
 - **GitHub Issues are the work queue** for requirements, bugs, todos, and follow-ups: file or update
   an issue in the same session a future item surfaces (never leave it only in chat/PR comments),
   label it (`type:*` exactly one, `area:*` when clear) with acceptance criteria using the
