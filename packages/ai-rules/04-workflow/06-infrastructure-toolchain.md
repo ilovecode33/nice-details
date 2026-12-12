@@ -69,6 +69,12 @@ workspace under `apps/*` and `packages/*`.
   posted to the PR preview comment so performance regressions are visible at review time.
   `bun run check:rules` enforces coverage (`lighthouse-coverage`) — a frontend workflow that drops
   the step fails CI's rule check.
+- Preview Lighthouse audits must run against representative content, not an empty gallery — an empty
+  preview measures only the app shell and inflates scores by construction. The cat preview therefore
+  seeds 3 mock photos (`apps/cat-gallery/scripts/seed-lighthouse-mock.mjs`, idempotent per preview
+  slug) before auditing `/show`, and labels the posted summary as a mock gallery;
+  `bun run check:rules` enforces the seed (`lighthouse-mock-seed`). Production deploys audit real
+  content and need no seed.
 - Never leave historical tools (Rsbuild, Rspack, Rslib, Rstest, `bun test`, `bun fmt`) in active
   scripts, configs, or live guides.
 

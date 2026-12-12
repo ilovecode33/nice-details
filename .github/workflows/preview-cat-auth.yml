@@ -209,6 +209,21 @@ jobs:
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
 
+      # Seed 3 mock photos so the Lighthouse audit below measures the real
+      # /show rendering path instead of an empty gallery (inflated scores).
+      # Idempotent per preview slug; failures are non-blocking, and the
+      # comment only labels scores as mock when this step succeeded.
+      - name: Seed mock gallery for Lighthouse
+        id: seed-mock
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        working-directory: apps/cat-gallery
+        run: bun scripts/seed-lighthouse-mock.mjs
+
       - name: Run Lighthouse on preview
         id: lighthouse
         if: >-
@@ -218,7 +233,9 @@ jobs:
         uses: ./.github/actions/lighthouse
         with:
           url: ${{ steps.portal.outputs.cat_origin }}/show
-          project: "@ilovecode33/cat-gallery"
+          project:
+            ${{ steps.seed-mock.outcome == 'success' && '@ilovecode33/cat-gallery (mock gallery)' ||
+            '@ilovecode33/cat-gallery' }}
           artifact-name:
             lighthouse-preview-cat-gallery-pr-${{ github.event.pull_request.number || 'preview' }}
 
@@ -231,6 +248,7 @@ jobs:
           PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
           CAT_ORIGIN: ${{ steps.portal.outputs.cat_origin }}
           LIGHTHOUSE_SUMMARY: ${{ steps.lighthouse.outputs.summary }}
+          MOCK_SEEDED: ${{ steps.seed-mock.outcome }}
         run: |
           BODY="Preview environment (isolated preview D1/R2 — uploads here do not affect production):
 
@@ -238,6 +256,11 @@ jobs:
           - Auth portal: $PORTAL_URL/login?app=cat-gallery&return_to=/admin
 
           Sign in at the portal with the recovery token to enroll a passkey for this preview RP ID, then use the gallery's passkey button. Preview passkeys do not carry over to production."
+          if [ "$MOCK_SEEDED" = "success" ]; then
+            BODY="$BODY
+
+          Mock gallery seeded (3 photos) for the Lighthouse audit below — scores are a synthetic baseline, not production content."
+          fi
           if [ -n "$LIGHTHOUSE_SUMMARY" ]; then
             BODY="$BODY
 
