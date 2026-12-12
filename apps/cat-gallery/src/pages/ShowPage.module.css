@@ -6,43 +6,63 @@
   background: #000;
 }
 
+/*
+ * Fullscreen hint as a small corner pill, NOT a centered overlay: the wall
+ * stays sharp and unobscured (no scrim, no backdrop blur) so the page reads
+ * as full-screen from first paint. It sits above the version badge
+ * (fixed bottom-right, ~24px tall) and lets clicks pass through to the
+ * page-level fullscreen handler; only the browse link captures them.
+ */
 .fs-prompt {
   position: absolute;
-  inset: 0;
+  right: calc(var(--space-4) + var(--safe-right));
+  bottom: calc(var(--space-4) + 36px + var(--safe-bottom));
   z-index: 500;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: var(--space-3);
+  max-width: min(340px, calc(100vw - var(--space-8)));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-pill);
   background: rgba(0, 0, 0, 0.55);
   color: #e8e8e3;
   font-family: system-ui, sans-serif;
-  cursor: pointer;
-  backdrop-filter: blur(2px);
+  pointer-events: none;
 }
 
 .fs-prompt-icon {
-  font-size: 48px;
+  font-size: 20px;
   line-height: 1;
   color: var(--accent);
+  flex: none;
+}
+
+.fs-prompt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .fs-prompt-title {
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .fs-prompt-sub {
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.25;
   color: rgba(255, 255, 255, 0.55);
 }
 
 .fs-browse-link {
   display: inline-flex;
   align-items: center;
+  flex: none;
+  pointer-events: auto;
   min-height: var(--touch, 44px);
-  margin-top: var(--space-4);
   padding: 0 var(--space-4);
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: var(--radius-pill);
