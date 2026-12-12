@@ -61,9 +61,16 @@ export default defineConfig(({ mode }) => {
               : { id: "d5a595bc-03cb-488e-8249-07428855b133" }),
         }),
         ASSETS: bindings.assets(),
-        // OAuth AS state. Bare kv(): cf provisions the namespace for this
-        // binding per environment (production + per-slug previews isolated).
-        OAUTH_KV: bindings.kv(),
+        // OAuth AS state. Namespace ids are pinned (pre-created via API)
+        // because the CI deploy token has no KV-namespace provisioning
+        // permission — cf deploy's auto-provision fails with 401. Preview
+        // slugs share one namespace (preview-only data; per-slug isolation
+        // needs the deploy token granted KV edit, then ids can go per-slug).
+        OAUTH_KV: bindings.kv({
+          id: isPreview
+            ? "36d1341738ed4208ae38aa1a77bd336c" // auth-gatekeeper-oauth-preview
+            : "f3c3c90129cb44648a30d876f33039a4", // auth-gatekeeper-oauth
+        }),
         AUTH_ADMIN_TOKEN: bindings.secret(),
         APP_SECRET_CAT_GALLERY: bindings.secret(),
         CONSENT_SECRET: bindings.secret(),
