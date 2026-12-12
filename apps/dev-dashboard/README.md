@@ -96,9 +96,10 @@ APIs.
 Two more optional secrets, same injection path:
 
 - `GH_TOKEN` (from repo secret `GH_DASHBOARD_TOKEN`): a fine-grained PAT with read-only
-  Metadata/Pull requests/Checks/Issues on this repo. Without it, GitHub calls are unauthenticated
-  and can hit the shared-egress rate limit (403); ETag caching keeps usage low but a token is the
-  reliable config.
+  Metadata/Pull requests/Issues on this repo (fine-grained PATs have no `Checks` permission — that
+  exists only for GitHub Apps — so the check-runs call retries unauthenticated, which works for this
+  public repo). Without it, GitHub calls are unauthenticated and can hit the shared-egress rate
+  limit (403); ETag caching keeps usage low but a token is the reliable config.
 - `POSTHOG_KEY`/`POSTHOG_HOST` (from the `PUBLIC_POSTHOG_*` repo vars): server-side error forwarding
   via `createServerLogger`, plus the browser app's own telemetry (`src/telemetry.ts`, same wiring as
   cat-gallery). Both client and Worker log through `@ilovecode33/logger` + `@ilovecode33/telemetry`
