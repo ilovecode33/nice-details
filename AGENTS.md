@@ -101,6 +101,15 @@ Reference:
   Vite, so use the dependency-aware filter: `bunx turbo run dev --filter=@ilovecode33/okr-web...`.
   Library builds keep `--no-clean` (`clean: false`) so rebuilding in place never breaks running dev
   watchers or concurrent CI jobs.
+- Schedule multi-step work as a task graph, not a checklist: every serial edge cites a data,
+  control, shared-state, or fail-fast justification, and read-only checks on a frozen tree run in
+  one parallel wave (`scripts/run-parallel.ts`) — see
+  [`08-task-graph.md`](packages/ai-rules/04-workflow/08-task-graph.md); machine-checkable graph
+  invariants run in `bun run check:rules`.
+- Be self-driving inside your authority: when available tools can answer a question empirically
+  (command timings, `gh` run/job data, `bunx cf … --dry-run`), measure and decide instead of
+  deferring the question to the user. Escalate only permission boundaries, missing credentials, or
+  genuine preference trade-offs — and then bring measured options, not an open question.
 - TypeScript 7 removes `baseUrl`; write `paths` relative to the tsconfig file and declare `*.css` /
   `*.module.css` in an `env.d.ts` or `css-modules.d.ts` for every side-effect CSS import.
 - `@ilovecode33/ui` builds in bundleless mode: component CSS Modules stay attached to their
@@ -139,7 +148,9 @@ Reference:
   markdownlint); see
   [`04-markdown-documentation.md`](packages/ai-rules/04-workflow/04-markdown-documentation.md).
 - **Never push directly to `main`** — work on a topic branch and merge through a PR with green
-  checks and a changeset. See
+  checks and a changeset. When a task finishes, the agent opens the PR itself against the
+  corresponding target branch, reports link/head/checks state immediately, and watches checks in the
+  background instead of blocking on them. See
   [`01-git-workflow.md`](packages/ai-rules/04-workflow/01-git-workflow.md); install the local guard
   with `bun run hooks:install`.
 - Every production deploy workflow (`.github/workflows/deploy-*.yml`) deploys directly on pushes to

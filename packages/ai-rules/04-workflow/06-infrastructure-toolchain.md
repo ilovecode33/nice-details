@@ -75,6 +75,10 @@ workspace under `apps/*` and `packages/*`.
   slug) before auditing `/show`, and labels the posted summary as a mock gallery;
   `bun run check:rules` enforces the seed (`lighthouse-mock-seed`). Production deploys audit real
   content and need no seed.
+- Independent root checks run as one parallel wave via `scripts/run-parallel.ts` (`lint`,
+  `check:md`); any surviving `&&` chain in root `package.json` scripts must cite its data or
+  shared-state justification in `scripts/check-repo-rules.ts` (see
+  [08 · Task graphs and parallel waves](08-task-graph.md)).
 - Never leave historical tools (Rsbuild, Rspack, Rslib, Rstest, `bun test`, `bun fmt`) in active
   scripts, configs, or live guides.
 
@@ -84,6 +88,24 @@ workspace under `apps/*` and `packages/*`.
   (`oven-sh/setup-bun@v2`) and Node.js 24 (`actions/setup-node@v4`) so Node-shebang CLIs use an
   explicit, reproducible runtime across all jobs (`CI/verify`, `CI/e2e`, `release.yml`, and
   `preview-*` / `deploy-*`).
+
+## 6. Local CLI tools: `gh` and `cf`
+
+Two operator CLIs are available locally to developers and agents. Treat them as evidence sources:
+fetch measured state instead of guessing it or deferring the question (see
+[08 · Task graphs and parallel waves](08-task-graph.md), invariant 6).
+
+- **`gh` (GitHub CLI, authenticated)** — CI and PR evidence. Recent runs:
+  `gh run list --workflow ci.yml`; per-job and per-step timings:
+  `gh api repos/<owner>/<repo>/actions/runs/<run-id>/jobs` (each step carries `started_at` /
+  `completed_at`). Scheduling decisions such as splitting CI jobs must be based on these measured
+  durations (the measured `verify` verdict lives in
+  [08 · Task graphs and parallel waves](08-task-graph.md), §5).
+- **`cf` (Cloudflare CLI, invoked as `bunx cf`)** — the Workers/D1/R2 operations the deploy
+  workflows use (`bunx cf deploy`, `bunx cf d1 …`, `bunx cf r2 buckets …`). Verify locally with
+  dry-runs first (`bunx cf deploy --dry-run`, the cat-gallery CI pattern); production deploys stay
+  in workflows on `main` per [03 · Deployment workflows](03-deployment.md), so local `cf` use is
+  read/dry-run evidence gathering, not a deploy path.
 
 ---
 
