@@ -1,3 +1,4 @@
+import { assignRanks } from "./ranks";
 import type { FlowGraph, FlowLayout, FlowNode, PositionedNode, PositionedSubgraph } from "./types";
 
 const OUTER_PADDING = 24;
@@ -52,29 +53,6 @@ function measureNode(node: FlowNode): { width: number; height: number } {
     width: Math.min(300, Math.max(124, maxLineWidth + 36)),
     height: Math.max(46, textHeight + 24),
   };
-}
-
-function assignRanks(graph: FlowGraph): Map<string, number> {
-  const rank = new Map<string, number>();
-  for (const node of graph.nodes) rank.set(node.id, 0);
-
-  // Relax longest-path ranks with bounded passes so cyclic graphs never loop infinitely.
-  const maxPasses = graph.nodes.length;
-  for (let pass = 0; pass < maxPasses; pass += 1) {
-    let changed = false;
-    for (const edge of graph.edges) {
-      if (edge.from === edge.to) continue;
-      const fromRank = rank.get(edge.from) ?? 0;
-      const toRank = rank.get(edge.to) ?? 0;
-      if (fromRank + 1 > toRank) {
-        rank.set(edge.to, fromRank + 1);
-        changed = true;
-      }
-    }
-    if (!changed) break;
-  }
-
-  return rank;
 }
 
 /** Computes a deterministic layered layout for a parsed Mermaid flowchart. */
