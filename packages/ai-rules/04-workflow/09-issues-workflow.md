@@ -42,6 +42,52 @@ Every issue must additionally carry:
 - acceptance criteria as a checklist, plus how completion is verified (tests, preview, API); larger
   items also state scope/non-goals and any owner decision still needed.
 
+## Label flow: issues and PRs mirror each other
+
+GitHub labels ("tags") are the shared classification for the queue and its implementation — an issue
+and the PR(s) delivering it must be findable by the same labels:
+
+| Surface                           | Labels                                                                                                                                          |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Issue                             | exactly one `type:*` + `area:<surface>` when clear (above)                                                                                      |
+| PR implementing an issue          | **mirror the issue's labels** (same `type:*`, same `area:*`) at PR creation; add an `area:*` for any additional surface the PR actually touches |
+| Promotion PR (`preview` → `main`) | `release` (instead of a `type:*`), plus `Closes #<n>` for every issue delivered by the batch                                                    |
+| Docs-only PR with no issue        | `type:docs` (+ `area:*` if clear), and the PR body states why no issue was needed                                                               |
+
+Do not invent parallel taxonomies per surface ("feature" on PRs vs `type:feature` on issues) — one
+vocabulary everywhere. Create a new `area:*` label once and reuse it; never free-text
+near-duplicates.
+
+Note the distinct **Permanent** tag in the Dev Dashboard: that is payload/UI metadata
+(`kind`/`permanent` on branch groups — production and shared-preview are permanent, per-branch
+previews ephemeral; see [`01-frontend-project.md`](../03-architecture/01-frontend-project.md) §5),
+not a GitHub label. Preview/Lighthouse bot comments on PRs are evidence links, not tags either.
+
+## Bidirectional linking: issue ↔ PR
+
+The connection runs both ways, and each direction has a concrete mechanism — do not rely on goodwill
+synchronization:
+
+- **PR → issue** (the PR points at the work): the PR body carries `Refs #<n>` (into `preview`) or
+  `Closes #<n>` (promotion to `main`) — one keyword per issue when a PR delivers several; the branch
+  is named for the issue scope; the PR mirrors the issue's labels.
+- **Issue → PR** (the issue points back at the work): GitHub automatically cross-references the
+  issue's timeline when a PR mentions it, **and** the agent/human opening the PR posts a short
+  comment on the issue linking the PR ("Implementing in PR #N — preview URL once deployed"). At
+  `preview` merge, comment again ("Landed in `preview` via PR #N; closes at promotion"), so the
+  issue is an accurate status page, not just a title.
+- **Many-to-many is normal**: one issue may take several PRs (each `Refs` it; the issue closes only
+  when its full acceptance criteria are met), and one PR may deliver several issues (list each;
+  labels = union of `area:*`, plus the primary issue's `type:*`).
+- **Verify both directions before acting**: before merging a PR, check every referenced issue's
+  acceptance criteria are addressed (or explicitly descoped on the issue); before closing an issue,
+  check its linked PRs actually merged to `main`.
+- In the T3 thread, mirror the GitHub links with `link_issue` (issue ↔ thread) and the PR links —
+  thread, issue, and PR form the same triangle of provenance.
+
+Dashboard rendering of these links (`linkedPrNumbers`/`linkedIssueNumbers`) is tracked separately so
+the rules above are not blocked on the display surface.
+
 ## Lifecycle
 
 1. **Triage** — labels + acceptance criteria complete enough that another agent could start cold.
@@ -49,12 +95,13 @@ Every issue must additionally carry:
    (`feat/<issue-scope>`, `fix/<issue-scope>`, …), and check the queue for related open issues
    before starting new work.
 3. **Implement via PR to `preview`** — the PR body references the issue with `Refs #<n>` (not
-   `Closes`: merges into the non-default `preview` branch do not auto-close). Partial landing? Keep
-   the issue open and comment what remains.
-4. **Close at promotion** — the `preview` → `main` promotion PR body carries `Closes #<n>` for every
-   issue whose full scope landed in that batch; GitHub closes them on merge to `main`. If a closing
-   keyword was missed, close manually only after verifying on production, with a comment linking the
-   PR(s) that delivered it.
+   `Closes`: merges into the non-default `preview` branch do not auto-close) and the PR carries the
+   issue's mirrored labels (see label flow above). Partial landing? Keep the issue open and comment
+   what remains.
+4. **Close at promotion** — the `release`-labelled `preview` → `main` promotion PR body carries
+   `Closes #<n>` for every issue whose full scope landed in that batch; GitHub closes them on merge
+   to `main`. If a closing keyword was missed, close manually only after verifying on production,
+   with a comment linking the PR(s) that delivered it.
 5. **Stale hygiene** — the dashboard's `stale-issues` insight flags issues untouched for 30+ days:
    work on them, reprioritize with a comment, or close as wontfix with the reason recorded. Never
    silently delete the history by closing without explanation.
@@ -63,9 +110,11 @@ Every issue must additionally carry:
 
 - **Never leave a follow-up only in chat or a PR comment.** If you discover or are handed future
   work, file/update the issue in the same turn and link it in your reply.
-- **Link both ways**: issue ↔ thread (`link_issue` when filing or adopting), issue ↔ PR
-  (`Refs`/`Closes` as above). A PR implementing tracked work without an issue reference must say why
-  no issue is needed.
+- **Link both ways, label both ways**: issue ↔ thread (`link_issue` when filing or adopting), PR →
+  issue (`Refs`/`Closes` in the PR body), issue → PR (cross-reference comment when the PR opens and
+  again at `preview` merge), and PR labels mirror the issue's `type:*`/`area:*` (or `release` for
+  promotions). A PR implementing tracked work without an issue reference must say why no issue is
+  needed.
 - **Check the queue before inventing work**: when asked what to do next, read `/api/issues`
   (optionally `?label=type:chore`) and the `untriaged-issues`/`stale-issues` insights first.
 - **Close means done on `main`**: do not close an issue at `preview` merge time; the queue stays
