@@ -135,7 +135,9 @@
   z-index: 600;
   display: flex;
   flex-direction: column;
-  background: rgba(0, 0, 0, 0.92);
+  /* Solid black: a translucent scrim lets the dimmed grid bleed through
+     around letterboxed photos and reads as a rendering bug on phones. */
+  background: #000;
   color: #fff;
   padding: calc(var(--space-3) + var(--safe-top)) var(--space-3)
     calc(var(--space-3) + var(--safe-bottom));
