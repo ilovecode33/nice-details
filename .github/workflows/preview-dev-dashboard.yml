@@ -1,0 +1,138 @@
+name: Preview Dev Dashboard Worker
+
+# Preview deployments of the Dev Dashboard Worker: on PRs to main/preview and
+# on pushes to the long-lived preview integration branch. Deploys the
+# per-branch `dev-dashboard-<slug>` worker on workers.dev via cf preview mode
+# and comments its URL (with the Lighthouse summary) on the PR.
+on:
+  pull_request:
+    branches:
+      - main
+      - preview
+  push:
+    branches:
+      - preview
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-dev-dashboard-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  # Remote cache. Set `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) in the
+  # repository settings; empty values leave remote caching disabled and the job falls back to the
+  # GitHub Actions cache restored by `./.github/actions/turbo-cache`.
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+  TURBO_API: ${{ vars.TURBO_API }}
+  TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+jobs:
+  preview:
+    # Forks do not have access to the Cloudflare secrets; the auto-merged
+    # version PR is validated by release.yml instead. Pushes to the preview
+    # integration branch always run.
+    if:
+      github.event_name == 'push' || (github.head_ref != 'changeset-release/main' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Restore toolchain caches
+        uses: ./.github/actions/turbo-cache
+        with:
+          scope: dev-dashboard-preview
+          remote: ${{ env.TURBO_TOKEN != '' }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check whether @ilovecode33/dev-dashboard is affected
+        id: affected
+        run: bun scripts/is-affected.mjs @ilovecode33/dev-dashboard >> "$GITHUB_OUTPUT"
+
+      - name: Compute preview slug
+        id: slug
+        run: |
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+          SLUG=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g; s/^\-+//; s/-\+$//' | cut -c1-40)
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+
+      - name: Warn when Cloudflare credentials are missing
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN == ''
+        run: |
+          echo "::warning::CLOUDFLARE_API_TOKEN is not configured; skipping preview deploy."
+
+      - name: Build Dev Dashboard Worker and dependencies
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CF_BUILD_MODE: preview
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        run: bunx turbo run build --filter=@ilovecode33/dev-dashboard...
+
+      - name: Deploy Dev Dashboard preview
+        id: deploy
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        working-directory: apps/dev-dashboard
+        run: |
+          set -o pipefail
+          : > /tmp/dev-dashboard-secrets.env
+          printf 'CF_API_TOKEN=%s\n' "$CLOUDFLARE_API_TOKEN" >> /tmp/dev-dashboard-secrets.env
+          printf 'CF_ACCOUNT_ID=%s\n' "$CLOUDFLARE_ACCOUNT_ID" >> /tmp/dev-dashboard-secrets.env
+          bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/dev-dashboard-secrets.env 2>&1 | tee /tmp/dev-dashboard-preview-deploy.log
+          PREVIEW_URL=$(grep -oE "https://dev-dashboard-${PREVIEW_SLUG}[[:alnum:].-]*\.workers\.dev" /tmp/dev-dashboard-preview-deploy.log | head -1)
+          test -n "$PREVIEW_URL"
+          echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Run Lighthouse on preview
+        id: lighthouse
+        if:
+          steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != '' &&
+          steps.deploy.outputs.preview_url != ''
+        continue-on-error: true
+        uses: ./.github/actions/lighthouse
+        with:
+          url: ${{ steps.deploy.outputs.preview_url }}
+          project: "@ilovecode33/dev-dashboard"
+          artifact-name: lighthouse-preview-dev-dashboard-pr-${{ github.event.pull_request.number }}
+
+      - name: Comment preview URL
+        if:
+          github.event_name == 'pull_request' && steps.affected.outputs.affected == 'true' &&
+          env.CLOUDFLARE_API_TOKEN != '' && steps.deploy.outputs.preview_url != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview_url }}
+          LIGHTHOUSE_SUMMARY: ${{ steps.lighthouse.outputs.summary }}
+        run: |
+          BODY="Preview Dev Dashboard: $PREVIEW_URL"
+          if [ -n "$LIGHTHOUSE_SUMMARY" ]; then
+            BODY="$BODY
+
+          $LIGHTHOUSE_SUMMARY"
+          fi
+          gh pr comment "${{ github.event.pull_request.number }}" --body "$BODY"

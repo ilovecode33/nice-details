@@ -1,0 +1,19 @@
+{
+  "name": "@ilovecode33/dev-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cf build --mode ${CF_BUILD_MODE:-production}",
+    "dev": "cf dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config ../../vitest.shared.mts --environment node",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "cf": "^1.1.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.1"
+  }
+}

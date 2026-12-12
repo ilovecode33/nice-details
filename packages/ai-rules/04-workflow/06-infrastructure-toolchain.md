@@ -63,8 +63,8 @@ workspace under `apps/*` and `packages/*`.
   warnings and errors fail CI.
 - Formatting uses `bun run format` (`oxfmt`) and `bun run check:md`
   (`oxfmt --check && markdownlint-cli2`).
-- Every browser-facing frontend app (blog, ui-landing, okr-web, cat-gallery) runs the shared
-  Lighthouse action (`.github/actions/lighthouse`, mobile emulation, non-blocking
+- Every browser-facing frontend app (blog, ui-landing, okr-web, cat-gallery, dev-dashboard) runs the
+  shared Lighthouse action (`.github/actions/lighthouse`, mobile emulation, non-blocking
   `continue-on-error`) on both its preview and production deploy workflows; the score summary is
   posted to the PR preview comment so performance regressions are visible at review time.
   `bun run check:rules` enforces coverage (`lighthouse-coverage`) — a frontend workflow that drops

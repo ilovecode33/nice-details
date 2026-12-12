@@ -326,10 +326,12 @@ for (const wf of readdirSync(workflowsDir).filter((f) => f.endsWith(".yml"))) {
 const LIGHTHOUSE_WORKFLOWS = [
   "deploy-blog.yml",
   "deploy-cat-gallery.yml",
+  "deploy-dev-dashboard.yml",
   "deploy-okr-web.yml",
   "deploy-ui-landing.yml",
   "preview-blog.yml",
   "preview-cat-auth.yml",
+  "preview-dev-dashboard.yml",
   "preview-okr-web.yml",
   "preview-ui-landing.yml",
 ];
