@@ -416,6 +416,14 @@
         "react": "^19.0.0",
       },
     },
+    "packages/repo-rules": {
+      "name": "@ilovecode33/repo-rules",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^26.6.11",
+        "typescript": "^7.0.2",
+      },
+    },
     "packages/state-machine": {
       "name": "@ilovecode33/state-machine",
       "version": "0.1.4",
@@ -681,6 +689,8 @@
     "@ilovecode33/photo-wall": ["@ilovecode33/photo-wall@workspace:packages/photo-wall"],
 
     "@ilovecode33/query": ["@ilovecode33/query@workspace:packages/query"],
+
+    "@ilovecode33/repo-rules": ["@ilovecode33/repo-rules@workspace:packages/repo-rules"],
 
     "@ilovecode33/state-machine": ["@ilovecode33/state-machine@workspace:packages/state-machine"],
 
