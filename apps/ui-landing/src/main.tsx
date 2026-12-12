@@ -133,7 +133,6 @@ function App() {
           <>
             <HeroSection
               heroRef={heroRef}
-              onOpenIntro={() => setSheetOpen(true)}
               onOpenReference={openReference}
               onOpenRoadmap={openRoadmap}
             />
@@ -167,7 +166,7 @@ function App() {
       <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t("intro.title")}>
         <div data-ui="stack stack--md">
           <p>{t("intro.body")}</p>
-          <Button variant="primary" block haloPortal onClick={() => setSheetOpen(false)}>
+          <Button variant="primary" block onClick={() => setSheetOpen(false)}>
             {t("intro.gotIt")}
           </Button>
         </div>
