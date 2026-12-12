@@ -20,6 +20,7 @@ export type CheckpointId =
   | "ci-job-graph"
   | "ai-rules-index"
   | "logging-telemetry"
+  | "issue-templates"
   | "pr-template";
 
 export const CHECKPOINT_IDS: readonly CheckpointId[] = [
@@ -34,6 +35,7 @@ export const CHECKPOINT_IDS: readonly CheckpointId[] = [
   "ci-job-graph",
   "ai-rules-index",
   "logging-telemetry",
+  "issue-templates",
   "pr-template",
 ];
 

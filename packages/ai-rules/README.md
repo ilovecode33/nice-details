@@ -16,11 +16,12 @@ rules for developers and agents, not user-facing copy.
 
 ### 01 · Design & Accessibility Foundations
 
-| Rule                                                        | Scope                                               |
-| ----------------------------------------------------------- | --------------------------------------------------- |
-| [01 · Design principles](01-design/01-design-principles.md) | HIG principle mapping; all UI projects              |
-| [02 · Mobile-first](01-design/02-mobile-first.md)           | Phone base, 375px, touch sizes, safe areas; all UI  |
-| [03 · User-first / touch-first](01-design/03-user-first.md) | Feedback, keyboard parity, contrast, reduced motion |
+| Rule                                                                            | Scope                                                                       |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [01 · Design principles](01-design/01-design-principles.md)                     | HIG principle mapping; all UI projects                                      |
+| [02 · Mobile-first](01-design/02-mobile-first.md)                               | Phone base, 375px, touch sizes, safe areas; all UI                          |
+| [03 · User-first / touch-first](01-design/03-user-first.md)                     | Feedback, keyboard parity, contrast, reduced motion                         |
+| [04 · Written rules are expensive](01-design/04-written-rules-are-expensive.md) | Move rules into code/tests/tools; prose is the last resort (poteto pyramid) |
 
 ### 02 · UI & Component Standards
 
