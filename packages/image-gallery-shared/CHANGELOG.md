@@ -1,5 +1,12 @@
 # @ilovecode33/image-gallery-shared
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [ed43455]
+  - @ilovecode33/photo-wall@0.3.7
+
 ## 0.1.1
 
 ### Patch Changes

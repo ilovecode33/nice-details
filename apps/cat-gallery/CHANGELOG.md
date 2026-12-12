@@ -1,5 +1,49 @@
 # @ilovecode33/cat-gallery
 
+## 0.1.5
+
+### Patch Changes
+
+- ad9a663: Add a non-fullscreen browse view at `/browse` for watching on phones and desktop
+  browsers: a responsive thumbnail grid (2 columns on phones, auto-fill wider columns from 768px,
+  thumb variants with lazy loading and aspect-ratio boxes to avoid layout shift) and a large-photo
+  lightbox with touch swipe, keyboard arrows/Esc, prev/next buttons (44px touch targets), and
+  safe-area padding. The `/show` fullscreen prompt now links here as the non-fullscreen alternative;
+  the wall itself is unchanged. Localized in en/zh-TW/de.
+- 57cfa85: Fix the frontend telemetry pipeline silently shipping without its PostHog key: map the
+  `PUBLIC_*` env vars the app reads (`PUBLIC_APP_ENV`, `PUBLIC_PR_NUMBER`, `PUBLIC_POSTHOG_KEY`,
+  `PUBLIC_POSTHOG_HOST`) in `vite.config.ts` `define`, matching ui-landing/okr-web. Vite does not
+  expose `PUBLIC_*` vars via `import.meta.env` by default, so the deployed bundle previously baked
+  them as undefined and the PostHog transport no-opped despite the vars being set in CI. Also adds a
+  `vite-public-env-define` check to `check:rules` so any app reading an unmapped `PUBLIC_*` var
+  fails.
+- 7d3690d: Seed a mock gallery (3 photos) into the cat preview environment before the Lighthouse
+  audit runs, so preview scores measure the real `/show` rendering path instead of an empty gallery
+  shell (which inflated Performance to 99). The seed writes the same WebP variant objects and
+  catalog rows the admin upload path produces (`apps/cat-gallery/scripts/seed-lighthouse-mock.mjs`,
+  idempotent per preview slug, non-blocking on failure), and the preview comment labels the scores
+  as a mock-gallery synthetic baseline only when seeding succeeded. The toolchain rule now requires
+  representative content for preview audits, enforced by a `lighthouse-mock-seed` check in
+  `check:rules`.
+- 7927d8a: Run Lighthouse for cat-gallery: the shared lighthouse action now audits the preview
+  deployment (`/show`) on every affected PR and the production deployment on deploy, with the score
+  summary posted to the PR preview comment — matching blog, ui-landing, and okr-web. The toolchain
+  rule now requires Lighthouse coverage for every browser-facing frontend app, enforced by a
+  `lighthouse-coverage` check in `check:rules`.
+- ed43455: Serve right-sized images on the display wall: the manifest now exposes a `srcset` across
+  the thumb/wall/full WebP variants, PhotoWall passes per-frame `sizes` (frame width × TILE_VW) so
+  tiles download candidates matching their on-screen size, and the spotlight presentation modes
+  offer `srcset` at `100vw` with high fetch priority for the current photo. Previously every tile
+  downloaded the 1280px wall variant regardless of its on-screen size (~3× oversize on mobile),
+  competing with first paint and causing decode jank during the pan; local mock measurements (30
+  photos) show worst frame time dropping from 332ms to ~17ms and total image bytes falling sharply
+  when tiles pick the 640px candidate. The same release hardens manifest compatibility: readers
+  tolerate newer manifest versions best-effort (degraded rendering with per-variant fallbacks)
+  instead of refusing them, per the additive-only wire contract in `@ilovecode33/image-gallery-r2`.
+- Updated dependencies [ed43455]
+  - @ilovecode33/image-gallery-r2@0.1.4
+  - @ilovecode33/photo-wall@0.3.7
+
 ## 0.1.4
 
 ### Patch Changes

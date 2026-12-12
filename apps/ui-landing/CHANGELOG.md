@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.8
+
+### Patch Changes
+
+- Updated dependencies [ed43455]
+  - @ilovecode33/photo-wall@0.3.7
+
 ## 0.3.7
 
 ### Patch Changes
