@@ -66,35 +66,37 @@ export default function BrowsePage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>{t("browse.title")}</h1>
-      </header>
-      <ul className={styles.grid}>
-        {photos.map((image, index) => (
-          <li key={image.id}>
-            <button
-              type="button"
-              className={styles.thumb}
-              onClick={() => setSelected(index)}
-              aria-label={image.title || t("browse.photo")}
-            >
-              <img
-                className={styles.thumbImg}
-                src={image.thumbSrc || image.src}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                style={
-                  image.width && image.height
-                    ? { aspectRatio: `${image.width} / ${image.height}` }
-                    : undefined
-                }
-              />
-              {image.title ? <span className={styles.thumbTitle}>{image.title}</span> : null}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div inert={selected !== null}>
+        <header className={styles.header}>
+          <h1>{t("browse.title")}</h1>
+        </header>
+        <ul className={styles.grid}>
+          {photos.map((image, index) => (
+            <li key={image.id}>
+              <button
+                type="button"
+                className={styles.thumb}
+                onClick={() => setSelected(index)}
+                aria-label={image.title || t("browse.photo")}
+              >
+                <img
+                  className={styles.thumbImg}
+                  src={image.thumbSrc || image.src}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  style={
+                    image.width && image.height
+                      ? { aspectRatio: `${image.width} / ${image.height}` }
+                      : undefined
+                  }
+                />
+                {image.title ? <span className={styles.thumbTitle}>{image.title}</span> : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {current && selected !== null ? (
         <div
@@ -103,7 +105,11 @@ export default function BrowsePage() {
           aria-modal="true"
           aria-label={current.title || t("browse.title")}
           onTouchStart={(event) => {
-            touchStartX.current = event.touches[0]?.clientX ?? null;
+            // Swipes starting on a button belong to the button's click.
+            touchStartX.current =
+              (event.target as HTMLElement).closest("button") === null
+                ? (event.touches[0]?.clientX ?? null)
+                : null;
           }}
           onTouchEnd={(event) => {
             const startX = touchStartX.current;
