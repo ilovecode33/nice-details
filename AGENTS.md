@@ -163,7 +163,8 @@ Reference:
   label it (`type:*` exactly one, `area:*` when clear) with acceptance criteria using the
   `.github/ISSUE_TEMPLATE/` forms, link it to the thread and PR (`Refs #<n>` into `preview`,
   `Closes #<n>` in the promotion PR to `main`; PR labels mirror the issue's `type:*`/`area:*`,
-  promotions use `release`), and check the queue (dashboard `/api/issues`) before inventing new
+  promotions use `release`), maintain a single `## Entries in this PR (maintained)` comment on every
+  PR listing all its entries, and check the queue (dashboard `/api/issues`) before inventing new
   work. See [`09-issues-workflow.md`](packages/ai-rules/04-workflow/09-issues-workflow.md).
 - Every production deploy workflow (`.github/workflows/deploy-*.yml`) deploys directly on pushes to
   `main` without waiting for the version-bump PR. Apps that embed `PUBLIC_APP_VERSION` resolve their

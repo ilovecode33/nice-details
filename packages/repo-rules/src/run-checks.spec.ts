@@ -48,6 +48,26 @@ describe("runRepoChecks", () => {
     expect(runRepoChecks({ root, checks: only("ai-rules-index") })).toEqual([]);
   });
 
+  it("pr-template flags a missing template and missing maintained-entries markers", () => {
+    const empty = makeFixture({});
+    const missing = runRepoChecks({ root: empty, checks: only("pr-template") });
+    expect(missing).toHaveLength(1);
+    expect(missing[0].rule).toBe("pr-template");
+
+    const partial = makeFixture({
+      ".github/pull_request_template.md": "# Pull request\n\n## Summary\n",
+    });
+    const incomplete = runRepoChecks({ root: partial, checks: only("pr-template") });
+    expect(incomplete.length).toBeGreaterThan(0);
+    expect(incomplete.every((v) => v.rule === "pr-template")).toBe(true);
+
+    const root = makeFixture({
+      ".github/pull_request_template.md":
+        "## Entries in this PR (maintained)\nRefs #<n> / Closes #<n>\n## Verification\n",
+    });
+    expect(runRepoChecks({ root, checks: only("pr-template") })).toEqual([]);
+  });
+
   it("script-chains flags unjustified && chains and stale allowlist entries", () => {
     const root = makeFixture({
       "package.json": JSON.stringify({

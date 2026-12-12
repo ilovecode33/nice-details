@@ -20,6 +20,10 @@ Scope: every developer and AI agent in this repository, for every change.
     [`09-issues-workflow.md`](09-issues-workflow.md));
   - mirror the issue's labels on the PR (same `type:*`/`area:*`; promotion PRs are labelled
     `release` instead of a `type:*`);
+  - post and maintain a single `## Entries in this PR (maintained)` comment listing every entry
+    (linked issues, constituent changes, previews, verification, follow-ups, next step), edited
+    whenever scope/head/checks change and final-refreshed before merge (see
+    [`09-issues-workflow.md`](09-issues-workflow.md));
   - be merged with squash so each PR becomes one clean commit on `main`.
 - Never force-push to `main`, rewrite its history, or delete it.
 - Release commits produced by `bun run version:packages` also land through a PR — do not push them
