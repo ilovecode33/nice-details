@@ -71,6 +71,41 @@ export const workspaceConventions: Checkpoint = ({ root, appFiles, allSrcFiles, 
         );
       }
     }
+    // Every web app ships a favicon (svg + ico in public/, linked from
+    // index.html); API-only workers without an index.html are exempt by
+    // construction.
+    const indexHtmlPath = join(appDir, "index.html");
+    if (existsSync(indexHtmlPath)) {
+      const indexHtml = readFileSync(indexHtmlPath, "utf8");
+      if (!indexHtml.includes('rel="icon"')) {
+        fail(
+          "favicon-missing",
+          `apps/${appName}/index.html must link a favicon (rel="icon") served from public/`,
+        );
+      }
+    }
+    // Apps on the design system use its Link component for anchors; raw
+    // <a> tags bypass themed styling, external-link affordances, and the
+    // screen-reader suffix. Router <Link> and this app's own <Link> are
+    // unaffected (they do not match the raw-tag scan).
+    if (appPkg.dependencies?.["@ilovecode33/ui"]) {
+      for (const file of appFiles) {
+        const rel = relative(root, file);
+        if (
+          !rel.startsWith(`apps/${appName}/src/`) ||
+          !rel.endsWith(".tsx") ||
+          /\.spec\.tsx?$/.test(rel)
+        ) {
+          continue;
+        }
+        if (/<a[\s>]/.test(readFileSync(file, "utf8"))) {
+          fail(
+            "raw-anchor",
+            `${rel} uses a raw <a> tag; use Link from @ilovecode33/ui (external prop for off-site links)`,
+          );
+        }
+      }
+    }
   }
 
   for (const pkgName of readdirSync(join(root, "packages"))) {

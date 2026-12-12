@@ -87,7 +87,20 @@ runtime — both from the shared helpers, never a per-app copy:
 - Set `data-theme` **before** the stylesheet loads; an inline `backgroundColor` alone does not help,
   because the `body` background from the tokens then overrides it with the light palette.
 
-## 5. Checklist
+## 5. Links and icons
+
+- **Links use the design-system `Link` component**, never a raw `<a>`: it carries the theme accent
+  color from tokens, the standard focus ring, and (with `external`) new-tab semantics,
+  `rel="noopener noreferrer"`, a suffix arrow icon, and a screen-reader "(opens in new tab)" suffix.
+  Pass a `leadIcon` for a small prefix icon where the destination calls for one. Native anchor
+  attributes (`target`, `rel`, `download`, …) pass through. Router links (`react-router-dom` `Link`)
+  are for in-app routes and are unaffected. `bun run check:rules` enforces this (`raw-anchor`) in
+  every app that depends on `@ilovecode33/ui`.
+- **Every web app ships a favicon**: `favicon.svg` + `favicon.ico` in `public/`, linked from
+  `index.html` with `rel="icon"`. API-only Workers without an `index.html` are exempt.
+  `bun run check:rules` enforces this (`favicon-missing`).
+
+## 6. Checklist
 
 - [ ] No app-level global CSS; the entry imports only the shared design system.
 - [ ] The saved theme is applied by `themeBootstrapScript()` before the first paint, and
@@ -96,4 +109,6 @@ runtime — both from the shared helpers, never a per-app copy:
 - [ ] `Name.tsx`, `Name.module.css`, and `Name.spec.tsx` share one base name and one directory.
 - [ ] No component imports another component's module.
 - [ ] No `:global(...)` for app layout.
+- [ ] Anchors use the UI `Link` component (no raw `<a>` in UI-based apps).
+- [ ] `index.html` links a favicon from `public/`.
 - [ ] `bunx turbo run typecheck build test` is green.

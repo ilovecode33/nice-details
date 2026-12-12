@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Badge, Button } from "@ilovecode33/ui";
+import { Badge, Button, Link } from "@ilovecode33/ui";
 import type { BranchGroup, Summary } from "../worker/api-types";
 import styles from "./App.module.css";
 
@@ -12,9 +12,9 @@ const CHECK_TONE = {
 
 function hostLink(url: string) {
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer">
+    <Link external href={url}>
       {url.replace(/^https?:\/\//, "")}
-    </a>
+    </Link>
   );
 }
 
@@ -24,9 +24,9 @@ function GroupCard({ group }: { group: BranchGroup }) {
       <div className={styles.groupHeader}>
         <span className={styles.groupTitle}>{group.label}</span>
         {group.prNumber ? (
-          <a href={group.prUrl} target="_blank" rel="noopener noreferrer">
+          <Link external href={group.prUrl}>
             <Badge tone="accent">#{group.prNumber}</Badge>
-          </a>
+          </Link>
         ) : null}
       </div>
       {group.workers.length > 0 ? (
@@ -212,9 +212,9 @@ export default function App() {
                     {data.pullRequests.map((pr) => (
                       <tr key={pr.number}>
                         <td>
-                          <a href={pr.url} target="_blank" rel="noopener noreferrer">
+                          <Link external href={pr.url}>
                             #{pr.number} {pr.title}
-                          </a>
+                          </Link>
                         </td>
                         <td>
                           {pr.headRef} → {pr.baseRef}

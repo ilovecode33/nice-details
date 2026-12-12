@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useLocale } from "@ilovecode33/ui";
+import { Link, useLocale } from "@ilovecode33/ui";
 import { resolveServices } from "../services";
 import { PageHeader } from "./PageHeader";
 import styles from "./ServicesView.module.css";
@@ -22,24 +22,26 @@ export function ServicesView() {
           const internal = service.url.startsWith("/");
           return (
             <li key={service.id}>
-              <a
+              <Link
                 className={styles.serviceCard}
                 href={service.url}
-                {...(internal
-                  ? {
-                      onClick: (event) => {
+                target={internal ? undefined : "_blank"}
+                rel={internal ? undefined : "noopener noreferrer"}
+                onClick={
+                  internal
+                    ? (event) => {
                         event.preventDefault();
                         navigate(service.url);
-                      },
-                    }
-                  : { target: "_blank", rel: "noopener noreferrer" })}
+                      }
+                    : undefined
+                }
               >
                 <span className={styles.serviceCardTitle}>
                   {t(service.titleKey)}
                   <span aria-hidden="true">→</span>
                 </span>
                 <span className={styles.serviceCardSummary}>{t(service.summaryKey)}</span>
-              </a>
+              </Link>
             </li>
           );
         })}
