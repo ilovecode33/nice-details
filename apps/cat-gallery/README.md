@@ -94,30 +94,33 @@ tool (permanent deletion stays in `/admin`, full-strength credentials only):
 | `update_settings` | manage | ditto (partial update)                                               |
 | `get_auth_info`   | any    | report auth `via`/scope (never secret material)                      |
 
-**OAuth authorization (automatic — no key copying).** This Worker is also an OAuth 2.0 authorization
-server for its own MCP endpoint, so OAuth-capable MCP clients authorize in the browser and
-save/refresh tokens themselves:
+**OAuth authorization (automatic — no key copying).** The OAuth 2.0 authorization server lives in
+the **auth-gatekeeper portal** (issuer `https://auth.ilovecode33.fyi` in production, built on
+`@cloudflare/workers-oauth-provider`); this Worker is only the MCP resource server and validates
+tokens over the existing gatekeeper service binding. OAuth-capable MCP clients therefore authorize
+in the browser and save/refresh tokens themselves:
 
-- Discovery: `GET /.well-known/oauth-authorization-server` (RFC 8414) and
-  `GET /.well-known/oauth-protected-resource` (RFC 9728). Unauthenticated `/mcp` calls answer 401
-  with `WWW-Authenticate: Bearer resource_metadata="…/.well-known/oauth-protected-resource"`, which
-  is how MCP clients find the authorization server.
-- Registration: `POST /oauth/register` (RFC 7591 dynamic client registration). Public clients
-  (`token_endpoint_auth_method: "none"`, the default) get a `client_id` and use PKCE S256;
-  confidential clients additionally get a secret. Clients without DCR can pre-register the same way
-  and use the issued `client_id` in their OAuth settings.
-- Authorization: `GET /oauth/authorize` — behind the existing passkey session. Browsers without a
-  session are sent through the auth-gatekeeper portal and return with the session cookie; signed in,
-  they see a consent page (client name, granted scope upload/manage selectable, approve/deny).
-  Approval redirects to the client's registered `redirect_uri` with a single-use code (10 min TTL).
-- Token: `POST /oauth/token` (`authorization_code` + PKCE verifier, or `refresh_token` rotation:
-  access tokens live **1 hour**, refresh tokens **1 year** and rotate on every use — presenting an
-  already-rotated refresh token revokes the whole grant). `POST /oauth/revoke` (RFC 7009) ends a
-  token pair. Only SHA-256 hashes are stored.
-- Management: `/admin` → **Authorized apps (OAuth)** lists every grant (client, scope, authorized
-  at, refresh expiry) and revokes it (all its tokens die immediately). OAuth tokens authenticate the
-  same `/mcp` + `/api/admin/*` surface with the same scope gate as API keys; they can never purge,
-  manage keys, or manage other grants.
+- Discovery: this origin serves the RFC 9728 protected-resource metadata
+  (`GET /.well-known/oauth-protected-resource/mcp`); unauthenticated `/mcp` calls answer 401 with
+  `WWW-Authenticate: Bearer resource_metadata="…"`, which is how MCP clients find the authorization
+  server (whose RFC 8414 metadata lives on the gatekeeper origin).
+- Registration: `POST <issuer>/oauth/register` (RFC 7591 dynamic client registration; Client ID
+  Metadata Documents are also accepted). Public clients (`token_endpoint_auth_method: "none"`) get a
+  `client_id` and use PKCE S256; confidential clients additionally get a secret. Clients without DCR
+  can pre-register the same way and use the issued `client_id` in their OAuth settings.
+- Authorization: `GET <issuer>/authorize` — behind the portal session. Browsers without one go
+  through the portal sign-in and return to the consent page (client name, redirect host, granted
+  scope upload/manage selectable, approve/deny). Approval redirects to the client's registered
+  `redirect_uri` with a single-use code.
+- Token: `POST <issuer>/oauth/token` (`authorization_code` + PKCE verifier, or `refresh_token`
+  rotation: access tokens live **1 hour**, refresh tokens **1 year** and rotate on every use —
+  presenting an already-rotated refresh token revokes the whole grant). `POST <issuer>/oauth/revoke`
+  (RFC 7009) ends a token pair. Only SHA-256 hashes are stored.
+- Management: the portal's `/manage` page → **Authorized apps** lists every grant across apps
+  (client, scope, authorized at, expiry) and revokes it (all its tokens die immediately). OAuth
+  tokens are audience-bound to this `/mcp` resource and authenticate only there (manual `cgk_` keys,
+  `ADMIN_TOKEN`, and browser sessions remain the `/api/admin/*` credentials) — under the same
+  upload/manage scope gate at the tool layer; they can never purge, manage keys, or manage grants.
 
 Client config — OAuth-capable clients need only the URL (discovery + registration + browser consent
 happen automatically); add the header only when using a manual `cgk_…` key instead:

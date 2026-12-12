@@ -1,6 +1,5 @@
 import { timingSafeEqual } from "@ilovecode33/auth-passkey";
 import { validateApiKey, type ApiKeyScope } from "./apiKeys";
-import { validateOAuthAccessToken } from "./oauthStore";
 import { isSessionValid, sessionTokenFromRequest } from "./session";
 import type { Env } from "./types";
 
@@ -36,8 +35,10 @@ export type AuthorizationVia = "bearer" | "session" | "api-key" | "oauth" | null
 export interface Authorization {
   via: AuthorizationVia;
   /**
-   * Scoped-credential scope (ephemeral API key or OAuth access token);
-   * null for full-strength bearer/session auth.
+   * Scoped-credential scope (ephemeral API key; on `/mcp` also an OAuth
+   * access token validated via the gatekeeper binding — `worker/mcp.ts`
+   * constructs that `via: "oauth"` value itself); null for
+   * full-strength bearer/session auth.
    */
   apiKeyScope: ApiKeyScope | null;
 }
@@ -45,23 +46,18 @@ export interface Authorization {
 /**
  * Full admin authorization, resolved once (scope enforcement in
  * `worker/index.ts` needs the scoped credential's scope without a
- * second lookup): the primary `ADMIN_TOKEN` Bearer, an OAuth access
- * token (see `oauthStore.ts`) or temporary scoped API key Bearer
- * (hashed in D1, see `apiKeys.ts`), or a valid browser session cookie
- * (minted by token exchange or a gatekeeper code exchange).
+ * second lookup): the primary `ADMIN_TOKEN` Bearer, a temporary scoped
+ * API key Bearer (hashed in D1, see `apiKeys.ts`), or a valid browser
+ * session cookie (minted by token exchange or a gatekeeper code
+ * exchange). OAuth access tokens are validated only at `/mcp` (their
+ * audience is the MCP resource), by the gatekeeper AS over the service
+ * binding — see `worker/mcp.ts`.
  * Fail closed when nothing valid is presented.
  */
 export async function authorizeDetailed(request: Request, env: Env): Promise<Authorization> {
   if (isBearerAuthorized(request, env)) return { via: "bearer", apiKeyScope: null };
   const presented = presentedToken(request);
   if (presented) {
-    try {
-      const oauth = await validateOAuthAccessToken(env, presented);
-      if (oauth) return { via: "oauth", apiKeyScope: oauth.scope };
-    } catch {
-      // OAuth tables unavailable (migration 0004 not applied): fail
-      // closed on the OAuth path; other paths below are unaffected.
-    }
     try {
       const key = await validateApiKey(env, presented);
       if (key) return { via: "api-key", apiKeyScope: key.scope };

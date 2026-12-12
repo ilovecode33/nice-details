@@ -44,7 +44,8 @@ import { isWebP, webpDimensions } from "./webp";
 export interface McpToolDefinition {
   name: string;
   description: string;
-  inputSchema: Record<string, unknown>;
+  // Input schemas live with the transport registration (`mcpServer.ts`,
+  // zod) so the advertised schema and runtime validation are one source.
 }
 
 export interface McpToolResult {
@@ -64,108 +65,38 @@ export const MCP_TOOLS: McpToolDefinition[] = [
       `Compression happens locally on the client (see scripts/compress-upload.mjs; any compressor works if the artifact passes admission): ` +
       `decoded size ≤ 2 MiB, width ≤ ${MAX_UPLOAD_WIDTH}px, ≤ ${MAX_UPLOAD_PIXELS / 1_000_000} MP — no minimum size, small images upload exactly like large ones. ` +
       `The tool validates WebP + dimensions, dedupes by sourceHash (SHA-256 of the original file), stores the content-addressed artifact under the variant matching its width (thumb/wall/full), and catalogs the photo. Returns the created/deduped photo.`,
-    inputSchema: {
-      type: "object",
-      properties: {
-        sourceHash: {
-          type: "string",
-          description: "SHA-256 hex (64 chars) of the original file bytes — the dedupe identity.",
-        },
-        data: {
-          type: "string",
-          description:
-            "The one compressed WebP image as base64 (data URI prefix allowed). Decoded ≤ 2 MiB, width ≤ 2400px, ≤ 8.64 MP.",
-        },
-        title: { type: "string", description: "Photo title (defaults to the file-derived id)." },
-        description: { type: "string" },
-        tags: { type: "array", items: { type: "string" } },
-        takenAt: {
-          type: "string",
-          description:
-            "ISO local datetime `YYYY-MM-DDTHH:MM:SS` from EXIF, or from the compressor.",
-        },
-        width: { type: "number", description: "Source width px (defaults to the artifact width)." },
-        height: {
-          type: "number",
-          description: "Source height px (defaults to the artifact height).",
-        },
-      },
-      required: ["sourceHash", "data"],
-      additionalProperties: false,
-    },
   },
   {
     name: "list_photos",
     description:
       "List gallery photos (or the trash with trashed=true) with titles, tags, and variant metadata.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        trashed: { type: "boolean", description: "List trashed photos instead (default false)." },
-      },
-      additionalProperties: false,
-    },
   },
   {
     name: "update_photo",
     description: "Update a photo's title, description, and/or tags by id (from list_photos).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        id: { type: "string" },
-        title: { type: "string" },
-        description: { type: "string" },
-        tags: { type: "array", items: { type: "string" } },
-      },
-      required: ["id"],
-      additionalProperties: false,
-    },
   },
   {
     name: "trash_photo",
     description:
       "Move a photo to trash (recoverable via restore_photo). Does not delete any bytes.",
-    inputSchema: {
-      type: "object",
-      properties: { id: { type: "string" } },
-      required: ["id"],
-      additionalProperties: false,
-    },
   },
   {
     name: "restore_photo",
     description: "Restore a trashed photo back into the gallery.",
-    inputSchema: {
-      type: "object",
-      properties: { id: { type: "string" } },
-      required: ["id"],
-      additionalProperties: false,
-    },
   },
   {
     name: "get_settings",
     description: "Read gallery settings (title, subtitle, playback speed).",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
     name: "update_settings",
     description:
       "Update gallery title/subtitle/playback speed (speed 0.25–3, step 0.25). Omitted fields keep their current values.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        title: { type: "string" },
-        subtitle: { type: "string" },
-        speed: { type: "number" },
-      },
-      additionalProperties: false,
-    },
   },
   {
     name: "get_auth_info",
     description:
       "Report how this request authenticated (bearer / session / api-key + scope). Never returns secret material.",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
 ];
 

@@ -6,7 +6,8 @@
  *                               (skipped when PUBLIC_BASE_URL points straight at the bucket)
  *  - /api/admin/*               token-authenticated upload/manage API
  *  - POST /mcp                  remote MCP endpoint over the same admin
- *                               API (temporary cgk_ keys / ADMIN_TOKEN)
+ *                               API (OAuth tokens issued by the
+ *                               auth-gatekeeper AS, cgk_ keys, ADMIN_TOKEN)
  *  - everything else            the built SPA (assets binding)
  *
  * Image processing (resize, WebP encode, EXIF strip) happens on the
@@ -37,15 +38,6 @@ const workerLogger = (env: Env) =>
   });
 import { handleAuthCallback } from "./callback";
 import { handleMcp } from "./mcp";
-import {
-  handleOAuthAuthorize,
-  handleOAuthMetadata,
-  handleOAuthRegister,
-  handleOAuthRevoke,
-  handleOAuthToken,
-  handleProtectedResource,
-} from "./oauth";
-import { handleListOAuthGrants, handleRevokeOAuthGrant } from "./oauthAdminRoutes";
 import { clampGallerySpeed, getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, etagMatches, manifestETag, type GallerySettings } from "./manifest";
 import { attachOriginal, createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
@@ -224,18 +216,6 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
       return handleRevokeApiKey(env, decodeURIComponent(apiKeyMatch[1]));
     }
 
-    // OAuth grants ("Authorized apps"): list/revoke are full-auth-only,
-    // so a scoped token can never revoke (or enumerate) other grants.
-    if (pathname === "/api/admin/oauth/grants" && request.method === "GET") {
-      if (!isFull) return forbiddenScope();
-      return handleListOAuthGrants(env);
-    }
-    const grantMatch = pathname.match(/^\/api\/admin\/oauth\/grants\/([^/]+)$/);
-    if (grantMatch && request.method === "DELETE") {
-      if (!isFull) return forbiddenScope();
-      return handleRevokeOAuthGrant(env, decodeURIComponent(grantMatch[1]));
-    }
-
     if (pathname === "/api/admin/photos" && request.method === "GET") {
       if (!satisfies("manage")) return forbiddenScope();
       const trashed = new URL(request.url).searchParams.get("trashed") === "1";
@@ -309,21 +289,16 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api/gallery.json") return galleryManifest(request, env);
-    if (pathname === "/mcp") return handleMcp(request, env);
-    if (pathname === "/.well-known/oauth-authorization-server") {
-      return handleOAuthMetadata(request);
+    // MCP resource server + its RFC 9728 metadata document. The OAuth
+    // authorization server itself lives in the auth-gatekeeper Worker
+    // (discovery/token/register/authorize are served there).
+    if (pathname === "/mcp" || pathname.startsWith("/.well-known/oauth-protected-resource")) {
+      return handleMcp(request, env, ctx);
     }
-    if (pathname.startsWith("/.well-known/oauth-protected-resource")) {
-      return handleProtectedResource(request);
-    }
-    if (pathname === "/oauth/register") return handleOAuthRegister(request, env);
-    if (pathname === "/oauth/authorize") return handleOAuthAuthorize(request, env);
-    if (pathname === "/oauth/token") return handleOAuthToken(request, env);
-    if (pathname === "/oauth/revoke") return handleOAuthRevoke(request, env);
     if (pathname === "/auth/callback") return handleAuthCallback(request, env);
     if (pathname.startsWith("/api/admin/")) return adminRoute(request, env, pathname);
     if (pathname.startsWith("/api/")) {

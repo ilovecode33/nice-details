@@ -29,6 +29,9 @@ export default defineConfig(({ mode }) => {
     worker: {
       name: isPreview ? `auth-gatekeeper-${slug}` : "auth-gatekeeper",
       compatibilityDate: "2026-12-01",
+      // Required by @cloudflare/workers-oauth-provider for Client ID
+      // Metadata Documents (SSRF-safe outbound metadata fetches).
+      compatibilityFlags: ["global_fetch_strictly_public"],
       entrypoint: "src/worker/index.ts",
       assets: {
         notFoundHandling: "single-page-application",
@@ -58,8 +61,12 @@ export default defineConfig(({ mode }) => {
               : { id: "d5a595bc-03cb-488e-8249-07428855b133" }),
         }),
         ASSETS: bindings.assets(),
+        // OAuth AS state. Bare kv(): cf provisions the namespace for this
+        // binding per environment (production + per-slug previews isolated).
+        OAUTH_KV: bindings.kv(),
         AUTH_ADMIN_TOKEN: bindings.secret(),
         APP_SECRET_CAT_GALLERY: bindings.secret(),
+        CONSENT_SECRET: bindings.secret(),
       },
     },
   };

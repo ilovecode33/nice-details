@@ -98,3 +98,24 @@ export async function listPasskeys(): Promise<CredentialInfo[]> {
 export async function revokePasskey(id: string): Promise<void> {
   await portalRequest(`/api/passkeys/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
+
+/** One OAuth authorization granted by the portal owner (see worker/oauth.ts). */
+export interface OAuthGrantInfo {
+  id: string;
+  clientId: string;
+  clientName: string;
+  scope: string[];
+  createdAt: number;
+  expiresAt: number | null;
+  resource: string | null;
+}
+
+export async function listOAuthGrants(): Promise<OAuthGrantInfo[]> {
+  const data = await portalRequest<{ grants: OAuthGrantInfo[] }>("/api/oauth/grants");
+  return data.grants;
+}
+
+/** Revoke one grant: all its access/refresh tokens die immediately. */
+export async function revokeOAuthGrant(id: string): Promise<void> {
+  await portalRequest(`/api/oauth/grants/${encodeURIComponent(id)}`, { method: "DELETE" });
+}

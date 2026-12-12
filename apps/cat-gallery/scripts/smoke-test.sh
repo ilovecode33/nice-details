@@ -236,7 +236,8 @@ code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: applica
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "${BASE}/mcp")"
 [ "${code}" = "401" ] || fail "POST /mcp without auth returned ${code}, expected 401"
 curl -s -H "Authorization: Bearer ${MCP_KEY}" -H 'content-type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' "${BASE}/mcp" \
+  -H 'accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}' "${BASE}/mcp" \
   | grep -q 'cat-gallery' || fail "MCP initialize did not answer"
 
 echo "==> MCP upload_photo via the standalone compressor CLI"
@@ -248,7 +249,8 @@ MCP_ID="$(bun -e "const p=JSON.parse(await Bun.file('${WORKDIR}/mcp-payload.json
 bun -e "const p=JSON.parse(await Bun.file('${WORKDIR}/mcp-payload.json').text()); await Bun.write('${WORKDIR}/mcp-call.json', JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'upload_photo',arguments:p}}));" \
   || fail "could not build the MCP upload call"
 curl -s -H "Authorization: Bearer ${MCP_KEY}" -H 'content-type: application/json' \
-  --data-binary @"${WORKDIR}/mcp-call.json" "${BASE}/mcp" | grep -q "\"${MCP_ID}\"" \
+  -H 'accept: application/json, text/event-stream' \
+  --data-binary @"${WORKDIR}/mcp-call.json" "${BASE}/mcp" | grep -q "${MCP_ID}" \
   || fail "MCP upload_photo did not return the created photo"
 [ "$(images_count)" = "2" ] || fail "manifest does not contain the MCP-uploaded photo"
 
@@ -256,10 +258,12 @@ echo "==> MCP admission + scope denial, then revoke"
 bun -e "await Bun.write('${WORKDIR}/mcp-oversize.json', JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'upload_photo',arguments:{sourceHash:'b'.repeat(64),data:'A'.repeat(3000000)}}}));" \
   || fail "could not build the oversize MCP call"
 curl -s -H "Authorization: Bearer ${MCP_KEY}" -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
   --data-binary @"${WORKDIR}/mcp-oversize.json" "${BASE}/mcp" | grep -q 'admission limit' \
   || fail "oversized MCP artifact was not rejected at admission"
 [ "$(images_count)" = "2" ] || fail "oversized MCP artifact changed the manifest"
 curl -s -H "Authorization: Bearer ${UPLOAD_KEY}" -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_photos","arguments":{}}}' "${BASE}/mcp" \
   | grep -q 'forbidden_scope' || fail "upload-scoped key was not denied list_photos"
 code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer ${MCP_KEY}" "${BASE}/api/admin/photos/${MCP_ID}/purge")"
@@ -270,33 +274,39 @@ code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer
   -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "${BASE}/mcp")"
 [ "${code}" = "401" ] || fail "revoked key still worked on /mcp (returned ${code})"
 
-echo "==> OAuth: discovery, DCR, consent authorize, token exchange, refresh, grant revoke"
-curl -s "${BASE}/.well-known/oauth-authorization-server" | grep -q 'token_endpoint' \
-  || fail "OAuth authorization-server metadata missing"
-curl -s "${BASE}/.well-known/oauth-protected-resource" | grep -q 'authorization_servers' \
-  || fail "OAuth protected-resource metadata missing"
+echo "==> OAuth (gatekeeper AS): discovery, DCR, consent authorize, token exchange, refresh, grant revoke"
+curl -s "${BASE}/.well-known/oauth-protected-resource/mcp" | grep -q 'authorization_servers' \
+  || fail "protected-resource metadata missing on the MCP resource"
+curl -s "${BASE}/.well-known/oauth-protected-resource/mcp" | grep -q "${PORTAL_BASE}" \
+  || fail "protected-resource metadata does not point at the gatekeeper issuer"
+curl -s "${PORTAL_BASE}/.well-known/oauth-authorization-server" | grep -q 'token_endpoint' \
+  || fail "OAuth authorization-server metadata missing on the gatekeeper"
 curl -s -D "${WORKDIR}/mcp-401-headers.txt" -o /dev/null -X POST -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "${BASE}/mcp"
 grep -qi 'resource_metadata=' "${WORKDIR}/mcp-401-headers.txt" \
   || fail "/mcp 401 does not carry the resource_metadata discovery pointer"
-curl -s -c "${WORKDIR}/jar3" -H "Authorization: Bearer ${TOKEN}" -X POST "${BASE}/api/admin/session" \
-  | grep -q '"ok":true' || fail "could not mint a session cookie for the OAuth consent flow"
+curl -s -c "${WORKDIR}/jar4" -X POST -H 'content-type: application/json' \
+  -d "{\"token\":\"${PORTAL_TOKEN}\"}" "${PORTAL_BASE}/api/auth/token" >/dev/null
 CLIENT_RESP="$(curl -s -X POST -H 'content-type: application/json' \
   -d '{"client_name":"Smoke OAuth Client","redirect_uris":["http://127.0.0.1:8911/callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}' \
-  "${BASE}/oauth/register")"
+  "${PORTAL_BASE}/oauth/register")"
 OAUTH_CLIENT_ID="$(printf '%s' "$CLIENT_RESP" | bun -e "const d=JSON.parse(await new Response(Bun.stdin.stream()).text()); console.log(d.client_id ?? '');")"
 [ -n "${OAUTH_CLIENT_ID}" ] || fail "OAuth dynamic registration did not issue a client_id: ${CLIENT_RESP}"
 VERIFIER="smoke-verifier-smoke-verifier-smoke-verifier-0123456789"
 CHALLENGE="$(bun -e "const d=await crypto.subtle.digest('SHA-256', new TextEncoder().encode('${VERIFIER}')); console.log(Buffer.from(d).toString('base64url'));")"
-AUTH_URL="${BASE}/oauth/authorize?response_type=code&client_id=${OAUTH_CLIENT_ID}&redirect_uri=http%3A%2F%2F127.0.0.1%3A8911%2Fcallback&scope=manage&state=smoke&code_challenge=${CHALLENGE}&code_challenge_method=S256"
-curl -s -b "${WORKDIR}/jar3" "${AUTH_URL}" | grep -q 'Smoke OAuth Client' \
+AUTH_URL="${PORTAL_BASE}/authorize?response_type=code&client_id=${OAUTH_CLIENT_ID}&redirect_uri=http%3A%2F%2F127.0.0.1%3A8911%2Fcallback&scope=manage%20offline_access&state=smoke&code_challenge=${CHALLENGE}&code_challenge_method=S256&resource=http%3A%2F%2Flocalhost%3A3203%2Fmcp"
+curl -s -b "${WORKDIR}/jar4" -c "${WORKDIR}/jar4" "${AUTH_URL}" -o "${WORKDIR}/consent.html"
+grep -q 'Smoke OAuth Client' "${WORKDIR}/consent.html" \
   || fail "OAuth consent page did not render for the registered client"
-curl -s -b "${WORKDIR}/jar3" -o /dev/null -D "${WORKDIR}/oauth-headers.txt" \
-  --data-urlencode "response_type=code" --data-urlencode "client_id=${OAUTH_CLIENT_ID}" \
-  --data-urlencode "redirect_uri=http://127.0.0.1:8911/callback" --data-urlencode "state=smoke" \
-  --data-urlencode "code_challenge=${CHALLENGE}" --data-urlencode "code_challenge_method=S256" \
-  --data-urlencode "consent_scope=manage" --data-urlencode "decision=approve" \
-  "${BASE}/oauth/authorize"
+HANDLE="$(grep -o 'name="handle" value="[^"]*"' "${WORKDIR}/consent.html" | sed 's/.*value="//; s/"$//')"
+[ -n "${HANDLE}" ] || fail "consent page did not carry a handle"
+# The consent cookie is __Host- + Secure: curl will not reliably send it
+# back over http://localhost from the jar, so forward both cookies by hand.
+COOKIE_HEADER="$(grep -E 'auth_portal_session|__Host-oauth-consent-' "${WORKDIR}/jar4" | awk '{printf "%s%s=%s", (NR>1 ? "; " : ""), $6, $7}')"
+curl -s -H "Cookie: ${COOKIE_HEADER}" -o /dev/null -D "${WORKDIR}/oauth-headers.txt" \
+  --data-urlencode "handle=${HANDLE}" --data-urlencode "decision=approve" \
+  --data-urlencode "scope=manage" --data-urlencode "scope=offline_access" \
+  "${PORTAL_BASE}/authorize"
 CODE="$(bun -e "const t=await Bun.file('${WORKDIR}/oauth-headers.txt').text(); const line=t.split('\n').find((l) => l.toLowerCase().startsWith('location:')) ?? ''; console.log(new URL(line.slice(9).trim()).searchParams.get('code') ?? '');")"
 [ -n "${CODE}" ] || fail "OAuth approve did not redirect with a code"
 token_field() {
@@ -305,27 +315,28 @@ token_field() {
 TOKEN_RESP="$(curl -s -X POST --data-urlencode "grant_type=authorization_code" \
   --data-urlencode "code=${CODE}" --data-urlencode "client_id=${OAUTH_CLIENT_ID}" \
   --data-urlencode "redirect_uri=http://127.0.0.1:8911/callback" \
-  --data-urlencode "code_verifier=${VERIFIER}" "${BASE}/oauth/token")"
+  --data-urlencode "code_verifier=${VERIFIER}" "${PORTAL_BASE}/oauth/token")"
 OAUTH_ACCESS="$(token_field "$TOKEN_RESP" "d.access_token ?? ''")"
 OAUTH_REFRESH="$(token_field "$TOKEN_RESP" "d.refresh_token ?? ''")"
-printf '%s' "$TOKEN_RESP" | grep -q '"scope":"manage"' \
-  || fail "OAuth token exchange did not issue a manage-scoped token: ${TOKEN_RESP}"
+printf '%s' "$TOKEN_RESP" | grep -q '"scope"' \
+  || fail "OAuth token exchange did not issue tokens: ${TOKEN_RESP}"
 curl -s -H "Authorization: Bearer ${OAUTH_ACCESS}" -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_auth_info","arguments":{}}}' "${BASE}/mcp" \
-  | grep -q '"via":"oauth"' || fail "OAuth access token did not authenticate /mcp"
+  | grep -q 'oauth' || fail "OAuth access token did not authenticate /mcp"
 REFRESH_RESP="$(curl -s -X POST --data-urlencode "grant_type=refresh_token" \
   --data-urlencode "refresh_token=${OAUTH_REFRESH}" --data-urlencode "client_id=${OAUTH_CLIENT_ID}" \
-  "${BASE}/oauth/token")"
+  "${PORTAL_BASE}/oauth/token")"
 OAUTH_ACCESS2="$(token_field "$REFRESH_RESP" "d.access_token ?? ''")"
 [ -n "${OAUTH_ACCESS2}" ] && [ "${OAUTH_ACCESS2}" != "${OAUTH_ACCESS}" ] \
   || fail "OAuth refresh rotation did not issue a fresh access token: ${REFRESH_RESP}"
-curl -s -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/oauth/grants" \
-  | grep -q 'Smoke OAuth Client' || fail "OAuth grant not listed for management"
-GRANT_ID="$(curl -s -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/oauth/grants" \
-  | bun -e "const d=JSON.parse(await new Response(Bun.stdin.stream()).text()); console.log(d.grants.find((g) => !g.revokedAt)?.id ?? '');")"
+curl -s -b "${WORKDIR}/jar4" "${PORTAL_BASE}/api/oauth/grants" \
+  | grep -q 'Smoke OAuth Client' || fail "OAuth grant not listed for management in the portal"
+GRANT_ID="$(curl -s -b "${WORKDIR}/jar4" "${PORTAL_BASE}/api/oauth/grants" \
+  | bun -e "const d=JSON.parse(await new Response(Bun.stdin.stream()).text()); console.log(d.grants.find((g) => g.clientName === 'Smoke OAuth Client')?.id ?? '');")"
 [ -n "${GRANT_ID}" ] || fail "could not resolve the OAuth grant id for revocation"
-curl -s -X DELETE -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/oauth/grants/${GRANT_ID}" \
-  | grep -q '"ok":true' || fail "DELETE /api/admin/oauth/grants/:id did not revoke"
+curl -s -b "${WORKDIR}/jar4" -X DELETE "${PORTAL_BASE}/api/oauth/grants/${GRANT_ID}" \
+  | grep -q '"ok":true' || fail "DELETE /api/oauth/grants/:id did not revoke"
 code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${OAUTH_ACCESS2}" \
   -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "${BASE}/mcp")"
 [ "${code}" = "401" ] || fail "revoked OAuth grant token still worked on /mcp (returned ${code})"

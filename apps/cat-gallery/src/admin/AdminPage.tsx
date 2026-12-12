@@ -11,7 +11,6 @@ import {
   createAdminPhoto,
   getAdminSettings,
   listAdminApiKeys,
-  listAdminOAuthGrants,
   listAdminPhotos,
   loginWithToken,
   logoutAdmin,
@@ -20,13 +19,11 @@ import {
   purgeAdminPhoto,
   restoreAdminPhoto,
   revokeAdminApiKey,
-  revokeAdminOAuthGrant,
   trashAdminPhoto,
   updateAdminSettings,
   type AdminPhoto,
   type ApiKeyScope,
   type ApiKeySummary,
-  type OAuthGrantSummary,
 } from "./api";
 import { AdminImageError, processImageFile } from "./processImage";
 import { clampSpeed, SPEED_MAX, SPEED_MIN, SPEED_STEP } from "../utils/speed";
@@ -121,11 +118,6 @@ export default function AdminPage() {
   const [createdKeyToken, setCreatedKeyToken] = useState("");
   const [createdKeyCopied, setCreatedKeyCopied] = useState(false);
 
-  // OAuth grants ("Authorized apps"): client-side state holds only
-  // summaries — tokens themselves never reach this page.
-  const [oauthGrants, setOAuthGrants] = useState<OAuthGrantSummary[]>([]);
-  const [oauthGrantsError, setOAuthGrantsError] = useState("");
-
   const loadList = useCallback(
     async (which: ListTab) => {
       try {
@@ -147,15 +139,6 @@ export default function AdminPage() {
     }
   }, [t]);
 
-  const loadOAuthGrants = useCallback(async () => {
-    try {
-      setOAuthGrants(await listAdminOAuthGrants());
-      setOAuthGrantsError("");
-    } catch {
-      setOAuthGrantsError(t("admin.oauthGrantsLoadFailed"));
-    }
-  }, [t]);
-
   const loadSettings = useCallback(async () => {
     try {
       const settings = await getAdminSettings();
@@ -169,8 +152,8 @@ export default function AdminPage() {
 
   const enterAdmin = useCallback(async () => {
     setAuth("ready");
-    await Promise.all([loadList("photos"), loadSettings(), loadApiKeys(), loadOAuthGrants()]);
-  }, [loadList, loadSettings, loadApiKeys, loadOAuthGrants]);
+    await Promise.all([loadList("photos"), loadSettings(), loadApiKeys()]);
+  }, [loadList, loadSettings, loadApiKeys]);
 
   // On mount: an existing session cookie skips the gate.
   useEffect(() => {
@@ -388,12 +371,6 @@ export default function AdminPage() {
       .then(() => setCreatedKeyCopied(true))
       .catch(() => undefined);
   };
-
-  const revokeGrant = (id: string) =>
-    withBusy(async () => {
-      await revokeAdminOAuthGrant(id);
-      await loadOAuthGrants();
-    });
 
   const formatKeyTime = (iso: string | null): string =>
     iso ? iso.replace("T", " ").slice(0, 16) : t("admin.apiKeyNever");
@@ -693,49 +670,6 @@ export default function AdminPage() {
                           size="compact"
                           disabled={busy}
                           onClick={() => void revokeKey(key.id)}
-                        >
-                          {t("admin.apiKeyRevoke")}
-                        </Button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-
-            <Card title={t("admin.oauthGrantsTitle")}>
-              <p className={styles.hint}>{t("admin.oauthGrantsHint")}</p>
-              {oauthGrantsError && <p data-ui="error">{oauthGrantsError}</p>}
-              {oauthGrants.length === 0 ? (
-                <p className={styles.hint}>{t("admin.oauthGrantsEmpty")}</p>
-              ) : (
-                <ul className={styles["api-key-list"]}>
-                  {oauthGrants.map((grant) => (
-                    <li className={styles["api-key-item"]} key={grant.id}>
-                      <span className={styles["api-key-label"]}>
-                        {grant.clientName || grant.clientId}
-                      </span>
-                      <span className={styles["queue-status"]}>
-                        {grant.scope === "manage"
-                          ? t("admin.apiKeyScopeManage")
-                          : t("admin.apiKeyScopeUpload")}
-                      </span>
-                      <span className={styles["queue-status"]}>
-                        {t("admin.oauthGrantedAt")} {formatKeyTime(grant.createdAt)}
-                      </span>
-                      <span className={styles["queue-status"]}>
-                        {grant.revokedAt
-                          ? t("admin.apiKeyRevoked")
-                          : grant.refreshExpiresAt
-                            ? `${t("admin.oauthRefreshExpires")} ${formatKeyTime(grant.refreshExpiresAt)}`
-                            : t("admin.apiKeyNever")}
-                      </span>
-                      {!grant.revokedAt && (
-                        <Button
-                          variant="destructive"
-                          size="compact"
-                          disabled={busy}
-                          onClick={() => void revokeGrant(grant.id)}
                         >
                           {t("admin.apiKeyRevoke")}
                         </Button>

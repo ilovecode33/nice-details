@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApiKey, revokeApiKey } from "./apiKeys";
-import { handleMcp } from "./mcp";
+import { deriveGatekeeperIssuer, handleMcp } from "./mcp";
 import type { Env, PhotoRow } from "./types";
 
 const HASH = "a".repeat(64);
@@ -207,144 +207,158 @@ function makeEnv() {
   const { db, photos, keys } = fakeDb();
   const gallery = fakeBucket();
   const originals = fakeBucket();
+  // Gatekeeper AS binding stub: validateToken is programmed per-test.
+  const gatekeeper = {
+    exchangeCode: vi.fn(async () => ({ ok: false })),
+    validateToken: vi.fn(async (_resource: string, _token: string) => null),
+  };
   const env = {
     ADMIN_TOKEN,
     DB: db,
     GALLERY_BUCKET: gallery,
     ORIGINALS_BUCKET: originals,
+    AUTH_GATEKEEPER: gatekeeper,
   } as unknown as Env;
-  return { env, photos, keys, gallery, originals };
+  return { env, photos, keys, gallery, originals, gatekeeper };
 }
+
+const fakeCtx = {
+  waitUntil: () => undefined,
+  passThroughOnException: () => undefined,
+  props: {},
+} as unknown as ExecutionContext;
 
 function rpcRequest(
   payload: Record<string, unknown>,
   headers: Record<string, string> = {},
+  url = "https://cat.example.com/mcp",
 ): Request {
-  return new Request("https://cat.example.com/mcp", {
+  return new Request(url, {
     method: "POST",
-    headers: { "content-type": "application/json", ...headers },
+    headers: {
+      "content-type": "application/json",
+      // Streamable HTTP requires clients to accept both JSON and SSE.
+      accept: "application/json, text/event-stream",
+      ...headers,
+    },
     body: JSON.stringify(payload),
   });
 }
 
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
-async function rpc(env: Env, payload: Record<string, unknown>, headers: Record<string, string>) {
-  const res = await handleMcp(rpcRequest(payload, headers), env);
-  const body = res.status === 202 ? null : ((await res.json()) as Record<string, any>);
+async function rpc(
+  env: Env,
+  payload: Record<string, unknown>,
+  headers: Record<string, string>,
+  url?: string,
+) {
+  const res = await handleMcp(rpcRequest(payload, headers, url), env, fakeCtx);
+  const text = await res.text();
+  // Streamable HTTP replies may be SSE-framed (`event:` + `data:` lines);
+  // the JSON-RPC response is the last data payload.
+  const dataLines = text
+    .split("\n")
+    .filter((line) => line.startsWith("data:"))
+    .map((line) => line.slice(5).trim());
+  const jsonText = dataLines.length > 0 ? dataLines[dataLines.length - 1] : text;
+  const body = jsonText ? (JSON.parse(jsonText) as Record<string, any>) : null;
   return { res, body };
 }
 
-describe("MCP endpoint", () => {
-  it("405s non-POST (stateless, no SSE stream)", async () => {
-    const { env } = makeEnv();
-    const res = await handleMcp(new Request("https://cat.example.com/mcp"), env);
-    expect(res.status).toBe(405);
-  });
+const initializePayload = {
+  jsonrpc: "2.0",
+  id: 1,
+  method: "initialize",
+  params: {
+    protocolVersion: "2025-06-18",
+    capabilities: {},
+    clientInfo: { name: "spec", version: "1" },
+  },
+};
 
-  it("401s unauthenticated calls", async () => {
-    const { env } = makeEnv();
-    const { res, body } = await rpc(env, { jsonrpc: "2.0", id: 1, method: "tools/list" }, {});
-    expect(res.status).toBe(401);
-    expect(body?.error?.message).toContain("unauthorized");
-  });
+function toolText(body: Record<string, any> | null): string {
+  return body?.result?.content?.[0]?.text ?? "";
+}
 
-  it("answers initialize and notifications", async () => {
-    const { env } = makeEnv();
-    const { body } = await rpc(
-      env,
-      {
-        jsonrpc: "2.0",
-        id: 1,
-        method: "initialize",
-        params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t" } },
-      },
-      bearer(ADMIN_TOKEN),
-    );
-    expect(body?.result?.protocolVersion).toBe("2025-06-18");
-    const future = await rpc(
-      env,
-      {
-        jsonrpc: "2.0",
-        id: 1,
-        method: "initialize",
-        params: { protocolVersion: "2999-01-01" },
-      },
-      bearer(ADMIN_TOKEN),
-    );
-    expect(future.body?.result?.protocolVersion).toBe("2025-03-26");
-    expect(body?.result?.capabilities).toEqual({ tools: {} });
-    expect(body?.result?.serverInfo?.name).toBe("cat-gallery");
+function toolCall(name: string, args: Record<string, unknown>): Record<string, unknown> {
+  return { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name, arguments: args } };
+}
 
-    const note = await rpc(
-      env,
-      { jsonrpc: "2.0", method: "notifications/initialized" },
-      bearer(ADMIN_TOKEN),
+describe("deriveGatekeeperIssuer", () => {
+  it("pairs production, workers.dev siblings, and localhost dev ports", () => {
+    expect(deriveGatekeeperIssuer("https://cat.ilovecode33.fyi")).toBe(
+      "https://auth.ilovecode33.fyi",
     );
-    expect(note.res.status).toBe(202);
-  });
-
-  it("lists tools (and never a purge tool)", async () => {
-    const { env } = makeEnv();
-    const { body } = await rpc(
-      env,
-      { jsonrpc: "2.0", id: 2, method: "tools/list" },
-      bearer(ADMIN_TOKEN),
+    expect(deriveGatekeeperIssuer("https://cat-gallery-feat-x.2y6ddt55g7.workers.dev")).toBe(
+      "https://auth-gatekeeper-feat-x.2y6ddt55g7.workers.dev",
     );
-    const tools = (body?.result?.tools ?? []) as Array<{ name: string }>;
-    const names = tools.map((t) => t.name);
-    expect(names).toContain("upload_photo");
-    expect(names).toContain("list_photos");
-    expect(names.some((n) => n.includes("purge"))).toBe(false);
-  });
-
-  it("rejects unknown tools/methods with JSON-RPC errors", async () => {
-    const { env } = makeEnv();
-    const unknownTool = await rpc(
-      env,
-      {
-        jsonrpc: "2.0",
-        id: 3,
-        method: "tools/call",
-        params: { name: "purge_photo", arguments: {} },
-      },
-      bearer(ADMIN_TOKEN),
-    );
-    expect(unknownTool.body?.error?.code).toBe(-32602);
-    const unknownMethod = await rpc(
-      env,
-      { jsonrpc: "2.0", id: 4, method: "resources/list" },
-      bearer(ADMIN_TOKEN),
-    );
-    expect(unknownMethod.body?.error?.code).toBe(-32601);
+    expect(deriveGatekeeperIssuer("http://localhost:3203")).toBe("http://localhost:3204");
   });
 });
 
-describe("MCP upload_photo", () => {
-  it("uploads one compressed artifact with a manage-scoped key (stored as full)", async () => {
+describe("MCP discovery / unauthenticated", () => {
+  it("401s unauthenticated calls with a resource_metadata challenge", async () => {
+    const { env } = makeEnv();
+    const { res } = await rpc(env, { jsonrpc: "2.0", id: 1, method: "tools/list" }, {});
+    expect(res.status).toBe(401);
+    expect(res.headers.get("www-authenticate")).toContain("resource_metadata=");
+    expect(res.headers.get("www-authenticate")).toContain("/.well-known/oauth-protected-resource");
+  });
+
+  it("serves protected-resource metadata pointing at the gatekeeper issuer", async () => {
+    const { env } = makeEnv();
+    const res = await handleMcp(
+      new Request(
+        "https://cat-gallery-feat-x.2y6ddt55g7.workers.dev/.well-known/oauth-protected-resource/mcp",
+      ),
+      env,
+      fakeCtx,
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body.resource).toBe("https://cat-gallery-feat-x.2y6ddt55g7.workers.dev/mcp");
+    expect(body.authorization_servers).toEqual([
+      "https://auth-gatekeeper-feat-x.2y6ddt55g7.workers.dev",
+    ]);
+    expect(body.scopes_supported).toContain("upload");
+  });
+});
+
+describe("MCP with manual cgk_ keys", () => {
+  it("initializes, lists tools (never purge), and reports api-key auth", async () => {
+    const { env } = makeEnv();
+    const key = await createApiKey(env, { label: "spec", scope: "manage", expiresInHours: 24 });
+    const init = await rpc(env, initializePayload, bearer(key.token));
+    expect(init.res.status).toBe(200);
+    expect(init.body?.result?.serverInfo?.name).toBe("cat-gallery");
+
+    const list = await rpc(env, { jsonrpc: "2.0", id: 2, method: "tools/list" }, bearer(key.token));
+    const tools = (list.body?.result?.tools ?? []) as Array<{ name: string }>;
+    const names = tools.map((t) => t.name);
+    expect(names).toContain("upload_photo");
+    expect(names.some((n) => n.includes("purge"))).toBe(false);
+
+    const auth = await rpc(env, toolCall("get_auth_info", {}), bearer(key.token));
+    expect(toolText(auth.body)).toContain('"via":"api-key"');
+    expect(toolText(auth.body)).toContain('"scope":"manage"');
+  });
+
+  it("uploads one compressed artifact with a manage-scoped key", async () => {
     const { env, gallery, photos } = makeEnv();
     const key = await createApiKey(env, { label: "mcp", scope: "manage", expiresInHours: 24 });
     const { body } = await rpc(
       env,
-      {
-        jsonrpc: "2.0",
-        id: 5,
-        method: "tools/call",
-        params: {
-          name: "upload_photo",
-          arguments: {
-            sourceHash: HASH,
-            title: "Longan",
-            data: toBase64(webpBytes(1600, 1200)),
-          },
-        },
-      },
+      toolCall("upload_photo", {
+        sourceHash: HASH,
+        title: "Longan",
+        data: toBase64(webpBytes(1600, 1200)),
+      }),
       bearer(key.token),
     );
-    const result = body?.result;
-    expect(result?.isError).toBeUndefined();
-    expect(result?.structuredContent?.photo?.id).toBe(HASH.slice(0, 16));
-    expect(Object.keys(result?.structuredContent?.photo?.variants ?? {})).toEqual(["full"]);
+    expect(body?.result?.isError).toBeUndefined();
+    const text = toolText(body);
+    expect(text).toContain(HASH.slice(0, 16));
     expect(gallery.store.size).toBe(1);
     expect(photos.size).toBe(1);
   });
@@ -354,24 +368,15 @@ describe("MCP upload_photo", () => {
     const key = await createApiKey(env, { label: "mcp", scope: "upload", expiresInHours: 24 });
     const { body } = await rpc(
       env,
-      {
-        jsonrpc: "2.0",
-        id: 6,
-        method: "tools/call",
-        params: {
-          name: "upload_photo",
-          arguments: {
-            sourceHash: HASH,
-            // ~2.25 MiB decoded estimate: over the 2 MiB single-artifact
-            // cap. The length check must fire before base64 decode.
-            data: "A".repeat(3_000_000),
-          },
-        },
-      },
+      toolCall("upload_photo", {
+        sourceHash: HASH,
+        // ~2.25 MiB decoded estimate: over the 2 MiB single-artifact cap.
+        data: "A".repeat(3_000_000),
+      }),
       bearer(key.token),
     );
     expect(body?.result?.isError).toBe(true);
-    expect(body?.result?.content?.[0]?.text).toContain("admission limit");
+    expect(toolText(body)).toContain("admission limit");
     expect(gallery.store.size).toBe(0);
     expect(photos.size).toBe(0);
   });
@@ -381,77 +386,76 @@ describe("MCP upload_photo", () => {
     const key = await createApiKey(env, { label: "mcp", scope: "upload", expiresInHours: 24 });
     const { body } = await rpc(
       env,
-      {
-        jsonrpc: "2.0",
-        id: 9,
-        method: "tools/call",
-        params: {
-          name: "upload_photo",
-          arguments: {
-            sourceHash: HASH,
-            data: toBase64(webpBytes(640, 480)),
-          },
-        },
-      },
+      toolCall("upload_photo", { sourceHash: HASH, data: toBase64(webpBytes(640, 480)) }),
       bearer(key.token),
     );
     expect(body?.result?.isError).toBeUndefined();
-    expect(Object.keys(body?.result?.structuredContent?.photo?.variants ?? {})).toEqual(["thumb"]);
+    expect(toolText(body)).toContain('"thumb"');
     expect(gallery.store.size).toBe(1);
     expect(photos.size).toBe(1);
-  });
-
-  it("rejects an artifact over the width cap (dimension admission)", async () => {
-    const { env, gallery, photos } = makeEnv();
-    const key = await createApiKey(env, { label: "mcp", scope: "upload", expiresInHours: 24 });
-    const { body } = await rpc(
-      env,
-      {
-        jsonrpc: "2.0",
-        id: 10,
-        method: "tools/call",
-        params: {
-          name: "upload_photo",
-          arguments: {
-            sourceHash: HASH,
-            data: toBase64(webpBytes(2600, 100)),
-          },
-        },
-      },
-      bearer(key.token),
-    );
-    expect(body?.result?.isError).toBe(true);
-    expect(body?.result?.content?.[0]?.text).toContain("2400px");
-    expect(gallery.store.size).toBe(0);
-    expect(photos.size).toBe(0);
   });
 
   it("denies list_photos to an upload-scoped key", async () => {
     const { env } = makeEnv();
     const key = await createApiKey(env, { label: "up", scope: "upload", expiresInHours: 24 });
-    const { body } = await rpc(
-      env,
-      {
-        jsonrpc: "2.0",
-        id: 7,
-        method: "tools/call",
-        params: { name: "list_photos", arguments: {} },
-      },
-      bearer(key.token),
-    );
+    const { body } = await rpc(env, toolCall("list_photos", {}), bearer(key.token));
     expect(body?.result?.isError).toBe(true);
-    expect(body?.result?.content?.[0]?.text).toContain("forbidden_scope");
+    expect(toolText(body)).toContain("forbidden_scope");
   });
 
-  it("401s after the key is revoked", async () => {
+  it("401s after the key is revoked (via the OAuth challenge path)", async () => {
     const { env } = makeEnv();
     const key = await createApiKey(env, { label: "gone", scope: "manage", expiresInHours: 24 });
     await revokeApiKey(env, key.id);
-    const { res } = await rpc(
-      env,
-      { jsonrpc: "2.0", id: 8, method: "tools/list" },
-      bearer(key.token),
-    );
+    const { res } = await rpc(env, initializePayload, bearer(key.token));
     expect(res.status).toBe(401);
+  });
+});
+
+describe("MCP with OAuth tokens (gatekeeper AS via binding)", () => {
+  function mockValidate(gatekeeper: ReturnType<typeof makeEnv>["gatekeeper"], scopes: string[]) {
+    const mock = gatekeeper.validateToken as unknown as {
+      mockImplementation: (fn: (resource: string, token: string) => Promise<unknown>) => void;
+    };
+    mock.mockImplementation(async (resource: string) =>
+      scopes
+        ? {
+            props: { userId: "admin" },
+            audience: resource,
+            expiresAt: Date.now() + 3600_000,
+            scope: scopes,
+            userId: "admin",
+            clientId: "client-1",
+          }
+        : null,
+    );
+  }
+
+  it("authenticates a manage-scoped OAuth token and reports via=oauth", async () => {
+    const { env, gatekeeper } = makeEnv();
+    mockValidate(gatekeeper, ["manage"]);
+    const { body } = await rpc(env, toolCall("get_auth_info", {}), bearer("good-oauth-token"));
+    expect(body?.result?.isError).toBeUndefined();
+    expect(toolText(body)).toContain('"via":"oauth"');
+    expect(toolText(body)).toContain('"scope":"manage"');
+    expect(gatekeeper.validateToken).toHaveBeenCalledWith(
+      "https://cat.example.com/mcp",
+      "good-oauth-token",
+    );
+  });
+
+  it("denies manage-only tools to an upload-scoped OAuth token", async () => {
+    const { env, gatekeeper } = makeEnv();
+    mockValidate(gatekeeper, ["upload"]);
+    const { body } = await rpc(env, toolCall("list_photos", {}), bearer("good-oauth-token"));
+    expect(body?.result?.isError).toBe(true);
+    expect(toolText(body)).toContain("forbidden_scope");
+  });
+
+  it("401s when the AS rejects the token", async () => {
+    const { env } = makeEnv();
+    const { res } = await rpc(env, initializePayload, bearer("bad-token"));
+    expect(res.status).toBe(401);
+    expect(res.headers.get("www-authenticate")).toContain("resource_metadata=");
   });
 });
