@@ -12,6 +12,7 @@ import "./main.module.css";
 
 // Route-level code splitting: each page is loaded on demand.
 const ShowPage = lazy(() => import("./pages/ShowPage"));
+const BrowsePage = lazy(() => import("./pages/BrowsePage"));
 const AdminPage = lazy(() => import("./admin/AdminPage"));
 
 function Loading() {
@@ -56,7 +57,7 @@ function ThemedRoutes() {
           element={<Navigate to={isStaticManifestMode() ? "/show" : "/admin"} replace />}
         />
         {/* GalleryProvider (config fetch + jobs/version polling) scopes
-                  to the display route only — the admin page talks exclusively
+                  to the display routes only — the admin page talks exclusively
                   to /api/admin/* and must not poll gallery endpoints. */}
         <Route
           path="/show"
@@ -64,6 +65,17 @@ function ThemedRoutes() {
             <GalleryProvider>
               <Suspense fallback={<Loading />}>
                 <ShowPage />
+              </Suspense>
+            </GalleryProvider>
+          }
+        />
+        {/* Non-fullscreen browsing for phones/desktops (grid + lightbox). */}
+        <Route
+          path="/browse"
+          element={
+            <GalleryProvider>
+              <Suspense fallback={<Loading />}>
+                <BrowsePage />
               </Suspense>
             </GalleryProvider>
           }

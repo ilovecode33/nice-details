@@ -113,6 +113,13 @@ const en = {
 
   "show.fullscreenTitle": "Click to enter fullscreen",
   "show.fullscreenSub": "or press F · Esc to exit",
+  "show.browseInstead": "Browse photos instead",
+  "browse.title": "Browse photos",
+  "browse.empty": "No photos yet.",
+  "browse.close": "Close",
+  "browse.previous": "Previous photo",
+  "browse.next": "Next photo",
+  "browse.photo": "Photo",
   "presentation.fullscreenAria": "Fullscreen presentation",
 
   "upload.title": "Upload photos",
@@ -305,6 +312,13 @@ const zhTW: Dictionary = {
 
   "show.fullscreenTitle": "點擊進入全螢幕",
   "show.fullscreenSub": "或按 F · Esc 退出",
+  "show.browseInstead": "改用瀏覽模式",
+  "browse.title": "瀏覽照片",
+  "browse.empty": "尚無照片。",
+  "browse.close": "關閉",
+  "browse.previous": "上一張",
+  "browse.next": "下一張",
+  "browse.photo": "照片",
   "presentation.fullscreenAria": "全螢幕展示",
 
   "upload.title": "上傳照片",
@@ -487,6 +501,13 @@ const de: Dictionary = {
 
   "show.fullscreenTitle": "Klicken Sie, um den Vollbildmodus zu aktivieren",
   "show.fullscreenSub": "oder drücken Sie F · Esc zum Beenden",
+  "show.browseInstead": "Stattdessen Fotos durchsuchen",
+  "browse.title": "Fotos durchsuchen",
+  "browse.empty": "Noch keine Fotos.",
+  "browse.close": "Schließen",
+  "browse.previous": "Vorheriges Foto",
+  "browse.next": "Nächstes Foto",
+  "browse.photo": "Foto",
   "presentation.fullscreenAria": "Vollbildpräsentation",
 
   "upload.title": "Fotos hochladen",
