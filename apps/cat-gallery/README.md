@@ -116,11 +116,12 @@ in the browser and save/refresh tokens themselves:
   rotation: access tokens live **1 hour**, refresh tokens **1 year** and rotate on every use —
   presenting an already-rotated refresh token revokes the whole grant). `POST <issuer>/oauth/revoke`
   (RFC 7009) ends a token pair. Only SHA-256 hashes are stored.
-- Management: the portal's `/manage` page → **Authorized apps** lists every grant across apps
-  (client, scope, authorized at, expiry) and revokes it (all its tokens die immediately). OAuth
-  tokens are audience-bound to this `/mcp` resource and authenticate only there (manual `cgk_` keys,
-  `ADMIN_TOKEN`, and browser sessions remain the `/api/admin/*` credentials) — under the same
-  upload/manage scope gate at the tool layer; they can never purge, manage keys, or manage grants.
+- Management: the portal's dedicated **Authorized apps** page (`/apps`, separate from passkey
+  management) lists every grant across apps (client, scope, authorized at, expiry) and revokes it
+  (all its tokens die immediately). OAuth tokens are audience-bound to this `/mcp` resource and
+  authenticate only there (manual `cgk_` keys, `ADMIN_TOKEN`, and browser sessions remain the
+  `/api/admin/*` credentials) — under the same upload/manage scope gate at the tool layer; they can
+  never purge, manage keys, or manage grants.
 
 Client config — OAuth-capable clients need only the URL (discovery + registration + browser consent
 happen automatically); add the header only when using a manual `cgk_…` key instead:

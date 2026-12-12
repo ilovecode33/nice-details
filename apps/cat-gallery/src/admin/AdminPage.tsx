@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useI18n } from "../i18n/I18nContext";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
-import { Button, Card, Field, Link, Segmented, SliderRow, Stack, TextInput } from "@ilovecode33/ui";
+import {
+  Button,
+  Card,
+  Field,
+  Link,
+  Segmented,
+  Skeleton,
+  SliderRow,
+  Stack,
+  TextInput,
+} from "@ilovecode33/ui";
 import {
   AdminApiError,
   attachAdminOriginal,
@@ -76,9 +86,17 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState("");
 
   const [tab, setTab] = useState<ListTab>("photos");
-  const [photos, setPhotos] = useState<AdminPhoto[]>([]);
+  // SWR-style per-tab cache: the last fetched list per tab is kept and
+  // rendered instantly on revisit while loadList revalidates in the
+  // background — the list is never cleared, so tab switches and reloads
+  // show no empty-state flash. `undefined` for a tab means "never
+  // loaded" and renders skeleton cards instead of the empty message.
+  const [listCache, setListCache] = useState<Partial<Record<ListTab, AdminPhoto[]>>>({});
+  const listCacheRef = useRef<Partial<Record<ListTab, AdminPhoto[]>>>({});
+  const [initialLoading, setInitialLoading] = useState(false);
   const [listError, setListError] = useState("");
   const [busy, setBusy] = useState(false);
+  const photos = listCache[tab];
 
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [batchTags, setBatchTags] = useState("");
@@ -118,16 +136,37 @@ export default function AdminPage() {
   const [createdKeyToken, setCreatedKeyToken] = useState("");
   const [createdKeyCopied, setCreatedKeyCopied] = useState(false);
 
+  /** Write one tab's cache entry (and its ref mirror) atomically. */
+  const writeListCache = useCallback((which: ListTab, data: AdminPhoto[]) => {
+    listCacheRef.current = { ...listCacheRef.current, [which]: data };
+    setListCache(listCacheRef.current);
+  }, []);
+
+  const updateListCache = useCallback(
+    (which: ListTab, updater: (prev: AdminPhoto[]) => AdminPhoto[]) => {
+      writeListCache(which, updater(listCacheRef.current[which] ?? []));
+    },
+    [writeListCache],
+  );
+
   const loadList = useCallback(
     async (which: ListTab) => {
+      const hasCache = listCacheRef.current[which] !== undefined;
+      if (!hasCache) setInitialLoading(true);
       try {
-        setPhotos(await listAdminPhotos(which === "trash"));
+        writeListCache(which, await listAdminPhotos(which === "trash"));
         setListError("");
       } catch {
         setListError(t("admin.loadFailed"));
+        // No cache to fall back on: settle into the empty state (with the
+        // error above) instead of skeleton cards forever. A later tab
+        // switch revalidates and can recover.
+        if (!hasCache) writeListCache(which, []);
+      } finally {
+        if (!hasCache) setInitialLoading(false);
       }
     },
-    [t],
+    [t, writeListCache],
   );
 
   const loadApiKeys = useCallback(async () => {
@@ -200,7 +239,11 @@ export default function AdminPage() {
   const signOut = () => {
     void logoutAdmin().catch(() => undefined);
     revokePreviewUrls();
-    setPhotos([]);
+    listCacheRef.current = {};
+    setListCache({});
+    setInitialLoading(false);
+    tabRef.current = "photos";
+    setTab("photos");
     setQueue([]);
     setAuth("needed");
     setAuthError("");
@@ -210,10 +253,10 @@ export default function AdminPage() {
     const which = next === "trash" ? "trash" : "photos";
     tabRef.current = which;
     setTab(which);
-    // Never render one tab's list under the other: clear first, then load.
-    // Card keys also carry the tab prefix below, so switching remounts
-    // every card instead of reusing instances (and their edit drafts).
-    setPhotos([]);
+    // Render this tab's cached (stale) list instantly and revalidate —
+    // card keys carry the tab prefix, so switching remounts every card
+    // instead of reusing instances (and their edit drafts), and no
+    // other tab's data ever shows. First visit shows skeleton cards.
     setListError("");
     void loadList(which);
   };
@@ -246,7 +289,7 @@ export default function AdminPage() {
       updateQueueItem(item.key, { status: "uploading" });
       const photo = await pools.request.submit(() => createAdminPhoto(processed));
       if (tabRef.current === "photos") {
-        setPhotos((prev) =>
+        updateListCache("photos", (prev) =>
           prev.some((p) => p.id === photo.id)
             ? prev.map((p) => (p.id === photo.id ? photo : p))
             : [photo, ...prev],
@@ -309,25 +352,25 @@ export default function AdminPage() {
   const handlePatch = (id: string, patch: PhotoPatch) =>
     withBusy(async () => {
       const updated = await patchAdminPhoto(id, patch);
-      setPhotos((prev) => prev.map((p) => (p.id === id ? updated : p)));
+      updateListCache(tabRef.current, (prev) => prev.map((p) => (p.id === id ? updated : p)));
     });
 
   const handleTrash = (id: string) =>
     withBusy(async () => {
       await trashAdminPhoto(id);
-      setPhotos((prev) => prev.filter((p) => p.id !== id));
+      updateListCache(tabRef.current, (prev) => prev.filter((p) => p.id !== id));
     });
 
   const handleRestore = (id: string) =>
     withBusy(async () => {
       await restoreAdminPhoto(id);
-      setPhotos((prev) => prev.filter((p) => p.id !== id));
+      updateListCache(tabRef.current, (prev) => prev.filter((p) => p.id !== id));
     });
 
   const handlePurge = (id: string) =>
     withBusy(async () => {
       await purgeAdminPhoto(id);
-      setPhotos((prev) => prev.filter((p) => p.id !== id));
+      updateListCache(tabRef.current, (prev) => prev.filter((p) => p.id !== id));
     });
 
   const saveSettings = (event: FormEvent) => {
@@ -517,9 +560,26 @@ export default function AdminPage() {
                   { value: "trash", label: t("admin.trash") },
                 ]}
               />
-              <p className={styles.hint}>{t("admin.photoCount", { count: photos.length })}</p>
+              {photos && (
+                <p className={styles.hint}>{t("admin.photoCount", { count: photos.length })}</p>
+              )}
               {listError && <p data-ui="error">{listError}</p>}
-              {photos.length === 0 ? (
+              {photos === undefined ? (
+                <div className={styles.grid} aria-busy={initialLoading}>
+                  {[0, 1, 2, 3].map((i) => (
+                    <div className={styles["photo-card"]} key={i} aria-hidden="true">
+                      <Skeleton width="100%" height="10rem" />
+                      <div className={styles["photo-meta"]}>
+                        <Skeleton width="70%" height="14px" />
+                        <Skeleton width="45%" height="12px" />
+                      </div>
+                    </div>
+                  ))}
+                  <span role="status" className={styles["sr-only"]}>
+                    {t("common.loading")}
+                  </span>
+                </div>
+              ) : photos.length === 0 ? (
                 <p className={styles.hint}>
                   {tab === "photos" ? t("admin.emptyPhotos") : t("admin.emptyTrash")}
                 </p>

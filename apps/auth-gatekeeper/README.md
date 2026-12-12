@@ -80,9 +80,9 @@ opaque strings this server merely records — each resource defines its own cata
   (`auth.ilovecode33.fyi` ↔ `cat.ilovecode33.fyi/mcp`; workers.dev sibling swap `auth-gatekeeper-*`
   ↔ `cat-gallery-*`; localhost `3204` ↔ `3203`). One issuer can serve further resources by extending
   the registry per resource.
-- **Management:** `/manage` → **Authorized apps** lists the owner's grants (client, scope, dates)
-  and revokes them (portal-session-only APIs under `/api/oauth/grants`, backed by the library's
-  `listUserGrants`/`revokeGrant`).
+- **Management:** the dedicated **Authorized apps** page (`/apps`, linked from `/manage`) lists the
+  owner's grants (client, scope, dates) and revokes them (portal-session-only APIs under
+  `/api/oauth/grants`, backed by the library's `listUserGrants`/`revokeGrant`).
 - **Remembered consent (optional):** set the `AUTH_PORTAL_CONSENT_SECRET` repository secret (≥32
   chars; deployed as the `CONSENT_SECRET` Worker secret) to let approvals be remembered in a signed
   browser cookie (1 year). The deploy workflows fall back to an ephemeral per-deploy value when
