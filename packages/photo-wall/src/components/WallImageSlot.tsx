@@ -8,10 +8,6 @@ export interface WallImageSlotProps {
   srcSet?: string;
   /** Display width the browser should assume when picking from `srcSet`. */
   sizes?: string;
-  /** Loading priority for the slot image (defaults to eager). */
-  loading?: "eager" | "lazy";
-  /** Fetch priority hint (e.g. "high" for the first visible tiles). */
-  fetchPriority?: "high" | "low" | "auto";
   /** Class from the host frame (e.g. `.photo`) applied to the slot element. */
   className?: string;
 }
@@ -20,14 +16,7 @@ export interface WallImageSlotProps {
  * Crossfading image slot for one framed print. The previous bitmap stays
  * painted until the new one decodes, so a photo rotation never flashes empty.
  */
-export function WallImageSlot({
-  src,
-  srcSet,
-  sizes,
-  loading,
-  fetchPriority,
-  className = "",
-}: WallImageSlotProps) {
+export function WallImageSlot({ src, srcSet, sizes, className = "" }: WallImageSlotProps) {
   const [displayed, setDisplayed] = useState(src);
   const [pending, setPending] = useState<string | null>(null);
   const fadeTimer = useRef<number | undefined>(undefined);
@@ -64,8 +53,6 @@ export function WallImageSlot({
         src={displayed || undefined}
         srcSet={srcSet}
         sizes={sizes}
-        loading={loading}
-        fetchPriority={fetchPriority}
         alt=""
         draggable="false"
         decoding="async"
@@ -76,8 +63,6 @@ export function WallImageSlot({
           src={pending}
           srcSet={srcSet}
           sizes={sizes}
-          loading={loading}
-          fetchPriority={fetchPriority}
           alt=""
           draggable="false"
           decoding="async"

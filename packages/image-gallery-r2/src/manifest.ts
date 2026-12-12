@@ -130,9 +130,13 @@ export function parseManifest(input: unknown): ManifestParseResult {
     Number.isInteger(version) &&
     version >= 1 &&
     version <= CURRENT_MANIFEST_VERSION;
-  return understood
-    ? { status: "ok", manifest: input as GalleryManifest }
-    : { status: "ok", manifest: input as GalleryManifest, degraded: true };
+  // Drop entries that are not objects at all; per-field gaps inside real
+  // entries are handled by manifestToGalleryImage fallbacks below.
+  const images = (record.images as unknown[]).filter(
+    (entry): entry is ManifestImage => entry !== null && typeof entry === "object",
+  );
+  const manifest = { ...(input as GalleryManifest), images };
+  return understood ? { status: "ok", manifest } : { status: "ok", manifest, degraded: true };
 }
 
 /** Resolve a variant to a URL; tolerates legacy absolute URLs as keys. */

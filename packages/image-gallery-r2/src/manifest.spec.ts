@@ -88,6 +88,13 @@ describe("parseManifest", () => {
     expect(parseManifest({ version: 2, images: "nope" }).status).toBe("invalid");
   });
 
+  it("drops non-object image entries instead of failing the whole manifest", () => {
+    const parsed = parseManifest({ version: 2, images: [null, "junk", { id: "real" }] });
+    if (parsed.status !== "ok") throw new Error(`expected ok, got ${parsed.status}`);
+    expect(parsed.manifest.images).toHaveLength(1);
+    expect(parsed.manifest.images[0].id).toBe("real");
+  });
+
   it("manifestToGalleryImage falls back between variants when one is absent", () => {
     const base = "https://img.example.com";
     const noThumb = manifestToGalleryImage(
