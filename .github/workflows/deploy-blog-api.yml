@@ -60,5 +60,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         working-directory: apps/blog-api
-        run: bunx cf deploy
+        run: |
+          : > /tmp/blog-api-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/blog-api-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/blog-api-secrets.env
+          printf 'APP_ENV=production\n' >> /tmp/blog-api-secrets.env
+          bunx cf deploy --prebuilt --secrets-file /tmp/blog-api-secrets.env

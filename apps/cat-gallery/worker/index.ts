@@ -15,13 +15,16 @@
 // Load before @ilovecode33/auth-passkey pulls in SimpleWebAuthn/@peculiar
 // (tsyringe requires the reflect polyfill at module init).
 import "reflect-metadata";
-import { createConsolePlugin, createLogger } from "@ilovecode33/logger";
+import { createServerLogger } from "@ilovecode33/telemetry";
 import { authorize, isAdminConfigured, presentedBearerToken, timingSafeEqual } from "./auth";
 
-const workerLogger = createLogger({
-  namespace: "cat-gallery-worker",
-  plugins: [createConsolePlugin()],
-});
+const workerLogger = (env: Env) =>
+  createServerLogger({
+    namespace: "cat-gallery-worker",
+    apiKey: env.POSTHOG_KEY,
+    host: env.POSTHOG_HOST,
+    environment: env.APP_ENV,
+  });
 import { handleAuthCallback } from "./callback";
 import { clampGallerySpeed, getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, etagMatches, manifestETag, type GallerySettings } from "./manifest";
@@ -112,7 +115,7 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
         { headers: { "set-cookie": sessionCookie(token, isSecureRequest(request)) } },
       );
     } catch (error) {
-      workerLogger.error("session creation failed", error);
+      workerLogger(env).error("session creation failed", error);
       return Response.json(
         {
           error: "database_unavailable",
@@ -195,7 +198,7 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
       if (!action && request.method === "DELETE") return trashPhoto(env, id, true);
     }
   } catch (error) {
-    workerLogger.error("admin route failed", error, { pathname });
+    workerLogger(env).error("admin route failed", error, { pathname });
     return Response.json(
       {
         error: "database_unavailable",
