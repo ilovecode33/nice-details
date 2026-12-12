@@ -9,6 +9,12 @@ export interface PullRequestSummary {
   author: string;
   updatedAt: string;
   checks: "passing" | "failing" | "pending" | "none";
+  /**
+   * Issue numbers referenced in the PR body via `Refs`/`Closes`/`Fixes`/
+   * `Resolves #<n>` (case-insensitive), sorted ascending and deduped. May
+   * include numbers that are not currently open issues; empty when none.
+   */
+  linkedIssueNumbers: number[];
 }
 
 /**
@@ -26,6 +32,12 @@ export interface IssueSummary {
   comments: number;
   createdAt: string;
   updatedAt: string;
+  /**
+   * Open PR numbers whose bodies reference this issue (see
+   * `PullRequestSummary.linkedIssueNumbers`), sorted ascending and deduped;
+   * empty when no open PR links here.
+   */
+  linkedPrNumbers: number[];
 }
 
 export type BranchGroupKind = "production" | "shared-preview" | "branch";

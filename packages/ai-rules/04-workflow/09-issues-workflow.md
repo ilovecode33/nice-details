@@ -109,6 +109,24 @@ synchronization:
 Dashboard rendering of these links (`linkedPrNumbers`/`linkedIssueNumbers`) is tracked separately so
 the rules above are not blocked on the display surface.
 
+## Every PR carries a maintained entries comment
+
+The PR body is static intent; the live index of what the PR contains is a separate, single top-level
+comment headed `## Entries in this PR (maintained)`:
+
+- **Post it in the same turn the PR opens** (starting from the entries section of
+  `.github/pull_request_template.md`, whose existence the `pr-template` checkpoint enforces).
+- **List every entry**: linked issue(s) with their `Refs`/`Closes` intent, each constituent change
+  (files/packages/sub-items — for a promotion PR, every constituent PR and issue closed), labels,
+  preview URLs, verification evidence, follow-ups filed (as issues, with numbers), and the next step
+  (merge to `preview`, then promotion).
+- **Maintain it**: edit that same comment whenever scope, head SHA, previews, or checks change, and
+  final-refresh it before merge so it remains accurate as the post-merge record. If the tooling in
+  use cannot edit a comment, post a superseding `Entries in this PR (maintained) — update` comment;
+  the latest one is canonical and scattered partial summaries are not.
+- Promotions enumerate the whole batch in their entries comment — a promotion is exactly the PR
+  whose contents nobody can see from its diff alone.
+
 ## Lifecycle
 
 1. **Triage** — `type:*`/`area:*` labels + `status:todo` + acceptance criteria complete enough that
@@ -169,6 +187,8 @@ subagents instead of working them serially:
 - **Parallelize independent issues with subagents**: when asked to solve the existing issues, list
   `status:todo`, classify blocked vs codeable, and run one subagent per independent issue in its own
   worktree (see "Picking work" above); the main agent reviews/merges sequentially.
+- **Maintain the entries comment**: every PR posts `## Entries in this PR (maintained)` when opened
+  and keeps that single comment current through merge (see above) — stale entries are a finding.
 - **Check the queue before inventing work**: when asked what to do next, read `/api/issues`
   (optionally `?label=type:chore`) and the `untriaged-issues`/`stale-issues` insights first.
 - **Close means done on `main`**: do not close an issue at `preview` merge time; the queue stays

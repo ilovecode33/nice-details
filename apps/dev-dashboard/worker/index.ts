@@ -60,6 +60,46 @@ interface GhPull {
   base: { ref: string };
   user?: { login: string };
   updated_at: string;
+  /** PR description; the list-pulls API returns it (null when empty). */
+  body?: string | null;
+}
+
+/**
+ * Issue numbers a PR body links to via `Refs`/`Closes`/`Fixes`/`Resolves #<n>`
+ * (case-insensitive). Sorted ascending and deduped so the API/UI/Markdown
+ * projections are deterministic.
+ */
+function parseLinkedIssueNumbers(body: string | null | undefined): number[] {
+  if (!body) return [];
+  const numbers = new Set<number>();
+  for (const match of body.matchAll(/(?:refs?|closes?|fixes?|resolves?)\s+#(\d+)/gi)) {
+    const n = Number(match[1]);
+    if (Number.isInteger(n) && n > 0) numbers.add(n);
+  }
+  return [...numbers].sort((a, b) => a - b);
+}
+
+/**
+ * Reverse of `parseLinkedIssueNumbers`: each open issue gains the numbers of
+ * the open PRs that reference it. PR-only references to numbers with no open
+ * issue stay on the PR side only.
+ */
+function linkIssuesToPrs(
+  pullRequests: PullRequestSummary[],
+  issues: IssueSummary[],
+): IssueSummary[] {
+  const prsByIssue = new Map<number, Set<number>>();
+  for (const pr of pullRequests) {
+    for (const issueNumber of pr.linkedIssueNumbers ?? []) {
+      const prs = prsByIssue.get(issueNumber) ?? new Set<number>();
+      prs.add(pr.number);
+      prsByIssue.set(issueNumber, prs);
+    }
+  }
+  return issues.map((issue) => ({
+    ...issue,
+    linkedPrNumbers: [...(prsByIssue.get(issue.number) ?? [])].sort((a, b) => a - b),
+  }));
 }
 
 interface GhIssue {
@@ -129,6 +169,7 @@ async function fetchPullRequests(token: string | undefined): Promise<PullRequest
         author: pr.user?.login ?? "",
         updatedAt: pr.updated_at,
         checks,
+        linkedIssueNumbers: parseLinkedIssueNumbers(pr.body),
       };
     }),
   );
@@ -156,6 +197,9 @@ async function fetchIssues(token: string | undefined): Promise<IssueSummary[]> {
       comments: issue.comments ?? 0,
       createdAt: issue.created_at,
       updatedAt: issue.updated_at,
+      // Filled in buildSummary once the parallel PR fetch lands (the reverse
+      // of each PR's linkedIssueNumbers); fetches stay independent.
+      linkedPrNumbers: [],
     }));
 }
 
@@ -532,6 +576,10 @@ async function buildSummary(env: Env): Promise<Summary> {
   }
 
   await Promise.all([pullRequestsDone, issuesDone]);
+
+  // Both GitHub fetches have landed: derive each issue's linked PRs from the
+  // PR bodies' references (issues present in the list only).
+  issues = linkIssuesToPrs(pullRequests, issues);
 
   // Attach open PRs to their branch groups and label every group.
   for (const group of groups.values()) {

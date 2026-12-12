@@ -70,6 +70,7 @@ const summary: Summary = {
       author: "dev",
       updatedAt: "2026-01-01T00:00:00Z",
       checks: "passing",
+      linkedIssueNumbers: [199, 204],
     },
   ],
   issues: [
@@ -83,6 +84,7 @@ const summary: Summary = {
       comments: 2,
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-02T00:00:00Z",
+      linkedPrNumbers: [42],
     },
   ],
   insights: [
@@ -119,8 +121,20 @@ describe("App", () => {
     expect(screen.getByText("sync.ilovecode33.fyi")).toBeTruthy();
     expect(screen.getByText("D1 databases nearly full (9/10)")).toBeTruthy();
     expect(screen.getByText("feat/x")).toBeTruthy();
-    expect(screen.getByText("#42")).toBeTruthy();
+    // "#42" appears twice now: the branch-group PR badge and the linked-PR
+    // chip on issue #199.
+    expect(screen.getAllByText("#42")).toHaveLength(2);
     expect(screen.getByText("passing")).toBeTruthy();
+    // Linked issue/PR chips under the PR/issue titles point at GitHub.
+    expect(screen.getByRole("link", { name: /Linked issue #199/ }).getAttribute("href")).toBe(
+      "https://github.com/ilovecode33/nice-details/issues/199",
+    );
+    expect(screen.getByRole("link", { name: /Linked issue #204/ }).getAttribute("href")).toBe(
+      "https://github.com/ilovecode33/nice-details/issues/204",
+    );
+    expect(screen.getByRole("link", { name: /Linked pull request #42/ }).getAttribute("href")).toBe(
+      "https://github.com/ilovecode33/nice-details/pull/42",
+    );
     // Production and Shared preview are permanent surfaces and say so; the
     // per-branch group does not get the tag.
     expect(screen.getAllByText("Permanent")).toHaveLength(2);

@@ -55,6 +55,9 @@ const GITHUB_ROUTES: Array<[string, unknown]> = [
         base: { ref: "preview" },
         user: { login: "dev" },
         updated_at: "2026-01-01T00:00:00Z",
+        // Keyword variants + duplicate + a bare '#555' (no keyword: ignored)
+        // + #999, which has no open issue in the list below.
+        body: "Ref #199 — closes #204.\nFix #199 again, Resolves #999.\nRelated: #555",
       },
     ],
   ],
@@ -186,8 +189,15 @@ describe("dev-dashboard worker", () => {
     expect(summary.production).toHaveLength(REGISTERED_APPS.length);
     expect(summary.pullRequests).toHaveLength(1);
     expect(summary.pullRequests[0].checks).toBe("passing");
+    // Body keywords (Ref/closes/Fix/Resolves) parsed, deduped, sorted; the
+    // bare "#555" without a keyword is ignored.
+    expect(summary.pullRequests[0].linkedIssueNumbers).toEqual([199, 204, 999]);
     // Issues feed excludes the PR-shaped entry; labels are flattened to names.
     expect(summary.issues.map((i) => i.number)).toEqual([199, 200]);
+    // Reverse direction: only PRs referencing an open issue link back (#204
+    // and #999 have no open issue in the list, so they stay PR-side only).
+    expect(summary.issues[0].linkedPrNumbers).toEqual([42]);
+    expect(summary.issues[1].linkedPrNumbers).toEqual([]);
     expect(summary.issues[0].labels).toEqual(["type:feature", "area:ui"]);
     expect(summary.issues[0].assignees).toEqual(["dev"]);
     expect(summary.issuesError).toBeUndefined();
