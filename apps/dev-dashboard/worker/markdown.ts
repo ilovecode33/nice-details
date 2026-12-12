@@ -1,6 +1,21 @@
 import type { BranchGroup, Summary } from "./api-types";
 
 const ORIGIN = "https://dev-dashboard.ilovecode33.fyi";
+const GITHUB_REPO = "https://github.com/ilovecode33/nice-details";
+
+function linkedIssuesCell(numbers: readonly number[] | undefined): string {
+  const list = numbers ?? [];
+  return list.length > 0
+    ? list.map((n) => mdLink(`#${n}`, `${GITHUB_REPO}/issues/${n}`)).join(", ")
+    : "—";
+}
+
+function linkedPrsCell(numbers: readonly number[] | undefined): string {
+  const list = numbers ?? [];
+  return list.length > 0
+    ? list.map((n) => mdLink(`#${n}`, `${GITHUB_REPO}/pull/${n}`)).join(", ")
+    : "—";
+}
 
 function cell(value: string): string {
   return value.replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|");
@@ -76,12 +91,12 @@ export function renderSummaryMarkdown(summary: Summary): string {
     lines.push("No open pull requests.");
   } else {
     lines.push(
-      "| PR | Title | Branch | Author | Checks | Updated |",
-      "| --- | --- | --- | --- | --- | --- |",
+      "| PR | Title | Branch | Author | Checks | Linked issues | Updated |",
+      "| --- | --- | --- | --- | --- | --- | --- |",
     );
     for (const pr of summary.pullRequests) {
       lines.push(
-        `| ${mdLink(`#${pr.number}`, pr.url)} | ${cell(pr.title)} | \`${cell(pr.headRef)}\` → \`${cell(pr.baseRef)}\` | ${cell(pr.author)} | ${pr.checks} | ${pr.updatedAt} |`,
+        `| ${mdLink(`#${pr.number}`, pr.url)} | ${cell(pr.title)} | \`${cell(pr.headRef)}\` → \`${cell(pr.baseRef)}\` | ${cell(pr.author)} | ${pr.checks} | ${linkedIssuesCell(pr.linkedIssueNumbers)} | ${pr.updatedAt} |`,
       );
     }
   }
@@ -90,15 +105,15 @@ export function renderSummaryMarkdown(summary: Summary): string {
     lines.push("No open issues.");
   } else {
     lines.push(
-      "| Issue | Title | Labels | Author | Assignees | Comments | Updated |",
-      "| --- | --- | --- | --- | --- | --- | --- |",
+      "| Issue | Title | Labels | Author | Assignees | Linked PRs | Comments | Updated |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- |",
     );
     for (const issue of summary.issues) {
       const labels =
         issue.labels.length > 0 ? issue.labels.map((l) => `\`${cell(l)}\``).join(", ") : "—";
       const assignees = issue.assignees.length > 0 ? issue.assignees.map(cell).join(", ") : "—";
       lines.push(
-        `| ${mdLink(`#${issue.number}`, issue.url)} | ${cell(issue.title)} | ${labels} | ${cell(issue.author)} | ${assignees} | ${issue.comments} | ${issue.updatedAt.slice(0, 10)} |`,
+        `| ${mdLink(`#${issue.number}`, issue.url)} | ${cell(issue.title)} | ${labels} | ${cell(issue.author)} | ${assignees} | ${linkedPrsCell(issue.linkedPrNumbers)} | ${issue.comments} | ${issue.updatedAt.slice(0, 10)} |`,
       );
     }
   }

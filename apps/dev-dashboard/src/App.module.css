@@ -169,3 +169,37 @@
   flex-wrap: wrap;
   gap: var(--space-1);
 }
+
+.linkedRefs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.linkedRefLabel {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+/* Chip-shaped external links under a PR/issue title: Link is inline by
+   default, so chips carry the touch-target size instead of text-link sizing. */
+.linkedChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.linkedChip:active {
+  background: var(--accent-soft);
+}

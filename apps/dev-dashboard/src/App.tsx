@@ -10,6 +10,8 @@ const CHECK_TONE = {
   none: "neutral",
 } as const;
 
+const GITHUB_REPO = "https://github.com/ilovecode33/nice-details";
+
 function hostLink(url: string) {
   return (
     <Link external href={url}>
@@ -236,6 +238,25 @@ export default function App() {
                           <Link external href={pr.url}>
                             #{pr.number} {pr.title}
                           </Link>
+                          {(pr.linkedIssueNumbers ?? []).length > 0 ? (
+                            <span
+                              className={styles.linkedRefs}
+                              data-linked-issues={pr.linkedIssueNumbers.join(",")}
+                            >
+                              <span className={styles.linkedRefLabel}>Issues:</span>
+                              {pr.linkedIssueNumbers.map((n) => (
+                                <Link
+                                  key={n}
+                                  external
+                                  className={styles.linkedChip}
+                                  href={`${GITHUB_REPO}/issues/${n}`}
+                                  aria-label={`Linked issue #${n}, opens in new tab`}
+                                >
+                                  #{n}
+                                </Link>
+                              ))}
+                            </span>
+                          ) : null}
                         </td>
                         <td>
                           {pr.headRef} → {pr.baseRef}
@@ -287,6 +308,25 @@ export default function App() {
                           <Link external href={issue.url}>
                             #{issue.number} {issue.title}
                           </Link>
+                          {(issue.linkedPrNumbers ?? []).length > 0 ? (
+                            <span
+                              className={styles.linkedRefs}
+                              data-linked-prs={issue.linkedPrNumbers.join(",")}
+                            >
+                              <span className={styles.linkedRefLabel}>PRs:</span>
+                              {issue.linkedPrNumbers.map((n) => (
+                                <Link
+                                  key={n}
+                                  external
+                                  className={styles.linkedChip}
+                                  href={`${GITHUB_REPO}/pull/${n}`}
+                                  aria-label={`Linked pull request #${n}, opens in new tab`}
+                                >
+                                  #{n}
+                                </Link>
+                              ))}
+                            </span>
+                          ) : null}
                         </td>
                         <td>
                           {issue.labels.length > 0 ? (
