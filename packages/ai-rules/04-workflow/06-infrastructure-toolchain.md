@@ -61,6 +61,10 @@ workspace under `apps/*` and `packages/*`.
   [`coverage-baseline.json`](../../../coverage-baseline.json).
 - Code lint runs repository-wide with `bun run lint:code` (`oxlint --deny-warnings .`). Both
   warnings and errors fail CI.
+- Repository-invariant checks live in the `@ilovecode33/repo-rules` library and run through the
+  Turbo `check:rules` task (`bun run check:rules`, which builds the library first): checkpoints are
+  individually selectable (`--only`/`--skip`), default all enabled, unknown ids fail loudly. Add new
+  invariants as checkpoints there, not as ad-hoc scripts. See the package README.
 - Formatting uses `bun run format` (`oxfmt`) and `bun run check:md`
   (`oxfmt --check && markdownlint-cli2`).
 - Every browser-facing frontend app (blog, ui-landing, okr-web, cat-gallery, dev-dashboard) runs the
@@ -77,7 +81,7 @@ workspace under `apps/*` and `packages/*`.
   content and need no seed.
 - Independent root checks run as one parallel wave via `scripts/run-parallel.ts` (`lint`,
   `check:md`); any surviving `&&` chain in root `package.json` scripts must cite its data or
-  shared-state justification in `scripts/check-repo-rules.ts` (see
+  shared-state justification in the `script-chains` checkpoint of `@ilovecode33/repo-rules` (see
   [08 · Task graphs and parallel waves](08-task-graph.md)).
 - Never leave historical tools (Rsbuild, Rspack, Rslib, Rstest, `bun test`, `bun fmt`) in active
   scripts, configs, or live guides.

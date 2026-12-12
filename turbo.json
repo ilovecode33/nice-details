@@ -43,6 +43,11 @@
       ],
       "outputs": ["coverage/**"]
     },
+    "check:rules": {
+      "dependsOn": ["build", "^build"],
+      "cache": false,
+      "outputs": []
+    },
     "clean": {
       "cache": false
     }

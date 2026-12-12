@@ -80,7 +80,7 @@ subgraph only) → finalize (serial).
   checker treats that as an invariant violation, not a style preference.
 - **Root scripts** are verification entrypoints. Independent checks run as one wave through
   [`scripts/run-parallel.ts`](../../../scripts/run-parallel.ts) (`lint`, `check:md`). The surviving
-  `&&` chains are allowlisted with their §3 category in `check-repo-rules.ts`.
+  `&&` chains are allowlisted with their §3 category in the `script-chains` checkpoint.
 - **CI jobs** are the parallel layer of the workflow graph: `verify`, `cat-gallery-worker`, and
   `e2e-suite` stay independent (no `needs` between verification jobs), and `e2e` only aggregates.
   Steps inside a single job are a setup pipeline (checkout → install → run); splitting steps into
@@ -138,5 +138,5 @@ subgraph only) → finalize (serial).
 See also: [06 · Infrastructure toolchain](06-infrastructure-toolchain.md),
 [07 · Caching and remote cache](07-caching-and-remote-cache.md),
 [05 · Code design and review](../03-architecture/05-code-design-review.md). Executable invariants:
-[`scripts/check-repo-rules.ts`](../../../scripts/check-repo-rules.ts), wave executor:
+[`packages/repo-rules`](../../../packages/repo-rules), wave executor:
 [`scripts/run-parallel.ts`](../../../scripts/run-parallel.ts).

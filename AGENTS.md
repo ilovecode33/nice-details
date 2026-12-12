@@ -110,6 +110,11 @@ Reference:
   (command timings, `gh` run/job data, `bunx cf … --dry-run`), measure and decide instead of
   deferring the question to the user. Escalate only permission boundaries, missing credentials, or
   genuine preference trade-offs — and then bring measured options, not an open question.
+- Repository invariants are enforced by the `@ilovecode33/repo-rules` library
+  (`packages/repo-rules`): checkpoints are individually selectable (`RepoCheckOptions`, CLI
+  `--only`/`--skip`), default all enabled, unknown ids fail loudly. Turbo's `check:rules` task
+  builds and runs it (`bun run check:rules`); add new invariants as checkpoints there, not as ad-hoc
+  scripts.
 - TypeScript 7 removes `baseUrl`; write `paths` relative to the tsconfig file and declare `*.css` /
   `*.module.css` in an `env.d.ts` or `css-modules.d.ts` for every side-effect CSS import.
 - `@ilovecode33/ui` builds in bundleless mode: component CSS Modules stay attached to their

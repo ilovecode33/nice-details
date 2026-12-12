@@ -117,6 +117,11 @@
       "functions": 89,
       "lines": 94
     },
+    "packages/repo-rules": {
+      "statements": 72,
+      "functions": 88,
+      "lines": 72
+    },
     "packages/state-machine": {
       "statements": 100,
       "functions": 100,

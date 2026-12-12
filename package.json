@@ -11,7 +11,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint:code": "oxlint --deny-warnings .",
-    "check:rules": "bun scripts/check-repo-rules.ts",
+    "check:rules": "turbo run check:rules",
     "lint": "bun scripts/run-parallel.ts lint:code check:rules typecheck check:md",
     "test": "turbo run test",
     "test:coverage:collect": "turbo run test -- --coverage",
