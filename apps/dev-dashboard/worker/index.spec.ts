@@ -71,10 +71,7 @@ const CF_ROUTES: Array<[string, unknown]> = [
     },
   ],
   ["/workers/subdomain", { success: true, result: { subdomain: "abc123" } }],
-  [
-    "/d1/database/",
-    { success: true, result: [{ results: [{ c: 3 }] }] },
-  ],
+  ["/d1/database/", { success: true, result: [{ results: [{ c: 3 }] }] }],
   [
     "/d1/database",
     {
