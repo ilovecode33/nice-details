@@ -27,6 +27,11 @@
       "functions": 2,
       "lines": 3
     },
+    "apps/dev-dashboard": {
+      "statements": 95,
+      "functions": 96,
+      "lines": 95
+    },
     "apps/editor": {
       "statements": 8,
       "functions": 25,
