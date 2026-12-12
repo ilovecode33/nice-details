@@ -27,9 +27,18 @@ export default function BrowsePage() {
     [photos.length],
   );
 
+  const wasOpenRef = useRef(false);
   useEffect(() => {
-    if (selected === null) return;
-    closeRef.current?.focus();
+    if (selected === null) {
+      wasOpenRef.current = false;
+      return;
+    }
+    // Focus Close only on the closed→open transition, not on every
+    // navigation step (which would steal focus from the tapped control).
+    if (!wasOpenRef.current) {
+      closeRef.current?.focus();
+      wasOpenRef.current = true;
+    }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
       else if (event.key === "ArrowLeft") step(-1);
