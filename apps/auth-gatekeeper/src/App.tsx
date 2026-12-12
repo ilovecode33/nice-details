@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Button, Card, Field, Link, Stack, TextInput } from "@ilovecode33/ui";
+import { Button, Card, Field, Link, Segmented, Stack, TextInput } from "@ilovecode33/ui";
 import {
   continueToApp,
   fetchMe,
@@ -219,6 +219,14 @@ export function App() {
     }
   };
 
+  /** Switch management views in place (no navigation); URL follows via replaceState. */
+  const switchView = (next: string) => {
+    const view = next === "apps" ? "apps" : "manage";
+    window.history.replaceState(null, "", view === "apps" ? "/apps" : "/manage");
+    if (view === "apps") void enterApps();
+    else void enterManage();
+  };
+
   const revokeGrant = async (id: string) => {
     setBusy(true);
     setError("");
@@ -264,14 +272,15 @@ export function App() {
         </header>
 
         {(mode === "manage" || mode === "apps") && (
-          <nav aria-label="Management" className={styles.nav}>
-            <Link href="/manage" {...(mode === "manage" ? { "aria-current": "page" } : {})}>
-              Passkeys
-            </Link>
-            <Link href="/apps" {...(mode === "apps" ? { "aria-current": "page" } : {})}>
-              Authorized apps
-            </Link>
-          </nav>
+          <Segmented
+            label="Management"
+            value={mode}
+            onChange={switchView}
+            options={[
+              { value: "manage", label: "Passkeys" },
+              { value: "apps", label: "Authorized apps" },
+            ]}
+          />
         )}
 
         {mode === "checking" && <p data-ui="muted">Loading…</p>}

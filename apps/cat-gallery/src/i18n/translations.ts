@@ -214,6 +214,9 @@ const en = {
   "admin.saveSettings": "Save settings",
   "admin.loadFailed": "Could not load the gallery. Check the connection and reload.",
   "admin.saved": "Saved.",
+  "admin.viewSwitchLabel": "Admin section",
+  "admin.viewPhotos": "Photo management",
+  "admin.viewMcp": "MCP keys",
   "admin.apiKeysTitle": "Temporary API keys (MCP)",
   "admin.apiKeysHint":
     "Keys for AI agents and scripts. Upload can only add photos; manage can also list, edit, trash/restore, and change gallery settings. Neither scope can purge photos or manage keys. Paste a key into your MCP client as Authorization: Bearer <key> for POST /mcp on this origin. Expired or revoked keys stop working immediately; minting a key here (under your passkey session) is the only step that needs you — everything after that is agent-driven.",
@@ -436,6 +439,9 @@ const zhTW: Dictionary = {
   "admin.saveSettings": "儲存設定",
   "admin.loadFailed": "無法載入相簿，請檢查連線並重新整理。",
   "admin.saved": "已儲存。",
+  "admin.viewSwitchLabel": "管理分頁",
+  "admin.viewPhotos": "照片管理",
+  "admin.viewMcp": "MCP 金鑰",
   "admin.apiKeysTitle": "臨時 API 金鑰（MCP）",
   "admin.apiKeysHint":
     "供 AI agent 與腳本使用的金鑰。「僅上傳」只能新增照片；「管理」還能列表、編輯、移到垃圾桶/還原與修改相簿設定。兩種權限都不能永久刪除照片或管理金鑰。把金鑰貼到 MCP client 的 Authorization: Bearer <key>（此源站的 POST /mcp）即可使用；過期或註銷後立即失效。在這裡（passkey 登入下）鑄造金鑰是唯一需要你動手的一步，之後全部由 agent 操作。",
@@ -669,6 +675,9 @@ const de: Dictionary = {
   "admin.loadFailed":
     "Die Galerie konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie neu.",
   "admin.saved": "Gespeichert.",
+  "admin.viewSwitchLabel": "Verwaltungsbereich",
+  "admin.viewPhotos": "Fotoverwaltung",
+  "admin.viewMcp": "MCP-Schlüssel",
   "admin.apiKeysTitle": "Temporäre API-Schlüssel (MCP)",
   "admin.apiKeysHint":
     "Schlüssel für KI-Agenten und Skripte. „Nur Upload“ kann nur Fotos hinzufügen; „Verwalten“ kann außerdem auflisten, bearbeiten, in den Papierkorb verschieben/wiederherstellen und Galerie-Einstellungen ändern. Keiner der Bereiche kann Fotos endgültig löschen oder Schlüssel verwalten. Fügen Sie einen Schlüssel in Ihren MCP-Client als Authorization: Bearer <key> für POST /mcp auf diesem Origin ein. Abgelaufene oder widerrufene Schlüssel werden sofort ungültig; das Erstellen eines Schlüssels hier (in Ihrer Passkey-Sitzung) ist der einzige Schritt, der Sie erfordert — alles danach läuft über den Agenten.",
