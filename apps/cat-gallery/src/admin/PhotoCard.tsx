@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "../i18n/I18nContext";
-import { Button, Field, TextArea, TextInput } from "@ilovecode33/ui";
+import { Button, Field, Skeleton, TextArea, TextInput } from "@ilovecode33/ui";
 import type { AdminPhoto } from "./api";
 import styles from "./AdminPage.module.css";
 
@@ -51,6 +51,12 @@ export function PhotoCard({
 
   const thumb = photo.variants.thumb;
   const thumbSrc = thumb ? `/${thumb.key}` : undefined;
+  // Thumbnail placeholder: show the Skeleton until the image arrives,
+  // then fade it in (transition disabled under prefers-reduced-motion).
+  const [thumbLoaded, setThumbLoaded] = useState(false);
+  useEffect(() => {
+    setThumbLoaded(false);
+  }, [thumbSrc]);
   const takenLabel = photo.takenAt ? photo.takenAt.replace("T", " ").slice(0, 16) : null;
 
   const startEdit = () => {
@@ -67,9 +73,41 @@ export function PhotoCard({
   return (
     <article className={styles["photo-card"]}>
       {thumbSrc ? (
-        <img className={styles["photo-thumb"]} src={thumbSrc} alt={photo.title} loading="lazy" />
+        <div className={styles["photo-thumb-wrap"]}>
+          {!thumbLoaded && (
+            <div className={styles["photo-thumb-skeleton"]} aria-hidden="true">
+              <Skeleton width="100%" height="100%" />
+            </div>
+          )}
+          <img
+            className={`${styles["photo-thumb"]}${thumbLoaded ? ` ${styles["photo-thumb-loaded"]}` : ""}`}
+            src={thumbSrc}
+            alt={photo.title}
+            loading="lazy"
+            onLoad={() => setThumbLoaded(true)}
+            onError={() => setThumbLoaded(true)}
+          />
+        </div>
       ) : (
-        <div className={styles["photo-thumb"]} aria-hidden="true" />
+        <div
+          className={`${styles["photo-thumb-wrap"]} ${styles["photo-thumb-placeholder"]}`}
+          aria-hidden="true"
+        >
+          <svg
+            width="36"
+            height="36"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="9" cy="10" r="1.6" />
+            <path d="m5 19 5-5 3.5 3.5L17 14l2 2" />
+          </svg>
+        </div>
       )}
       <div className={styles["photo-meta"]}>
         <p className={styles["photo-title"]}>{photo.title || t("photos.untitled")}</p>

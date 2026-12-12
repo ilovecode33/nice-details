@@ -15,7 +15,7 @@ import {
 import { isPasskeySupported, loginWithPasskey, registerPasskey } from "./passkeyClient";
 import styles from "./App.module.css";
 
-type Mode = "checking" | "login" | "manage" | "continue";
+type Mode = "checking" | "login" | "manage" | "apps" | "continue";
 
 /** Same-origin relative path check for post-login returns (mirrors the Worker's validateReturnTo). */
 function isSafeRelativePath(value: string): boolean {
@@ -34,6 +34,9 @@ function isSafeRelativePath(value: string): boolean {
  * - **Management flow** (`/manage`, or bare `/login` without an app): sign
  *   in (passkey or recovery token) to establish a portal session, then
  *   enroll/revoke passkeys. It never redirects to an app.
+ * - **Authorized apps flow** (`/apps`): the OAuth grants the owner has
+ *   given to clients (e.g. MCP servers), on their own page — separate
+ *   from passkey management. Revoking here kills that grant's tokens.
  *
  * Both signed-in states (manage, and handoff "continue") offer an active
  * Sign out that revokes the portal session server-side via
@@ -47,8 +50,11 @@ export function App() {
   const returnToParam = params.get("return_to");
   const returnTo = returnToParam ?? "/admin";
   const supported = isPasskeySupported();
-  const pageKind: "handoff" | "manage" =
-    !app || window.location.pathname.startsWith("/manage") ? "manage" : "handoff";
+  const pageKind: "handoff" | "manage" | "apps" = window.location.pathname.startsWith("/apps")
+    ? "apps"
+    : !app || window.location.pathname.startsWith("/manage")
+      ? "manage"
+      : "handoff";
 
   const [mode, setMode] = useState<Mode>("checking");
   const [error, setError] = useState("");
@@ -76,8 +82,13 @@ export function App() {
 
   const enterManage = useCallback(async () => {
     setMode("manage");
-    await Promise.all([loadCredentials(), loadGrants()]);
-  }, [loadCredentials, loadGrants]);
+    await loadCredentials();
+  }, [loadCredentials]);
+
+  const enterApps = useCallback(async () => {
+    setMode("apps");
+    await loadGrants();
+  }, [loadGrants]);
 
   const afterLogin = useCallback(
     async (result: { redirect?: string; authenticated?: boolean }) => {
@@ -92,9 +103,10 @@ export function App() {
         window.location.href = returnToParam;
         return;
       }
-      await enterManage();
+      if (pageKind === "apps") await enterApps();
+      else await enterManage();
     },
-    [app, enterManage, returnToParam],
+    [app, enterApps, enterManage, pageKind, returnToParam],
   );
 
   const loginInFlight = useRef(false);
@@ -132,6 +144,7 @@ export function App() {
       if (await fetchMe()) {
         if (!alive) return;
         if (pageKind === "handoff") setMode("continue");
+        else if (pageKind === "apps") await enterApps();
         else await enterManage();
         return;
       }
@@ -144,7 +157,7 @@ export function App() {
     return () => {
       alive = false;
     };
-  }, [enterManage, pageKind, runPasskeyLogin]);
+  }, [enterApps, enterManage, pageKind, runPasskeyLogin]);
 
   const submitToken = async (event: FormEvent) => {
     event.preventDefault();
@@ -243,10 +256,23 @@ export function App() {
             <p data-ui="muted">
               {pageKind === "handoff"
                 ? `Sign in to continue to ${app}.`
-                : "Sign in to manage your passkeys."}
+                : pageKind === "apps"
+                  ? "Sign in to manage authorized apps."
+                  : "Sign in to manage your passkeys."}
             </p>
           </div>
         </header>
+
+        {(mode === "manage" || mode === "apps") && (
+          <nav aria-label="Management" className={styles.nav}>
+            <Link href="/manage" {...(mode === "manage" ? { "aria-current": "page" } : {})}>
+              Passkeys
+            </Link>
+            <Link href="/apps" {...(mode === "apps" ? { "aria-current": "page" } : {})}>
+              Authorized apps
+            </Link>
+          </nav>
+        )}
 
         {mode === "checking" && <p data-ui="muted">Loading…</p>}
 
@@ -292,88 +318,91 @@ export function App() {
         )}
 
         {mode === "manage" && (
-          <>
-            <Card title="Your passkeys">
-              <div className={styles.section}>
-                <form onSubmit={submitRegister} className={styles.form}>
-                  <Field label="Passkey label">
-                    <TextInput
-                      value={label}
-                      onChange={(e) => setLabel(e.target.value)}
-                      placeholder="e.g. MacBook"
-                    />
-                  </Field>
-                  <Button variant="primary" type="submit" disabled={busy}>
-                    Add a passkey
-                  </Button>
-                </form>
-                {credentials.length === 0 ? (
-                  <p data-ui="muted">No passkeys enrolled yet.</p>
-                ) : (
-                  <ul className={styles.list}>
-                    {credentials.map((credential) => (
-                      <li key={credential.id} className={styles.item}>
-                        <span>
-                          {credential.label}{" "}
-                          <small data-ui="muted">
-                            {new Date(credential.createdAt).toLocaleDateString()}
-                          </small>
-                        </span>
-                        <Button
-                          variant="destructive"
-                          size="compact"
-                          disabled={busy}
-                          onClick={() => void revoke(credential.id)}
-                        >
-                          Revoke
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <Button variant="plain" disabled={busy} onClick={() => void signOut()}>
-                  Sign out
+          <Card title="Your passkeys">
+            <div className={styles.section}>
+              <form onSubmit={submitRegister} className={styles.form}>
+                <Field label="Passkey label">
+                  <TextInput
+                    value={label}
+                    onChange={(e) => setLabel(e.target.value)}
+                    placeholder="e.g. MacBook"
+                  />
+                </Field>
+                <Button variant="primary" type="submit" disabled={busy}>
+                  Add a passkey
                 </Button>
-              </div>
-            </Card>
+              </form>
+              {credentials.length === 0 ? (
+                <p data-ui="muted">No passkeys enrolled yet.</p>
+              ) : (
+                <ul className={styles.list}>
+                  {credentials.map((credential) => (
+                    <li key={credential.id} className={styles.item}>
+                      <span>
+                        {credential.label}{" "}
+                        <small data-ui="muted">
+                          {new Date(credential.createdAt).toLocaleDateString()}
+                        </small>
+                      </span>
+                      <Button
+                        variant="destructive"
+                        size="compact"
+                        disabled={busy}
+                        onClick={() => void revoke(credential.id)}
+                      >
+                        Revoke
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Button variant="plain" disabled={busy} onClick={() => void signOut()}>
+                Sign out
+              </Button>
+            </div>
+          </Card>
+        )}
 
-            <Card title="Authorized apps">
-              <div className={styles.section}>
-                <p data-ui="muted">
-                  Apps you authorized through OAuth (for example an MCP client). Revoking an app
-                  immediately invalidates all its access and refresh tokens.
-                </p>
-                {grants.length === 0 ? (
-                  <p data-ui="muted">No apps are currently authorized.</p>
-                ) : (
-                  <ul className={styles.list}>
-                    {grants.map((grant) => (
-                      <li key={grant.id} className={styles.item}>
-                        <span>
-                          {grant.clientName}{" "}
-                          <small data-ui="muted">
-                            {grant.scope.join(" ")} ·{" "}
-                            {new Date(grant.createdAt * 1000).toLocaleDateString()}
-                            {grant.expiresAt
-                              ? ` · until ${new Date(grant.expiresAt * 1000).toLocaleDateString()}`
-                              : ""}
-                          </small>
-                        </span>
-                        <Button
-                          variant="destructive"
-                          size="compact"
-                          disabled={busy}
-                          onClick={() => void revokeGrant(grant.id)}
-                        >
-                          Revoke
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </Card>
-          </>
+        {mode === "apps" && (
+          <Card title="Authorized apps">
+            <div className={styles.section}>
+              <p data-ui="muted">
+                Apps you authorized through OAuth (for example an MCP client). Revoking an app
+                immediately invalidates all its access and refresh tokens.
+              </p>
+              {grants.length === 0 ? (
+                <p data-ui="muted">No apps are currently authorized.</p>
+              ) : (
+                <ul className={styles.list}>
+                  {grants.map((grant) => (
+                    <li key={grant.id} className={styles.item}>
+                      <span>
+                        {grant.clientName}{" "}
+                        <small data-ui="muted">
+                          {grant.scope.join(" ")} ·{" "}
+                          {new Date(grant.createdAt * 1000).toLocaleDateString()}
+                          {grant.expiresAt
+                            ? ` · until ${new Date(grant.expiresAt * 1000).toLocaleDateString()}`
+                            : ""}
+                        </small>
+                      </span>
+                      <Button
+                        variant="destructive"
+                        size="compact"
+                        disabled={busy}
+                        onClick={() => void revokeGrant(grant.id)}
+                      >
+                        Revoke
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Button variant="plain" disabled={busy} onClick={() => void signOut()}>
+                Sign out
+              </Button>
+            </div>
+          </Card>
         )}
 
         {mode === "continue" && app && (
