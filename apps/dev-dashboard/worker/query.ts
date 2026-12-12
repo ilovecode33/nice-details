@@ -83,6 +83,16 @@ export function normalizeSummary(input: unknown): Summary {
     kind: g.kind ?? groupKindOf(g.slug),
     permanent: g.permanent ?? groupKindOf(g.slug) !== "branch",
   }));
+  // Stale cached payloads predate the issue↔PR link fields; backfill [] so
+  // renderers/filters never crash on shape drift during deploys.
+  merged.pullRequests = merged.pullRequests.map((pr) => ({
+    ...pr,
+    linkedIssueNumbers: Array.isArray(pr.linkedIssueNumbers) ? pr.linkedIssueNumbers : [],
+  }));
+  merged.issues = merged.issues.map((issue) => ({
+    ...issue,
+    linkedPrNumbers: Array.isArray(issue.linkedPrNumbers) ? issue.linkedPrNumbers : [],
+  }));
   merged.insights = merged.insights.map((insight, i) => ({
     ...insight,
     id: insight.id ?? `insight-${i + 1}`,
@@ -227,7 +237,17 @@ export function querySummary(
     );
     view.pullRequests = view.pullRequests.filter((pr) =>
       includesText(
-        [String(pr.number), pr.title, pr.headRef, pr.baseRef, pr.author, pr.url, pr.checks],
+        [
+          String(pr.number),
+          pr.title,
+          pr.headRef,
+          pr.baseRef,
+          pr.author,
+          pr.url,
+          pr.checks,
+          // "#199" also substring-matches a bare "199" search.
+          ...(pr.linkedIssueNumbers ?? []).map((n) => `#${n}`),
+        ],
         q,
       ),
     );
@@ -240,6 +260,7 @@ export function querySummary(
           issue.url,
           ...issue.labels,
           ...issue.assignees,
+          ...(issue.linkedPrNumbers ?? []).map((n) => `#${n}`),
         ],
         q,
       ),

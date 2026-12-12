@@ -44,6 +44,7 @@ machine-readable endpoints below, which expose identical data.
 - \`insights[]\` exist nowhere as documents: they are computed by joining live GitHub + Cloudflare state (failing checks, D1 quota pressure "9/10", orphaned preview groups whose PR closed, PRs without previews).
 - Every section degrades independently: a GitHub failure appears once as \`githubError\`, an issues-only failure as \`issuesError\`, Cloudflare failures as \`cloudflare.errors[]\`; the rest of the payload stays usable. Treat missing/empty arrays together with those fields.
 - Issue insights track queue hygiene: \`untriaged-issues\` (no labels) and \`stale-issues\` (not updated in 30+ days).
+- Issues and PRs link both ways: \`pullRequests[].linkedIssueNumbers[]\` is parsed from the PR body (\`Refs\`/\`Closes\`/\`Fixes\`/\`Resolves #<n>\`, case-insensitive, sorted and deduped), and \`issues[].linkedPrNumbers[]\` is its reverse for issues currently open. Search either direction with \`?q=%23<number>\` (e.g. \`?q=%23204\`).
 - \`generatedAt\` is when the payload was built. The Worker rebuilds at most every 5 minutes and serves \`ETag\` — revalidate with \`If-None-Match\` (304s are free). Add \`?fresh=1\` only when you truly need a rebuild right now.
 
 ## Examples

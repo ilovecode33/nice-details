@@ -488,6 +488,7 @@ export const OPENAPI_SPEC = {
           "comments",
           "createdAt",
           "updatedAt",
+          "linkedPrNumbers",
         ],
         properties: {
           number: { type: "integer" },
@@ -503,11 +504,27 @@ export const OPENAPI_SPEC = {
           comments: { type: "integer" },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
+          linkedPrNumbers: {
+            type: "array",
+            items: { type: "integer" },
+            description:
+              "Open PR numbers whose bodies reference this issue via Refs/Closes/Fixes/Resolves #<n> (reverse of PullRequestSummary.linkedIssueNumbers), sorted ascending and deduped; empty when no open PR links here.",
+          },
         },
       },
       PullRequestSummary: {
         type: "object",
-        required: ["number", "title", "url", "headRef", "baseRef", "author", "updatedAt", "checks"],
+        required: [
+          "number",
+          "title",
+          "url",
+          "headRef",
+          "baseRef",
+          "author",
+          "updatedAt",
+          "checks",
+          "linkedIssueNumbers",
+        ],
         properties: {
           number: { type: "integer" },
           title: { type: "string" },
@@ -517,6 +534,12 @@ export const OPENAPI_SPEC = {
           author: { type: "string" },
           updatedAt: { type: "string", format: "date-time" },
           checks: { type: "string", enum: ["passing", "failing", "pending", "none"] },
+          linkedIssueNumbers: {
+            type: "array",
+            items: { type: "integer" },
+            description:
+              "Issue numbers referenced in the PR body via Refs/Closes/Fixes/Resolves #<n> (case-insensitive), sorted ascending and deduped; empty when none. May include numbers that are not currently open issues.",
+          },
         },
       },
       Insight: {
