@@ -13,6 +13,7 @@
     "deploy": "cf deploy"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.2",
     "@ilovecode33/auth-passkey": "workspace:*",
     "@ilovecode33/telemetry": "workspace:*",
     "@ilovecode33/ui": "workspace:*",

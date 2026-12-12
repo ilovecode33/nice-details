@@ -49,9 +49,44 @@ Each page has exactly one job; necessary information stays with the flow that ne
 - **Enrollment:** after recovery-token sign-in, the portal shows the passkey management panel (add
   with a label, revoke per credential). Supported browsers only; registration requires a real
   authenticator/platform passkey.
+- **Sign out:** both signed-in states (the handoff "Continue" card and the management panel) offer
+  an active **Sign out** button backed by `POST /api/auth/logout`, which revokes the portal session
+  row and clears the portal cookie. Portal sign-out deliberately does **not** end sessions already
+  handed to apps — those are separate cookies on the apps' own origins and end via each app's own
+  sign-out (or expiry). Use portal sign-out to force a fresh passkey prompt on the next handoff.
 
 Moving the portal to a custom domain changes its RP ID, so enrolled passkeys must be re-registered
 there (the recovery token bootstraps again).
+
+## OAuth authorization server (for MCP resource servers)
+
+The portal Worker is also the OAuth 2.0 authorization server for MCP resource servers
+(`@cloudflare/workers-oauth-provider`, split role: this Worker issues tokens, each resource server
+validates them over a service binding via the `validateToken` RPC exposed by the same
+`AuthGatekeeper` entrypoint). Passkey sign-in stays the only identity step; scopes and audiences are
+opaque strings this server merely records — each resource defines its own catalogue.
+
+- **Endpoints** (under the issuer origin): `/.well-known/oauth-authorization-server` (RFC 8414),
+  `/oauth/token` (code exchange, refresh rotation, RFC 7009 revocation), `/oauth/register` (RFC 7591
+  DCR; Client ID Metadata Documents also accepted), and `/authorize` — ours: it requires the portal
+  session (unauthenticated browsers go through the SPA login and return here), then renders the
+  library-safe consent page (`beginConsent`/`approveConsent`, browser-bound handle) and completes
+  authorization with the single portal identity. Grants default-revoke earlier grants for the same
+  user+client+resource (the library default), so re-authorizing replaces old tokens.
+- **Lifetimes:** access tokens 1 hour; refresh tokens 1 year (absolute, rotating — reuse of a
+  rotated refresh token revokes the grant); authorization codes are single-use. State lives in the
+  `OAUTH_KV` KV namespace (hashes only; props encrypted per token).
+- **Issuer/resource pairing:** resources are fixed per issuer origin by derivation
+  (`auth.ilovecode33.fyi` ↔ `cat.ilovecode33.fyi/mcp`; workers.dev sibling swap `auth-gatekeeper-*`
+  ↔ `cat-gallery-*`; localhost `3204` ↔ `3203`). One issuer can serve further resources by extending
+  the registry per resource.
+- **Management:** `/manage` → **Authorized apps** lists the owner's grants (client, scope, dates)
+  and revokes them (portal-session-only APIs under `/api/oauth/grants`, backed by the library's
+  `listUserGrants`/`revokeGrant`).
+- **Remembered consent (optional):** set the `AUTH_PORTAL_CONSENT_SECRET` repository secret (≥32
+  chars; deployed as the `CONSENT_SECRET` Worker secret) to let approvals be remembered in a signed
+  browser cookie (1 year). The deploy workflows fall back to an ephemeral per-deploy value when
+  unset (deploys never block; remembered approvals then reset each deploy).
 
 ## Deploy
 

@@ -34,6 +34,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       AUTH_PORTAL_ADMIN_TOKEN: ${{ secrets.AUTH_PORTAL_ADMIN_TOKEN }}
       AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY: ${{ secrets.AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY }}
+      AUTH_PORTAL_CONSENT_SECRET: ${{ secrets.AUTH_PORTAL_CONSENT_SECRET }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -80,6 +81,10 @@ jobs:
           : > /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_ADMIN_TOKEN" ] && printf 'AUTH_ADMIN_TOKEN=%s\n' "$AUTH_PORTAL_ADMIN_TOKEN" >> /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'APP_SECRET_CAT_GALLERY=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/portal-secrets.env
+          # CONSENT_SECRET is a required secret binding; set the AUTH_PORTAL_CONSENT_SECRET
+          # repo secret (≥32 chars) for durable remembered approvals — otherwise an
+          # ephemeral per-deploy value is used and approvals reset each deploy.
+          if [ -n "$AUTH_PORTAL_CONSENT_SECRET" ]; then printf 'CONSENT_SECRET=%s\n' "$AUTH_PORTAL_CONSENT_SECRET" >> /tmp/portal-secrets.env; else printf 'CONSENT_SECRET=%s\n' "$(openssl rand -hex 32)" >> /tmp/portal-secrets.env; fi
           [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/portal-secrets.env
           [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/portal-secrets.env
           printf 'APP_ENV=production\n' >> /tmp/portal-secrets.env
