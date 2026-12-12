@@ -78,9 +78,10 @@ export const DockNavigation = forwardRef<DockNavigationHandle, DockNavigationPro
           : `${thumbTransition}, top var(--dur) var(--ease), height var(--dur) var(--ease)`,
     };
     // The dock element is both the collapse geometry source and the pill track.
+    const pillTrackRef = pill.trackRef;
     const attachDock = (node: HTMLDivElement | null) => {
       dockRef.current = node;
-      pill.trackRef.current = node;
+      pillTrackRef.current = node;
     };
 
     /**
