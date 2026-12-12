@@ -16,6 +16,13 @@
  *
  * Portal sessions (for passkey enrollment/revocation only) are separate
  * cookies on this origin; app sessions never touch portal state.
+ *
+ * The same Worker is also the OAuth authorization server for MCP
+ * resource servers (`@cloudflare/workers-oauth-provider`, see
+ * `oauth.ts`): discovery/registration/token endpoints, a consent page
+ * at `/authorize` gated by the portal session, and a `validateToken`
+ * RPC resource servers call over their service binding. One issuer can
+ * serve many resources; passkey sign-in stays the only identity step.
  */
 // Must load before @simplewebauthn/server (via @peculiar/* -> tsyringe):
 // the Vite-plugin bundler can treeshake the library's own polyfill import
@@ -29,6 +36,15 @@ import { clearCookie, serializeCookie, timingSafeEqual } from "@ilovecode33/auth
 import type { Env } from "./env";
 import { ADMIN_HANDLE } from "./env";
 import { gatekeeperFor } from "./passkey";
+import {
+  handleOAuthAuthorize,
+  handleListOAuthGrants,
+  handleOAuthServerFetch,
+  handleRevokeOAuthGrant,
+  isOAuthServerPath,
+  validateOAuthToken,
+  type GatekeeperAuthProps,
+} from "./oauth";
 import { appSecret, callbackUrl, findApp, parseApps, validateReturnTo } from "./registry";
 import {
   createPortalSession,
@@ -143,12 +159,25 @@ export async function exchangeCode(env: Env, args: ExchangeArgs): Promise<Exchan
   return { ok: true, userHandle: consumed.userHandle, returnTo: consumed.returnTo };
 }
 
-async function handleRequest(request: Request, env: Env): Promise<Response> {
+async function handleRequest(
+  request: Request,
+  env: Env,
+  ctx?: ExecutionContext,
+): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method;
 
   if (method === "GET" && pathname === "/health") return json({ ok: true });
+
+  // OAuth authorization-server role (discovery/token/registration are
+  // library-served; /authorize is ours: portal-session sign-in + consent).
+  if (pathname === "/authorize") {
+    return handleOAuthAuthorize(request, env);
+  }
+  if (isOAuthServerPath(pathname)) {
+    return handleOAuthServerFetch(request, env, ctx as ExecutionContext);
+  }
 
   try {
     // --- Portal session probe (management UI) ---
@@ -261,6 +290,20 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       return Response.json({ ok: true }, { headers });
     }
 
+    // --- OAuth grants management ("Authorized apps") ---
+    // Portal-session-only, like passkey management: the owner lists every
+    // authorization they granted (across apps/resources) and can revoke
+    // one grant at a time, killing all its tokens immediately.
+    if (pathname === "/api/oauth/grants" && method === "GET") {
+      if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
+      return handleListOAuthGrants(env, url.origin);
+    }
+    const grantMatch = pathname.match(/^\/api\/oauth\/grants\/([^/]+)$/);
+    if (grantMatch && method === "DELETE") {
+      if (!(await requirePortalSession(request, env))) return jsonError("unauthorized", 401);
+      return handleRevokeOAuthGrant(env, url.origin, decodeURIComponent(grantMatch[1]));
+    }
+
     // Code exchange is RPC-only (AuthGatekeeper.exchangeCode via service
     // binding): fetching this Worker's public URL from another Worker is
     // blocked by Cloudflare's loop protection, so there is deliberately no
@@ -280,11 +323,26 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
 export default class AuthGatekeeper extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
-    return handleRequest(request, this.env);
+    return handleRequest(request, this.env, this.ctx);
   }
 
   /** Service-binding RPC used by client apps to spend login codes. */
   async exchangeCode(args: ExchangeArgs): Promise<ExchangeResult> {
     return exchangeCode(this.env, args);
+  }
+
+  /**
+   * Service-binding RPC used by resource servers (e.g. cat-gallery's MCP
+   * endpoint) to validate OAuth access tokens issued by this portal.
+   * The resource server always passes its own canonical resource URL;
+   * the issuer is derived from it (see `pairedIssuerForResource`).
+   */
+  async validateToken(
+    resource: string,
+    token: string,
+  ): Promise<
+    import("@cloudflare/workers-oauth-provider").ValidatedAccessToken<GatekeeperAuthProps> | null
+  > {
+    return validateOAuthToken(this.env, resource, token);
   }
 }

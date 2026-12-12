@@ -2,6 +2,13 @@ export interface Env {
   DB: D1Database;
   /** Built SPA assets (login page), served for all non-API paths. */
   ASSETS: Fetcher;
+  /** OAuth authorization-server state (clients, grants, codes, tokens) — hashed at rest by the provider library. */
+  OAUTH_KV: KVNamespace;
+  /**
+   * HMAC secret (≥32 chars) for remembered OAuth consent approvals.
+   * Unset = approvals are asked every time (fail-safe default).
+   */
+  CONSENT_SECRET?: string;
   /** Recovery/bootstrap token for the portal admin (cf secret). Unset = fail closed. */
   AUTH_ADMIN_TOKEN?: string;
   /**

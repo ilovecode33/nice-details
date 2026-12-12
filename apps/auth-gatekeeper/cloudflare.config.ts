@@ -29,9 +29,17 @@ export default defineConfig(({ mode }) => {
     worker: {
       name: isPreview ? `auth-gatekeeper-${slug}` : "auth-gatekeeper",
       compatibilityDate: "2026-12-01",
+      // Required by @cloudflare/workers-oauth-provider for Client ID
+      // Metadata Documents (SSRF-safe outbound metadata fetches).
+      compatibilityFlags: ["global_fetch_strictly_public"],
       entrypoint: "src/worker/index.ts",
       assets: {
         notFoundHandling: "single-page-application",
+        // Required: without it Cloudflare serves the SPA fallback for
+        // browser navigations without invoking the Worker, so the OAuth
+        // /authorize route (consent page) would never run in a browser.
+        // The Worker delegates SPA serving to ASSETS.fetch itself.
+        runWorkerFirst: true,
       },
       domains: isPreview ? [] : ["auth.ilovecode33.fyi"],
       env: {
@@ -58,8 +66,19 @@ export default defineConfig(({ mode }) => {
               : { id: "d5a595bc-03cb-488e-8249-07428855b133" }),
         }),
         ASSETS: bindings.assets(),
+        // OAuth AS state. Namespace ids are pinned (pre-created via API)
+        // because the CI deploy token has no KV-namespace provisioning
+        // permission — cf deploy's auto-provision fails with 401. Preview
+        // slugs share one namespace (preview-only data; per-slug isolation
+        // needs the deploy token granted KV edit, then ids can go per-slug).
+        OAUTH_KV: bindings.kv({
+          id: isPreview
+            ? "36d1341738ed4208ae38aa1a77bd336c" // auth-gatekeeper-oauth-preview
+            : "f3c3c90129cb44648a30d876f33039a4", // auth-gatekeeper-oauth
+        }),
         AUTH_ADMIN_TOKEN: bindings.secret(),
         APP_SECRET_CAT_GALLERY: bindings.secret(),
+        CONSENT_SECRET: bindings.secret(),
       },
     },
   };

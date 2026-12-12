@@ -168,12 +168,56 @@
   overflow: hidden;
 }
 
-.photo-thumb {
-  width: 100%;
+.photo-thumb-wrap {
+  position: relative;
   aspect-ratio: 4 / 3;
+  background: var(--bg-elevated-2);
+  overflow: hidden;
+}
+
+.photo-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
-  background: var(--bg-elevated-2);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.photo-thumb-loaded {
+  opacity: 1;
+}
+
+.photo-thumb-skeleton {
+  position: absolute;
+  inset: 0;
+}
+
+.photo-thumb-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-thumb {
+    transition: none;
+  }
 }
 
 .photo-meta {
@@ -246,6 +290,58 @@
 .saved-note {
   color: var(--text-dim);
   font-size: var(--text-sm);
+}
+
+.api-key-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.api-key-created {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.api-key-value {
+  flex: 1 1 16rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.api-key-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.api-key-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  font-size: var(--text-sm);
+}
+
+.api-key-label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 768px) {

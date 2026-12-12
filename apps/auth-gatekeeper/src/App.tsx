@@ -1,17 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Button, Card, Field, Link, Stack, TextInput } from "@ilovecode33/ui";
+import { Button, Card, Field, Link, Segmented, Stack, TextInput } from "@ilovecode33/ui";
 import {
   continueToApp,
   fetchMe,
+  listOAuthGrants,
   listPasskeys,
+  logoutPortal,
+  revokeOAuthGrant,
   revokePasskey,
   tokenLogin,
   type CredentialInfo,
+  type OAuthGrantInfo,
 } from "./api";
 import { isPasskeySupported, loginWithPasskey, registerPasskey } from "./passkeyClient";
 import styles from "./App.module.css";
 
-type Mode = "checking" | "login" | "manage" | "continue";
+type Mode = "checking" | "login" | "manage" | "apps" | "continue";
+
+/** Same-origin relative path check for post-login returns (mirrors the Worker's validateReturnTo). */
+function isSafeRelativePath(value: string): boolean {
+  return (
+    value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") && value.length <= 512
+  );
+}
 
 /**
  * The unified sign-in portal (built with @ilovecode33/ui), split by purpose:
@@ -23,14 +34,27 @@ type Mode = "checking" | "login" | "manage" | "continue";
  * - **Management flow** (`/manage`, or bare `/login` without an app): sign
  *   in (passkey or recovery token) to establish a portal session, then
  *   enroll/revoke passkeys. It never redirects to an app.
+ * - **Authorized apps flow** (`/apps`): the OAuth grants the owner has
+ *   given to clients (e.g. MCP servers), on their own page — separate
+ *   from passkey management. Revoking here kills that grant's tokens.
+ *
+ * Both signed-in states (manage, and handoff "continue") offer an active
+ * Sign out that revokes the portal session server-side via
+ * `POST /api/auth/logout`. That ends only the portal session; sessions
+ * already handed to apps are separate cookies and stay valid until the
+ * app's own sign-out/expiry.
  */
 export function App() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const app = params.get("app");
-  const returnTo = params.get("return_to") ?? "/admin";
+  const returnToParam = params.get("return_to");
+  const returnTo = returnToParam ?? "/admin";
   const supported = isPasskeySupported();
-  const pageKind: "handoff" | "manage" =
-    !app || window.location.pathname.startsWith("/manage") ? "manage" : "handoff";
+  const pageKind: "handoff" | "manage" | "apps" = window.location.pathname.startsWith("/apps")
+    ? "apps"
+    : !app || window.location.pathname.startsWith("/manage")
+      ? "manage"
+      : "handoff";
 
   const [mode, setMode] = useState<Mode>("checking");
   const [error, setError] = useState("");
@@ -38,6 +62,7 @@ export function App() {
   const [token, setToken] = useState("");
   const [label, setLabel] = useState("");
   const [credentials, setCredentials] = useState<CredentialInfo[]>([]);
+  const [grants, setGrants] = useState<OAuthGrantInfo[]>([]);
 
   const loadCredentials = useCallback(async () => {
     try {
@@ -47,10 +72,23 @@ export function App() {
     }
   }, []);
 
+  const loadGrants = useCallback(async () => {
+    try {
+      setGrants(await listOAuthGrants());
+    } catch {
+      setGrants([]);
+    }
+  }, []);
+
   const enterManage = useCallback(async () => {
     setMode("manage");
     await loadCredentials();
   }, [loadCredentials]);
+
+  const enterApps = useCallback(async () => {
+    setMode("apps");
+    await loadGrants();
+  }, [loadGrants]);
 
   const afterLogin = useCallback(
     async (result: { redirect?: string; authenticated?: boolean }) => {
@@ -58,9 +96,17 @@ export function App() {
         window.location.href = result.redirect;
         return;
       }
-      await enterManage();
+      // No-app (management/OAuth-authorize) sign-in with an explicit
+      // return_to (e.g. back to /authorize once the portal session
+      // cookie exists): go there instead of the management home.
+      if (!app && returnToParam && isSafeRelativePath(returnToParam)) {
+        window.location.href = returnToParam;
+        return;
+      }
+      if (pageKind === "apps") await enterApps();
+      else await enterManage();
     },
-    [enterManage],
+    [app, enterApps, enterManage, pageKind, returnToParam],
   );
 
   const loginInFlight = useRef(false);
@@ -98,6 +144,7 @@ export function App() {
       if (await fetchMe()) {
         if (!alive) return;
         if (pageKind === "handoff") setMode("continue");
+        else if (pageKind === "apps") await enterApps();
         else await enterManage();
         return;
       }
@@ -110,7 +157,7 @@ export function App() {
     return () => {
       alive = false;
     };
-  }, [enterManage, pageKind, runPasskeyLogin]);
+  }, [enterApps, enterManage, pageKind, runPasskeyLogin]);
 
   const submitToken = async (event: FormEvent) => {
     event.preventDefault();
@@ -157,6 +204,42 @@ export function App() {
     }
   };
 
+  const signOut = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await logoutPortal();
+      setCredentials([]);
+      setGrants([]);
+      setMode("login");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Switch management views in place (no navigation); URL follows via replaceState. */
+  const switchView = (next: string) => {
+    const view = next === "apps" ? "apps" : "manage";
+    window.history.replaceState(null, "", view === "apps" ? "/apps" : "/manage");
+    if (view === "apps") void enterApps();
+    else void enterManage();
+  };
+
+  const revokeGrant = async (id: string) => {
+    setBusy(true);
+    setError("");
+    try {
+      await revokeOAuthGrant(id);
+      await loadGrants();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const continueToSelectedApp = async () => {
     if (!app) return;
     setBusy(true);
@@ -181,10 +264,24 @@ export function App() {
             <p data-ui="muted">
               {pageKind === "handoff"
                 ? `Sign in to continue to ${app}.`
-                : "Sign in to manage your passkeys."}
+                : pageKind === "apps"
+                  ? "Sign in to manage authorized apps."
+                  : "Sign in to manage your passkeys."}
             </p>
           </div>
         </header>
+
+        {(mode === "manage" || mode === "apps") && (
+          <Segmented
+            label="Management"
+            value={mode}
+            onChange={switchView}
+            options={[
+              { value: "manage", label: "Passkeys" },
+              { value: "apps", label: "Authorized apps" },
+            ]}
+          />
+        )}
 
         {mode === "checking" && <p data-ui="muted">Loading…</p>}
 
@@ -268,6 +365,51 @@ export function App() {
                   ))}
                 </ul>
               )}
+              <Button variant="plain" disabled={busy} onClick={() => void signOut()}>
+                Sign out
+              </Button>
+            </div>
+          </Card>
+        )}
+
+        {mode === "apps" && (
+          <Card title="Authorized apps">
+            <div className={styles.section}>
+              <p data-ui="muted">
+                Apps you authorized through OAuth (for example an MCP client). Revoking an app
+                immediately invalidates all its access and refresh tokens.
+              </p>
+              {grants.length === 0 ? (
+                <p data-ui="muted">No apps are currently authorized.</p>
+              ) : (
+                <ul className={styles.list}>
+                  {grants.map((grant) => (
+                    <li key={grant.id} className={styles.item}>
+                      <span>
+                        {grant.clientName}{" "}
+                        <small data-ui="muted">
+                          {grant.scope.join(" ")} ·{" "}
+                          {new Date(grant.createdAt * 1000).toLocaleDateString()}
+                          {grant.expiresAt
+                            ? ` · until ${new Date(grant.expiresAt * 1000).toLocaleDateString()}`
+                            : ""}
+                        </small>
+                      </span>
+                      <Button
+                        variant="destructive"
+                        size="compact"
+                        disabled={busy}
+                        onClick={() => void revokeGrant(grant.id)}
+                      >
+                        Revoke
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Button variant="plain" disabled={busy} onClick={() => void signOut()}>
+                Sign out
+              </Button>
             </div>
           </Card>
         )}
@@ -283,6 +425,9 @@ export function App() {
                 onClick={() => void continueToSelectedApp()}
               >
                 Continue to {app}
+              </Button>
+              <Button variant="plain" block disabled={busy} onClick={() => void signOut()}>
+                Sign out
               </Button>
             </div>
           </Card>

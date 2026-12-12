@@ -88,6 +88,17 @@ function ThemedRoutes() {
             </Suspense>
           }
         />
+        {/* MCP keys live on their own view of the same gated admin page;
+            AdminPage reads the pathname to pick the initial view and the
+            in-page Segmented switcher keeps the URL in sync. */}
+        <Route
+          path="/admin/mcp"
+          element={
+            <Suspense fallback={<Loading />}>
+              <AdminPage />
+            </Suspense>
+          }
+        />
         {/* The realtime console is gone in the Cloudflare build:
                   /control and the legacy /upload both land on /admin. */}
         <Route path="/control" element={<Navigate to="/admin" replace />} />

@@ -6,6 +6,11 @@ import base from "../../vitest.shared.mts";
 export default mergeConfig(
   base,
   defineConfig({
+    // The OAuth provider imports `cloudflare:workers` internally; inline
+    // it so the alias above (not Node's loader) resolves that specifier.
+    ssr: {
+      noExternal: ["@cloudflare/workers-oauth-provider"],
+    },
     resolve: {
       alias: [
         {

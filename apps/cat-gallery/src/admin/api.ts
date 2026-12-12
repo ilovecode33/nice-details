@@ -195,3 +195,42 @@ export async function updateAdminSettings(settings: GallerySettings): Promise<Ga
   });
   return data.settings;
 }
+
+/** Ephemeral credential scopes (mirror `worker/apiKeys.ts`). */
+export type ApiKeyScope = "upload" | "manage";
+
+export interface ApiKeySummary {
+  id: string;
+  label: string;
+  scope: ApiKeyScope;
+  createdAt: string;
+  expiresAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+/** Mint response — `token` is the raw key, shown exactly once. */
+export interface CreatedApiKey extends ApiKeySummary {
+  token: string;
+}
+
+export async function listAdminApiKeys(): Promise<ApiKeySummary[]> {
+  const data = await adminRequest<{ apiKeys: ApiKeySummary[] }>("/api/admin/api-keys");
+  return data.apiKeys;
+}
+
+export async function createAdminApiKey(input: {
+  label: string;
+  scope: ApiKeyScope;
+  expiresInHours: number;
+}): Promise<CreatedApiKey> {
+  return adminRequest<CreatedApiKey>("/api/admin/api-keys", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export async function revokeAdminApiKey(id: string): Promise<void> {
+  await adminRequest(`/api/admin/api-keys/${encodeURIComponent(id)}`, { method: "DELETE" });
+}

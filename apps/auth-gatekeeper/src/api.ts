@@ -30,6 +30,16 @@ function postJson(path: string, body: Record<string, unknown>): Promise<Record<s
   });
 }
 
+/**
+ * Actively end the portal session server-side (revokes the session row
+ * and clears the cookie). App sessions minted via handoff codes are
+ * separate cookies on the apps' own origins and are NOT affected —
+ * signing out of an app remains that app's own action.
+ */
+export async function logoutPortal(): Promise<void> {
+  await portalRequest("/api/auth/logout", { method: "POST" });
+}
+
 /** True when a valid portal management session cookie is present. */
 export async function fetchMe(): Promise<boolean> {
   try {
@@ -87,4 +97,25 @@ export async function listPasskeys(): Promise<CredentialInfo[]> {
 
 export async function revokePasskey(id: string): Promise<void> {
   await portalRequest(`/api/passkeys/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** One OAuth authorization granted by the portal owner (see worker/oauth.ts). */
+export interface OAuthGrantInfo {
+  id: string;
+  clientId: string;
+  clientName: string;
+  scope: string[];
+  createdAt: number;
+  expiresAt: number | null;
+  resource: string | null;
+}
+
+export async function listOAuthGrants(): Promise<OAuthGrantInfo[]> {
+  const data = await portalRequest<{ grants: OAuthGrantInfo[] }>("/api/oauth/grants");
+  return data.grants;
+}
+
+/** Revoke one grant: all its access/refresh tokens die immediately. */
+export async function revokeOAuthGrant(id: string): Promise<void> {
+  await portalRequest(`/api/oauth/grants/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
