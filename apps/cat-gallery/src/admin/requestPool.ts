@@ -4,9 +4,8 @@
  * The upload pipeline has two stages with different parallelism limits:
  * decoding/encoding is serialized (a decoded full-size bitmap costs
  * ~100 MB, so at most one decode runs at a time), while the network
- * requests themselves run through a small pool — variant uploads for
- * new photos must not wait behind a multi-MB original attach, and a
- * burst of picked files must not open unbounded parallel uploads.
+ * requests themselves run through a small pool so a burst of picked
+ * files must not open unbounded parallel uploads.
  * Each submitted task's promise settles independently: one failure
  * neither cancels queued tasks nor blocks the pool.
  */

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { attachOriginal, createPhoto } from "./photos";
+import { createPhoto } from "./photos";
 import type { Env, PhotoRow } from "./types";
 
 const HASH = "a".repeat(64);
@@ -48,7 +48,6 @@ function seedRow(overrides: Partial<PhotoRow> = {}): PhotoRow {
     width: 640,
     height: 480,
     variants: "{}",
-    original_key: null,
     created_at: "2026-01-01T00:00:00.000Z",
     deleted_at: null,
     ...overrides,
@@ -95,11 +94,7 @@ function fakeDb(rows: Map<string, PhotoRow>) {
               width,
               height,
               variants,
-              original_key: (stmt.args[9] as string | null) ?? null,
             });
-          } else if (sql.startsWith("UPDATE photos SET original_key")) {
-            const row = rows.get(String(stmt.args[1]));
-            if (row) row.original_key = stmt.args[0] as string;
           }
           return { success: true };
         },
@@ -114,13 +109,11 @@ function fakeDb(rows: Map<string, PhotoRow>) {
 
 function makeEnv(rows = new Map<string, PhotoRow>()) {
   const gallery = fakeBucket();
-  const originals = fakeBucket();
   const env = {
     DB: fakeDb(rows),
     GALLERY_BUCKET: gallery,
-    ORIGINALS_BUCKET: originals,
   } as unknown as Env;
-  return { env, rows, gallery, originals };
+  return { env, rows, gallery };
 }
 
 function multipartRequest(url: string, setup: (form: FormData) => void): Request {
@@ -131,7 +124,7 @@ function multipartRequest(url: string, setup: (form: FormData) => void): Request
 
 describe("createPhoto", () => {
   it("creates a photo from variants alone (web admin fast path)", async () => {
-    const { env, rows, gallery } = makeEnv();
+    const { env, gallery } = makeEnv();
     const res = await createPhoto(
       multipartRequest("https://cat.example.com/api/admin/photos", (form) => {
         form.set("sourceHash", HASH);
@@ -151,23 +144,6 @@ describe("createPhoto", () => {
     expect(body.photo.id).toBe(ID);
     expect(Object.keys(body.photo.variants)).toEqual(["thumb"]);
     expect(gallery.store.size).toBe(1);
-    expect(rows.get(ID)?.original_key).toBeNull();
-  });
-
-  it("still accepts an original in the same request (bulk script flow)", async () => {
-    const { env, rows, originals } = makeEnv();
-    const res = await createPhoto(
-      multipartRequest("https://cat.example.com/api/admin/photos", (form) => {
-        form.set("sourceHash", HASH);
-        form.set("variant_wall", new File([webpBytes(640, 480)], "wall.webp"));
-        form.set("original", new File(["raw-bytes"], "cat.jpg", { type: "image/jpeg" }));
-      }),
-      env,
-    );
-
-    expect(res.status).toBe(201);
-    expect(originals.store.has(`blobs/${HASH}`)).toBe(true);
-    expect(rows.get(ID)?.original_key).toBe(`blobs/${HASH}`);
   });
 
   it("rejects a non-WebP variant before storing anything", async () => {
@@ -184,69 +160,5 @@ describe("createPhoto", () => {
     expect(res.status).toBe(400);
     expect(gallery.put).not.toHaveBeenCalled();
     expect(gallery.store.size).toBe(0);
-  });
-});
-
-describe("attachOriginal", () => {
-  it("stores the original and records its key on the existing photo", async () => {
-    const rows = new Map([[ID, seedRow()]]);
-    const { env, originals } = makeEnv(rows);
-
-    const res = await attachOriginal(
-      multipartRequest(`https://cat.example.com/api/admin/photos/${ID}/original`, (form) => {
-        form.set("original", new File(["raw-bytes"], "cat.jpg", { type: "image/jpeg" }));
-      }),
-      env,
-      ID,
-    );
-
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({ ok: true });
-    expect(originals.store.has(`blobs/${HASH}`)).toBe(true);
-    expect(rows.get(ID)?.original_key).toBe(`blobs/${HASH}`);
-  });
-
-  it("404s for an unknown photo id", async () => {
-    const { env, originals } = makeEnv();
-    const res = await attachOriginal(
-      multipartRequest("https://cat.example.com/api/admin/photos/missing/original", (form) => {
-        form.set("original", new File(["raw-bytes"], "cat.jpg"));
-      }),
-      env,
-      "missing",
-    );
-
-    expect(res.status).toBe(404);
-    expect(originals.store.size).toBe(0);
-  });
-
-  it("400s when the multipart body has no original file", async () => {
-    const rows = new Map([[ID, seedRow()]]);
-    const { env, originals } = makeEnv(rows);
-    const res = await attachOriginal(
-      multipartRequest(`https://cat.example.com/api/admin/photos/${ID}/original`, () => {}),
-      env,
-      ID,
-    );
-
-    expect(res.status).toBe(400);
-    expect(originals.store.size).toBe(0);
-    expect(rows.get(ID)?.original_key).toBeNull();
-  });
-
-  it("503s when no originals bucket is configured", async () => {
-    const rows = new Map([[ID, seedRow()]]);
-    const { env } = makeEnv(rows);
-    delete (env as { ORIGINALS_BUCKET?: unknown }).ORIGINALS_BUCKET;
-
-    const res = await attachOriginal(
-      multipartRequest(`https://cat.example.com/api/admin/photos/${ID}/original`, (form) => {
-        form.set("original", new File(["raw-bytes"], "cat.jpg"));
-      }),
-      env,
-      ID,
-    );
-
-    expect(res.status).toBe(503);
   });
 });

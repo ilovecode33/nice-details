@@ -123,6 +123,8 @@ jobs:
           SLUG: ${{ steps.slug.outputs.slug }}
         run: |
           FAILED=""
+          # cat-gallery-originals-* is legacy (original uploads were removed);
+          # keep deleting it so previews created before the removal clean up.
           for bucket in "cat-gallery-$SLUG" "cat-gallery-originals-$SLUG"; do
             KEYS=$(bunx -y cf@latest r2 objects list --bucket-name="$bucket" --per-page=1000 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); try { const starts=['[','{'].map((c) => t.indexOf(c)).filter((i) => i >= 0); const v=JSON.parse(t.slice(Math.min(...starts))); const arr=Array.isArray(v) ? v : (v.objects ?? v.result ?? []); console.log(JSON.stringify(arr.map((o) => o.key).filter(Boolean))); } catch { console.log('[]'); }")
             if [ -n "$KEYS" ] && [ "$KEYS" != "[]" ]; then

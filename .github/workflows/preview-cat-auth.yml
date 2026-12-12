@@ -166,7 +166,6 @@ jobs:
         working-directory: apps/cat-gallery
         run: |
           bunx cf r2 buckets create --name "cat-gallery-${PREVIEW_SLUG}" || true
-          bunx cf r2 buckets create --name "cat-gallery-originals-${PREVIEW_SLUG}" || true
 
       - name: Build cat-gallery (preview portal pairing)
         if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''

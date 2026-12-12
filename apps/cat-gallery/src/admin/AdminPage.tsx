@@ -14,7 +14,6 @@ import {
 } from "@ilovecode33/ui";
 import {
   AdminApiError,
-  attachAdminOriginal,
   AUTH_PORTAL_URL,
   checkAdminSession,
   createAdminPhoto,
@@ -59,8 +58,7 @@ interface QueueItem {
 /**
  * Upload pipeline concurrency. Decoding is serialized (one full-size
  * bitmap in memory at a time); HTTP requests run through a small pool
- * so variant uploads for the next photos are not blocked behind a
- * multi-MB original attach.
+ * so a burst of picked files does not open unbounded parallel uploads.
  */
 const PROCESS_CONCURRENCY = 1;
 const REQUEST_CONCURRENCY = 2;
@@ -290,9 +288,9 @@ export default function AdminPage() {
 
   /**
    * One file's background pipeline: convert (serialized pool) → upload
-   * variants through the request pool → insert into the list right away
-   * → attach the original afterwards without blocking on it. The caller
-   * (file picker) returns immediately; failures land on the queue item.
+   * variants through the request pool → insert into the list right away.
+   * The caller (file picker) returns immediately; failures land on the
+   * queue item.
    */
   const runUploadItem = async (item: QueueItem, file: File, tags: string[]): Promise<void> => {
     const pools = poolsRef.current as { process: RequestPool; request: RequestPool };
@@ -311,13 +309,6 @@ export default function AdminPage() {
         );
       }
       updateQueueItem(item.key, { status: "done" });
-      // The photo is already live; the original archive upload trails
-      // behind through the same request pool and never fails the item.
-      void pools.request
-        .submit(() => attachAdminOriginal(photo.id, processed.original))
-        .catch(() => {
-          updateQueueItem(item.key, { message: t("admin.originalUploadFailed") });
-        });
     } catch (error) {
       updateQueueItem(item.key, { status: "failed", message: errorMessage(error) });
     } finally {

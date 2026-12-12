@@ -7,9 +7,8 @@ import type { VariantName } from "./types";
  *
  * The MCP upload is ONE artifact: a single client-compressed WebP that
  * the manifest reader serves as src/thumb/srcSet via its
- * whichever-variant-exists fallback. There is no variant triple and no
- * archived original on this path (originals remain with the bulk script
- * and the web admin). Compression itself is deliberately NOT an MCP
+ * whichever-variant-exists fallback. There is no variant triple on
+ * this path. Compression itself is deliberately NOT an MCP
  * concern: any local tool may produce the artifact (the shipped CLI is
  * just the reference compressor), as long as it passes admission:
  *

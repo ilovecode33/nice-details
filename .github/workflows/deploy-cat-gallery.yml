@@ -83,7 +83,6 @@ jobs:
         working-directory: apps/cat-gallery
         run: |
           bunx cf r2 buckets create --name cat-gallery || true
-          bunx cf r2 buckets create --name cat-gallery-originals || true
 
       # The AUTH_GATEKEEPER service binding requires the production portal
       # Worker to exist; both workflows trigger on the same push, so wait

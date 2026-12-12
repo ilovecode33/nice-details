@@ -179,7 +179,7 @@ const en = {
   "admin.viewGallery": "View gallery",
   "admin.uploadTitle": "Upload photos",
   "admin.uploadHint":
-    "Choose or drop images — each one is converted to WebP here (EXIF/GPS stripped) and goes live in the gallery as soon as the variants upload; the original file follows in the background. HEIC needs a browser that can decode it (Safari); elsewhere use the bulk upload script.",
+    "Choose or drop images — each one is converted to WebP here (EXIF/GPS stripped) and goes live in the gallery as soon as the variants upload. HEIC needs a browser that can decode it (Safari); elsewhere use the bulk upload script.",
   "admin.pick": "Choose photos",
   "admin.dropHint": "or drop images here",
   "admin.tags": "Tags for this batch (comma-separated)",
@@ -193,8 +193,6 @@ const en = {
     "This browser cannot decode HEIC — use Safari or the bulk upload script (--api).",
   "admin.decodeFailed": "This browser could not decode this image.",
   "admin.webpUnsupported": "WebP encoding failed in this browser — try updating the browser.",
-  "admin.originalUploadFailed":
-    "Uploaded, but the original file could not be attached — re-upload to retry.",
   "admin.photos": "Photos",
   "admin.trash": "Trash",
   "admin.photoCount": "{count} photos",
@@ -406,7 +404,7 @@ const zhTW: Dictionary = {
   "admin.viewGallery": "查看相簿",
   "admin.uploadTitle": "上傳照片",
   "admin.uploadHint":
-    "選擇或拖放圖片——每張都會在此轉成 WebP（去除 EXIF/GPS），variants 上傳完成即出現在相簿，原圖隨後在背景上傳。HEIC 需要能解碼的瀏覽器（Safari）；其他瀏覽器請使用批次上傳腳本。",
+    "選擇或拖放圖片——每張都會在此轉成 WebP（去除 EXIF/GPS），variants 上傳完成即出現在相簿。HEIC 需要能解碼的瀏覽器（Safari）；其他瀏覽器請使用批次上傳腳本。",
   "admin.pick": "選擇照片",
   "admin.dropHint": "或將圖片拖放到這裡",
   "admin.tags": "本批次標籤（以逗號分隔）",
@@ -419,7 +417,6 @@ const zhTW: Dictionary = {
   "admin.heicUnsupported": "此瀏覽器無法解碼 HEIC——請使用 Safari 或批次上傳腳本（--api）。",
   "admin.decodeFailed": "此瀏覽器無法解碼這張圖片。",
   "admin.webpUnsupported": "此瀏覽器 WebP 編碼失敗——請試試更新瀏覽器。",
-  "admin.originalUploadFailed": "已上傳，但原圖附加失敗——重新上傳可再試一次。",
   "admin.photos": "照片",
   "admin.trash": "垃圾桶",
   "admin.photoCount": "{count} 張照片",
@@ -638,7 +635,7 @@ const de: Dictionary = {
   "admin.viewGallery": "Galerie ansehen",
   "admin.uploadTitle": "Fotos hochladen",
   "admin.uploadHint":
-    "Wählen Sie Bilder aus oder ziehen Sie sie hierher — jedes Bild wird hier in WebP konvertiert (EXIF/GPS entfernt) und erscheint in der Galerie, sobald die Varianten hochgeladen sind; das Original folgt im Hintergrund. HEIC braucht einen Browser, der es dekodieren kann (Safari); andernfalls nutzen Sie das Batch-Skript.",
+    "Wählen Sie Bilder aus oder ziehen Sie sie hierher — jedes Bild wird hier in WebP konvertiert (EXIF/GPS entfernt) und erscheint in der Galerie, sobald die Varianten hochgeladen sind. HEIC braucht einen Browser, der es dekodieren kann (Safari); andernfalls nutzen Sie das Batch-Skript.",
   "admin.pick": "Fotos auswählen",
   "admin.dropHint": "oder Bilder hier ablegen",
   "admin.tags": "Schlagwörter für diese Auswahl (durch Kommas getrennt)",
@@ -653,8 +650,6 @@ const de: Dictionary = {
   "admin.decodeFailed": "Dieser Browser konnte dieses Bild nicht dekodieren.",
   "admin.webpUnsupported":
     "Die WebP-Kodierung ist fehlgeschlagen — versuchen Sie, den Browser zu aktualisieren.",
-  "admin.originalUploadFailed":
-    "Hochgeladen, aber das Original konnte nicht angehängt werden — laden Sie erneut hoch, um es zu versuchen.",
   "admin.photos": "Fotos",
   "admin.trash": "Papierkorb",
   "admin.photoCount": "{count} Fotos",

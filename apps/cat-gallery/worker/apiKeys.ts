@@ -10,7 +10,7 @@ import type { Env } from "./types";
  * `ADMIN_TOKEN`) — an ephemeral key itself can never mint another key.
  *
  * Scopes (least privilege, enforced in `worker/index.ts`):
- *  - `upload` — create photos, attach originals (the MCP upload flow).
+ *  - `upload` — create photos (the MCP upload flow).
  *  - `manage` — upload plus list/patch/trash/restore/settings.
  * Neither scope can purge a photo permanently or manage keys.
  */

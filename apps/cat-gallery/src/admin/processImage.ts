@@ -81,7 +81,6 @@ export interface ProcessedImage {
   width: number;
   height: number;
   variants: Array<{ name: VariantName; blob: Blob }>;
-  original: File;
 }
 
 async function sha256Hex(file: Blob): Promise<string> {
@@ -253,7 +252,6 @@ export async function processImageFile(
       width: decoded.width,
       height: decoded.height,
       variants,
-      original: file,
     };
   } finally {
     decoded.close();

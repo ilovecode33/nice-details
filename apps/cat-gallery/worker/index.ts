@@ -40,7 +40,7 @@ import { handleAuthCallback } from "./callback";
 import { handleMcp } from "./mcp";
 import { clampGallerySpeed, getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, etagMatches, manifestETag, type GallerySettings } from "./manifest";
-import { attachOriginal, createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
+import { createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
 import {
   clearSessionCookie,
   createSession,
@@ -242,16 +242,10 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
       return Response.json({ settings });
     }
 
-    const photoMatch = pathname.match(
-      /^\/api\/admin\/photos\/([^/]+)(\/(trash|restore|purge|original))?$/,
-    );
+    const photoMatch = pathname.match(/^\/api\/admin\/photos\/([^/]+)(\/(trash|restore|purge))?$/);
     if (photoMatch) {
       const id = decodeURIComponent(photoMatch[1]);
       const action = photoMatch[3];
-      if (action === "original" && request.method === "POST") {
-        if (!satisfies("upload")) return forbiddenScope();
-        return attachOriginal(request, env, id);
-      }
       if (action === "trash" && request.method === "POST") {
         if (!satisfies("manage")) return forbiddenScope();
         return trashPhoto(env, id, true);

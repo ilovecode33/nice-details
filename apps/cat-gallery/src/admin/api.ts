@@ -126,10 +126,8 @@ export async function listAdminPhotos(trashed: boolean): Promise<AdminPhoto[]> {
 }
 
 /**
- * Upload one processed image's variants + metadata (not the original).
- * The photo is live in the gallery as soon as this resolves; the
- * original file follows in the background via `attachAdminOriginal`,
- * so a slow uplink never gates the visible upload on the big file.
+ * Upload one processed image's variants + metadata. The photo is live
+ * in the gallery as soon as this resolves.
  */
 export async function createAdminPhoto(processed: ProcessedImage): Promise<AdminPhoto> {
   const form = new FormData();
@@ -148,16 +146,6 @@ export async function createAdminPhoto(processed: ProcessedImage): Promise<Admin
     body: form,
   });
   return data.photo;
-}
-
-/** Attach the original file to an already-created photo (background upload). */
-export async function attachAdminOriginal(photoId: string, original: File): Promise<void> {
-  const form = new FormData();
-  form.set("original", original, original.name);
-  await adminRequest(`/api/admin/photos/${encodeURIComponent(photoId)}/original`, {
-    method: "POST",
-    body: form,
-  });
 }
 
 export async function patchAdminPhoto(
