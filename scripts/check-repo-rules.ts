@@ -326,10 +326,12 @@ for (const wf of readdirSync(workflowsDir).filter((f) => f.endsWith(".yml"))) {
 const LIGHTHOUSE_WORKFLOWS = [
   "deploy-blog.yml",
   "deploy-cat-gallery.yml",
+  "deploy-dev-dashboard.yml",
   "deploy-okr-web.yml",
   "deploy-ui-landing.yml",
   "preview-blog.yml",
   "preview-cat-auth.yml",
+  "preview-dev-dashboard.yml",
   "preview-okr-web.yml",
   "preview-ui-landing.yml",
 ];
@@ -565,6 +567,101 @@ for (const link of aiRulesIndex.matchAll(/\]\(([^)]+\.md)\)/g)) {
   const target = join(aiRulesDir, link[1]);
   if (!existsSync(target)) {
     fail("ai-rules-index", `packages/ai-rules/README.md links missing file "${link[1]}"`);
+  }
+}
+
+// Logging/telemetry coverage (see 06-infrastructure-toolchain.md section 7):
+// every deployable browser app wires src/telemetry.ts through
+// @ilovecode33/logger + @ilovecode33/telemetry and initializes it from its
+// entry; every deployed Worker logs through createServerLogger (console +
+// PostHog forwarding); libraries must not depend on either package — apps
+// compose them.
+const BROWSER_TELEMETRY_APPS = ["blog", "cat-gallery", "dev-dashboard", "okr-web", "ui-landing"];
+for (const appName of BROWSER_TELEMETRY_APPS) {
+  const base = join(ROOT, "apps", appName);
+  const telemetryPath = join(base, "src/telemetry.ts");
+  if (!existsSync(telemetryPath)) {
+    fail(
+      "logging-telemetry-coverage",
+      `apps/${appName} must have src/telemetry.ts wiring @ilovecode33/logger + @ilovecode33/telemetry`,
+    );
+    continue;
+  }
+  const telemetry = readFileSync(telemetryPath, "utf8");
+  if (!telemetry.includes('from "@ilovecode33/logger"')) {
+    fail(
+      "logging-telemetry-coverage",
+      `apps/${appName}/src/telemetry.ts must import @ilovecode33/logger`,
+    );
+  }
+  if (!telemetry.includes('from "@ilovecode33/telemetry"')) {
+    fail(
+      "logging-telemetry-coverage",
+      `apps/${appName}/src/telemetry.ts must import @ilovecode33/telemetry`,
+    );
+  }
+  const mainEntry = readFileSync(join(base, "src/main.tsx"), "utf8");
+  if (!mainEntry.includes('from "./telemetry"')) {
+    fail(
+      "logging-telemetry-coverage",
+      `apps/${appName}/src/main.tsx must initialize telemetry from ./telemetry`,
+    );
+  }
+  const pkg = JSON.parse(readFileSync(join(base, "package.json"), "utf8")) as {
+    dependencies?: Record<string, string>;
+  };
+  for (const dep of ["@ilovecode33/logger", "@ilovecode33/telemetry"]) {
+    if (!pkg.dependencies?.[dep]) {
+      fail("logging-telemetry-coverage", `apps/${appName}/package.json must depend on ${dep}`);
+    }
+  }
+}
+const WORKER_TELEMETRY_APPS = [
+  "auth-gatekeeper",
+  "blog-api",
+  "cat-gallery",
+  "dev-dashboard",
+  "okr-realtime",
+];
+for (const appName of WORKER_TELEMETRY_APPS) {
+  const appBase = join(ROOT, "apps", appName);
+  const hasServerLogger = walk(appBase).some(
+    (file) =>
+      file.endsWith(".ts") &&
+      !file.includes("/node_modules/") &&
+      !/\.spec\.tsx?$/.test(file) &&
+      readFileSync(file, "utf8").includes("createServerLogger"),
+  );
+  if (!hasServerLogger) {
+    fail(
+      "logging-telemetry-coverage",
+      `apps/${appName} Worker must log via createServerLogger from @ilovecode33/telemetry`,
+    );
+  }
+  const pkg = JSON.parse(readFileSync(join(appBase, "package.json"), "utf8")) as {
+    dependencies?: Record<string, string>;
+  };
+  if (!pkg.dependencies?.["@ilovecode33/telemetry"]) {
+    fail(
+      "logging-telemetry-coverage",
+      `apps/${appName}/package.json must depend on @ilovecode33/telemetry`,
+    );
+  }
+}
+for (const pkgName of readdirSync(join(ROOT, "packages"))) {
+  if (pkgName === "logger" || pkgName === "telemetry") continue;
+  const pkgPath = join(ROOT, "packages", pkgName, "package.json");
+  if (!existsSync(pkgPath)) continue;
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as {
+    dependencies?: Record<string, string>;
+  };
+  for (const dep of ["@ilovecode33/logger", "@ilovecode33/telemetry"]) {
+    if (pkg.dependencies?.[dep]) {
+      fail(
+        "logging-telemetry-coverage",
+        `packages/${pkgName} must not depend on ${dep}; logging/telemetry composition belongs to apps`,
+      );
+    }
   }
 }
 

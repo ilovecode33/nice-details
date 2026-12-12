@@ -26,9 +26,10 @@
     },
     "apps/auth-gatekeeper": {
       "name": "@ilovecode33/auth-gatekeeper",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@ilovecode33/auth-passkey": "workspace:*",
+        "@ilovecode33/telemetry": "workspace:*",
         "@ilovecode33/ui": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -74,6 +75,7 @@
       "dependencies": {
         "@ilovecode33/blog-posts": "workspace:*",
         "@ilovecode33/md-render": "workspace:*",
+        "@ilovecode33/telemetry": "workspace:*",
       },
       "devDependencies": {
         "@cloudflare/workers-types": "^5.20261127.1",
@@ -84,7 +86,7 @@
     },
     "apps/cat-gallery": {
       "name": "@ilovecode33/cat-gallery",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "dependencies": {
         "@ilovecode33/auth-passkey": "workspace:*",
         "@ilovecode33/image-gallery-r2": "workspace:*",
@@ -111,6 +113,27 @@
         "cf": "^1.1.0",
         "happy-dom": "^21.0.4",
         "sharp": "^0.35.6",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.0",
+      },
+    },
+    "apps/dev-dashboard": {
+      "name": "@ilovecode33/dev-dashboard",
+      "version": "0.1.0",
+      "dependencies": {
+        "@ilovecode33/logger": "workspace:*",
+        "@ilovecode33/telemetry": "workspace:*",
+        "@ilovecode33/ui": "workspace:*",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+      },
+      "devDependencies": {
+        "@cloudflare/vite-plugin": "^2.0.0",
+        "@cloudflare/workers-types": "^5.20261127.1",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.3.0",
+        "cf": "^1.1.0",
         "typescript": "^7.0.2",
         "vite": "^8.4.0",
       },
@@ -155,9 +178,10 @@
     },
     "apps/okr-realtime": {
       "name": "@ilovecode33/okr-realtime",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "dependencies": {
         "@ilovecode33/okr-shared": "workspace:*",
+        "@ilovecode33/telemetry": "workspace:*",
       },
       "devDependencies": {
         "@cloudflare/workers-types": "^5.20261127.1",
@@ -249,7 +273,7 @@
     },
     "packages/auth-passkey": {
       "name": "@ilovecode33/auth-passkey",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@simplewebauthn/server": "^14.2.0",
         "reflect-metadata": "^0.2.2",
@@ -303,7 +327,7 @@
     },
     "packages/image-gallery-r2": {
       "name": "@ilovecode33/image-gallery-r2",
-      "version": "0.1.1",
+      "version": "0.1.3",
       "devDependencies": {
         "typescript": "^7.0.2",
       },
@@ -629,6 +653,8 @@
     "@ilovecode33/browser-export": ["@ilovecode33/browser-export@workspace:packages/browser-export"],
 
     "@ilovecode33/cat-gallery": ["@ilovecode33/cat-gallery@workspace:apps/cat-gallery"],
+
+    "@ilovecode33/dev-dashboard": ["@ilovecode33/dev-dashboard@workspace:apps/dev-dashboard"],
 
     "@ilovecode33/editor-app": ["@ilovecode33/editor-app@workspace:apps/editor"],
 

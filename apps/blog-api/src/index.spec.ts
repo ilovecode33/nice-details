@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import worker from "./index";
 
 describe("blog-api worker", () => {
@@ -66,5 +66,26 @@ describe("blog-api worker", () => {
     );
     expect(wrongMethod.status).toBe(405);
     expect(wrongMethod.headers.get("Allow")).toBe("GET, HEAD, OPTIONS");
+  });
+
+  test("logs and rethrows unexpected handler errors", async () => {
+    vi.doMock("./posts", () => ({
+      getPostDetail: () => {
+        throw new Error("posts boom");
+      },
+      listPostSummaries: () => [],
+    }));
+    vi.resetModules();
+    try {
+      const mocked = (await import("./index")).default;
+      await expect(
+        mocked.fetch(new Request("https://api.test/posts/boom"), {}, {
+          waitUntil: () => {},
+        } as never),
+      ).rejects.toThrow("posts boom");
+    } finally {
+      vi.doUnmock("./posts");
+      vi.resetModules();
+    }
   });
 });

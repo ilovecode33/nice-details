@@ -21,6 +21,7 @@
 // the Vite-plugin bundler can treeshake the library's own polyfill import
 // when the library declares sideEffects:false, so apps import it first here.
 import "reflect-metadata";
+import { createServerLogger } from "@ilovecode33/telemetry";
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { PasskeyError } from "@ilovecode33/auth-passkey";
 import { issueLoginCode, consumeLoginCode } from "./codes";
@@ -109,11 +110,22 @@ export type ExchangeResult = { ok: true; userHandle: string; returnTo: string } 
  * request never arrives (observed in preview: exchange 401 with no
  * corresponding portal request in tail logs).
  */
+const asString = (value: unknown): string | undefined =>
+  typeof value === "string" && value.length > 0 ? value : undefined;
+
+const workerLogger = (env: Env) =>
+  createServerLogger({
+    namespace: "auth-gatekeeper",
+    apiKey: asString(env.POSTHOG_KEY),
+    host: asString(env.POSTHOG_HOST),
+    environment: asString(env.APP_ENV),
+  });
+
 export async function exchangeCode(env: Env, args: ExchangeArgs): Promise<ExchangeResult> {
   const app = findApp(parseApps(env.AUTH_APPS_JSON), args.appId || null);
   const secret = app ? appSecret(env, app) : undefined;
   if (!app || !secret || !timingSafeEqual(args.clientSecret, secret)) {
-    console.error("exchange diagnostics", {
+    workerLogger(env).error("exchange diagnostics", {
       reason: !app ? "unknown_app" : !secret ? "no_stored_secret" : "secret_mismatch",
       presentedLen: args.clientSecret.length,
       storedLen: secret?.length ?? 0,
@@ -122,7 +134,7 @@ export async function exchangeCode(env: Env, args: ExchangeArgs): Promise<Exchan
   }
   const consumed = args.code ? await consumeLoginCode(env.DB, args.code) : null;
   if (!consumed || consumed.appId !== app.id) {
-    console.error("exchange diagnostics", {
+    workerLogger(env).error("exchange diagnostics", {
       reason: !consumed ? "code_not_consumable" : "app_mismatch",
       codeLen: args.code.length,
     });
@@ -257,7 +269,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     if (error instanceof PasskeyError) {
       return jsonError(error.code, 400);
     }
-    console.error("gatekeeper route failed", pathname, error);
+    workerLogger(env).error("gatekeeper route failed", error, { pathname });
     return jsonError("internal_error", 500);
   }
 

@@ -16,6 +16,11 @@ export interface Env {
   AUTH_GATEKEEPER_CLIENT_SECRET?: string;
   /** Service binding to the gatekeeper Worker (RPC code exchange). */
   AUTH_GATEKEEPER?: GatekeeperBinding;
+  /** PostHog project key for server telemetry (cf secret; unset disables forwarding). */
+  POSTHOG_KEY?: string;
+  POSTHOG_HOST?: string;
+  /** Deployment environment for telemetry tagging (production/preview). */
+  APP_ENV?: string;
 }
 
 /** RPC surface of the auth-gatekeeper Worker (see apps/auth-gatekeeper). */

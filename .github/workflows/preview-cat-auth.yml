@@ -114,12 +114,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         working-directory: apps/auth-gatekeeper
         run: |
           set -o pipefail
           : > /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_ADMIN_TOKEN" ] && printf 'AUTH_ADMIN_TOKEN=%s\n' "$AUTH_PORTAL_ADMIN_TOKEN" >> /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'APP_SECRET_CAT_GALLERY=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/portal-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/portal-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/portal-secrets.env
+          printf 'APP_ENV=staging\n' >> /tmp/portal-secrets.env
           if [ -s /tmp/portal-secrets.env ]; then
             bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/portal-secrets.env 2>&1 | tee /tmp/portal-deploy.log
           else
@@ -181,11 +186,16 @@ jobs:
           # the same values.
           VITE_GALLERY_MANIFEST_URL: /api/gallery.json
           VITE_AUTH_PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         working-directory: apps/cat-gallery
         run: |
           : > /tmp/cat-secrets.env
           [ -n "$CAT_GALLERY_ADMIN_TOKEN" ] && printf 'ADMIN_TOKEN=%s\n' "$CAT_GALLERY_ADMIN_TOKEN" >> /tmp/cat-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'AUTH_GATEKEEPER_CLIENT_SECRET=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/cat-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/cat-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/cat-secrets.env
+          printf 'APP_ENV=staging\n' >> /tmp/cat-secrets.env
           if [ -s /tmp/cat-secrets.env ]; then
             bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/cat-secrets.env
           else

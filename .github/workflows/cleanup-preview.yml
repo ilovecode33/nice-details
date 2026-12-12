@@ -75,10 +75,22 @@ jobs:
         env:
           SLUG: ${{ steps.slug.outputs.slug }}
         run: |
-          for worker in "auth-gatekeeper-$SLUG" "cat-gallery-$SLUG" "ilovecode33-blog-api-$SLUG" "ilovecode33-okr-realtime-$SLUG"; do
-            echo "deleting worker $worker"
-            bunx -y cf@latest workers delete "$worker" --force || true
+          # Dependents first: cat-gallery binds the gatekeeper via a service
+          # binding, so deleting the gatekeeper while cat-gallery exists
+          # fails and orphans it (this is how stale auth previews accumulated).
+          FAILED=""
+          for worker in "cat-gallery-$SLUG" "auth-gatekeeper-$SLUG" "ilovecode33-blog-api-$SLUG" "ilovecode33-okr-realtime-$SLUG"; do
+            deleted=""
+            for attempt in 1 2; do
+              bunx -y cf@latest workers delete "$worker" --force >/dev/null 2>&1 || true
+              sleep 2
+              if ! bunx -y cf@latest workers deployments list --worker "$worker" >/dev/null 2>&1; then
+                deleted="yes"; break
+              fi
+            done
+            if [ -z "$deleted" ]; then FAILED="$FAILED worker:$worker"; fi
           done
+          if [ -n "$FAILED" ]; then echo "::error::workers still exist after cleanup:$FAILED"; exit 1; fi
 
       - name: Delete preview D1 databases
         if: >-
@@ -92,10 +104,16 @@ jobs:
             if [ -n "$DB_ID" ]; then
               echo "deleting d1 $dbname ($DB_ID)"
               bunx -y cf@latest d1 delete "$DB_ID" --force || true
+              sleep 2
+              if bunx -y cf@latest d1 list 2>/dev/null | grep -q "$dbname"; then
+                echo "::error::d1 $dbname still exists after delete"
+                FAILED="$FAILED d1:$dbname"
+              fi
             else
               echo "d1 $dbname not found (already gone)"
             fi
           done
+          if [ -n "$FAILED" ]; then echo "::error::d1 cleanup incomplete:$FAILED"; exit 1; fi
 
       - name: Delete preview R2 buckets
         if: >-
@@ -104,7 +122,20 @@ jobs:
         env:
           SLUG: ${{ steps.slug.outputs.slug }}
         run: |
+          FAILED=""
           for bucket in "cat-gallery-$SLUG" "cat-gallery-originals-$SLUG"; do
-            echo "deleting bucket $bucket"
-            bunx -y cf@latest r2 buckets delete "$bucket" --force || true
+            KEYS=$(bunx -y cf@latest r2 objects list --bucket-name="$bucket" --per-page=1000 2>/dev/null | bun -e "const t=await new Response(Bun.stdin.stream()).text(); try { const starts=['[','{'].map((c) => t.indexOf(c)).filter((i) => i >= 0); const v=JSON.parse(t.slice(Math.min(...starts))); const arr=Array.isArray(v) ? v : (v.objects ?? v.result ?? []); console.log(JSON.stringify(arr.map((o) => o.key).filter(Boolean))); } catch { console.log('[]'); }")
+            if [ -n "$KEYS" ] && [ "$KEYS" != "[]" ]; then
+              bunx -y cf@latest r2 objects bulk-delete --bucket-name="$bucket" --body="$KEYS" -f >/dev/null 2>&1 || true
+            fi
+            deleted=""
+            for attempt in 1 2 3; do
+              bunx -y cf@latest r2 buckets delete "$bucket" --force >/dev/null 2>&1 || true
+              sleep 2
+              if ! bunx -y cf@latest r2 buckets list 2>/dev/null | grep -q "\"$bucket\""; then
+                deleted="yes"; break
+              fi
+            done
+            if [ -z "$deleted" ]; then FAILED="$FAILED bucket:$bucket"; fi
           done
+          if [ -n "$FAILED" ]; then echo "::error::r2 cleanup incomplete:$FAILED"; exit 1; fi
