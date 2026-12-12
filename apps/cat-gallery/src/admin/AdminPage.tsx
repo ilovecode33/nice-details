@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useI18n } from "../i18n/I18nContext";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
-import { Button, Card, Field, Segmented, SliderRow, Stack, TextInput } from "@ilovecode33/ui";
+import { Button, Card, Field, Link, Segmented, SliderRow, Stack, TextInput } from "@ilovecode33/ui";
 import {
   AdminApiError,
   attachAdminOriginal,
@@ -333,11 +333,11 @@ export default function AdminPage() {
           </div>
           <div className={styles["header-actions"]}>
             <LanguageSwitcher />
-            <a href="/show" target="_blank" rel="noreferrer">
+            <Link href="/show" target="_blank" rel="noreferrer">
               <Button variant="plain" size="compact">
                 {t("admin.viewGallery")}
               </Button>
-            </a>
+            </Link>
             {auth === "ready" && (
               <Button variant="plain" size="compact" onClick={signOut}>
                 {t("admin.signOut")}

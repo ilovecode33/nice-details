@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Button, Card, Field, Stack, TextInput } from "@ilovecode33/ui";
+import { Button, Card, Field, Link, Stack, TextInput } from "@ilovecode33/ui";
 import {
   continueToApp,
   fetchMe,
@@ -218,7 +218,7 @@ export function App() {
               </form>
               {pageKind === "handoff" ? (
                 <p data-ui="muted">
-                  Enroll or revoke passkeys on the <a href="/manage">management page</a>.
+                  Enroll or revoke passkeys on the <Link href="/manage">management page</Link>.
                 </p>
               ) : (
                 <p data-ui="muted">
