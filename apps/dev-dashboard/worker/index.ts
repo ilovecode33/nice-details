@@ -125,15 +125,39 @@ async function githubJson<T>(token: string | undefined, path: string): Promise<T
   };
   const trimmed = token?.trim();
   if (trimmed) headers.authorization = `Bearer ${trimmed}`;
-  const cached = etagCache.get(path);
+  // Authenticated and anonymous responses for the same path are cached
+  // separately: the check-runs fallback below mixes both for one endpoint.
+  const cacheKey = `${trimmed ? "auth" : "anon"}:${path}`;
+  const cached = etagCache.get(cacheKey);
   if (cached) headers["if-none-match"] = cached.etag;
   const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}${path}`, { headers });
   if (response.status === 304 && cached) return cached.body as T;
   if (!response.ok) throw new Error(`GitHub ${path} failed with ${response.status}`);
   const body = (await response.json()) as T;
   const etag = response.headers.get("etag");
-  if (etag) etagCache.set(path, { etag, body });
+  if (etag) etagCache.set(cacheKey, { etag, body });
   return body;
+}
+
+interface GhCheckRuns {
+  total_count: number;
+  check_runs: Array<{ status: string; conclusion: string | null }>;
+}
+
+/**
+ * Check-runs with an anonymous fallback: fine-grained PATs have no `Checks`
+ * repository permission (that permission exists only for GitHub Apps), so a
+ * least-privilege dashboard PAT gets a 403 here despite the repo being
+ * public. Retry without the token — public check-runs answer
+ * unauthenticated — while the pulls/issues calls keep using the token.
+ */
+async function fetchCheckRuns(token: string | undefined, sha: string): Promise<GhCheckRuns> {
+  const path = `/commits/${sha}/check-runs?per_page=100`;
+  try {
+    return await githubJson<GhCheckRuns>(token, path);
+  } catch {
+    return await githubJson<GhCheckRuns>(undefined, path);
+  }
 }
 
 async function fetchPullRequests(token: string | undefined): Promise<PullRequestSummary[]> {
@@ -142,10 +166,7 @@ async function fetchPullRequests(token: string | undefined): Promise<PullRequest
     pulls.map(async (pr) => {
       let checks: PullRequestSummary["checks"] = "none";
       try {
-        const runs = await githubJson<{
-          total_count: number;
-          check_runs: Array<{ status: string; conclusion: string | null }>;
-        }>(token, `/commits/${pr.head.sha}/check-runs?per_page=100`);
+        const runs = await fetchCheckRuns(token, pr.head.sha);
         if (runs.total_count > 0) {
           const failed = runs.check_runs.some(
             (r) =>

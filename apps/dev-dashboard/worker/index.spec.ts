@@ -531,6 +531,39 @@ describe("dev-dashboard worker", () => {
     expect(preflight.headers.get("access-control-allow-origin")).toBe("*");
   });
 
+  it("falls back to unauthenticated check-runs when the token lacks Checks permission", async () => {
+    const issuesRoute = GITHUB_ROUTES.find(([needle]) => needle === "/issues?");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: unknown, init?: RequestInit) => {
+        const url = String(input instanceof Request ? input.url : input);
+        if (url.includes("/pulls?")) return jsonResponse(GITHUB_ROUTES[0][1]);
+        if (url.includes("/issues?")) return jsonResponse(issuesRoute?.[1] ?? []);
+        if (url.includes("/check-runs")) {
+          const authorization = new Headers(init?.headers).get("authorization");
+          if (authorization) {
+            return jsonResponse(
+              { message: "Resource not accessible by personal access token" },
+              { status: 403 },
+            );
+          }
+          return jsonResponse(GITHUB_ROUTES[1][1]);
+        }
+        return jsonResponse({}, { status: 404 });
+      }),
+    );
+    const worker = await loadWorker();
+    const summary = (await (
+      await worker.default.fetch(
+        new Request("http://localhost/api/summary"),
+        envWith({ GH_TOKEN: "fine-grained-pat-without-checks" }),
+      )
+    ).json()) as Summary;
+    expect(summary.pullRequests).toHaveLength(1);
+    expect(summary.pullRequests[0].checks).toBe("passing");
+    expect(summary.githubError).toBeUndefined();
+  });
+
   it("answers conditional GETs with 304 when If-None-Match matches", async () => {
     mockFetch(GITHUB_ROUTES);
     const worker = await loadWorker();
