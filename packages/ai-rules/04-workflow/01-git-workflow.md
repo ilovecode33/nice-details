@@ -18,6 +18,8 @@ Scope: every developer and AI agent in this repository, for every change.
   - reference the tracking issue: `Refs #<n>` in PRs targeting `preview`, and `Closes #<n>` in the
     `preview` → `main` promotion PR for issues fully delivered by that batch (see
     [`09-issues-workflow.md`](09-issues-workflow.md));
+  - mirror the issue's labels on the PR (same `type:*`/`area:*`; promotion PRs are labelled
+    `release` instead of a `type:*`);
   - be merged with squash so each PR becomes one clean commit on `main`.
 - Never force-push to `main`, rewrite its history, or delete it.
 - Release commits produced by `bun run version:packages` also land through a PR — do not push them
