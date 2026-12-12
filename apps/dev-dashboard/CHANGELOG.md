@@ -1,5 +1,37 @@
 # @ilovecode33/dev-dashboard
 
+## 0.3.0
+
+### Minor Changes
+
+- a4ae197: Make the dashboard consumable by AI agents without executing the SPA: canonical JSON API
+  (`/api/summary`, now `apiVersion: 1`) with focused endpoints (`/api/pull-requests`,
+  `/api/production`, `/api/insights`, `/api/groups`, `/api/groups/{slug}`, `/api/health`), section
+  selection and query filters (`?sections=`, `?pr=`, `?checks=`, `?app=`, `?slug=`, `?q=`), Markdown
+  rendering via content negotiation (`Accept: text/markdown`, `?format=md|txt`, also on `/` for
+  non-browser agents), an OpenAPI 3.1 description at `/api/openapi.json`, `llms.txt`/`robots.txt`
+  discovery documents, CORS + ETag conditional GETs, structured JSON error envelopes (400/404/405),
+  and `Link` discovery headers. Branch groups now carry `kind`
+  (`production`/`shared-preview`/`branch`) and `permanent` flags — production and shared-preview
+  groups are tagged **Permanent** in the UI — and insights carry stable `id` codes. The summary
+  build also parallelizes the GitHub fetch with the Cloudflare inventory (and the Cloudflare lists
+  with each other), roughly halving cold-build time. The frontend conventions document the
+  machine-readable dashboard requirements.
+
+### Patch Changes
+
+- aef6e1b: Add the design-system `Link` component: theme-accent styling from tokens, 2px accent
+  focus ring, optional leading icon, and `external` mode (new tab + `rel="noopener noreferrer"` +
+  suffix arrow icon + screen-reader suffix). Wired into the landing component gallery (Navigation
+  group, live example) and migrated every raw `<a>` in UI-based apps to it (auth-gatekeeper,
+  cat-gallery, dev-dashboard, image-gallery). Every web app that lacked one now ships
+  `favicon.svg` + `favicon.ico` in `public/`, linked from `index.html` (blog, cat-gallery,
+  dev-dashboard, editor, image-gallery, ui-landing). The frontend conventions now require both,
+  enforced by `check:rules` (`raw-anchor`, `favicon-missing` in the workspace-conventions
+  checkpoint).
+- Updated dependencies [aef6e1b]
+  - @ilovecode33/ui@0.17.0
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.9
+
+### Patch Changes
+
+- aef6e1b: Add the design-system `Link` component: theme-accent styling from tokens, 2px accent
+  focus ring, optional leading icon, and `external` mode (new tab + `rel="noopener noreferrer"` +
+  suffix arrow icon + screen-reader suffix). Wired into the landing component gallery (Navigation
+  group, live example) and migrated every raw `<a>` in UI-based apps to it (auth-gatekeeper,
+  cat-gallery, dev-dashboard, image-gallery). Every web app that lacked one now ships
+  `favicon.svg` + `favicon.ico` in `public/`, linked from `index.html` (blog, cat-gallery,
+  dev-dashboard, editor, image-gallery, ui-landing). The frontend conventions now require both,
+  enforced by `check:rules` (`raw-anchor`, `favicon-missing` in the workspace-conventions
+  checkpoint).
+- Updated dependencies [aef6e1b]
+  - @ilovecode33/ui@0.17.0
+
 ## 0.6.8
 
 ### Patch Changes
