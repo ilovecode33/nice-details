@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Presentation } from "../components/Presentation";
 import { VersionBadge } from "../components/VersionBadge";
 import { useGallery } from "../context/GalleryContext";
@@ -66,6 +67,13 @@ export default function ShowPage() {
           </div>
           <div className={styles["fs-prompt-title"]}>{t("show.fullscreenTitle")}</div>
           <div className={styles["fs-prompt-sub"]}>{t("show.fullscreenSub")}</div>
+          <Link
+            className={styles["fs-browse-link"]}
+            to="/browse"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {t("show.browseInstead")}
+          </Link>
         </div>
       )}
       <VersionBadge />
