@@ -88,6 +88,9 @@ jobs:
         env:
           CF_BUILD_MODE: preview
           PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+          PUBLIC_APP_ENV: staging
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         run: bunx turbo run build --filter=@ilovecode33/dev-dashboard...
 
       - name: Deploy Dev Dashboard preview
@@ -97,12 +100,19 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
+          GH_DASHBOARD_TOKEN: ${{ secrets.GH_DASHBOARD_TOKEN }}
         working-directory: apps/dev-dashboard
         run: |
           set -o pipefail
           : > /tmp/dev-dashboard-secrets.env
           printf 'CF_API_TOKEN=%s\n' "$CLOUDFLARE_API_TOKEN" >> /tmp/dev-dashboard-secrets.env
           printf 'CF_ACCOUNT_ID=%s\n' "$CLOUDFLARE_ACCOUNT_ID" >> /tmp/dev-dashboard-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/dev-dashboard-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/dev-dashboard-secrets.env
+          printf 'APP_ENV=staging\n' >> /tmp/dev-dashboard-secrets.env
+          [ -n "$GH_DASHBOARD_TOKEN" ] && printf 'GH_TOKEN=%s\n' "$GH_DASHBOARD_TOKEN" >> /tmp/dev-dashboard-secrets.env
           bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/dev-dashboard-secrets.env 2>&1 | tee /tmp/dev-dashboard-preview-deploy.log
           PREVIEW_URL=$(grep -oE "https://dev-dashboard-${PREVIEW_SLUG}[[:alnum:].-]*\.workers\.dev" /tmp/dev-dashboard-preview-deploy.log | head -1)
           test -n "$PREVIEW_URL"

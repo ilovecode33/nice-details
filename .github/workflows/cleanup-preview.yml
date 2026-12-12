@@ -75,7 +75,10 @@ jobs:
         env:
           SLUG: ${{ steps.slug.outputs.slug }}
         run: |
-          for worker in "auth-gatekeeper-$SLUG" "cat-gallery-$SLUG" "ilovecode33-blog-api-$SLUG" "ilovecode33-okr-realtime-$SLUG"; do
+          # Dependents first: cat-gallery binds the gatekeeper via a service
+          # binding, so deleting the gatekeeper while cat-gallery exists
+          # fails and orphans it (this is how stale auth previews accumulated).
+          for worker in "cat-gallery-$SLUG" "auth-gatekeeper-$SLUG" "ilovecode33-blog-api-$SLUG" "ilovecode33-okr-realtime-$SLUG"; do
             echo "deleting worker $worker"
             bunx -y cf@latest workers delete "$worker" --force || true
           done

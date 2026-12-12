@@ -6,14 +6,25 @@
   "scripts": {
     "build": "cf build --mode ${CF_BUILD_MODE:-production}",
     "dev": "cf dev",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run --config ../../vitest.shared.mts --environment node",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
+    "test": "vitest run --config vitest.config.mts",
     "clean": "rm -rf dist"
   },
+  "dependencies": {
+    "@ilovecode33/logger": "workspace:*",
+    "@ilovecode33/telemetry": "workspace:*",
+    "@ilovecode33/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@cloudflare/workers-types": "^5.20261127.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "cf": "^1.1.0",
     "typescript": "^7.0.2",
-    "wrangler": "^4.173.1"
+    "vite": "^8.4.0"
   }
 }

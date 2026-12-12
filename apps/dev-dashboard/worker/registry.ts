@@ -117,43 +117,22 @@ export function classifyWorker(name: string): WorkerClass {
   return { kind: "unknown" };
 }
 
-export interface KnowledgeLink {
-  title: string;
-  href: string;
-  description: string;
+/**
+ * Branch slug a resource belongs to, derived from its Cloudflare name:
+ * production resources keep their base name, shared previews end with
+ * `-preview`, per-branch resources are `<base>-<slug>`. R2 buckets follow
+ * the same scheme with an extra `cat-gallery-originals` bucket pair.
+ * Unknown names group under themselves.
+ */
+export function slugForResourceName(name: string): string {
+  if (name === "cat-gallery-originals") return "production";
+  if (name.startsWith("cat-gallery-originals-")) {
+    return name.slice("cat-gallery-originals-".length) || "production";
+  }
+  const classified = classifyWorker(name);
+  if (classified.kind === "production") return "production";
+  if (classified.kind === "shared-preview") return "preview";
+  if (classified.kind === "branch-preview") return classified.slug;
+  if (name.endsWith("-preview")) return "preview";
+  return name;
 }
-
-const REPO_BLOB = "https://github.com/ilovecode33/nice-details/blob/main";
-
-export const KNOWLEDGE_LINKS: KnowledgeLink[] = [
-  {
-    title: "AI rules index",
-    href: `${REPO_BLOB}/packages/ai-rules/README.md`,
-    description: "The rule documents agents and developers work from, grouped by topic.",
-  },
-  {
-    title: "Agent entry point (AGENTS.md)",
-    href: `${REPO_BLOB}/AGENTS.md`,
-    description: "Design principles, workflow rules, and the definition of done.",
-  },
-  {
-    title: "Releasing & version SOP",
-    href: `${REPO_BLOB}/RELEASING.md`,
-    description: "Changesets configuration, batching through preview, and the release flow.",
-  },
-  {
-    href: `${REPO_BLOB}/packages/ai-rules/03-architecture/02-data-migrations.md`,
-    title: "Data migrations",
-    description: "Schema versioning and compatibility rules for every persisted store.",
-  },
-  {
-    href: `${REPO_BLOB}/packages/ai-rules/04-workflow/03-deployment.md`,
-    title: "Deployment workflows",
-    description: "How preview and production deploys are wired per app.",
-  },
-  {
-    href: `${REPO_BLOB}/packages/ai-rules/04-workflow/08-task-graph.md`,
-    title: "Task graphs and parallel waves",
-    description: "Why work is scheduled as dependency graphs, with the measured CI verdict.",
-  },
-];

@@ -1,5 +1,18 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { classifyWorker, slugifyBranch } from "./registry";
+import { classifyWorker, slugForResourceName, slugifyBranch } from "./registry";
+
+describe("slugForResourceName", () => {
+  it("maps production, shared preview, branch, and bucket names to group slugs", () => {
+    expect(slugForResourceName("cat-gallery")).toBe("production");
+    expect(slugForResourceName("cat-gallery-originals")).toBe("production");
+    expect(slugForResourceName("cat-gallery-preview")).toBe("preview");
+    expect(slugForResourceName("cat-gallery-feat-x")).toBe("feat-x");
+    expect(slugForResourceName("cat-gallery-originals-feat-x")).toBe("feat-x");
+    expect(slugForResourceName("auth-gatekeeper-fix-y")).toBe("fix-y");
+    expect(slugForResourceName("unrelated-thing")).toBe("unrelated-thing");
+  });
+});
 
 describe("slugifyBranch", () => {
   it("mirrors the preview workflows' slug algorithm", () => {

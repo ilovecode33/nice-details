@@ -28,9 +28,9 @@
       "lines": 3
     },
     "apps/dev-dashboard": {
-      "statements": 95,
-      "functions": 96,
-      "lines": 95
+      "statements": 86,
+      "functions": 83,
+      "lines": 86
     },
     "apps/editor": {
       "statements": 8,

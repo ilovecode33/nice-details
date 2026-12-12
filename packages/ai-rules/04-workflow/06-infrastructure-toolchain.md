@@ -107,6 +107,32 @@ fetch measured state instead of guessing it or deferring the question (see
   in workflows on `main` per [03 · Deployment workflows](03-deployment.md), so local `cf` use is
   read/dry-run evidence gathering, not a deploy path.
 
+## 7. Logging and telemetry (required for deployables)
+
+Every deployable app must be observable out of the box through the shared `@ilovecode33/logger` +
+`@ilovecode33/telemetry` stack; ad-hoc `console.*` logging in app or Worker code does not satisfy
+this rule.
+
+| Surface      | Must-integrate apps                                                           | Required wiring                                                                                                                                                                                                                                      |
+| ------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser apps | `blog`, `cat-gallery`, `dev-dashboard`, `okr-web`, `ui-landing`               | `src/telemetry.ts` built on `@ilovecode33/logger` + `@ilovecode33/telemetry` (console in dev; PostHog transport when `PUBLIC_POSTHOG_KEY/HOST` are configured), initialized from `src/main.tsx`; `PUBLIC_*` vars mapped in `vite.config.ts` `define` |
+| Workers      | `auth-gatekeeper`, `blog-api`, `cat-gallery`, `dev-dashboard`, `okr-realtime` | `createServerLogger` from `@ilovecode33/telemetry` constructed from the Worker `env` (console → Workers Logs plus PostHog forwarding when the `POSTHOG_KEY` secret is set; no-ops cleanly without it)                                                |
+
+Rules:
+
+- **Composition belongs to apps.** Packages under `packages/*` (other than `logger`/`telemetry`
+  themselves) must not depend on either package; libraries stay observable-agnostic and apps inject
+  logging at their boundary.
+- **Server secrets stay server-side.** Workers receive the same PostHog project value through the
+  `POSTHOG_KEY`/`POSTHOG_HOST` secrets (injected from the `PUBLIC_POSTHOG_*` repo vars at deploy
+  time, never baked into client bundles under those names) plus `APP_ENV=production|staging`.
+  Without a key, server telemetry no-ops and console logging remains.
+- **New deployable apps join the lists in the same PR** that adds their deploy workflow.
+  `bun run check:rules` enforces coverage (`logging-telemetry-coverage`): browser wiring + deps,
+  Worker `createServerLogger` usage + dep, and the library dependency ban.
+- Non-deployed/internal apps without a deploy workflow (e.g. `editor`, `image-gallery`) are not on
+  the must list until they gain one.
+
 ---
 
 See also: [07 · Caching and remote cache](07-caching-and-remote-cache.md),

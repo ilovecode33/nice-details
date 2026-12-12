@@ -1,4 +1,4 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
 /**
  * Dev Dashboard Worker: one page that indexes what is running where —
@@ -29,11 +29,20 @@ export default defineConfig(({ mode }) => {
     worker: {
       name: isPreview ? `dev-dashboard-${slug}` : "dev-dashboard",
       compatibilityDate: "2026-12-01",
-      entrypoint: "src/index.ts",
+      entrypoint: "worker/index.ts",
+      assets: {
+        notFoundHandling: "single-page-application",
+        // Required so /api/* and /healthz reach the Worker instead of the
+        // SPA fallback.
+        runWorkerFirst: true,
+      },
       observability: {
         enabled: true,
       },
       domains: isPreview ? [] : ["dev-dashboard.ilovecode33.fyi"],
+      env: {
+        ASSETS: bindings.assets(),
+      },
     },
   };
 });
