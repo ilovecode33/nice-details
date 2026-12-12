@@ -99,6 +99,17 @@ runtime — both from the shared helpers, never a per-app copy:
 - **Every web app ships a favicon**: `favicon.svg` + `favicon.ico` in `public/`, linked from
   `index.html` with `rel="icon"`. API-only Workers without an `index.html` are exempt.
   `bun run check:rules` enforces this (`favicon-missing`).
+- **Public data dashboards are machine-readable, not SPA-only.** If the page's value is live data
+  (status, inventories, PR/CI state), agents must be able to get it without executing JavaScript or
+  scraping the rendered DOM: expose a canonical JSON API with an OpenAPI description
+  (`/api/openapi.json`), an `llms.txt` discovery index and permissive `robots.txt`, content
+  negotiation (`Accept: text/markdown` / `?format=md` on the data route and, where the Worker owns
+  the root, on `/` itself), stable ids/enums for every entity (insight `id` codes, group
+  `kind`/`permanent` flags), section selection + query filters (`?checks=`, `?pr=`, `?q=`), ETag
+  conditional GETs, read-only CORS, and structured JSON error envelopes. Permanent vs ephemeral
+  surfaces (production/shared-preview vs per-branch previews) must be explicit in the payload, not
+  only implied by a UI tag. See the dev-dashboard implementation (`apps/dev-dashboard/worker/`) for
+  the reference shape.
 
 ## 6. Checklist
 
@@ -111,4 +122,6 @@ runtime — both from the shared helpers, never a per-app copy:
 - [ ] No `:global(...)` for app layout.
 - [ ] Anchors use the UI `Link` component (no raw `<a>` in UI-based apps).
 - [ ] `index.html` links a favicon from `public/`.
+- [ ] If the app surfaces live data, it is consumable without JS (JSON API + OpenAPI + `llms.txt` +
+      Markdown negotiation + ETag/CORS; see §5).
 - [ ] `bunx turbo run typecheck build test` is green.

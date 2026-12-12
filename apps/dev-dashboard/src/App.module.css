@@ -145,3 +145,21 @@
   color: var(--text-dim);
   font-size: var(--text-sm);
 }
+
+.page main {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+}
+
+.machineLinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}

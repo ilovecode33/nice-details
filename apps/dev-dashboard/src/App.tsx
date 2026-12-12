@@ -20,9 +20,15 @@ function hostLink(url: string) {
 
 function GroupCard({ group }: { group: BranchGroup }) {
   return (
-    <div className={styles.group}>
+    <div
+      className={styles.group}
+      data-slug={group.slug}
+      data-kind={group.kind}
+      data-permanent={String(group.permanent)}
+    >
       <div className={styles.groupHeader}>
         <span className={styles.groupTitle}>{group.label}</span>
+        {group.permanent ? <Badge tone="neutral">Permanent</Badge> : null}
         {group.prNumber ? (
           <Link external href={group.prUrl}>
             <Badge tone="accent">#{group.prNumber}</Badge>
@@ -127,13 +133,13 @@ export default function App() {
           Loading…
         </p>
       ) : (
-        <>
+        <main>
           {data.insights.length > 0 ? (
-            <section className={styles.section}>
-              <h2>Insights</h2>
+            <section id="insights" className={styles.section} aria-labelledby="insights-title">
+              <h2 id="insights-title">Insights</h2>
               <ul className={styles.insightList}>
                 {data.insights.map((insight) => (
-                  <li key={insight.title} className={styles.insight}>
+                  <li key={insight.id} className={styles.insight} data-insight-id={insight.id}>
                     <Badge tone={insight.tone === "warn" ? "danger" : "accent"}>
                       {insight.tone === "warn" ? "Warning" : "Info"}
                     </Badge>
@@ -147,8 +153,12 @@ export default function App() {
             </section>
           ) : null}
 
-          <section className={styles.section}>
-            <h2>Production environments</h2>
+          <section id="production" className={styles.section} aria-labelledby="production-title">
+            <h2 id="production-title">Production environments</h2>
+            <p className={styles.dim}>
+              Production and Shared preview groups below are permanent surfaces — they exist
+              independently of any PR. Per-branch groups are ephemeral previews.
+            </p>
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
@@ -161,7 +171,7 @@ export default function App() {
                 </thead>
                 <tbody>
                   {data.production.map((app) => (
-                    <tr key={app.appId}>
+                    <tr key={app.appId} data-app-id={app.appId}>
                       <td>{app.label}</td>
                       <td>{app.kind}</td>
                       <td>{app.url ? hostLink(app.url) : <span className={styles.dim}>—</span>}</td>
@@ -173,8 +183,12 @@ export default function App() {
             </div>
           </section>
 
-          <section className={styles.section}>
-            <h2>Resources by branch</h2>
+          <section
+            id="branch-groups"
+            className={styles.section}
+            aria-labelledby="branch-groups-title"
+          >
+            <h2 id="branch-groups-title">Resources by branch</h2>
             {data.branchGroups.length === 0 ? (
               <p className={styles.dim}>
                 {data.cloudflare.configured
@@ -193,8 +207,12 @@ export default function App() {
             ) : null}
           </section>
 
-          <section className={styles.section}>
-            <h2>Open pull requests</h2>
+          <section
+            id="pull-requests"
+            className={styles.section}
+            aria-labelledby="pull-requests-title"
+          >
+            <h2 id="pull-requests-title">Open pull requests</h2>
             {data.pullRequests.length === 0 ? (
               <p className={styles.dim}>No open pull requests.</p>
             ) : (
@@ -210,7 +228,7 @@ export default function App() {
                   </thead>
                   <tbody>
                     {data.pullRequests.map((pr) => (
-                      <tr key={pr.number}>
+                      <tr key={pr.number} data-pr-number={pr.number} data-checks={pr.checks}>
                         <td>
                           <Link external href={pr.url}>
                             #{pr.number} {pr.title}
@@ -234,8 +252,18 @@ export default function App() {
               R2 {data.cloudflare.r2Count} · Pages projects {data.cloudflare.pagesCount}
             </p>
           </section>
-        </>
+        </main>
       )}
+
+      <footer className={styles.footer}>
+        <span className={styles.dim}>Machine-readable:</span>
+        <nav className={styles.machineLinks} aria-label="Machine-readable formats">
+          <Link href="/api/summary">Summary JSON</Link>
+          <Link href="/api/summary?format=md">Summary Markdown</Link>
+          <Link href="/api/openapi.json">OpenAPI</Link>
+          <Link href="/llms.txt">llms.txt</Link>
+        </nav>
+      </footer>
     </div>
   );
 }
