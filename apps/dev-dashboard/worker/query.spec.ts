@@ -76,6 +76,30 @@ const summary: Summary = {
       checks: "failing",
     },
   ],
+  issues: [
+    {
+      number: 199,
+      title: "Board feature",
+      url: "https://github.com/x/issues/199",
+      author: "dev",
+      labels: ["type:feature", "area:ui"],
+      assignees: [],
+      comments: 1,
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-02T00:00:00Z",
+    },
+    {
+      number: 200,
+      title: "Cleanup chore",
+      url: "https://github.com/x/issues/200",
+      author: "ops",
+      labels: ["type:chore"],
+      assignees: ["dev"],
+      comments: 0,
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-02T00:00:00Z",
+    },
+  ],
   insights: [{ id: "failing-checks", tone: "warn", title: "1 PR failing", detail: "#7" }],
   cloudflare: {
     configured: true,
@@ -163,6 +187,27 @@ describe("querySummary", () => {
     expect(byQ.payload.pullRequests).toMatchObject([{ number: 42 }]);
   });
 
+  it("filters issues by label and author (author also filters PRs)", () => {
+    const byLabel = querySummary(summary, new URL("http://x/api/issues?label=type:chore"), [
+      "issues",
+    ]);
+    expect(byLabel.payload.issues).toMatchObject([{ number: 200 }]);
+
+    const byAuthor = querySummary(summary, new URL("http://x/api/issues?author=ops"), ["issues"]);
+    expect(byAuthor.payload.issues).toMatchObject([{ number: 200 }]);
+
+    const summaryByAuthor = querySummary(summary, new URL("http://x/api/summary?author=dev"));
+    expect(summaryByAuthor.payload.pullRequests).toMatchObject([{ number: 42 }]);
+    expect(summaryByAuthor.payload.issues).toMatchObject([{ number: 199 }]);
+
+    const issuesSection = querySummary(summary, new URL("http://x/api/summary?sections=issues"));
+    expect(Object.keys(issuesSection.payload).sort()).toEqual([
+      "apiVersion",
+      "generatedAt",
+      "issues",
+    ]);
+  });
+
   it("rejects invalid pr/checks values", () => {
     expect(() => querySummary(summary, new URL("http://x/api/summary?pr=abc"))).toThrow(QueryError);
     expect(() => querySummary(summary, new URL("http://x/api/summary?checks=green"))).toThrow(
@@ -210,6 +255,7 @@ describe("queryGroup / normalizeSummary", () => {
     expect(normalized.branchGroups[0]).toMatchObject({ kind: "production", permanent: true });
     expect(normalized.insights[0].id).toBe("insight-1");
     expect(normalized.production).toEqual([]);
+    expect(normalized.issues).toEqual([]);
     expect(normalized.cloudflare.configured).toBe(false);
   });
 });

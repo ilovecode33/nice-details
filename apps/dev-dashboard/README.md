@@ -1,9 +1,10 @@
 # Dev Dashboard
 
 One page that answers "what is running where" for this repository: production environments, live
-per-branch previews (Cloudflare Workers and Pages), open pull requests with check status, a
-Cloudflare resource inventory (Workers / D1 / R2 / Pages), and derived insights. It exists because
-preview environments were previously discoverable only by digging through per-PR bot comments.
+per-branch previews (Cloudflare Workers and Pages), open pull requests with check status, open
+GitHub issues (the repo's requirements/todo work queue), a Cloudflare resource inventory (Workers /
+D1 / R2 / Pages), and derived insights. It exists because preview environments were previously
+discoverable only by digging through per-PR bot comments.
 
 Production: <https://dev-dashboard.ilovecode33.fyi> — each PR also gets a per-branch preview worker
 (`dev-dashboard-<slug>.workers.dev`) from `preview-dev-dashboard.yml`, with a Lighthouse summary
@@ -14,6 +15,7 @@ Production: <https://dev-dashboard.ilovecode33.fyi> — each PR also gets a per-
 | Section             | Source                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------ |
 | Open PRs + checks   | GitHub API (`pulls`, per-head `check-runs`; optional `GH_TOKEN`, ETag-conditional)   |
+| Open issues         | GitHub API (`issues?state=open`, PR-shaped entries excluded; same token/ETag path)   |
 | Worker previews     | Cloudflare API `workers/scripts` + `workers/subdomain`                               |
 | D1 / R2 inventory   | Cloudflare API `d1/database`, `r2/buckets`                                           |
 | Pages previews      | Cloudflare API `pages/projects` + latest preview deployment per project              |
@@ -52,6 +54,7 @@ OpenAPI/llms.txt alternates.
 | `/api/summary`                       | Canonical payload (`apiVersion: 1`): production, branch groups, PRs, insights |
 | `/api/summary?format=md` (or `txt`)  | The same summary as Markdown (or plain text)                                  |
 | `/api/pull-requests?checks=failing`  | Open PRs only; filters `checks=`, `q=`                                        |
+| `/api/issues?label=type:chore`       | Open issues only (work queue); filters `label=`, `author=`, `q=`              |
 | `/api/production?app=<appId>`        | Production environments only                                                  |
 | `/api/insights`                      | Derived insights only (stable `id` codes, e.g. `d1-quota-pressure`)           |
 | `/api/groups` · `/api/groups/<slug>` | Branch groups; one group by slug (404 lists `availableSlugs`)                 |
@@ -59,10 +62,10 @@ OpenAPI/llms.txt alternates.
 
 Content negotiation works on `/api/summary` and on `/` itself (`Accept: text/markdown` or
 `application/json` returns data instead of the SPA shell; browsers still get HTML). Query filters on
-`/api/summary`: `?sections=production,pullRequests`, `?pr=<number>` (that PR + its group),
-`?checks=`, `?app=`, `?slug=`, `?q=<text>`; invalid values return a `400` JSON error envelope naming
-the valid values. Unknown API paths return a structured `404` listing the endpoints; writes return
-`405`.
+`/api/summary`: `?sections=production,pullRequests,issues`, `?pr=<number>` (that PR + its group),
+`?checks=`, `?app=`, `?slug=`, `?label=`/`?author=` (issues), `?q=<text>`; invalid values return a
+`400` JSON error envelope naming the valid values. Unknown API paths return a structured `404`
+listing the endpoints; writes return `405`.
 
 Examples:
 
@@ -76,8 +79,11 @@ Branch groups carry machine-readable lifecycle metadata beside the UI's **Perman
 `kind: "production" | "shared-preview"` groups are `permanent: true` — they exist independently of
 any PR and are never preview-cleanup targets — while `kind: "branch"` groups are ephemeral per-PR
 previews (an unmatched branch group is an orphaned preview candidate). Section failures degrade
-independently (`githubError`, `cloudflare.errors[]`) so partial payloads stay usable; check
-`generatedAt` for freshness (rebuilt at most every 5 minutes; `?fresh=1` forces a rebuild).
+independently (`githubError`, `issuesError`, `cloudflare.errors[]`) so partial payloads stay usable;
+check `generatedAt` for freshness (rebuilt at most every 5 minutes; `?fresh=1` forces a rebuild).
+Issue-queue hygiene is derived server-side as insights: `untriaged-issues` (no labels) and
+`stale-issues` (not updated in 30+ days) — see the issues workflow in
+[`09-issues-workflow.md`](../../packages/ai-rules/04-workflow/09-issues-workflow.md).
 
 ## Secrets
 
@@ -90,9 +96,9 @@ APIs.
 Two more optional secrets, same injection path:
 
 - `GH_TOKEN` (from repo secret `GH_DASHBOARD_TOKEN`): a fine-grained PAT with read-only
-  Metadata/Pull requests/Checks on this repo. Without it, GitHub calls are unauthenticated and can
-  hit the shared-egress rate limit (403); ETag caching keeps usage low but a token is the reliable
-  config.
+  Metadata/Pull requests/Checks/Issues on this repo. Without it, GitHub calls are unauthenticated
+  and can hit the shared-egress rate limit (403); ETag caching keeps usage low but a token is the
+  reliable config.
 - `POSTHOG_KEY`/`POSTHOG_HOST` (from the `PUBLIC_POSTHOG_*` repo vars): server-side error forwarding
   via `createServerLogger`, plus the browser app's own telemetry (`src/telemetry.ts`, same wiring as
   cat-gallery). Both client and Worker log through `@ilovecode33/logger` + `@ilovecode33/telemetry`

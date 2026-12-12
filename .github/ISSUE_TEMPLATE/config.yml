@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Issue queue (dashboard API)
+    url: https://dev-dashboard.ilovecode33.fyi/api/issues
+    about:
+      Machine-readable list of open issues — check for duplicates and untriaged items before filing.
+  - name: Dev Dashboard
+    url: https://dev-dashboard.ilovecode33.fyi/
+    about: Open PRs, previews, production, and queue-hygiene insights (untriaged/stale) in one view.

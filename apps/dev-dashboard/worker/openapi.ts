@@ -24,6 +24,8 @@ export const OPENAPI_SPEC = {
           { $ref: "#/components/parameters/Sections" },
           { $ref: "#/components/parameters/Pr" },
           { $ref: "#/components/parameters/Checks" },
+          { $ref: "#/components/parameters/Label" },
+          { $ref: "#/components/parameters/Author" },
           { $ref: "#/components/parameters/App" },
           { $ref: "#/components/parameters/Slug" },
           { $ref: "#/components/parameters/Q" },
@@ -65,6 +67,39 @@ export const OPENAPI_SPEC = {
             },
           },
           "400": { $ref: "#/components/responses/BadQuery" },
+        },
+      },
+    },
+    "/api/issues": {
+      get: {
+        summary: "Open GitHub issues (the repo work queue; PRs excluded)",
+        operationId: "getIssues",
+        parameters: [
+          { $ref: "#/components/parameters/Format" },
+          { $ref: "#/components/parameters/Fresh" },
+          { $ref: "#/components/parameters/Label" },
+          { $ref: "#/components/parameters/Author" },
+          { $ref: "#/components/parameters/Q" },
+        ],
+        responses: {
+          "200": {
+            description: "Open issues (optionally filtered by label/author)",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["apiVersion", "generatedAt", "issues"],
+                  properties: {
+                    $ref: "#/components/schemas/Meta",
+                    issues: {
+                      type: "array",
+                      items: { $ref: "#/components/schemas/IssueSummary" },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
       },
     },
@@ -287,7 +322,7 @@ export const OPENAPI_SPEC = {
           example: "production,pullRequests,insights",
         },
         description:
-          "Comma-separated subset of: production, branchGroups, pullRequests, insights, unknownWorkers, cloudflare. Alias: section.",
+          "Comma-separated subset of: production, branchGroups, pullRequests, issues, insights, unknownWorkers, cloudflare. Alias: section.",
       },
       Pr: {
         name: "pr",
@@ -300,6 +335,18 @@ export const OPENAPI_SPEC = {
         in: "query",
         schema: { type: "string", enum: ["passing", "failing", "pending", "none"] },
         description: "Filter pull requests by check status.",
+      },
+      Label: {
+        name: "label",
+        in: "query",
+        schema: { type: "string" },
+        description: "Filter issues by exact label name (case-insensitive), e.g. type:chore.",
+      },
+      Author: {
+        name: "author",
+        in: "query",
+        schema: { type: "string" },
+        description: "Filter issues (and PRs on /api/summary) by exact author login.",
       },
       App: {
         name: "app",
@@ -429,6 +476,35 @@ export const OPENAPI_SPEC = {
           },
         },
       },
+      IssueSummary: {
+        type: "object",
+        required: [
+          "number",
+          "title",
+          "url",
+          "author",
+          "labels",
+          "assignees",
+          "comments",
+          "createdAt",
+          "updatedAt",
+        ],
+        properties: {
+          number: { type: "integer" },
+          title: { type: "string" },
+          url: { type: "string", format: "uri" },
+          author: { type: "string" },
+          labels: {
+            type: "array",
+            items: { type: "string" },
+            description: "Label names as-is (e.g. type:feature); empty means untriaged.",
+          },
+          assignees: { type: "array", items: { type: "string" } },
+          comments: { type: "integer" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
       PullRequestSummary: {
         type: "object",
         required: ["number", "title", "url", "headRef", "baseRef", "author", "updatedAt", "checks"],
@@ -451,6 +527,8 @@ export const OPENAPI_SPEC = {
             type: "string",
             examples: [
               "failing-checks",
+              "untriaged-issues",
+              "stale-issues",
               "d1-quota-pressure",
               "orphaned-preview-groups",
               "prs-without-preview",
@@ -484,6 +562,7 @@ export const OPENAPI_SPEC = {
           "branchGroups",
           "unknownWorkers",
           "pullRequests",
+          "issues",
           "insights",
           "cloudflare",
         ],
@@ -503,6 +582,10 @@ export const OPENAPI_SPEC = {
             type: "array",
             items: { $ref: "#/components/schemas/PullRequestSummary" },
           },
+          issues: {
+            type: "array",
+            items: { $ref: "#/components/schemas/IssueSummary" },
+          },
           insights: {
             type: "array",
             items: { $ref: "#/components/schemas/Insight" },
@@ -510,6 +593,11 @@ export const OPENAPI_SPEC = {
           githubError: {
             type: "string",
             description: "Set when the GitHub section failed; other sections still succeed.",
+          },
+          issuesError: {
+            type: "string",
+            description:
+              "Set when only the GitHub issues fetch failed; other sections still succeed.",
           },
           cloudflare: { $ref: "#/components/schemas/CloudflareSummary" },
         },

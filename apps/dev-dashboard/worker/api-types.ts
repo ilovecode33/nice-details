@@ -11,6 +11,23 @@ export interface PullRequestSummary {
   checks: "passing" | "failing" | "pending" | "none";
 }
 
+/**
+ * One open GitHub issue (the repo's work queue for requirements/todos).
+ * Pull requests are excluded by the Worker fetch, never by consumers.
+ */
+export interface IssueSummary {
+  number: number;
+  title: string;
+  url: string;
+  author: string;
+  /** Label names as-is (e.g. "type:feature", "area:ui"); empty = untriaged. */
+  labels: string[];
+  assignees: string[];
+  comments: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type BranchGroupKind = "production" | "shared-preview" | "branch";
 
 export interface BranchGroup {
@@ -61,8 +78,11 @@ export interface Summary {
   branchGroups: BranchGroup[];
   unknownWorkers: string[];
   pullRequests: PullRequestSummary[];
+  issues: IssueSummary[];
   insights: Insight[];
   githubError?: string;
+  /** Set when only the issues fetch failed; PR/Cloudflare sections still succeed. */
+  issuesError?: string;
   cloudflare: {
     configured: boolean;
     error?: string;

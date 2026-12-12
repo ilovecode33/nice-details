@@ -119,6 +119,9 @@ export default function App() {
 
       {error ? <div className={styles.error}>Failed to load summary: {error}</div> : null}
       {data?.githubError ? <div className={styles.error}>GitHub: {data.githubError}</div> : null}
+      {data?.issuesError ? (
+        <div className={styles.error}>GitHub issues: {data.issuesError}</div>
+      ) : null}
       {data?.cloudflare.error ? (
         <div className={styles.error}>Cloudflare: {data.cloudflare.error}</div>
       ) : null}
@@ -252,6 +255,61 @@ export default function App() {
               R2 {data.cloudflare.r2Count} · Pages projects {data.cloudflare.pagesCount}
             </p>
           </section>
+
+          <section id="issues" className={styles.section} aria-labelledby="issues-title">
+            <h2 id="issues-title">Open issues</h2>
+            {data.issues.length === 0 ? (
+              <p className={styles.dim}>
+                No open issues.{" "}
+                <Link external href="https://github.com/ilovecode33/nice-details/issues/new/choose">
+                  Open a new issue
+                </Link>
+              </p>
+            ) : (
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Issue</th>
+                      <th>Labels</th>
+                      <th>Author</th>
+                      <th>Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.issues.map((issue) => (
+                      <tr
+                        key={issue.number}
+                        data-issue-number={issue.number}
+                        data-author={issue.author}
+                      >
+                        <td>
+                          <Link external href={issue.url}>
+                            #{issue.number} {issue.title}
+                          </Link>
+                        </td>
+                        <td>
+                          {issue.labels.length > 0 ? (
+                            <span className={styles.labelBadges}>
+                              {issue.labels.map((label) => (
+                                <Badge key={label} tone="neutral">
+                                  {label}
+                                </Badge>
+                              ))}
+                            </span>
+                          ) : (
+                            <span className={styles.dim}>—</span>
+                          )}
+                        </td>
+                        <td>{issue.author}</td>
+                        <td className={styles.dim}>{issue.updatedAt.slice(0, 10)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </main>
       )}
 
@@ -260,6 +318,7 @@ export default function App() {
         <nav className={styles.machineLinks} aria-label="Machine-readable formats">
           <Link href="/api/summary">Summary JSON</Link>
           <Link href="/api/summary?format=md">Summary Markdown</Link>
+          <Link href="/api/issues">Issues JSON</Link>
           <Link href="/api/openapi.json">OpenAPI</Link>
           <Link href="/llms.txt">llms.txt</Link>
         </nav>

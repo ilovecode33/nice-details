@@ -1,0 +1,33 @@
+name: Todo / chore
+description: Maintenance, cleanup, operations, or follow-up task
+title: "chore(scope): "
+labels: ["type:chore"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Follow-ups discovered during other work belong here, not only in chat or PR comments —
+        see `packages/ai-rules/04-workflow/09-issues-workflow.md`.
+  - type: textarea
+    id: task
+    attributes:
+      label: Task
+      description: The concrete follow-up, in imperative terms.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description:
+        Why it exists; link the PR/issue/discussion where it came up. Note any owner decision still
+        needed.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checklist of observable completion, including verification.
+    validations:
+      required: true
