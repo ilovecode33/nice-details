@@ -65,8 +65,10 @@ export default function ShowPage() {
           <div className={styles["fs-prompt-icon"]} aria-hidden="true">
             ⛶
           </div>
-          <div className={styles["fs-prompt-title"]}>{t("show.fullscreenTitle")}</div>
-          <div className={styles["fs-prompt-sub"]}>{t("show.fullscreenSub")}</div>
+          <span className={styles["fs-prompt-text"]}>
+            <span className={styles["fs-prompt-title"]}>{t("show.fullscreenTitle")}</span>
+            <span className={styles["fs-prompt-sub"]}>{t("show.fullscreenSub")}</span>
+          </span>
           <Link
             className={styles["fs-browse-link"]}
             to="/browse"

@@ -120,6 +120,18 @@ export const workspaceConventions: Checkpoint = ({ root, appFiles, allSrcFiles, 
     }
   }
 
+  // The pre-commit hook auto-formats staged files with Oxfmt, which is the
+  // first line of defence against format-only CI failures in verify.
+  const preCommitPath = join(root, ".githooks/pre-commit");
+  if (!existsSync(preCommitPath)) {
+    fail(
+      "precommit-format-hook",
+      ".githooks/pre-commit is missing (install via bun run hooks:install; it auto-formats staged files with Oxfmt)",
+    );
+  } else if (!readFileSync(preCommitPath, "utf8").includes("oxfmt")) {
+    fail("precommit-format-hook", ".githooks/pre-commit must format staged files with oxfmt");
+  }
+
   const tsconfigFiles = [
     join(root, "tsconfig.base.json"),
     ...allSrcFiles.filter((f) => basename(f) === "tsconfig.json"),

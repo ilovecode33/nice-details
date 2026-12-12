@@ -1,6 +1,7 @@
 #!/bin/sh
-# Refuse direct pushes to main. All changes must land through a pull request.
-# Install with: bun run hooks:install
+# Refuse direct pushes to main, then run the fast gates locally so verify
+# failures surface before CI does. Install with: bun run hooks:install
+# (Tests/e2e stay in CI: they are the slow tail this hook deliberately skips.)
 while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
     echo "Blocked: direct push to main is not allowed. Open a PR instead." >&2
@@ -8,4 +9,5 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     exit 1
   fi
 done
-exit 0
+
+bun run check:format && bun run lint:code && bun run check:md
