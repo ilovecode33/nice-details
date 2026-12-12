@@ -1,7 +1,7 @@
 name: Feature / requirement
 description: New capability or enhancement request
 title: "feat(scope): "
-labels: ["type:feature"]
+labels: ["type:feature", "status:todo"]
 body:
   - type: markdown
     attributes:

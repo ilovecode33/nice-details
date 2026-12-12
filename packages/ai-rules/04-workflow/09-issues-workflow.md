@@ -27,11 +27,11 @@ while already editing that spot) do not need one.
 
 Blank issues are disabled; use a template (`.github/ISSUE_TEMPLATE/`):
 
-| Template      | For                            | Applied label  |
-| ------------- | ------------------------------ | -------------- |
-| `feature.yml` | requirements, new capabilities | `type:feature` |
-| `bug.yml`     | defects, unexpected behavior   | `type:bug`     |
-| `todo.yml`    | chores, cleanup, follow-ups    | `type:chore`   |
+| Template      | For                            | Applied labels                 |
+| ------------- | ------------------------------ | ------------------------------ |
+| `feature.yml` | requirements, new capabilities | `type:feature` + `status:todo` |
+| `bug.yml`     | defects, unexpected behavior   | `type:bug` + `status:todo`     |
+| `todo.yml`    | chores, cleanup, follow-ups    | `type:chore` + `status:todo`   |
 
 Every issue must additionally carry:
 
@@ -39,6 +39,7 @@ Every issue must additionally carry:
   documentation-only work) — an unlabeled issue is untriaged and the dashboard flags it;
 - an `area:<surface>` label when the surface is clear (e.g. `area:dev-dashboard`, `area:ui`); create
   new area labels on demand rather than proliferating near-duplicates;
+- exactly one `status:*` lifecycle label (next section): templates apply `status:todo` at filing;
 - acceptance criteria as a checklist, plus how completion is verified (tests, preview, API); larger
   items also state scope/non-goals and any owner decision still needed.
 
@@ -62,6 +63,26 @@ Note the distinct **Permanent** tag in the Dev Dashboard: that is payload/UI met
 (`kind`/`permanent` on branch groups — production and shared-preview are permanent, per-branch
 previews ephemeral; see [`01-frontend-project.md`](../03-architecture/01-frontend-project.md) §5),
 not a GitHub label. Preview/Lighthouse bot comments on PRs are evidence links, not tags either.
+
+## Status lifecycle: `status:todo` → `status:ongoing`
+
+Classification says _what kind_ of work; status says _whether it is claimed_ — the duplicate-work
+guard. Exactly one status label at a time, on issues only (PRs never carry `status:*`; an open
+linked PR is their progress signal):
+
+- **`status:todo`** — queued and unclaimed. Templates apply it at filing; triage adds
+  `type:*`/`area:*` but keeps it.
+- **`status:ongoing`** — claimed by a named person/agent and actively being worked. Claiming is one
+  atomic-feeling step, done **before writing code**: swap `status:todo` → `status:ongoing` and post
+  a short claim comment (who/what, branch or PR when known). Never pick up an issue that already
+  carries `status:ongoing` — pick the next `status:todo`, or ask the owner.
+- **Closed** — at promotion the issue closes (see Lifecycle); `status:ongoing` may be removed then,
+  but closure itself is the terminal signal.
+
+Stale claims decay visibly, not silently: the dashboard's `stale-issues` insight (30+ days without
+an update) is the backstop, and an `status:ongoing` issue with no linked active PR and no recent
+activity gets a ping comment before anyone reclaims it — reclaim by comment + label swap, never by
+quietly starting duplicate work.
 
 ## Bidirectional linking: issue ↔ PR
 
@@ -90,10 +111,11 @@ the rules above are not blocked on the display surface.
 
 ## Lifecycle
 
-1. **Triage** — labels + acceptance criteria complete enough that another agent could start cold.
-2. **Pick up** — link the issue to the working thread (T3 `link_issue`), branch from it
-   (`feat/<issue-scope>`, `fix/<issue-scope>`, …), and check the queue for related open issues
-   before starting new work.
+1. **Triage** — `type:*`/`area:*` labels + `status:todo` + acceptance criteria complete enough that
+   another agent could start cold.
+2. **Pick up** — claim it (`status:todo` → `status:ongoing` + claim comment), link the issue to the
+   working thread (T3 `link_issue`), branch from it (`feat/<issue-scope>`, `fix/<issue-scope>`, …),
+   and check the queue for related open issues before starting new work.
 3. **Implement via PR to `preview`** — the PR body references the issue with `Refs #<n>` (not
    `Closes`: merges into the non-default `preview` branch do not auto-close) and the PR carries the
    issue's mirrored labels (see label flow above). Partial landing? Keep the issue open and comment
@@ -106,6 +128,33 @@ the rules above are not blocked on the display surface.
    work on them, reprioritize with a comment, or close as wontfix with the reason recorded. Never
    silently delete the history by closing without explanation.
 
+## Picking work — and solving the queue in parallel
+
+The queue is meant to be _listed_ and _picked from_, not remembered:
+
+1. **List**: `GET /api/issues?label=status:todo` on the dashboard (or
+   `gh issue list --label status:todo --state open`) — every unclaimed item in one view.
+2. **Pick**: owner-named issue first; otherwise bugs before features before chores, oldest
+   `status:todo` first within a type. Never pick `status:ongoing`.
+3. **Claim** (status swap + comment, above), then run the normal cycle.
+
+When asked to _solve the existing issues_ (or several independent todos are queued), fan out with
+subagents instead of working them serially:
+
+- **One subagent per issue**, launched concurrently, each in an **isolated git worktree** on its own
+  branch from `preview`. The brief must carry: issue number + acceptance criteria, scope and
+  non-goals, the standard gates (format/lint/rules/typecheck/test, changeset), and the delivery
+  contract — PR to `preview` (`Refs #<n>`, mirrored labels, maintained entries comment), **no merge
+  and no PR watch** (the main agent integrates).
+- **Independence check first**: issues touching the same files/state are serialized or split by
+  scope; truly independent issues (disjoint packages/areas) are the parallel set.
+- **Blocked issues get a research subagent, not a fake implementation**: owner decisions,
+  secrets/credentials, and external dependencies become an inventory/report (or stay `status:todo`
+  with the blocker recorded on the issue).
+- **Main agent integrates**: review each PR as its checks land, merge sequentially (each merge moves
+  `preview`, so later branches may need a branch update — resolve trivial registration/list
+  conflicts by union), keep entries comments current, and batch-close via the promotion PR.
+
 ## Agent rules
 
 - **Never leave a follow-up only in chat or a PR comment.** If you discover or are handed future
@@ -115,6 +164,11 @@ the rules above are not blocked on the display surface.
   again at `preview` merge), and PR labels mirror the issue's `type:*`/`area:*` (or `release` for
   promotions). A PR implementing tracked work without an issue reference must say why no issue is
   needed.
+- **Claim before coding**: swap `status:todo` → `status:ongoing` (+ claim comment) before writing
+  code; never start on an `status:ongoing` issue — that label is the duplicate-work guard.
+- **Parallelize independent issues with subagents**: when asked to solve the existing issues, list
+  `status:todo`, classify blocked vs codeable, and run one subagent per independent issue in its own
+  worktree (see "Picking work" above); the main agent reviews/merges sequentially.
 - **Check the queue before inventing work**: when asked what to do next, read `/api/issues`
   (optionally `?label=type:chore`) and the `untriaged-issues`/`stale-issues` insights first.
 - **Close means done on `main`**: do not close an issue at `preview` merge time; the queue stays
