@@ -37,16 +37,17 @@ forward. Silent fallbacks are treated as data loss.
 
 ## Current versioned stores registry
 
-| Store                                                 | Constant                         | Location                                   |
-| ----------------------------------------------------- | -------------------------------- | ------------------------------------------ |
-| OKR document (`okr-web` → `state` → `current`)        | `CURRENT_STATE_VERSION`          | `packages/okr-shared/src/schema.ts`        |
-| Journal entry (`OKRState.journals[]`)                 | `CURRENT_JOURNAL_SCHEMA_VERSION` | `packages/okr-shared/src/journal/types.ts` |
-| Legacy localStorage document (`okr-web.state.v1`)     | `CURRENT_STATE_VERSION`          | `packages/okr-shared/src/storage.ts`       |
-| Saved sync room (`sync-room`)                         | `SYNC_ROOM_VERSION`              | `apps/okr-web/src/storage.ts`              |
-| Saved period/sort filters (`view`)                    | `VIEW_VERSION`                   | `apps/okr-web/src/storage.ts`              |
-| First-run onboarding + privacy consent (`onboarding`) | `ONBOARDING_VERSION`             | `apps/okr-web/src/onboarding.ts`           |
-| Durable Object room record (`room`)                   | `ROOM_RECORD_VERSION`            | `apps/okr-realtime/src/room.ts`            |
-| IndexedDB database itself                             | `OKR_DATABASE_VERSION`           | `apps/okr-web/src/storage.ts`              |
+| Store                                                 | Constant                         | Location                                    |
+| ----------------------------------------------------- | -------------------------------- | ------------------------------------------- |
+| OKR document (`okr-web` → `state` → `current`)        | `CURRENT_STATE_VERSION`          | `packages/okr-shared/src/schema.ts`         |
+| Journal entry (`OKRState.journals[]`)                 | `CURRENT_JOURNAL_SCHEMA_VERSION` | `packages/okr-shared/src/journal/types.ts`  |
+| Legacy localStorage document (`okr-web.state.v1`)     | `CURRENT_STATE_VERSION`          | `packages/okr-shared/src/storage.ts`        |
+| Saved sync room (`sync-room`)                         | `SYNC_ROOM_VERSION`              | `apps/okr-web/src/storage.ts`               |
+| Saved period/sort filters (`view`)                    | `VIEW_VERSION`                   | `apps/okr-web/src/storage.ts`               |
+| First-run onboarding + privacy consent (`onboarding`) | `ONBOARDING_VERSION`             | `apps/okr-web/src/onboarding.ts`            |
+| Durable Object room record (`room`)                   | `ROOM_RECORD_VERSION`            | `apps/okr-realtime/src/room.ts`             |
+| IndexedDB database itself                             | `OKR_DATABASE_VERSION`           | `apps/okr-web/src/storage.ts`               |
+| Gallery manifest (cat-gallery Worker → frontend)      | `CURRENT_MANIFEST_VERSION`       | `packages/image-gallery-r2/src/manifest.ts` |
 
 Notes for encrypted sync payloads and derived values:
 
@@ -61,6 +62,11 @@ Notes for encrypted sync payloads and derived values:
 - Opaque encrypted room payloads share the client document schema and migrate via `parseState` on
   the client.
 - Purely derived fields recomputed on read never require a version bump.
+- The gallery manifest evolves additively: readers tolerate newer versions (degraded best-effort
+  rendering with per-variant fallbacks — thumb ↔ wall) instead of refusing the whole gallery; only a
+  missing core shape (no `images` array) is invalid. Breaking shape changes ship as a new manifest
+  version with a reader migration step in `parseManifest`, never by editing v1/v2 shapes in place.
+  Refusing a readable newer payload is treated as data loss for display surfaces.
 
 ## Review checklist
 
