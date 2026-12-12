@@ -1,0 +1,53 @@
+name: Monthly dependency bump reminder
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: deps-monthly
+  cancel-in-progress: false
+
+jobs:
+  outdated:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Open an issue when dependencies are outdated
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bun outdated > deps-report.txt 2>&1 || true
+          cat deps-report.txt
+          # Table rows start with "| <name>"; subtract the header row.
+          rows=$(grep -cE '^\| (@|[a-z])' deps-report.txt || true)
+          outdated=$((rows - 1))
+          if [ "$outdated" -le 0 ]; then
+            echo "All dependencies current — nothing to file."
+            exit 0
+          fi
+          {
+            echo "Monthly dependency bump due. Follow the SOP in \`packages/ai-rules/04-workflow/10-dependency-bumps.md\` (tiers, verification gates, log row), then close this issue via the bump PR."
+            echo
+            echo '```text'
+            cat deps-report.txt
+            echo '```'
+          } > issue-body.md
+          gh issue create \
+            --title "chore(deps): monthly dependency bump $(date +%Y-%m)" \
+            --body-file issue-body.md \
+            --label "type:chore" \
+            --label "area:infra" \
+            --label "status:todo"
