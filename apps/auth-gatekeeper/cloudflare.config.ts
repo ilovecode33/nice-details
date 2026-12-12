@@ -35,6 +35,11 @@ export default defineConfig(({ mode }) => {
       entrypoint: "src/worker/index.ts",
       assets: {
         notFoundHandling: "single-page-application",
+        // Required: without it Cloudflare serves the SPA fallback for
+        // browser navigations without invoking the Worker, so the OAuth
+        // /authorize route (consent page) would never run in a browser.
+        // The Worker delegates SPA serving to ASSETS.fetch itself.
+        runWorkerFirst: true,
       },
       domains: isPreview ? [] : ["auth.ilovecode33.fyi"],
       env: {
