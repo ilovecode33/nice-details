@@ -10,6 +10,11 @@ import { htmlTagsPlugin } from "../../scripts/vite-plugins.mjs";
 
 const version = resolveAppVersion(new URL("./package.json", import.meta.url));
 
+const appEnv = process.env.PUBLIC_APP_ENV ?? "";
+const prNumber = process.env.PUBLIC_PR_NUMBER ?? "";
+const posthogKey = process.env.PUBLIC_POSTHOG_KEY ?? "";
+const posthogHost = process.env.PUBLIC_POSTHOG_HOST ?? "";
+
 /**
  * Emits /version.json after every build. The frontend polls this file and
  * reloads automatically when the id changes, so a new deployment reaches
@@ -50,6 +55,13 @@ export default defineConfig({
   define: {
     // Baked in at build time; available as a global in app code.
     __APP_VERSION__: JSON.stringify(version),
+    // Vite only exposes VITE_* vars via import.meta.env by default, so every
+    // PUBLIC_* var the app reads must be mapped here explicitly (same pattern
+    // as ui-landing/okr-web); unmapped vars silently bake as undefined.
+    ...(appEnv ? { "import.meta.env.PUBLIC_APP_ENV": JSON.stringify(appEnv) } : {}),
+    ...(prNumber ? { "import.meta.env.PUBLIC_PR_NUMBER": JSON.stringify(prNumber) } : {}),
+    ...(posthogKey ? { "import.meta.env.PUBLIC_POSTHOG_KEY": JSON.stringify(posthogKey) } : {}),
+    ...(posthogHost ? { "import.meta.env.PUBLIC_POSTHOG_HOST": JSON.stringify(posthogHost) } : {}),
   },
   build: {
     outDir: "dist",

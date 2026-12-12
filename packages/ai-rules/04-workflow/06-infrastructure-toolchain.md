@@ -29,6 +29,13 @@ workspace under `apps/*` and `packages/*`.
   `scripts/resolve-app-version.mjs` with sibling `*.d.mts` declarations) so Vite's native config
   loader imports them with zero warnings.
 - `apps/*/src/env.d.ts` starts with `/// <reference types="vite/client" />`.
+- `PUBLIC_*` build-time variables are **not** exposed via `import.meta.env` by default — Vite only
+  exposes `VITE_*`-prefixed vars — so every `PUBLIC_*` name read in app `src` must be mapped
+  explicitly in `vite.config.ts` `define` (the ui-landing/okr-web pattern, e.g.
+  `"import.meta.env.PUBLIC_POSTHOG_KEY": JSON.stringify(process.env.PUBLIC_POSTHOG_KEY)`). An
+  unmapped name silently bakes as `undefined` at build time: cat-gallery's PostHog transport shipped
+  dead this way despite the key being set in CI. `bun run check:rules` enforces the mapping
+  (`vite-public-env-define`).
 - Runtime imports always resolve through each dependency library's built `dist/` via `package.json`
   `exports`; do not add `paths` overrides in `apps/*/tsconfig.json` (except `apps/ui-landing`, whose
   API-reference generator parses `packages/ui/src/index.ts` via `tsconfig.json`, while Vite ignores
