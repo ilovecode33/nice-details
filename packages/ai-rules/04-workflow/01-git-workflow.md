@@ -63,6 +63,14 @@ This sets `core.hooksPath` to `.githooks`. The `pre-push` hook rejects any push 
 `refs/heads/main`, regardless of the local branch. It is a safety net for accidents, not a
 substitute for server-side protection.
 
+The `pre-commit` hook **auto-formats staged files with Oxfmt** (and restages them), so formatting is
+fixed at commit time instead of failing CI's `check:format` step afterwards — the
+`precommit-format-hook` checkpoint guarantees the hook file itself cannot silently disappear. The
+`pre-push` hook then re-runs the fast gates (`check:format`, `lint:code`, `check:md`) locally; the
+full test suite and e2e remain CI's job (they are the slow tail, and CI caches make them cheaper
+there). Formatting applies to whole staged files: partially staged files are restaged in full after
+formatting.
+
 ## Server-side protection
 
 GitHub branch protection on `main` is enabled (the repository is public): pull requests are required
