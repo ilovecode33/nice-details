@@ -98,12 +98,18 @@ async function fetchPullRequests(token: string | undefined): Promise<PullRequest
   );
 }
 
-async function cfJson<T>(env: Env, path: string): Promise<T> {
+async function cfJson<T>(
+  env: Env,
+  path: string,
+  init?: { method?: string; body?: unknown },
+): Promise<T> {
   const response = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
+    method: init?.method,
     headers: {
       authorization: `Bearer ${env.CF_API_TOKEN}`,
       "content-type": "application/json",
     },
+    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const body = (await response.json()) as {
     success: boolean;
@@ -122,6 +128,7 @@ interface CfWorkerScript {
   id: string;
 }
 interface CfD1Db {
+  uuid: string;
   name: string;
   created_at?: string;
   num_tables?: number;
@@ -307,11 +314,34 @@ async function buildSummary(env: Env): Promise<Summary> {
       [] as CfD1Db[],
     );
     cloudflare.d1Count = dbs.length;
-    for (const db of dbs) {
+    // The D1 list API reports num_tables: 0 for every database (verified
+    // against production), so count real tables per database instead.
+    const enrichedDbs = await Promise.all(
+      dbs.map(async (db) => {
+        let tables: number | undefined;
+        try {
+          const rows = await cfJson<Array<{ results?: Array<{ c: number }> }>>(
+            env,
+            `/accounts/${account}/d1/database/${db.uuid}/query`,
+            {
+              method: "POST",
+              body: {
+                sql: "SELECT COUNT(*) AS c FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+              },
+            },
+          );
+          tables = rows[0]?.results?.[0]?.c;
+        } catch {
+          tables = undefined;
+        }
+        return { ...db, tables };
+      }),
+    );
+    for (const db of enrichedDbs) {
       groupFor(slugForResourceName(db.name)).d1.push({
         name: db.name,
         createdAt: db.created_at,
-        tables: db.num_tables,
+        tables: db.tables,
       });
     }
 

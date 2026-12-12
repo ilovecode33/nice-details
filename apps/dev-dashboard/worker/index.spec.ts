@@ -72,12 +72,16 @@ const CF_ROUTES: Array<[string, unknown]> = [
   ],
   ["/workers/subdomain", { success: true, result: { subdomain: "abc123" } }],
   [
+    "/d1/database/",
+    { success: true, result: [{ results: [{ c: 3 }] }] },
+  ],
+  [
     "/d1/database",
     {
       success: true,
       result: [
-        { name: "cat-gallery", created_at: "2026-01-01", num_tables: 2, file_size: 2048 },
-        { name: "cat-gallery-feat-x", created_at: "2026-01-02", num_tables: 2, file_size: 1024 },
+        { uuid: "u-prod", name: "cat-gallery", created_at: "2026-01-01", num_tables: 0 },
+        { uuid: "u-feat", name: "cat-gallery-feat-x", created_at: "2026-01-02", num_tables: 0 },
       ],
     },
   ],
@@ -167,6 +171,9 @@ describe("dev-dashboard worker", () => {
     const production = summary.branchGroups.find((g) => g.slug === "production");
     expect(production?.workers.map((w) => w.name)).toContain("cat-gallery");
     expect(production?.d1.map((d) => d.name)).toEqual(["cat-gallery"]);
+    // List API reports num_tables: 0 for every database; the worker counts
+    // real tables per database (mocked query returns c=3).
+    expect(production?.d1[0].tables).toBe(3);
     expect(production?.r2Buckets).toEqual(["cat-gallery-originals"]);
 
     const featX = summary.branchGroups.find((g) => g.slug === "feat-x");
@@ -182,6 +189,31 @@ describe("dev-dashboard worker", () => {
     ]);
     // Production first, then the PR-matched branch group.
     expect(summary.branchGroups[0].slug).toBe("production");
+  });
+
+  it("omits table counts when per-database queries fail", async () => {
+    mockFetch([
+      ...GITHUB_ROUTES,
+      ["/workers/scripts", { success: true, result: [] }],
+      ["/workers/subdomain", { success: true, result: { subdomain: "abc123" } }],
+      ["/d1/database/", { success: false, errors: [{ message: "query failed" }] }],
+      [
+        "/d1/database",
+        { success: true, result: [{ uuid: "u1", name: "cat-gallery", created_at: "2026-01-01" }] },
+      ],
+      ["/r2/buckets", { success: true, result: { buckets: [] } }],
+      ["/pages/projects", { success: true, result: [] }],
+    ]);
+    const worker = await loadWorker();
+    const summary = (await (
+      await worker.default.fetch(
+        new Request("http://localhost/api/summary"),
+        envWith({ CF_API_TOKEN: "test-token", CF_ACCOUNT_ID: "acct" }),
+      )
+    ).json()) as Summary;
+    const production = summary.branchGroups.find((g) => g.slug === "production");
+    expect(production?.d1).toHaveLength(1);
+    expect(production?.d1[0].tables).toBeUndefined();
   });
 
   it("surfaces GitHub failures once, as githubError only", async () => {
