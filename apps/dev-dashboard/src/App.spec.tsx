@@ -5,6 +5,7 @@ import type { Summary } from "../worker/api-types";
 import App from "./App";
 
 const summary: Summary = {
+  apiVersion: 1,
   generatedAt: "2026-01-01T00:00:00.000Z",
   production: [
     {
@@ -26,14 +27,28 @@ const summary: Summary = {
     {
       slug: "production",
       label: "Production",
+      kind: "production",
+      permanent: true,
       workers: [{ name: "cat-gallery", url: "https://cat-gallery.abc123.workers.dev" }],
       d1: [{ name: "cat-gallery", tables: 2 }],
       r2Buckets: ["cat-gallery-originals"],
       pagesDeployments: [],
     },
     {
+      slug: "preview",
+      label: "Shared preview",
+      kind: "shared-preview",
+      permanent: true,
+      workers: [],
+      d1: [],
+      r2Buckets: [],
+      pagesDeployments: [],
+    },
+    {
       slug: "feat-x",
       label: "feat/x",
+      kind: "branch",
+      permanent: false,
       prNumber: 42,
       prUrl: "https://github.com/ilovecode33/nice-details/pull/42",
       workers: [
@@ -58,7 +73,12 @@ const summary: Summary = {
     },
   ],
   insights: [
-    { tone: "warn", title: "D1 databases nearly full (9/10)", detail: "Merge PRs to free slots." },
+    {
+      id: "d1-quota-pressure",
+      tone: "warn",
+      title: "D1 databases nearly full (9/10)",
+      detail: "Merge PRs to free slots.",
+    },
   ],
   cloudflare: {
     configured: true,
@@ -88,6 +108,28 @@ describe("App", () => {
     expect(screen.getByText("feat/x")).toBeTruthy();
     expect(screen.getByText("#42")).toBeTruthy();
     expect(screen.getByText("passing")).toBeTruthy();
+    // Production and Shared preview are permanent surfaces and say so; the
+    // per-branch group does not get the tag.
+    expect(screen.getAllByText("Permanent")).toHaveLength(2);
+    expect(screen.getByText(/permanent surfaces/)).toBeTruthy();
+  });
+
+  it("links the machine-readable forms from the footer", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(summary)),
+    );
+    render(<App />);
+    expect(await screen.findByText("Machine-readable:")).toBeTruthy();
+    const jsonLink = screen.getByRole("link", { name: "Summary JSON" });
+    expect(jsonLink.getAttribute("href")).toBe("/api/summary");
+    expect(screen.getByRole("link", { name: "Summary Markdown" }).getAttribute("href")).toBe(
+      "/api/summary?format=md",
+    );
+    expect(screen.getByRole("link", { name: "OpenAPI" }).getAttribute("href")).toBe(
+      "/api/openapi.json",
+    );
+    expect(screen.getByRole("link", { name: "llms.txt" }).getAttribute("href")).toBe("/llms.txt");
   });
 
   it("renders fetch errors, empty states, and unconfigured Cloudflare", async () => {

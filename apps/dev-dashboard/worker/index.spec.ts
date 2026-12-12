@@ -142,6 +142,7 @@ describe("dev-dashboard worker", () => {
     const summary = (await (
       await worker.default.fetch(new Request("http://localhost/api/summary"), envWith())
     ).json()) as Summary;
+    expect(summary.apiVersion).toBe(1);
     expect(summary.production).toHaveLength(REGISTERED_APPS.length);
     expect(summary.pullRequests).toHaveLength(1);
     expect(summary.pullRequests[0].checks).toBe("passing");
@@ -166,6 +167,7 @@ describe("dev-dashboard worker", () => {
     expect(summary.unknownWorkers).toEqual(["mystery-worker"]);
 
     const production = summary.branchGroups.find((g) => g.slug === "production");
+    expect(production).toMatchObject({ kind: "production", permanent: true });
     expect(production?.workers.map((w) => w.name)).toContain("cat-gallery");
     expect(production?.d1.map((d) => d.name)).toEqual(["cat-gallery"]);
     // List API reports num_tables: 0 for every database; the worker counts
@@ -174,6 +176,7 @@ describe("dev-dashboard worker", () => {
     expect(production?.r2Buckets).toEqual(["cat-gallery-originals"]);
 
     const featX = summary.branchGroups.find((g) => g.slug === "feat-x");
+    expect(featX).toMatchObject({ kind: "branch", permanent: false });
     expect(featX?.prNumber).toBe(42);
     expect(featX?.label).toBe("feat/x");
     expect(featX?.workers).toEqual([
@@ -225,7 +228,24 @@ describe("dev-dashboard worker", () => {
   });
 
   it("serves /api/summary from the Cache API without calling GitHub", async () => {
-    const cachedBody = { generatedAt: "2026-01-01T00:00:00.000Z", fromCacheApi: true };
+    const cachedBody: Summary = {
+      apiVersion: 1,
+      generatedAt: "2026-01-01T00:00:00.000Z",
+      production: [
+        {
+          appId: "cat-gallery",
+          label: "Cat Gallery",
+          kind: "worker",
+          url: "https://cached.example/show",
+          workflow: "deploy-cat-gallery.yml",
+        },
+      ],
+      branchGroups: [],
+      unknownWorkers: [],
+      pullRequests: [],
+      insights: [],
+      cloudflare: { configured: false, d1Count: 0, r2Count: 0, pagesCount: 0, errors: [] },
+    };
     const match = vi.fn(async () =>
       Response.json(cachedBody, { headers: { "cache-control": "public, max-age=300" } }),
     );
@@ -288,5 +308,186 @@ describe("dev-dashboard worker", () => {
     ).json()) as Summary;
     expect(second.pullRequests).toHaveLength(1);
     expect(seenIfNoneMatch).toEqual([null, 'W/"abc"']);
+  });
+
+  it("marks the shared-preview group permanent alongside production", async () => {
+    mockFetch([
+      ...GITHUB_ROUTES,
+      [
+        "/workers/scripts",
+        {
+          success: true,
+          result: [
+            { id: "cat-gallery" },
+            { id: "cat-gallery-preview" },
+            { id: "cat-gallery-feat-x" },
+          ],
+        },
+      ],
+      ["/workers/subdomain", { success: true, result: { subdomain: "abc123" } }],
+      ["/d1/database", { success: true, result: [] }],
+      ["/r2/buckets", { success: true, result: { buckets: [] } }],
+      ["/pages/projects", { success: true, result: [] }],
+    ]);
+    const worker = await loadWorker();
+    const summary = (await (
+      await worker.default.fetch(
+        new Request("http://localhost/api/summary"),
+        envWith({ CF_API_TOKEN: "test-token", CF_ACCOUNT_ID: "acct" }),
+      )
+    ).json()) as Summary;
+    expect(summary.branchGroups.find((g) => g.slug === "preview")).toMatchObject({
+      kind: "shared-preview",
+      permanent: true,
+      label: "Shared preview",
+    });
+    expect(summary.branchGroups.find((g) => g.slug === "production")).toMatchObject({
+      kind: "production",
+      permanent: true,
+    });
+    expect(summary.branchGroups.find((g) => g.slug === "feat-x")).toMatchObject({
+      kind: "branch",
+      permanent: false,
+    });
+  });
+
+  it("serves Markdown at /api/summary?format=md and via Accept negotiation (incl. root)", async () => {
+    mockFetch(CF_ROUTES);
+    const worker = await loadWorker();
+    const env = envWith({ CF_API_TOKEN: "test-token", CF_ACCOUNT_ID: "acct" });
+
+    const byParam = await worker.default.fetch(
+      new Request("http://localhost/api/summary?format=md"),
+      env,
+    );
+    expect(byParam.headers.get("content-type")).toContain("text/markdown");
+    const md = await byParam.text();
+    expect(md).toContain("# Dev Dashboard");
+    expect(md).toContain("[Permanent]");
+
+    const byAccept = await worker.default.fetch(
+      new Request("http://localhost/", { headers: { accept: "text/markdown" } }),
+      env,
+    );
+    expect(byAccept.headers.get("content-type")).toContain("text/markdown");
+    expect(await byAccept.text()).toContain("## Open pull requests");
+
+    const byJsonAccept = await worker.default.fetch(
+      new Request("http://localhost/", { headers: { accept: "application/json" } }),
+      env,
+    );
+    const rootJson = (await byJsonAccept.json()) as Summary;
+    expect(rootJson.pullRequests).toHaveLength(1);
+  });
+
+  it("filters /api/summary and serves dedicated section endpoints", async () => {
+    mockFetch(CF_ROUTES);
+    const worker = await loadWorker();
+    const env = envWith({ CF_API_TOKEN: "test-token", CF_ACCOUNT_ID: "acct" });
+
+    const failing = (await (
+      await worker.default.fetch(
+        new Request("http://localhost/api/pull-requests?checks=failing"),
+        env,
+      )
+    ).json()) as { pullRequests: unknown[] };
+    expect(failing.pullRequests).toEqual([]);
+
+    const sections = (await (
+      await worker.default.fetch(
+        new Request("http://localhost/api/summary?sections=production"),
+        env,
+      )
+    ).json()) as Record<string, unknown>;
+    expect(Object.keys(sections).sort()).toEqual(["apiVersion", "generatedAt", "production"]);
+
+    const group = (await (
+      await worker.default.fetch(new Request("http://localhost/api/groups/feat-x"), env)
+    ).json()) as { group: { slug: string; permanent: boolean } };
+    expect(group.group).toMatchObject({ slug: "feat-x", permanent: false });
+
+    const badQuery = await worker.default.fetch(
+      new Request("http://localhost/api/summary?checks=green"),
+      env,
+    );
+    expect(badQuery.status).toBe(400);
+    expect(((await badQuery.json()) as { error: { code: string } }).error.code).toBe(
+      "invalid-query",
+    );
+  });
+
+  it("returns structured 404s for unknown groups/endpoints and 405 for writes", async () => {
+    mockFetch(CF_ROUTES);
+    const worker = await loadWorker();
+    const env = envWith({ CF_API_TOKEN: "test-token", CF_ACCOUNT_ID: "acct" });
+
+    const missing = await worker.default.fetch(
+      new Request("http://localhost/api/groups/nope"),
+      env,
+    );
+    expect(missing.status).toBe(404);
+    const missingBody = (await missing.json()) as { availableSlugs: string[] };
+    expect(missingBody.availableSlugs).toContain("feat-x");
+
+    const unknown = await worker.default.fetch(new Request("http://localhost/api/nope"), env);
+    expect(unknown.status).toBe(404);
+    expect(((await unknown.json()) as { error: { code: string } }).error.code).toBe(
+      "endpoint-not-found",
+    );
+
+    const write = await worker.default.fetch(
+      new Request("http://localhost/api/summary", { method: "POST" }),
+      env,
+    );
+    expect(write.status).toBe(405);
+    expect(write.headers.get("allow")).toContain("GET");
+  });
+
+  it("serves discovery documents (llms.txt, robots.txt, OpenAPI, health) with CORS", async () => {
+    mockFetch([]);
+    const worker = await loadWorker();
+    const env = envWith();
+
+    const llms = await worker.default.fetch(new Request("http://localhost/llms.txt"), env);
+    expect(llms.headers.get("content-type")).toContain("text/markdown");
+    expect(llms.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await llms.text()).toContain("/api/summary?format=md");
+
+    const robots = await worker.default.fetch(new Request("http://localhost/robots.txt"), env);
+    expect(await robots.text()).toContain("Allow: /");
+
+    const openapi = (await (
+      await worker.default.fetch(new Request("http://localhost/api/openapi.json"), env)
+    ).json()) as { openapi: string; paths: Record<string, unknown> };
+    expect(openapi.openapi).toBe("3.1.0");
+    expect(Object.keys(openapi.paths)).toContain("/api/groups/{slug}");
+
+    const health = (await (
+      await worker.default.fetch(new Request("http://localhost/api/health"), env)
+    ).json()) as { status: string };
+    expect(health.status).toBe("ok");
+
+    const preflight = await worker.default.fetch(
+      new Request("http://localhost/api/summary", { method: "OPTIONS" }),
+      env,
+    );
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
+  it("answers conditional GETs with 304 when If-None-Match matches", async () => {
+    mockFetch(GITHUB_ROUTES);
+    const worker = await loadWorker();
+    const env = envWith();
+    const first = await worker.default.fetch(new Request("http://localhost/api/summary"), env);
+    const etag = first.headers.get("etag");
+    expect(etag).toBeTruthy();
+    expect(first.headers.get("link")).toContain("/api/openapi.json");
+    const second = await worker.default.fetch(
+      new Request("http://localhost/api/summary", { headers: { "if-none-match": etag! } }),
+      env,
+    );
+    expect(second.status).toBe(304);
+    expect(await second.text()).toBe("");
   });
 });

@@ -1,0 +1,112 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import type { Summary } from "./api-types";
+import { renderSummaryMarkdown } from "./markdown";
+
+const summary: Summary = {
+  apiVersion: 1,
+  generatedAt: "2026-01-01T00:00:00.000Z",
+  production: [
+    {
+      appId: "cat-gallery",
+      label: "Cat Gallery",
+      kind: "worker",
+      url: "https://cat.ilovecode33.fyi/show",
+      workflow: "deploy-cat-gallery.yml",
+    },
+  ],
+  branchGroups: [
+    {
+      slug: "production",
+      label: "Production",
+      kind: "production",
+      permanent: true,
+      workers: [{ name: "cat-gallery", url: "https://cat-gallery.abc123.workers.dev" }],
+      d1: [{ name: "cat-gallery", tables: 3 }],
+      r2Buckets: ["cat-gallery-originals"],
+      pagesDeployments: [],
+    },
+    {
+      slug: "preview",
+      label: "Shared preview",
+      kind: "shared-preview",
+      permanent: true,
+      workers: [{ name: "cat-gallery-preview" }],
+      d1: [],
+      r2Buckets: [],
+      pagesDeployments: [],
+    },
+    {
+      slug: "feat-x",
+      label: "feat/x",
+      kind: "branch",
+      permanent: false,
+      prNumber: 42,
+      prUrl: "https://github.com/ilovecode33/nice-details/pull/42",
+      workers: [],
+      d1: [],
+      r2Buckets: [],
+      pagesDeployments: [{ project: "ilovecode33-ui", url: "https://pr-9.pages.dev" }],
+    },
+  ],
+  unknownWorkers: ["mystery-worker"],
+  pullRequests: [
+    {
+      number: 42,
+      title: "Add | pipe test",
+      url: "https://github.com/ilovecode33/nice-details/pull/42",
+      headRef: "feat/x",
+      baseRef: "preview",
+      author: "dev",
+      updatedAt: "2026-01-01T00:00:00Z",
+      checks: "failing",
+    },
+  ],
+  insights: [{ id: "failing-checks", tone: "warn", title: "1 PR failing", detail: "#42" }],
+  cloudflare: {
+    configured: true,
+    workersTotal: 3,
+    d1Count: 1,
+    r2Count: 1,
+    pagesCount: 1,
+    errors: [],
+  },
+};
+
+describe("renderSummaryMarkdown", () => {
+  it("renders headings, status counts, and tables", () => {
+    const md = renderSummaryMarkdown(summary);
+    expect(md).toContain("# Dev Dashboard");
+    expect(md).toContain("## Status");
+    expect(md).toContain("Open pull requests: 1 (1 with failing checks)");
+    expect(md).toContain("## Production environments");
+    expect(md).toContain("[https://cat.ilovecode33.fyi/show](https://cat.ilovecode33.fyi/show)");
+    expect(md).toContain("## Open pull requests");
+    expect(md).toContain("| failing |");
+  });
+
+  it("tags permanent groups and marks branch groups ephemeral", () => {
+    const md = renderSummaryMarkdown(summary);
+    expect(md).toContain("### Production (`production`) [Permanent]");
+    expect(md).toContain("### Shared preview (`preview`) [Permanent]");
+    expect(md).toContain("### feat/x (`feat-x`) [ephemeral (branch)]");
+    expect(md).toContain("PR #42");
+  });
+
+  it("escapes pipes in table cells and lists insights with their stable ids", () => {
+    const md = renderSummaryMarkdown(summary);
+    expect(md).toContain("Add \\| pipe test");
+    expect(md).toContain("- [warn] `failing-checks` **1 PR failing** — #42");
+    expect(md).toContain("Other workers (unregistered): mystery-worker");
+  });
+
+  it("surfaces section errors in the status block", () => {
+    const md = renderSummaryMarkdown({
+      ...summary,
+      githubError: "GitHub /pulls? failed with 403",
+      cloudflare: { ...summary.cloudflare, errors: ["d1 list: boom"] },
+    });
+    expect(md).toContain("- GitHub error: GitHub /pulls? failed with 403");
+    expect(md).toContain("- Cloudflare error: d1 list: boom");
+  });
+});

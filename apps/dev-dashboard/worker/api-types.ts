@@ -11,9 +11,19 @@ export interface PullRequestSummary {
   checks: "passing" | "failing" | "pending" | "none";
 }
 
+export type BranchGroupKind = "production" | "shared-preview" | "branch";
+
 export interface BranchGroup {
   slug: string;
   label: string;
+  /**
+   * Group class: the always-on production and shared-preview surfaces versus
+   * per-branch previews tied to an open PR. Machine-readable counterpart of
+   * the UI's "Permanent" tag.
+   */
+  kind: BranchGroupKind;
+  /** True for production/shared-preview groups, which exist independently of any PR. */
+  permanent: boolean;
   prNumber?: number;
   prUrl?: string;
   workers: Array<{ name: string; url?: string }>;
@@ -30,12 +40,16 @@ export interface BranchGroup {
  * stay in the repo and are deliberately not duplicated here.
  */
 export interface Insight {
+  /** Stable machine-readable code (e.g. "d1-quota-pressure") for citation/dedup by API consumers. */
+  id: string;
   tone: "warn" | "info";
   title: string;
   detail: string;
 }
 
 export interface Summary {
+  /** Payload contract version; bump on breaking shape changes. */
+  apiVersion: 1;
   generatedAt: string;
   production: Array<{
     appId: string;

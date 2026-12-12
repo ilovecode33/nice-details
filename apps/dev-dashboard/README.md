@@ -37,6 +37,48 @@ Resources are grouped by PR/branch: Workers, D1 databases, R2 buckets, and Pages
 a branch slug render under one group labeled by their matching open PR when one exists, plus
 Production and Shared preview groups.
 
+## AI / machine-readable access
+
+The dashboard is public and read-only, and is designed to be consumed by agents and tools without
+executing the SPA. Discovery starts at [`/llms.txt`](https://dev-dashboard.ilovecode33.fyi/llms.txt)
+(an [llmstxt.org](https://llmstxt.org) index) and
+[`/api/openapi.json`](https://dev-dashboard.ilovecode33.fyi/api/openapi.json) (the OpenAPI 3.1
+contract); `robots.txt` allows all crawlers, and every API response carries CORS
+(`Access-Control-Allow-Origin: *`), an `ETag` (conditional GET -> `304`), and `Link` headers to the
+OpenAPI/llms.txt alternates.
+
+| Endpoint                             | Returns                                                                       |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `/api/summary`                       | Canonical payload (`apiVersion: 1`): production, branch groups, PRs, insights |
+| `/api/summary?format=md` (or `txt`)  | The same summary as Markdown (or plain text)                                  |
+| `/api/pull-requests?checks=failing`  | Open PRs only; filters `checks=`, `q=`                                        |
+| `/api/production?app=<appId>`        | Production environments only                                                  |
+| `/api/insights`                      | Derived insights only (stable `id` codes, e.g. `d1-quota-pressure`)           |
+| `/api/groups` · `/api/groups/<slug>` | Branch groups; one group by slug (404 lists `availableSlugs`)                 |
+| `/api/health` · `/healthz`           | Liveness without upstream calls                                               |
+
+Content negotiation works on `/api/summary` and on `/` itself (`Accept: text/markdown` or
+`application/json` returns data instead of the SPA shell; browsers still get HTML). Query filters on
+`/api/summary`: `?sections=production,pullRequests`, `?pr=<number>` (that PR + its group),
+`?checks=`, `?app=`, `?slug=`, `?q=<text>`; invalid values return a `400` JSON error envelope naming
+the valid values. Unknown API paths return a structured `404` listing the endpoints; writes return
+`405`.
+
+Examples:
+
+```bash
+curl -H "Accept: text/markdown" https://dev-dashboard.ilovecode33.fyi/api/summary
+curl "https://dev-dashboard.ilovecode33.fyi/api/pull-requests?checks=failing"
+curl "https://dev-dashboard.ilovecode33.fyi/api/groups/feat-ui-link-and-favicons"
+```
+
+Branch groups carry machine-readable lifecycle metadata beside the UI's **Permanent** tag:
+`kind: "production" | "shared-preview"` groups are `permanent: true` — they exist independently of
+any PR and are never preview-cleanup targets — while `kind: "branch"` groups are ephemeral per-PR
+previews (an unmatched branch group is an orphaned preview candidate). Section failures degrade
+independently (`githubError`, `cloudflare.errors[]`) so partial payloads stay usable; check
+`generatedAt` for freshness (rebuilt at most every 5 minutes; `?fresh=1` forces a rebuild).
+
 ## Secrets
 
 The Worker reads runtime secrets injected at deploy time (`CF_API_TOKEN`, `CF_ACCOUNT_ID`, via
