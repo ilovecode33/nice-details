@@ -19,7 +19,8 @@ export type CheckpointId =
   | "script-chains"
   | "ci-job-graph"
   | "ai-rules-index"
-  | "logging-telemetry";
+  | "logging-telemetry"
+  | "issue-templates";
 
 export const CHECKPOINT_IDS: readonly CheckpointId[] = [
   "design-copy",
@@ -33,6 +34,7 @@ export const CHECKPOINT_IDS: readonly CheckpointId[] = [
   "ci-job-graph",
   "ai-rules-index",
   "logging-telemetry",
+  "issue-templates",
 ];
 
 export interface RepoCheckOptions {
