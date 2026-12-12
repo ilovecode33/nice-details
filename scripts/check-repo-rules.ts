@@ -342,6 +342,21 @@ for (const wf of LIGHTHOUSE_WORKFLOWS) {
   }
 }
 
+// The cat preview Lighthouse audit must run against seeded mock content, not
+// an empty gallery: without photos the audit measures only the app shell and
+// its scores are inflated by construction. The seed step must run first.
+{
+  const previewCatAuth = readFileSync(join(workflowsDir, "preview-cat-auth.yml"), "utf8");
+  const seedAt = previewCatAuth.indexOf("seed-lighthouse-mock");
+  const lighthouseAt = previewCatAuth.indexOf("./.github/actions/lighthouse");
+  if (seedAt === -1 || lighthouseAt === -1 || seedAt > lighthouseAt) {
+    fail(
+      "lighthouse-mock-seed",
+      ".github/workflows/preview-cat-auth.yml must seed the mock gallery (seed-lighthouse-mock) before running Lighthouse",
+    );
+  }
+}
+
 if (errors.length > 0) {
   console.error(
     `Repository rule check failed (${errors.length} violation${errors.length === 1 ? "" : "s"}):\n`,
