@@ -114,7 +114,9 @@ Reference:
   (`packages/repo-rules`): checkpoints are individually selectable (`RepoCheckOptions`, CLI
   `--only`/`--skip`), default all enabled, unknown ids fail loudly. Turbo's `check:rules` task
   builds and runs it (`bun run check:rules`); add new invariants as checkpoints there, not as ad-hoc
-  scripts.
+  scripts. Written rules are expensive (tokens + review attention): classify every new rule —
+  executable check first, prose only for rationale/judgment — per
+  [`04-written-rules-are-expensive.md`](packages/ai-rules/01-design/04-written-rules-are-expensive.md).
 - TypeScript 7 removes `baseUrl`; write `paths` relative to the tsconfig file and declare `*.css` /
   `*.module.css` in an `env.d.ts` or `css-modules.d.ts` for every side-effect CSS import.
 - `@ilovecode33/ui` builds in bundleless mode: component CSS Modules stay attached to their

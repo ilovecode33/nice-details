@@ -4,6 +4,7 @@ import { ciJobGraph } from "./checkpoints/ci-job-graph";
 import { cssModules } from "./checkpoints/css-modules";
 import { loggingTelemetry } from "./checkpoints/logging-telemetry";
 import { designCopy } from "./checkpoints/design-copy";
+import { issueTemplates } from "./checkpoints/issue-templates";
 import { mobileCss } from "./checkpoints/mobile-css";
 import { scriptChains } from "./checkpoints/script-chains";
 import { turboGraph } from "./checkpoints/turbo-graph";
@@ -30,6 +31,7 @@ export const CHECKPOINTS: Record<CheckpointId, Checkpoint> = {
   "ci-job-graph": ciJobGraph,
   "ai-rules-index": aiRulesIndex,
   "logging-telemetry": loggingTelemetry,
+  "issue-templates": issueTemplates,
 };
 
 /**

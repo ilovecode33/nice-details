@@ -48,6 +48,26 @@ describe("runRepoChecks", () => {
     expect(runRepoChecks({ root, checks: only("ai-rules-index") })).toEqual([]);
   });
 
+  it("issue-templates flags missing forms and enabled blank issues", () => {
+    const empty = makeFixture({});
+    const missing = runRepoChecks({ root: empty, checks: only("issue-templates") });
+    expect(missing.length).toBeGreaterThan(0);
+    expect(missing.every((v) => v.rule === "issue-templates")).toBe(true);
+
+    const root = makeFixture({
+      ".github/ISSUE_TEMPLATE/feature.yml": 'name: Feature\nlabels: ["type:feature"]\n',
+      ".github/ISSUE_TEMPLATE/bug.yml": 'name: Bug\nlabels: ["type:bug"]\n',
+      ".github/ISSUE_TEMPLATE/todo.yml": 'name: Todo\nlabels: ["type:chore"]\n',
+      ".github/ISSUE_TEMPLATE/config.yml": "blank_issues_enabled: true\n",
+    });
+    const blankEnabled = runRepoChecks({ root, checks: only("issue-templates") });
+    expect(blankEnabled).toHaveLength(1);
+    expect(blankEnabled[0].detail).toContain("blank_issues_enabled");
+
+    writeFileSync(join(root, ".github/ISSUE_TEMPLATE/config.yml"), "blank_issues_enabled: false\n");
+    expect(runRepoChecks({ root, checks: only("issue-templates") })).toEqual([]);
+  });
+
   it("script-chains flags unjustified && chains and stale allowlist entries", () => {
     const root = makeFixture({
       "package.json": JSON.stringify({
