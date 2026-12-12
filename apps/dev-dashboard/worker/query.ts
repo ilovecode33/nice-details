@@ -15,6 +15,7 @@ export const SUMMARY_SECTIONS = [
   "production",
   "branchGroups",
   "pullRequests",
+  "issues",
   "insights",
   "unknownWorkers",
   "cloudflare",
@@ -26,6 +27,7 @@ const CHECKS_VALUES = ["passing", "failing", "pending", "none"] as const;
 export const API_ENDPOINTS = [
   "/api/summary",
   "/api/pull-requests",
+  "/api/issues",
   "/api/production",
   "/api/insights",
   "/api/groups",
@@ -64,6 +66,7 @@ export function normalizeSummary(input: unknown): Summary {
     branchGroups: [],
     unknownWorkers: [],
     pullRequests: [],
+    issues: [],
     insights: [],
     cloudflare,
     ...raw,
@@ -71,6 +74,7 @@ export function normalizeSummary(input: unknown): Summary {
   merged.apiVersion = 1;
   if (!Array.isArray(merged.production)) merged.production = [];
   if (!Array.isArray(merged.pullRequests)) merged.pullRequests = [];
+  if (!Array.isArray(merged.issues)) merged.issues = [];
   if (!Array.isArray(merged.unknownWorkers)) merged.unknownWorkers = [];
   if (!Array.isArray(merged.insights)) merged.insights = [];
   if (!Array.isArray(merged.branchGroups)) merged.branchGroups = [];
@@ -149,7 +153,8 @@ export interface QueryResult {
 /**
  * Apply the consumer-facing query surface to a full Summary:
  * `?section=`/`?sections=` selection, `?pr=`, `?checks=`, `?app=`,
- * `?slug=`, and free-text `?q=` across the textual fields of every array.
+ * `?slug=`, `?label=`/`?author=` (issues; author also filters PRs), and
+ * free-text `?q=` across the textual fields of every array.
  * Throws QueryError on invalid values (mapped to 400 by the Worker).
  */
 export function querySummary(
@@ -174,12 +179,15 @@ export function querySummary(
   }
   const appRaw = url.searchParams.get("app")?.trim().toLowerCase();
   const slugRaw = url.searchParams.get("slug")?.trim().toLowerCase();
+  const labelRaw = url.searchParams.get("label")?.trim().toLowerCase();
+  const authorRaw = url.searchParams.get("author")?.trim().toLowerCase();
   const q = url.searchParams.get("q")?.trim().toLowerCase();
 
   const view: Summary = { ...summary };
   if (!keep("production")) view.production = [];
   if (!keep("branchGroups")) view.branchGroups = [];
   if (!keep("pullRequests")) view.pullRequests = [];
+  if (!keep("issues")) view.issues = [];
   if (!keep("insights")) view.insights = [];
   if (!keep("unknownWorkers")) view.unknownWorkers = [];
 
@@ -203,6 +211,16 @@ export function querySummary(
   if (checksRaw) {
     view.pullRequests = view.pullRequests.filter((pr) => pr.checks === checksRaw);
   }
+  if (labelRaw) {
+    view.issues = view.issues.filter((issue) =>
+      issue.labels.some((label) => label.toLowerCase() === labelRaw),
+    );
+  }
+  if (authorRaw) {
+    const byAuthor = (author: string) => author.toLowerCase() === authorRaw;
+    view.issues = view.issues.filter((issue) => byAuthor(issue.author));
+    view.pullRequests = view.pullRequests.filter((pr) => byAuthor(pr.author));
+  }
   if (q) {
     view.production = view.production.filter((app) =>
       includesText([app.appId, app.label, app.kind, app.url, app.workflow], q),
@@ -210,6 +228,19 @@ export function querySummary(
     view.pullRequests = view.pullRequests.filter((pr) =>
       includesText(
         [String(pr.number), pr.title, pr.headRef, pr.baseRef, pr.author, pr.url, pr.checks],
+        q,
+      ),
+    );
+    view.issues = view.issues.filter((issue) =>
+      includesText(
+        [
+          String(issue.number),
+          issue.title,
+          issue.author,
+          issue.url,
+          ...issue.labels,
+          ...issue.assignees,
+        ],
         q,
       ),
     );
@@ -245,6 +276,10 @@ export function querySummary(
     payload.pullRequests = view.pullRequests;
     if (summary.githubError) payload.githubError = summary.githubError;
   }
+  if (keep("issues")) {
+    payload.issues = view.issues;
+    if (summary.issuesError) payload.issuesError = summary.issuesError;
+  }
   if (keep("insights")) payload.insights = view.insights;
   if (keep("cloudflare")) payload.cloudflare = view.cloudflare;
 
@@ -263,6 +298,7 @@ export function queryGroup(summary: Summary, slug: string): QueryResult | null {
     pullRequests: group.prNumber
       ? summary.pullRequests.filter((pr) => pr.number === group.prNumber)
       : [],
+    issues: [],
     insights: [],
   };
   return {

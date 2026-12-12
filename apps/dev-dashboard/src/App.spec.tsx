@@ -72,6 +72,19 @@ const summary: Summary = {
       checks: "passing",
     },
   ],
+  issues: [
+    {
+      number: 199,
+      title: "Board feature",
+      url: "https://github.com/ilovecode33/nice-details/issues/199",
+      author: "dev",
+      labels: ["type:feature", "area:ui"],
+      assignees: ["dev"],
+      comments: 2,
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-02T00:00:00Z",
+    },
+  ],
   insights: [
     {
       id: "d1-quota-pressure",
@@ -112,6 +125,10 @@ describe("App", () => {
     // per-branch group does not get the tag.
     expect(screen.getAllByText("Permanent")).toHaveLength(2);
     expect(screen.getByText(/permanent surfaces/)).toBeTruthy();
+    expect(screen.getByText("Open issues")).toBeTruthy();
+    expect(screen.getByText(/#199 Board feature/)).toBeTruthy();
+    expect(screen.getByText("type:feature")).toBeTruthy();
+    expect(screen.getByText("area:ui")).toBeTruthy();
   });
 
   it("links the machine-readable forms from the footer", async () => {
@@ -125,6 +142,9 @@ describe("App", () => {
     expect(jsonLink.getAttribute("href")).toBe("/api/summary");
     expect(screen.getByRole("link", { name: "Summary Markdown" }).getAttribute("href")).toBe(
       "/api/summary?format=md",
+    );
+    expect(screen.getByRole("link", { name: "Issues JSON" }).getAttribute("href")).toBe(
+      "/api/issues",
     );
     expect(screen.getByRole("link", { name: "OpenAPI" }).getAttribute("href")).toBe(
       "/api/openapi.json",
@@ -150,6 +170,7 @@ describe("App", () => {
       branchGroups: [],
       unknownWorkers: ["mystery-worker"],
       pullRequests: [],
+      issues: [],
       insights: [],
       cloudflare: {
         configured: false,
@@ -166,6 +187,7 @@ describe("App", () => {
     );
     render(<App />);
     expect(await screen.findByText("No open pull requests.")).toBeTruthy();
+    expect(screen.getByText(/No open issues\./)).toBeTruthy();
     expect(screen.getByText(/Other workers/)).toBeTruthy();
     expect(screen.getByText(/mystery-worker/)).toBeTruthy();
   });

@@ -3,6 +3,7 @@ import type {
   BranchGroup,
   BranchGroupKind,
   Insight,
+  IssueSummary,
   PullRequestSummary,
   Summary,
 } from "./api-types";
@@ -61,6 +62,20 @@ interface GhPull {
   updated_at: string;
 }
 
+interface GhIssue {
+  number: number;
+  title: string;
+  html_url: string;
+  user?: { login: string };
+  labels?: Array<{ name: string } | string>;
+  assignees?: Array<{ login: string }>;
+  comments?: number;
+  created_at: string;
+  updated_at: string;
+  /** Present on issues-API entries that are actually pull requests. */
+  pull_request?: unknown;
+}
+
 const etagCache = new Map<string, { etag: string; body: unknown }>();
 
 async function githubJson<T>(token: string | undefined, path: string): Promise<T> {
@@ -117,6 +132,31 @@ async function fetchPullRequests(token: string | undefined): Promise<PullRequest
       };
     }),
   );
+}
+
+/**
+ * Open issues = the repo's work queue (requirements/todos/bugs). The GitHub
+ * issues API also returns pull requests; those carry `pull_request` and are
+ * filtered out here so consumers never need to know.
+ */
+async function fetchIssues(token: string | undefined): Promise<IssueSummary[]> {
+  const issues = await githubJson<GhIssue[]>(
+    token,
+    "/issues?state=open&per_page=100&sort=updated&direction=desc",
+  );
+  return issues
+    .filter((issue) => !issue.pull_request)
+    .map((issue) => ({
+      number: issue.number,
+      title: issue.title,
+      url: issue.html_url,
+      author: issue.user?.login ?? "",
+      labels: (issue.labels ?? []).map((label) => (typeof label === "string" ? label : label.name)),
+      assignees: (issue.assignees ?? []).map((a) => a.login),
+      comments: issue.comments ?? 0,
+      createdAt: issue.created_at,
+      updatedAt: issue.updated_at,
+    }));
 }
 
 async function cfJson<T>(
@@ -202,6 +242,7 @@ function emptyGroup(slug: string): BranchGroup {
 function buildInsights(
   groups: BranchGroup[],
   pullRequests: PullRequestSummary[],
+  issues: IssueSummary[],
   cloudflare: Summary["cloudflare"],
 ): Insight[] {
   const insights: Insight[] = [];
@@ -213,6 +254,36 @@ function buildInsights(
       tone: "warn",
       title: `${failing.length} open PR(s) with failing checks`,
       detail: failing.map((pr) => `#${pr.number}`).join(", "),
+    });
+  }
+
+  // Issue-queue hygiene (issues are the work queue; see the issues workflow
+  // in packages/ai-rules): untriaged items need type labels, stale items need
+  // a decision (work on, reprioritize, or close).
+  const untriaged = issues.filter((issue) => issue.labels.length === 0);
+  if (untriaged.length > 0) {
+    insights.push({
+      id: "untriaged-issues",
+      tone: "info",
+      title: `${untriaged.length} open issue(s) without labels`,
+      detail:
+        untriaged.map((issue) => `#${issue.number}`).join(", ") +
+        " — triage with a type:* label so the queue stays filterable.",
+    });
+  }
+  const staleBefore = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const stale = issues.filter((issue) => {
+    const updated = Date.parse(issue.updatedAt);
+    return Number.isFinite(updated) && updated < staleBefore;
+  });
+  if (stale.length > 0) {
+    insights.push({
+      id: "stale-issues",
+      tone: "warn",
+      title: `${stale.length} open issue(s) not updated in 30+ days`,
+      detail:
+        stale.map((issue) => `#${issue.number}`).join(", ") +
+        " — work on, reprioritize, or close them so the queue stays trustworthy.",
     });
   }
 
@@ -299,6 +370,16 @@ async function buildSummary(env: Env): Promise<Summary> {
     } catch (err) {
       githubError = (err as Error).message;
       serverLogger(env, "api.github.com").error("github pulls summary failed", err);
+    }
+  })();
+  let issues: IssueSummary[] = [];
+  let issuesError: string | undefined;
+  const issuesDone = (async () => {
+    try {
+      issues = await fetchIssues(env.GH_TOKEN);
+    } catch (err) {
+      issuesError = (err as Error).message;
+      serverLogger(env, "api.github.com").error("github issues summary failed", err);
     }
   })();
 
@@ -450,7 +531,7 @@ async function buildSummary(env: Env): Promise<Summary> {
       "Cloudflare API token not configured on this deployment (set CF_API_TOKEN / CF_ACCOUNT_ID secrets).";
   }
 
-  await pullRequestsDone;
+  await Promise.all([pullRequestsDone, issuesDone]);
 
   // Attach open PRs to their branch groups and label every group.
   for (const group of groups.values()) {
@@ -509,8 +590,10 @@ async function buildSummary(env: Env): Promise<Summary> {
     branchGroups,
     unknownWorkers,
     pullRequests,
-    insights: buildInsights(branchGroups, pullRequests, cloudflare),
+    issues,
+    insights: buildInsights(branchGroups, pullRequests, issues, cloudflare),
     githubError,
+    issuesError,
     cloudflare,
   };
 }
@@ -739,6 +822,9 @@ export default {
       if (pathname === "/api/summary") return handleSummaryRequest(request, env, ctx, url, {});
       if (pathname === "/api/pull-requests") {
         return handleSummaryRequest(request, env, ctx, url, { forcedSections: ["pullRequests"] });
+      }
+      if (pathname === "/api/issues") {
+        return handleSummaryRequest(request, env, ctx, url, { forcedSections: ["issues"] });
       }
       if (pathname === "/api/production") {
         return handleSummaryRequest(request, env, ctx, url, { forcedSections: ["production"] });

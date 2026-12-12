@@ -59,6 +59,46 @@ const GITHUB_ROUTES: Array<[string, unknown]> = [
     ],
   ],
   ["/check-runs", { total_count: 1, check_runs: [{ status: "completed", conclusion: "success" }] }],
+  [
+    "/issues?",
+    [
+      {
+        number: 199,
+        title: "Board feature",
+        html_url: "https://github.com/ilovecode33/nice-details/issues/199",
+        user: { login: "dev" },
+        labels: [{ name: "type:feature" }, { name: "area:ui" }],
+        assignees: [{ login: "dev" }],
+        comments: 2,
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: new Date().toISOString(),
+      },
+      {
+        number: 200,
+        title: "Cleanup chore",
+        html_url: "https://github.com/ilovecode33/nice-details/issues/200",
+        user: { login: "ops" },
+        labels: [{ name: "type:chore" }],
+        assignees: [],
+        comments: 0,
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: new Date().toISOString(),
+      },
+      {
+        // The issues API also returns PRs; the worker must exclude them.
+        number: 201,
+        title: "Actually a PR",
+        html_url: "https://github.com/ilovecode33/nice-details/pull/201",
+        user: { login: "dev" },
+        labels: [],
+        assignees: [],
+        comments: 0,
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: "2026-01-01T00:00:00Z",
+        pull_request: { url: "https://api.github.com/repos/x/pulls/201" },
+      },
+    ],
+  ],
 ];
 
 const CF_ROUTES: Array<[string, unknown]> = [
@@ -146,6 +186,11 @@ describe("dev-dashboard worker", () => {
     expect(summary.production).toHaveLength(REGISTERED_APPS.length);
     expect(summary.pullRequests).toHaveLength(1);
     expect(summary.pullRequests[0].checks).toBe("passing");
+    // Issues feed excludes the PR-shaped entry; labels are flattened to names.
+    expect(summary.issues.map((i) => i.number)).toEqual([199, 200]);
+    expect(summary.issues[0].labels).toEqual(["type:feature", "area:ui"]);
+    expect(summary.issues[0].assignees).toEqual(["dev"]);
+    expect(summary.issuesError).toBeUndefined();
     expect(summary.cloudflare.configured).toBe(false);
     expect(summary.branchGroups).toEqual([]);
     expect(summary.insights).toEqual([]);
@@ -243,6 +288,7 @@ describe("dev-dashboard worker", () => {
       branchGroups: [],
       unknownWorkers: [],
       pullRequests: [],
+      issues: [],
       insights: [],
       cloudflare: { configured: false, d1Count: 0, r2Count: 0, pagesCount: 0, errors: [] },
     };
@@ -489,5 +535,77 @@ describe("dev-dashboard worker", () => {
     );
     expect(second.status).toBe(304);
     expect(await second.text()).toBe("");
+  });
+
+  it("serves /api/issues with label/author filters and untriaged+stale insights", async () => {
+    mockFetch([
+      ...GITHUB_ROUTES.filter(([needle]) => needle !== "/issues?"),
+      [
+        "/issues?",
+        [
+          {
+            number: 300,
+            title: "Old untriaged todo",
+            html_url: "https://github.com/ilovecode33/nice-details/issues/300",
+            user: { login: "dev" },
+            labels: [],
+            assignees: [],
+            comments: 0,
+            created_at: "2020-01-01T00:00:00Z",
+            updated_at: "2020-01-02T00:00:00Z",
+          },
+          {
+            number: 301,
+            title: "Fresh bug",
+            html_url: "https://github.com/ilovecode33/nice-details/issues/301",
+            user: { login: "ops" },
+            labels: [{ name: "type:bug" }],
+            assignees: [],
+            comments: 1,
+            created_at: "2026-01-01T00:00:00Z",
+            updated_at: new Date().toISOString(),
+          },
+        ],
+      ],
+    ]);
+    const worker = await loadWorker();
+    const env = envWith();
+
+    const all = (await (
+      await worker.default.fetch(new Request("http://localhost/api/issues"), env)
+    ).json()) as { issues: Array<{ number: number }> };
+    expect(all.issues.map((i) => i.number)).toEqual([300, 301]);
+
+    const chores = (await (
+      await worker.default.fetch(new Request("http://localhost/api/issues?label=type:bug"), env)
+    ).json()) as { issues: Array<{ number: number }> };
+    expect(chores.issues.map((i) => i.number)).toEqual([301]);
+
+    const summary = (await (
+      await worker.default.fetch(new Request("http://localhost/api/summary"), env)
+    ).json()) as Summary;
+    expect(summary.insights.map((i) => i.id)).toEqual(
+      expect.arrayContaining(["untriaged-issues", "stale-issues"]),
+    );
+    expect(summary.insights.find((i) => i.id === "stale-issues")?.detail).toContain("#300");
+
+    const md = await (
+      await worker.default.fetch(new Request("http://localhost/api/summary?format=md"), env)
+    ).text();
+    expect(md).toContain("## Open issues");
+    expect(md).toContain("Old untriaged todo");
+  });
+
+  it("degrades issues independently as issuesError when the issues fetch fails", async () => {
+    // No /issues? route: the mock answers 404 for it, like a GitHub outage.
+    mockFetch(GITHUB_ROUTES.filter(([needle]) => needle !== "/issues?"));
+    const worker = await loadWorker();
+    const summary = (await (
+      await worker.default.fetch(new Request("http://localhost/api/summary"), envWith())
+    ).json()) as Summary;
+    expect(summary.issues).toEqual([]);
+    expect(summary.issuesError).toContain("failed with 404");
+    expect(summary.pullRequests).toHaveLength(1);
+    expect(summary.githubError).toBeUndefined();
   });
 });

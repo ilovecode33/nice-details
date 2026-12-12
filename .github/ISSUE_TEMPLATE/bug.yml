@@ -1,0 +1,35 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+title: "fix(scope): "
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bugs are the work queue — see `packages/ai-rules/04-workflow/09-issues-workflow.md`.
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      description: What happens now.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Steps, URL/environment, and evidence (screenshots, logs, dashboard payload).
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checklist that proves the fix, including regression test coverage.
