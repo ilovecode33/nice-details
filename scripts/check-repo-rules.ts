@@ -205,6 +205,27 @@ for (const appName of readdirSync(join(ROOT, "apps"))) {
       `apps/${appName}/vite.config.ts uses @ilovecode33/ui without themeBootstrapScript()`,
     );
   }
+  // Vite only exposes VITE_* vars via import.meta.env by default; every
+  // PUBLIC_* var read in app src must be mapped in vite.config define, or it
+  // silently bakes as undefined (e.g. a dead PostHog transport in production).
+  const usedPublicEnv = new Set<string>();
+  for (const file of appFiles) {
+    const rel = relative(ROOT, file);
+    if (!rel.startsWith(`apps/${appName}/src/`) || /\.spec\.tsx?$/.test(rel)) continue;
+    for (const match of readFileSync(file, "utf8").matchAll(
+      /import\.meta\.env\.(PUBLIC_[A-Z_]+)/g,
+    )) {
+      usedPublicEnv.add(match[1]);
+    }
+  }
+  for (const name of usedPublicEnv) {
+    if (!content.includes(`"import.meta.env.${name}"`)) {
+      fail(
+        "vite-public-env-define",
+        `apps/${appName}/src reads import.meta.env.${name} but apps/${appName}/vite.config.ts does not map it in define`,
+      );
+    }
+  }
 }
 
 for (const pkgName of readdirSync(join(ROOT, "packages"))) {
