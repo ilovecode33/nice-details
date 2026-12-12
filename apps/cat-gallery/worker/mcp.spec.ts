@@ -87,7 +87,6 @@ function fakeDb() {
         width,
         height,
         variants,
-        original_key: (args[9] as string | null) ?? null,
         created_at: "2026-01-01T00:00:00.000Z",
         deleted_at: null,
       });
@@ -114,11 +113,6 @@ function fakeDb() {
     if (sql.startsWith("UPDATE photos SET deleted_at")) {
       const row = photos.get(String(args[1]));
       if (row) row.deleted_at = args[0] as string | null;
-      return { meta: { changes: row ? 1 : 0 }, success: true };
-    }
-    if (sql.startsWith("UPDATE photos SET original_key")) {
-      const row = photos.get(String(args[1]));
-      if (row) row.original_key = args[0] as string;
       return { meta: { changes: row ? 1 : 0 }, success: true };
     }
     if (sql.startsWith("UPDATE photos SET")) {
@@ -206,7 +200,6 @@ function fakeDb() {
 function makeEnv() {
   const { db, photos, keys } = fakeDb();
   const gallery = fakeBucket();
-  const originals = fakeBucket();
   // Gatekeeper AS binding stub: validateToken is programmed per-test.
   const gatekeeper = {
     exchangeCode: vi.fn(async () => ({ ok: false })),
@@ -216,10 +209,9 @@ function makeEnv() {
     ADMIN_TOKEN,
     DB: db,
     GALLERY_BUCKET: gallery,
-    ORIGINALS_BUCKET: originals,
     AUTH_GATEKEEPER: gatekeeper,
   } as unknown as Env;
-  return { env, photos, keys, gallery, originals, gatekeeper };
+  return { env, photos, keys, gallery, gatekeeper };
 }
 
 const fakeCtx = {

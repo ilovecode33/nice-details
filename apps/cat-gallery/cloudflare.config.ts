@@ -53,9 +53,6 @@ export default defineConfig(({ mode }) => {
         GALLERY_BUCKET: bindings.r2({
           name: isPreview ? `cat-gallery-${slug}` : "cat-gallery",
         }),
-        ORIGINALS_BUCKET: bindings.r2({
-          name: isPreview ? `cat-gallery-originals-${slug}` : "cat-gallery-originals",
-        }),
         AUTH_GATEKEEPER: bindings.worker({
           worker: isPreview ? `auth-gatekeeper-${slug}` : "auth-gatekeeper",
         }),

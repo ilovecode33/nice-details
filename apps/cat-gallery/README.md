@@ -3,11 +3,10 @@
 Photo gallery for the cat photos, deployed as one Cloudflare Worker: the SPA, a D1-generated
 manifest (`/api/gallery.json`), a token-protected admin API (`/api/admin/*`), and a remote MCP
 endpoint (`/mcp`) for agent-driven management live in `worker/`; photos are content-addressed WebP
-variants in R2 (`cat-gallery` bucket), originals in a private bucket (`cat-gallery-originals`).
-Image processing happens on the client — the web admin page at `/admin`, or the local bulk script —
-so no paid image-transformation plan is needed, and encoding through canvas/sharp strips EXIF/GPS by
-construction. D1 is the single source of truth: the manifest is generated from catalog rows, never
-from a hand-written `manifest.json`.
+variants in R2 (`cat-gallery` bucket). Image processing happens on the client — the web admin page
+at `/admin`, or the local bulk script — so no paid image-transformation plan is needed, and encoding
+through canvas/sharp strips EXIF/GPS by construction. D1 is the single source of truth: the manifest
+is generated from catalog rows, never from a hand-written `manifest.json`.
 
 ## Why D1, and does the free tier cover it?
 
@@ -66,10 +65,10 @@ agent through MCP; the web UI is not needed again until a key expires or is revo
 
 **Temporary API keys** (`cgk_…`, D1 table `admin_api_keys`, only SHA-256 hashes stored):
 
-| Scope    | May                                              | May not                                  |
-| -------- | ------------------------------------------------ | ---------------------------------------- |
-| `upload` | `POST /api/admin/photos`, attach original, `/me` | everything else, incl. listing           |
-| `manage` | upload + list/patch/trash/restore/settings       | purge, mint/revoke keys, session changes |
+| Scope    | May                                        | May not                                  |
+| -------- | ------------------------------------------ | ---------------------------------------- |
+| `upload` | `POST /api/admin/photos`, `/me`            | everything else, incl. listing           |
+| `manage` | upload + list/patch/trash/restore/settings | purge, mint/revoke keys, session changes |
 
 The primary `ADMIN_TOKEN` and a browser session remain full-strength (purge and key management
 included). Keys expire 1 hour–1 year after minting (the `/admin` card offers 24 h / 7 d / 30 d / 90
@@ -147,8 +146,7 @@ and the compressor below); both sides check before doing expensive work:
 
 - Artifact (`upload_photo`): one WebP, decoded ≤ **2 MiB** (base64 length checked _before_
   decoding), width ≤ **2400px**, ≤ **8.64 MP** (2400×3600). No minimum size — small images upload
-  exactly like large ones and are stored as thumb (≤640px) / wall (≤1280px) / full by width. No
-  archived original travels this path (originals stay with the bulk script / web admin). The
+  exactly like large ones and are stored as thumb (≤640px) / wall (≤1280px) / full by width. The
   manifest reader already falls back to whichever single variant exists.
 - Source (local, before compression): ≤ **32 MiB** (stat check, file not read yet), ≤ **64 MP**
   (metadata check, pixels not decoded yet) — local compression of bigger inputs risks multi-GB
@@ -189,7 +187,6 @@ Account-side resources are provisioned by `cf deploy`; set the admin secret afte
 
 ```sh
 bunx cf r2 buckets create --name cat-gallery
-bunx cf r2 buckets create --name cat-gallery-originals
 VITE_GALLERY_MANIFEST_URL=/api/gallery.json bunx cf build
 bunx cf deploy
 # database id from `bunx cf d1 list`, then:
@@ -205,17 +202,16 @@ the same. Without it, the Worker itself serves variants at `/v1/*`.
 
 **Web admin (day to day):** open `/admin` on the deployed site, enter the token, and pick or drop
 images. Each photo is converted in the browser (orientation baked in, EXIF/GPS stripped,
-640/1280/2400 WebP variants via stepwise downscale, encoded in parallel); the variants are posted
-first through a concurrency-limited request pool so the photo goes live in the gallery as soon as
-they land, and the original file is attached afterwards in the background
-(`POST /api/admin/photos/:id/original`). WebP encoding uses the shipped WASM libwebp codec
-(`@jsquash/webp`, in a dedicated worker with main-thread and native-canvas fallbacks) because
-Safari's canvas has no WebP encoder at all — it silently returns PNG — so without it the web admin
-could not run in Safari. HEIC only decodes in Safari-class browsers; elsewhere the page shows a
-clear per-file error — use the bulk script below for those. The admin page also edits
-titles/descriptions/tags, moves photos to trash / restores / permanently purges them (purge is a
-two-step confirm), and edits the gallery title/subtitle and the display-wall playback speed (the
-speed slider lives here in the admin settings; `/show` applies the stored value from the manifest).
+640/1280/2400 WebP variants via stepwise downscale, encoded in parallel); only the variants are
+posted — through a concurrency-limited request pool — so the photo goes live in the gallery as soon
+as they land. WebP encoding uses the shipped WASM libwebp codec (`@jsquash/webp`, in a dedicated
+worker with main-thread and native-canvas fallbacks) because Safari's canvas has no WebP encoder at
+all — it silently returns PNG — so without it the web admin could not run in Safari. HEIC only
+decodes in Safari-class browsers; elsewhere the page shows a clear per-file error — use the bulk
+script below for those. The admin page also edits titles/descriptions/tags, moves photos to trash /
+restores / permanently purges them (purge is a two-step confirm), and edits the gallery
+title/subtitle and the display-wall playback speed (the speed slider lives here in the admin
+settings; `/show` applies the stored value from the manifest).
 
 **Bulk script (whole folders, HEIC anywhere):** get the photos into one folder tree — from the macOS
 Photos app: open the cat's album (or People & Pets), select the photos, then **File → Export →

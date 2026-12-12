@@ -14,7 +14,6 @@ import {
   getPhotoBySourceHash,
   insertPhoto,
   rowToPhoto,
-  setOriginalKey,
   setTrashed,
   updatePhoto,
   type PhotoPatch,
@@ -48,9 +47,9 @@ function parseTags(raw: string | null): string[] {
  * WebP variants — the Worker only validates, content-addresses, stores,
  * and catalogs. That keeps image processing off Cloudflare (no paid
  * Images transform needed) while the catalog stays the single truth.
- * The original bytes are optional here: the bulk script sends them in
- * the same request, the web admin attaches them afterwards (see
- * `attachOriginal`) so the photo goes live as soon as variants land.
+ * Only the encoded WebP variants are transferred — the client-side
+ * source file itself is never uploaded, so the photo goes live as
+ * soon as the variants land.
  */
 export async function createPhoto(request: Request, env: Env): Promise<Response> {
   let form: FormData;
@@ -147,16 +146,7 @@ export async function createPhoto(request: Request, env: Env): Promise<Response>
     }
     if (!entry.title) entry.title = entry.id;
 
-    let originalKey: string | null = null;
-    const original = form.get("original");
-    if (original instanceof File && env.ORIGINALS_BUCKET) {
-      originalKey = `blobs/${sourceHash}`;
-      await env.ORIGINALS_BUCKET.put(originalKey, await original.arrayBuffer(), {
-        httpMetadata: { contentType: original.type || "application/octet-stream" },
-      });
-    }
-
-    await insertPhoto(env, { entry, originalKey });
+    await insertPhoto(env, entry);
   } catch (error) {
     await Promise.allSettled(uploadedKeys.map((k) => env.GALLERY_BUCKET.delete(k)));
     workerLogger(env).error("createPhoto failed", error);
@@ -164,36 +154,6 @@ export async function createPhoto(request: Request, env: Env): Promise<Response>
   }
 
   return Response.json({ photo: entry }, { status: 201 });
-}
-
-/**
- * Attach the original file to a photo that was created from variants
- * alone (the web admin uploads variants first so the photo goes live
- * immediately, then sends the original in the background). Idempotent:
- * the key is content-addressed by source hash, so re-attaching simply
- * overwrites the same object. The create endpoint still accepts an
- * `original` part for the bulk script's single-request flow.
- */
-export async function attachOriginal(request: Request, env: Env, id: string): Promise<Response> {
-  const row = await getPhotoById(env, id);
-  if (!row) return jsonError("photo not found", 404);
-  if (!env.ORIGINALS_BUCKET) return jsonError("originals bucket not configured", 503);
-
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    return jsonError("expected multipart form data", 400);
-  }
-  const original = form.get("original");
-  if (!(original instanceof File)) return jsonError("original file is required", 400);
-
-  const originalKey = `blobs/${row.source_hash}`;
-  await env.ORIGINALS_BUCKET.put(originalKey, await original.arrayBuffer(), {
-    httpMetadata: { contentType: original.type || "application/octet-stream" },
-  });
-  await setOriginalKey(env, id, originalKey);
-  return Response.json({ ok: true });
 }
 
 export async function patchPhoto(request: Request, env: Env, id: string): Promise<Response> {
@@ -233,9 +193,6 @@ export async function purgePhoto(env: Env, id: string): Promise<Response> {
     .map((v) => v?.key)
     .filter(Boolean) as string[];
   await Promise.allSettled(keys.map((k) => env.GALLERY_BUCKET.delete(k)));
-  if (row.original_key && env.ORIGINALS_BUCKET) {
-    await env.ORIGINALS_BUCKET.delete(row.original_key).catch(() => undefined);
-  }
   await deletePhotoRow(env, id);
   return Response.json({ ok: true });
 }

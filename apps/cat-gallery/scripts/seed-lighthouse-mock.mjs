@@ -115,8 +115,8 @@ for (let i = 0; i < 3; i++) {
   const variantsJson = JSON.stringify(variants).replaceAll("'", "''");
   statements.push(
     "INSERT OR IGNORE INTO photos " +
-      "(id, source_hash, title, description, tags, taken_at, width, height, variants, original_key, created_at) " +
-      `VALUES ('${id}', '${sourceHash}', 'Lighthouse mock ${i}', '', '[]', '2026-01-01T00:00:00', 2400, 1600, '${variantsJson}', NULL, '2026-01-01T00:00:00')`,
+      "(id, source_hash, title, description, tags, taken_at, width, height, variants, created_at) " +
+      `VALUES ('${id}', '${sourceHash}', 'Lighthouse mock ${i}', '', '[]', '2026-01-01T00:00:00', 2400, 1600, '${variantsJson}', '2026-01-01T00:00:00')`,
   );
 }
 

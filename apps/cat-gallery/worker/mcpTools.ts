@@ -33,8 +33,7 @@ import { isWebP, webpDimensions } from "./webp";
  * dedupe, content-addressed storage, and D1 catalog write as the
  * multipart `POST /api/admin/photos` upload (`createPhoto`), storing it
  * as thumb/wall/full by width — the manifest reader falls back to
- * whichever single variant exists. There is no archived-original part
- * on this path (originals remain with the bulk script / web admin).
+ * whichever single variant exists.
  * Scope rules mirror the REST router: `upload` scope may only upload;
  * `manage` adds list/patch/trash/restore/settings. There is deliberately
  * no purge tool — permanent deletion stays in the `/admin` UI
