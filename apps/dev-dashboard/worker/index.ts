@@ -476,7 +476,7 @@ export default {
       // per window (plus ETag revalidation after expiry).
       const cacheApi = typeof caches !== "undefined" ? caches.default : undefined;
       const cacheKey = new Request(`${url.origin}/api/summary`);
-      if (cacheApi) {
+      if (cacheApi && !url.searchParams.has("fresh")) {
         const hit = await cacheApi.match(cacheKey);
         if (hit) return hit;
       }

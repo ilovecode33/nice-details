@@ -239,6 +239,25 @@ describe("dev-dashboard worker", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("bypasses the Cache API read when ?fresh=1 is present", async () => {
+    const cachedBody = { generatedAt: "2026-01-01T00:00:00.000Z", fromCacheApi: true };
+    vi.stubGlobal("caches", {
+      default: {
+        match: vi.fn(async () =>
+          Response.json(cachedBody, { headers: { "cache-control": "public, max-age=300" } }),
+        ),
+        put: vi.fn(async () => {}),
+      },
+    });
+    const fetchSpy = mockFetch(GITHUB_ROUTES);
+    const worker = await loadWorker();
+    const summary = (await (
+      await worker.default.fetch(new Request("http://localhost/api/summary?fresh=1"), envWith())
+    ).json()) as Summary;
+    expect(summary.pullRequests).toHaveLength(1);
+    expect(fetchSpy).toHaveBeenCalled();
+  });
+
   it("revalidates GitHub responses with ETag after the summary cache expires", async () => {
     const seenIfNoneMatch: Array<string | null> = [];
     vi.stubGlobal(

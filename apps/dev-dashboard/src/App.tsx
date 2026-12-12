@@ -80,9 +80,9 @@ export default function App() {
   const [data, setData] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (fresh = false) => {
     try {
-      const response = await fetch("/api/summary", {
+      const response = await fetch(fresh ? "/api/summary?fresh=1" : "/api/summary", {
         headers: { accept: "application/json" },
       });
       if (!response.ok) throw new Error(`summary failed: ${response.status}`);
@@ -108,7 +108,7 @@ export default function App() {
             </div>
           ) : null}
         </div>
-        <Button onClick={() => void load()}>Refresh</Button>
+        <Button onClick={() => void load(true)}>Refresh</Button>
       </header>
 
       {error ? <div className={styles.error}>Failed to load summary: {error}</div> : null}
