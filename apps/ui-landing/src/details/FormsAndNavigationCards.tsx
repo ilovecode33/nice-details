@@ -20,6 +20,7 @@ import {
 import type { DateRange, ListItem } from "@ilovecode33/ui-types";
 import { CircleDot, Clock, LayoutGrid } from "lucide-react";
 import { group } from "../component-groups";
+import { LinkExample } from "../examples/components/Link";
 import { TONES, type AlbumId, type LibraryTab, type Translate } from "./shared";
 
 export function FormsAndNavigationCards({ t }: { t: Translate }) {
@@ -229,6 +230,8 @@ export function FormsAndNavigationCards({ t }: { t: Translate }) {
                 : []),
             ]}
           />
+          <span id="component-link" className="component-anchor" aria-hidden="true" />
+          <LinkExample />
           <span id="component-tabbar" className="component-anchor" aria-hidden="true" />
           <TabBar
             variant="inline"

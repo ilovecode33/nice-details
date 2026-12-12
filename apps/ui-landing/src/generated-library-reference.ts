@@ -2485,6 +2485,62 @@ export const LIBRARY_REFERENCE: LibraryReferenceEntry[] = [
     "example": "import { GlassSurface } from \"@ilovecode33/ui\";\n\nexport function GlassSurfaceExample() {\n  return (\n    <GlassSurface elevation=\"raised\">\n      <p>Translucent surface container</p>\n    </GlassSurface>\n  );\n}"
   },
   {
+    "name": "Link",
+    "kind": "component",
+    "description": "Theme-linked anchor: accent color tied to the design tokens, underline\nthat strengthens on hover, and an optional external suffix icon. Native\nanchor attributes (href, download, target, rel, onClick, ...) pass\nthrough, so router-style usage stays a spread away.",
+    "returnType": "JSX.Element",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "LinkProps",
+        "optional": false,
+        "description": "",
+        "options": [
+          {
+            "name": "external",
+            "type": "boolean | undefined",
+            "optional": true,
+            "description": "External destination: opens in a new tab with `rel=\"noopener noreferrer\"`\n(unless overridden) and shows a suffix arrow icon."
+          },
+          {
+            "name": "leadIcon",
+            "type": "ReactNode",
+            "optional": true,
+            "description": "Optional small decorative icon rendered before the label."
+          },
+          {
+            "name": "externalLabel",
+            "type": "string | undefined",
+            "optional": true,
+            "description": "Screen-reader suffix announced after external links. English default;\nlocalize at the call site (the library carries no i18n)."
+          }
+        ]
+      }
+    ],
+    "props": [
+      {
+        "name": "external",
+        "type": "boolean | undefined",
+        "optional": true,
+        "description": "External destination: opens in a new tab with `rel=\"noopener noreferrer\"`\n(unless overridden) and shows a suffix arrow icon."
+      },
+      {
+        "name": "leadIcon",
+        "type": "ReactNode",
+        "optional": true,
+        "description": "Optional small decorative icon rendered before the label."
+      },
+      {
+        "name": "externalLabel",
+        "type": "string | undefined",
+        "optional": true,
+        "description": "Screen-reader suffix announced after external links. English default;\nlocalize at the call site (the library carries no i18n)."
+      }
+    ],
+    "nativeElement": "html",
+    "example": "import { Link } from \"@ilovecode33/ui\";\n\nexport function LinkExample() {\n  return (\n    <p>\n      Read the <Link href=\"#component-link\">component gallery</Link> or visit the{\" \"}\n      <Link external href=\"https://github.com/ilovecode33/nice-details\">\n        GitHub repository\n      </Link>\n      .\n    </p>\n  );\n}"
+  },
+  {
     "name": "List",
     "kind": "component",
     "description": "Accessible list that maps items to selectable/expandable rows using shared\nlist semantics. `selectedId` and `expandedIds` are controlled by the caller;\nselection and disclosure callbacks fire without internal state. Item text\ncomes from `items`; `label` is an optional caller-supplied prop.",

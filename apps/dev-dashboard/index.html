@@ -8,10 +8,53 @@
       name="description"
       content="Unified view of environments, previews, pull requests, and Cloudflare resources for this repository"
     />
+    <meta name="robots" content="index,follow" />
     <title>Dev Dashboard — ilovecode33</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link
+      rel="alternate"
+      type="application/json"
+      title="Dashboard summary API (JSON)"
+      href="/api/summary"
+    />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Dashboard summary (Markdown, for AI agents)"
+      href="/api/summary?format=md"
+    />
+    <link
+      rel="alternate"
+      type="application/json"
+      title="OpenAPI description"
+      href="/api/openapi.json"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebAPI",
+        "name": "Dev Dashboard API — ilovecode33/nice-details",
+        "url": "https://dev-dashboard.ilovecode33.fyi/api/summary",
+        "documentation": "https://dev-dashboard.ilovecode33.fyi/llms.txt",
+        "provider": {
+          "@type": "Organization",
+          "name": "ilovecode33",
+          "url": "https://github.com/ilovecode33/nice-details"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p>
+        The Dev Dashboard renders live data with JavaScript. Without it, use the machine-readable
+        forms: <a href="/api/summary?format=md">summary as Markdown</a>,
+        <a href="/api/summary">summary as JSON</a>, <a href="/api/openapi.json">OpenAPI</a>, or the
+        <a href="/llms.txt">llms.txt guide</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

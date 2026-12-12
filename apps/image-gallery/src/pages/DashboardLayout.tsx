@@ -6,6 +6,7 @@ import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 import { VersionBadge } from "../components/VersionBadge";
 import {
   Button,
+  Link,
   Row,
   Segmented,
   Stack,
@@ -57,9 +58,9 @@ export function DashboardLayout() {
           </div>
 
           <nav data-ui="console-topbar__nav" aria-label="Quick navigation">
-            <a href="/show" target="_blank" rel="noreferrer">
+            <Link href="/show" target="_blank" rel="noreferrer">
               {t("console.openDisplay")}
-            </a>
+            </Link>
             <LanguageSwitcher />
             <AccentSwitcher />
             <ThemeSwitcher />

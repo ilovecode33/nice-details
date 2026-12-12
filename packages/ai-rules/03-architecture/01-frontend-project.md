@@ -87,7 +87,31 @@ runtime — both from the shared helpers, never a per-app copy:
 - Set `data-theme` **before** the stylesheet loads; an inline `backgroundColor` alone does not help,
   because the `body` background from the tokens then overrides it with the light palette.
 
-## 5. Checklist
+## 5. Links and icons
+
+- **Links use the design-system `Link` component**, never a raw `<a>`: it carries the theme accent
+  color from tokens, the standard focus ring, and (with `external`) new-tab semantics,
+  `rel="noopener noreferrer"`, a suffix arrow icon, and a screen-reader "(opens in new tab)" suffix.
+  Pass a `leadIcon` for a small prefix icon where the destination calls for one. Native anchor
+  attributes (`target`, `rel`, `download`, …) pass through. Router links (`react-router-dom` `Link`)
+  are for in-app routes and are unaffected. `bun run check:rules` enforces this (`raw-anchor`) in
+  every app that depends on `@ilovecode33/ui`.
+- **Every web app ships a favicon**: `favicon.svg` + `favicon.ico` in `public/`, linked from
+  `index.html` with `rel="icon"`. API-only Workers without an `index.html` are exempt.
+  `bun run check:rules` enforces this (`favicon-missing`).
+- **Public data dashboards are machine-readable, not SPA-only.** If the page's value is live data
+  (status, inventories, PR/CI state), agents must be able to get it without executing JavaScript or
+  scraping the rendered DOM: expose a canonical JSON API with an OpenAPI description
+  (`/api/openapi.json`), an `llms.txt` discovery index and permissive `robots.txt`, content
+  negotiation (`Accept: text/markdown` / `?format=md` on the data route and, where the Worker owns
+  the root, on `/` itself), stable ids/enums for every entity (insight `id` codes, group
+  `kind`/`permanent` flags), section selection + query filters (`?checks=`, `?pr=`, `?q=`), ETag
+  conditional GETs, read-only CORS, and structured JSON error envelopes. Permanent vs ephemeral
+  surfaces (production/shared-preview vs per-branch previews) must be explicit in the payload, not
+  only implied by a UI tag. See the dev-dashboard implementation (`apps/dev-dashboard/worker/`) for
+  the reference shape.
+
+## 6. Checklist
 
 - [ ] No app-level global CSS; the entry imports only the shared design system.
 - [ ] The saved theme is applied by `themeBootstrapScript()` before the first paint, and
@@ -96,4 +120,8 @@ runtime — both from the shared helpers, never a per-app copy:
 - [ ] `Name.tsx`, `Name.module.css`, and `Name.spec.tsx` share one base name and one directory.
 - [ ] No component imports another component's module.
 - [ ] No `:global(...)` for app layout.
+- [ ] Anchors use the UI `Link` component (no raw `<a>` in UI-based apps).
+- [ ] `index.html` links a favicon from `public/`.
+- [ ] If the app surfaces live data, it is consumable without JS (JSON API + OpenAPI + `llms.txt` +
+      Markdown negotiation + ETag/CORS; see §5).
 - [ ] `bunx turbo run typecheck build test` is green.

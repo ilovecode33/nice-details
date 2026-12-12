@@ -29,6 +29,7 @@ export {
   TabBar,
   Disclosure,
   ListRow,
+  Link,
   List,
   FormField,
   TextArea,

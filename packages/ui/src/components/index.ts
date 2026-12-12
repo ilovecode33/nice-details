@@ -26,6 +26,7 @@ export * from "./Field";
 export * from "./FloatingBar";
 export * from "./FormField";
 export * from "./GlassSurface";
+export * from "./Link";
 export * from "./List";
 export * from "./ListRow";
 export * from "./NavBar";
