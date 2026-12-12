@@ -133,6 +133,9 @@ function Scene({
         <img
           className={cx(styles.photo, styles.full, fitClass)}
           src={current?.src ?? ""}
+          srcSet={current?.srcSet}
+          sizes="100vw"
+          fetchPriority="high"
           alt=""
           draggable="false"
         />
@@ -142,6 +145,9 @@ function Scene({
         <img
           className={cx(styles.photo, styles.kb, index % 2 ? styles.reverse : undefined, fitClass)}
           src={current?.src ?? ""}
+          srcSet={current?.srcSet}
+          sizes="100vw"
+          fetchPriority="high"
           alt=""
           draggable="false"
         />
@@ -160,7 +166,16 @@ function Scene({
             </div>
           ))}
           <div className={cx(styles["flip-photo"], fitClass)}>
-            <img className={styles.photo} src={current?.src ?? ""} alt="" draggable="false" />
+            <img
+              className={styles.photo}
+              src={current?.src ?? ""}
+              srcSet={current?.srcSet}
+              sizes="100vw"
+              fetchPriority="high"
+              alt=""
+              draggable="false"
+              decoding="async"
+            />
           </div>
         </>
       );
