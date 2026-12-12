@@ -101,6 +101,50 @@ describe("layoutMermaidFlowchart", () => {
     expect(layout.nodes.find((node) => node.id === "C")!.width).toBeGreaterThanOrEqual(76);
   });
 
+  test("bounds a two-back-edge flowchart in TD and LR instead of exploding (#207)", () => {
+    const acyclicEdges = `
+      Start(["Work surfaces"]) --> Issue["GitHub issue"]
+      Issue --> Branch["Branch"]
+      Branch --> PR["PR"]
+      PR --> Checks{"Checks green?"}
+      Checks -->|no| Fix["Fix"]
+      Checks -->|yes| MergePrev["Merge to preview"]
+      MergePrev --> Promo["Promotion PR"]
+      Promo --> Prod(["Production live"])
+      Prod --> Observe["Dashboard observes"]
+      Observe --> Triage["Triage"]
+    `;
+    // Two back-edges: Fix loops back to PR and Triage loops back to Issue.
+    const cyclicEdges = `${acyclicEdges}
+      Fix --> PR
+      Triage -.->|next todo| Issue
+    `;
+
+    for (const direction of ["TD", "LR"] as const) {
+      const graph = parseMermaidFlowchart(`flowchart ${direction}\n${cyclicEdges}`);
+      const acyclic = parseMermaidFlowchart(`flowchart ${direction}\n${acyclicEdges}`);
+      expect(graph).not.toBeNull();
+      expect(acyclic).not.toBeNull();
+      const layout = layoutMermaidFlowchart(graph!);
+      const acyclicLayout = layoutMermaidFlowchart(acyclic!);
+
+      // The cyclic chart must stay within ~3x of its acyclic equivalent in
+      // both dimensions (before the fix it was ~10x taller / ~10x wider).
+      expect(layout.width).toBeLessThanOrEqual(acyclicLayout.width * 3);
+      expect(layout.height).toBeLessThanOrEqual(acyclicLayout.height * 3);
+      expect(Math.max(...layout.nodes.map((node) => node.rank))).toBeLessThan(graph!.nodes.length);
+
+      // Back-edges must not push their targets down the main chain.
+      const rankOf = (id: string) => layout.nodes.find((node) => node.id === id)!.rank;
+      expect(rankOf("Start")).toBeLessThan(rankOf("Issue"));
+      expect(rankOf("Issue")).toBeLessThan(rankOf("Branch"));
+      expect(rankOf("Branch")).toBeLessThan(rankOf("PR"));
+      expect(rankOf("PR")).toBeLessThan(rankOf("Checks"));
+      expect(rankOf("Checks")).toBeLessThan(rankOf("MergePrev"));
+      expect(rankOf("MergePrev")).toBeLessThan(rankOf("Triage"));
+    }
+  });
+
   test("supports horizontal LR and reversed BT layouts with subgraph bounds", () => {
     const lr = parseMermaidFlowchart(`
       flowchart LR

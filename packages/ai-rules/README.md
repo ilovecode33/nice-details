@@ -16,11 +16,12 @@ rules for developers and agents, not user-facing copy.
 
 ### 01 · Design & Accessibility Foundations
 
-| Rule                                                        | Scope                                               |
-| ----------------------------------------------------------- | --------------------------------------------------- |
-| [01 · Design principles](01-design/01-design-principles.md) | HIG principle mapping; all UI projects              |
-| [02 · Mobile-first](01-design/02-mobile-first.md)           | Phone base, 375px, touch sizes, safe areas; all UI  |
-| [03 · User-first / touch-first](01-design/03-user-first.md) | Feedback, keyboard parity, contrast, reduced motion |
+| Rule                                                                            | Scope                                                                       |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [01 · Design principles](01-design/01-design-principles.md)                     | HIG principle mapping; all UI projects                                      |
+| [02 · Mobile-first](01-design/02-mobile-first.md)                               | Phone base, 375px, touch sizes, safe areas; all UI                          |
+| [03 · User-first / touch-first](01-design/03-user-first.md)                     | Feedback, keyboard parity, contrast, reduced motion                         |
+| [04 · Written rules are expensive](01-design/04-written-rules-are-expensive.md) | Move rules into code/tests/tools; prose is the last resort (poteto pyramid) |
 
 ### 02 · UI & Component Standards
 
@@ -56,6 +57,7 @@ rules for developers and agents, not user-facing copy.
 | [07 · Caching and remote cache](04-workflow/07-caching-and-remote-cache.md) | Two-level Turborepo cache, package-scoped `env`/`inputs`, workflow fallback, HTTP headers            |
 | [08 · Task graphs and parallel waves](04-workflow/08-task-graph.md)         | Every serial edge cites a justification; read-only waves in parallel, critical path as budget        |
 | [09 · Issues workflow](04-workflow/09-issues-workflow.md)                   | GitHub Issues are the work queue for requirements/todos; templates, labels, Refs→Closes at promotion |
+| [10 · Dependency bumps](04-workflow/10-dependency-bumps.md)                 | Monthly dependency bump SOP (tiered: in-range → range widening → majors separately) + bump log       |
 
 ## Updating rules
 

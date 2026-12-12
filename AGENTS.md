@@ -114,7 +114,12 @@ Reference:
   (`packages/repo-rules`): checkpoints are individually selectable (`RepoCheckOptions`, CLI
   `--only`/`--skip`), default all enabled, unknown ids fail loudly. Turbo's `check:rules` task
   builds and runs it (`bun run check:rules`); add new invariants as checkpoints there, not as ad-hoc
-  scripts.
+  scripts. Written rules are expensive (tokens + review attention): classify every new rule —
+  executable check first, prose only for rationale/judgment — per
+  [`04-written-rules-are-expensive.md`](packages/ai-rules/01-design/04-written-rules-are-expensive.md).
+- **Dependencies bump monthly**: follow the tiered SOP (in-range → range widening → majors in
+  separate PRs), append the bump log row, and let `deps-monthly.yml` open the monthly issue. See
+  [`10-dependency-bumps.md`](packages/ai-rules/04-workflow/10-dependency-bumps.md).
 - TypeScript 7 removes `baseUrl`; write `paths` relative to the tsconfig file and declare `*.css` /
   `*.module.css` in an `env.d.ts` or `css-modules.d.ts` for every side-effect CSS import.
 - `@ilovecode33/ui` builds in bundleless mode: component CSS Modules stay attached to their
@@ -163,8 +168,12 @@ Reference:
   label it (`type:*` exactly one, `area:*` when clear) with acceptance criteria using the
   `.github/ISSUE_TEMPLATE/` forms, link it to the thread and PR (`Refs #<n>` into `preview`,
   `Closes #<n>` in the promotion PR to `main`; PR labels mirror the issue's `type:*`/`area:*`,
-  promotions use `release`), and check the queue (dashboard `/api/issues`) before inventing new
-  work. See [`09-issues-workflow.md`](packages/ai-rules/04-workflow/09-issues-workflow.md).
+  promotions use `release`; claim work by swapping `status:todo` → `status:ongoing` before coding —
+  never pick an `ongoing` issue — and solve independent todos in parallel subagents, one isolated
+  worktree per issue), maintain a single `## Entries in this PR (maintained)` comment on every PR
+  listing all its entries, and check the queue (dashboard `/api/issues?label=status:todo`) before
+  inventing new work. See
+  [`09-issues-workflow.md`](packages/ai-rules/04-workflow/09-issues-workflow.md).
 - Every production deploy workflow (`.github/workflows/deploy-*.yml`) deploys directly on pushes to
   `main` without waiting for the version-bump PR. Apps that embed `PUBLIC_APP_VERSION` resolve their
   upcoming release version via [`scripts/resolve-app-version.mjs`](scripts/resolve-app-version.mjs)

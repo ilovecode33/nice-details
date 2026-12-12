@@ -60,6 +60,7 @@ const summary: Summary = {
       author: "dev",
       updatedAt: "2026-01-01T00:00:00Z",
       checks: "failing",
+      linkedIssueNumbers: [199, 204],
     },
   ],
   issues: [
@@ -73,6 +74,7 @@ const summary: Summary = {
       comments: 2,
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-02T00:00:00Z",
+      linkedPrNumbers: [42],
     },
     {
       number: 200,
@@ -84,6 +86,7 @@ const summary: Summary = {
       comments: 0,
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-03T00:00:00Z",
+      linkedPrNumbers: [],
     },
   ],
   insights: [{ id: "failing-checks", tone: "warn", title: "1 PR failing", detail: "#42" }],
@@ -112,6 +115,20 @@ describe("renderSummaryMarkdown", () => {
     expect(md).toContain("[#199](https://github.com/ilovecode33/nice-details/issues/199)");
     expect(md).toContain("feat: boards \\| todo");
     expect(md).toContain("`type:feature`");
+  });
+
+  it("renders linked issues/PRs as links, and — when there are none", () => {
+    const md = renderSummaryMarkdown(summary);
+    expect(md).toContain("| Linked issues |");
+    expect(md).toContain("| Linked PRs |");
+    // PR -> issues cell: comma-joined GitHub issue links, in order.
+    expect(md).toContain(
+      "[#199](https://github.com/ilovecode33/nice-details/issues/199), [#204](https://github.com/ilovecode33/nice-details/issues/204)",
+    );
+    // Issue -> PRs cell (label differs from the group's "PR #42" link).
+    expect(md).toContain("[#42](https://github.com/ilovecode33/nice-details/pull/42)");
+    // The unlinked issue (#200, 0 comments, updated 2026-01-03) shows —.
+    expect(md).toContain("| — | 0 | 2026-01-03 |");
   });
 
   it("tags permanent groups and marks branch groups ephemeral", () => {

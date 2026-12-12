@@ -64,6 +64,7 @@ const summary: Summary = {
       author: "dev",
       updatedAt: "2026-01-01T00:00:00Z",
       checks: "passing",
+      linkedIssueNumbers: [199],
     },
     {
       number: 7,
@@ -74,6 +75,7 @@ const summary: Summary = {
       author: "ops",
       updatedAt: "2026-01-01T00:00:00Z",
       checks: "failing",
+      linkedIssueNumbers: [],
     },
   ],
   issues: [
@@ -87,6 +89,7 @@ const summary: Summary = {
       comments: 1,
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-02T00:00:00Z",
+      linkedPrNumbers: [42],
     },
     {
       number: 200,
@@ -98,6 +101,7 @@ const summary: Summary = {
       comments: 0,
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-02T00:00:00Z",
+      linkedPrNumbers: [],
     },
   ],
   insights: [{ id: "failing-checks", tone: "warn", title: "1 PR failing", detail: "#7" }],
@@ -208,6 +212,24 @@ describe("querySummary", () => {
     ]);
   });
 
+  it("free-text q matches linked issue/PR numbers (#<n>) in both directions", () => {
+    const byLinkedIssue = querySummary(summary, new URL("http://x/api/summary?q=%23199"));
+    expect(
+      (byLinkedIssue.payload.pullRequests as Array<{ number: number }>).map((p) => p.number),
+    ).toEqual([42]);
+
+    const byLinkedPr = querySummary(summary, new URL("http://x/api/summary?q=%2342"));
+    expect((byLinkedPr.payload.issues as Array<{ number: number }>).map((i) => i.number)).toEqual([
+      199,
+    ]);
+
+    // A bare number search also hits the "#<n>" linked haystacks.
+    const bare = querySummary(summary, new URL("http://x/api/pull-requests?q=199"), [
+      "pullRequests",
+    ]);
+    expect(bare.payload.pullRequests).toMatchObject([{ number: 42 }]);
+  });
+
   it("rejects invalid pr/checks values", () => {
     expect(() => querySummary(summary, new URL("http://x/api/summary?pr=abc"))).toThrow(QueryError);
     expect(() => querySummary(summary, new URL("http://x/api/summary?checks=green"))).toThrow(
@@ -248,6 +270,10 @@ describe("queryGroup / normalizeSummary", () => {
           pagesDeployments: [],
         },
       ],
+      // Pre-link-fields entries (no linked* arrays) alongside an entry that
+      // already carries them (must be preserved as-is).
+      pullRequests: [{ number: 42, linkedIssueNumbers: [199] }, { number: 7 }],
+      issues: [{ number: 199 }],
       insights: [{ tone: "warn", title: "t", detail: "d" }],
     };
     const normalized = normalizeSummary(stale);
@@ -255,7 +281,9 @@ describe("queryGroup / normalizeSummary", () => {
     expect(normalized.branchGroups[0]).toMatchObject({ kind: "production", permanent: true });
     expect(normalized.insights[0].id).toBe("insight-1");
     expect(normalized.production).toEqual([]);
-    expect(normalized.issues).toEqual([]);
+    expect(normalized.pullRequests[0].linkedIssueNumbers).toEqual([199]);
+    expect(normalized.pullRequests[1].linkedIssueNumbers).toEqual([]);
+    expect(normalized.issues[0].linkedPrNumbers).toEqual([]);
     expect(normalized.cloudflare.configured).toBe(false);
   });
 });
