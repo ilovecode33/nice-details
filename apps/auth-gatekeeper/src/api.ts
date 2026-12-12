@@ -30,6 +30,16 @@ function postJson(path: string, body: Record<string, unknown>): Promise<Record<s
   });
 }
 
+/**
+ * Actively end the portal session server-side (revokes the session row
+ * and clears the cookie). App sessions minted via handoff codes are
+ * separate cookies on the apps' own origins and are NOT affected —
+ * signing out of an app remains that app's own action.
+ */
+export async function logoutPortal(): Promise<void> {
+  await portalRequest("/api/auth/logout", { method: "POST" });
+}
+
 /** True when a valid portal management session cookie is present. */
 export async function fetchMe(): Promise<boolean> {
   try {

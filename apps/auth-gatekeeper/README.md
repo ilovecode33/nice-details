@@ -49,6 +49,11 @@ Each page has exactly one job; necessary information stays with the flow that ne
 - **Enrollment:** after recovery-token sign-in, the portal shows the passkey management panel (add
   with a label, revoke per credential). Supported browsers only; registration requires a real
   authenticator/platform passkey.
+- **Sign out:** both signed-in states (the handoff "Continue" card and the management panel) offer
+  an active **Sign out** button backed by `POST /api/auth/logout`, which revokes the portal session
+  row and clears the portal cookie. Portal sign-out deliberately does **not** end sessions already
+  handed to apps — those are separate cookies on the apps' own origins and end via each app's own
+  sign-out (or expiry). Use portal sign-out to force a fresh passkey prompt on the next handoff.
 
 Moving the portal to a custom domain changes its RP ID, so enrolled passkeys must be re-registered
 there (the recovery token bootstraps again).

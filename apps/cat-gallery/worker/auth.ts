@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "@ilovecode33/auth-passkey";
 import { validateApiKey, type ApiKeyScope } from "./apiKeys";
+import { validateOAuthAccessToken } from "./oauthStore";
 import { isSessionValid, sessionTokenFromRequest } from "./session";
 import type { Env } from "./types";
 
@@ -30,18 +31,22 @@ export function isBearerAuthorized(request: Request, env: Env): boolean {
   return token !== null && timingSafeEqual(token, env.ADMIN_TOKEN);
 }
 
-export type AuthorizationVia = "bearer" | "session" | "api-key" | null;
+export type AuthorizationVia = "bearer" | "session" | "api-key" | "oauth" | null;
 
 export interface Authorization {
   via: AuthorizationVia;
-  /** Ephemeral-key scope; null for full-strength bearer/session auth. */
+  /**
+   * Scoped-credential scope (ephemeral API key or OAuth access token);
+   * null for full-strength bearer/session auth.
+   */
   apiKeyScope: ApiKeyScope | null;
 }
 
 /**
  * Full admin authorization, resolved once (scope enforcement in
- * `worker/index.ts` needs the api-key scope without a second lookup):
- * the primary `ADMIN_TOKEN` Bearer, a temporary scoped API key Bearer
+ * `worker/index.ts` needs the scoped credential's scope without a
+ * second lookup): the primary `ADMIN_TOKEN` Bearer, an OAuth access
+ * token (see `oauthStore.ts`) or temporary scoped API key Bearer
  * (hashed in D1, see `apiKeys.ts`), or a valid browser session cookie
  * (minted by token exchange or a gatekeeper code exchange).
  * Fail closed when nothing valid is presented.
@@ -50,6 +55,13 @@ export async function authorizeDetailed(request: Request, env: Env): Promise<Aut
   if (isBearerAuthorized(request, env)) return { via: "bearer", apiKeyScope: null };
   const presented = presentedToken(request);
   if (presented) {
+    try {
+      const oauth = await validateOAuthAccessToken(env, presented);
+      if (oauth) return { via: "oauth", apiKeyScope: oauth.scope };
+    } catch {
+      // OAuth tables unavailable (migration 0004 not applied): fail
+      // closed on the OAuth path; other paths below are unaffected.
+    }
     try {
       const key = await validateApiKey(env, presented);
       if (key) return { via: "api-key", apiKeyScope: key.scope };

@@ -154,6 +154,17 @@ describe("api key store", () => {
     expect(await validateApiKey(env, created.token, () => T0 + 2000)).toBeNull();
   });
 
+  it("mints long-lived keys up to the 1-year bound", async () => {
+    const { db } = fakeDb();
+    const env = { DB: db } as Env;
+    const created = await createApiKey(
+      env,
+      { label: "laptop", scope: "manage", expiresInHours: 8760 },
+      () => T0,
+    );
+    expect(created.expiresAt).toBe("2027-12-12T00:00:00.000Z");
+  });
+
   it("lists summaries without any token material", async () => {
     const { db } = fakeDb();
     const env = { DB: db } as Env;

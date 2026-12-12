@@ -4,6 +4,7 @@ import {
   continueToApp,
   fetchMe,
   listPasskeys,
+  logoutPortal,
   revokePasskey,
   tokenLogin,
   type CredentialInfo,
@@ -23,6 +24,12 @@ type Mode = "checking" | "login" | "manage" | "continue";
  * - **Management flow** (`/manage`, or bare `/login` without an app): sign
  *   in (passkey or recovery token) to establish a portal session, then
  *   enroll/revoke passkeys. It never redirects to an app.
+ *
+ * Both signed-in states (manage, and handoff "continue") offer an active
+ * Sign out that revokes the portal session server-side via
+ * `POST /api/auth/logout`. That ends only the portal session; sessions
+ * already handed to apps are separate cookies and stay valid until the
+ * app's own sign-out/expiry.
  */
 export function App() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -157,6 +164,20 @@ export function App() {
     }
   };
 
+  const signOut = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await logoutPortal();
+      setCredentials([]);
+      setMode("login");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const continueToSelectedApp = async () => {
     if (!app) return;
     setBusy(true);
@@ -268,6 +289,9 @@ export function App() {
                   ))}
                 </ul>
               )}
+              <Button variant="plain" disabled={busy} onClick={() => void signOut()}>
+                Sign out
+              </Button>
             </div>
           </Card>
         )}
@@ -283,6 +307,9 @@ export function App() {
                 onClick={() => void continueToSelectedApp()}
               >
                 Continue to {app}
+              </Button>
+              <Button variant="plain" block disabled={busy} onClick={() => void signOut()}>
+                Sign out
               </Button>
             </div>
           </Card>

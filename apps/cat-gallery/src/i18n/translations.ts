@@ -226,6 +226,8 @@ const en = {
   "admin.apiKeyExpiry24h": "24 hours",
   "admin.apiKeyExpiry7d": "7 days",
   "admin.apiKeyExpiry30d": "30 days",
+  "admin.apiKeyExpiry90d": "90 days",
+  "admin.apiKeyExpiry1y": "1 year",
   "admin.apiKeyCreate": "Create temporary key",
   "admin.apiKeyOnce": "Copy this key now — it will not be shown again:",
   "admin.apiKeyCopy": "Copy",
@@ -237,6 +239,14 @@ const en = {
   "admin.apiKeyNever": "never",
   "admin.apiKeysEmpty": "No temporary keys yet.",
   "admin.apiKeysLoadFailed": "Could not load API keys.",
+  "admin.oauthGrantsTitle": "Authorized apps (OAuth)",
+  "admin.oauthGrantsHint":
+    "Apps you authorized through the MCP OAuth flow (browser consent → automatic tokens). Revoking an app immediately invalidates all its access and refresh tokens. Manual cgk_ keys are managed above; OAuth tokens themselves can never manage keys or grants.",
+  "admin.oauthGrantedAt": "Authorized",
+  "admin.oauthRefreshExpires": "Refresh until",
+  "admin.oauthGrantsEmpty":
+    "No OAuth authorizations yet — connect an MCP client and approve it in the browser.",
+  "admin.oauthGrantsLoadFailed": "Could not load authorized apps.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -446,6 +456,8 @@ const zhTW: Dictionary = {
   "admin.apiKeyExpiry24h": "24 小時",
   "admin.apiKeyExpiry7d": "7 天",
   "admin.apiKeyExpiry30d": "30 天",
+  "admin.apiKeyExpiry90d": "90 天",
+  "admin.apiKeyExpiry1y": "1 年",
   "admin.apiKeyCreate": "建立臨時金鑰",
   "admin.apiKeyOnce": "請立即複製此金鑰——它不會再顯示：",
   "admin.apiKeyCopy": "複製",
@@ -457,6 +469,13 @@ const zhTW: Dictionary = {
   "admin.apiKeyNever": "從未",
   "admin.apiKeysEmpty": "尚無臨時金鑰。",
   "admin.apiKeysLoadFailed": "無法載入金鑰列表。",
+  "admin.oauthGrantsTitle": "已授權的應用（OAuth）",
+  "admin.oauthGrantsHint":
+    "你透過 MCP OAuth 流程（瀏覽器同意 → 自動取得 token）授權的應用。註銷後，該應用的所有 access 與 refresh token 立即失效。上方的手動 cgk_ 金鑰在此管理；OAuth token 本身不能管理金鑰或授權。",
+  "admin.oauthGrantedAt": "授權於",
+  "admin.oauthRefreshExpires": "Refresh 有效至",
+  "admin.oauthGrantsEmpty": "尚無 OAuth 授權——連接 MCP client 並在瀏覽器中核准即可。",
+  "admin.oauthGrantsLoadFailed": "無法載入已授權應用。",
 };
 
 const de: Dictionary = {
@@ -677,6 +696,8 @@ const de: Dictionary = {
   "admin.apiKeyExpiry24h": "24 Stunden",
   "admin.apiKeyExpiry7d": "7 Tage",
   "admin.apiKeyExpiry30d": "30 Tage",
+  "admin.apiKeyExpiry90d": "90 Tage",
+  "admin.apiKeyExpiry1y": "1 Jahr",
   "admin.apiKeyCreate": "Temporären Schlüssel erstellen",
   "admin.apiKeyCopy": "Kopieren",
   "admin.apiKeyCopied": "Kopiert.",
@@ -688,6 +709,14 @@ const de: Dictionary = {
   "admin.apiKeyNever": "nie",
   "admin.apiKeysEmpty": "Noch keine temporären Schlüssel.",
   "admin.apiKeysLoadFailed": "API-Schlüssel konnten nicht geladen werden.",
+  "admin.oauthGrantsTitle": "Autorisierte Apps (OAuth)",
+  "admin.oauthGrantsHint":
+    "Apps, die Sie über den MCP-OAuth-Ablauf autorisiert haben (Browser-Zustimmung → automatische Token). Der Widerruf einer App ungültigt sofort alle ihre Access- und Refresh-Token. Manuelle cgk_-Schlüssel werden oben verwaltet; OAuth-Token selbst können keine Schlüssel oder Autorisierungen verwalten.",
+  "admin.oauthGrantedAt": "Autorisiert am",
+  "admin.oauthRefreshExpires": "Refresh gültig bis",
+  "admin.oauthGrantsEmpty":
+    "Noch keine OAuth-Autorisierungen — verbinden Sie einen MCP-Client und bestätigen Sie im Browser.",
+  "admin.oauthGrantsLoadFailed": "Autorisierte Apps konnten nicht geladen werden.",
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { "zh-TW": zhTW, en, de };

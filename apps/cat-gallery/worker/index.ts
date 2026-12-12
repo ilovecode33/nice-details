@@ -37,6 +37,15 @@ const workerLogger = (env: Env) =>
   });
 import { handleAuthCallback } from "./callback";
 import { handleMcp } from "./mcp";
+import {
+  handleOAuthAuthorize,
+  handleOAuthMetadata,
+  handleOAuthRegister,
+  handleOAuthRevoke,
+  handleOAuthToken,
+  handleProtectedResource,
+} from "./oauth";
+import { handleListOAuthGrants, handleRevokeOAuthGrant } from "./oauthAdminRoutes";
 import { clampGallerySpeed, getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, etagMatches, manifestETag, type GallerySettings } from "./manifest";
 import { attachOriginal, createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
@@ -142,9 +151,10 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
     if (!sessionAuth) {
       return Response.json({ error: "unauthorized" }, { status: 401 });
     }
-    // An ephemeral api key is not a browser session: it must not mutate
-    // session state (key mint/revoke and purge are likewise full-only).
-    if (sessionAuth === "api-key") {
+    // A scoped credential (ephemeral api key / OAuth token) is not a
+    // browser session: it must not mutate session state (key/grant
+    // management and purge are likewise full-only).
+    if (sessionAuth !== "bearer" && sessionAuth !== "session") {
       return Response.json({ error: "forbidden_scope" }, { status: 403 });
     }
     const token = sessionTokenFromRequest(request);
@@ -212,6 +222,18 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
     if (apiKeyMatch && request.method === "DELETE") {
       if (!isFull) return forbiddenScope();
       return handleRevokeApiKey(env, decodeURIComponent(apiKeyMatch[1]));
+    }
+
+    // OAuth grants ("Authorized apps"): list/revoke are full-auth-only,
+    // so a scoped token can never revoke (or enumerate) other grants.
+    if (pathname === "/api/admin/oauth/grants" && request.method === "GET") {
+      if (!isFull) return forbiddenScope();
+      return handleListOAuthGrants(env);
+    }
+    const grantMatch = pathname.match(/^\/api\/admin\/oauth\/grants\/([^/]+)$/);
+    if (grantMatch && request.method === "DELETE") {
+      if (!isFull) return forbiddenScope();
+      return handleRevokeOAuthGrant(env, decodeURIComponent(grantMatch[1]));
     }
 
     if (pathname === "/api/admin/photos" && request.method === "GET") {
@@ -292,6 +314,16 @@ export default {
 
     if (pathname === "/api/gallery.json") return galleryManifest(request, env);
     if (pathname === "/mcp") return handleMcp(request, env);
+    if (pathname === "/.well-known/oauth-authorization-server") {
+      return handleOAuthMetadata(request);
+    }
+    if (pathname.startsWith("/.well-known/oauth-protected-resource")) {
+      return handleProtectedResource(request);
+    }
+    if (pathname === "/oauth/register") return handleOAuthRegister(request, env);
+    if (pathname === "/oauth/authorize") return handleOAuthAuthorize(request, env);
+    if (pathname === "/oauth/token") return handleOAuthToken(request, env);
+    if (pathname === "/oauth/revoke") return handleOAuthRevoke(request, env);
     if (pathname === "/auth/callback") return handleAuthCallback(request, env);
     if (pathname.startsWith("/api/admin/")) return adminRoute(request, env, pathname);
     if (pathname.startsWith("/api/")) {

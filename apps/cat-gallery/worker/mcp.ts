@@ -5,8 +5,11 @@ import type { Env } from "./types";
 /**
  * Remote MCP endpoint (`POST /mcp`) — stateless Streamable HTTP JSON-RPC
  * 2.0 over the admin catalog API, authenticated by the same credentials
- * as `/api/admin/*` (primary `ADMIN_TOKEN` Bearer, a temporary scoped
- * `cgk_` API key, or a browser session cookie).
+ * as `/api/admin/*` (OAuth access token via `/oauth/*`, primary
+ * `ADMIN_TOKEN` Bearer, a temporary scoped `cgk_` API key, or a browser
+ * session cookie). Unauthenticated calls answer 401 with an RFC 9728
+ * `resource_metadata` pointer so MCP clients can discover the OAuth
+ * authorization server and authorize automatically.
  *
  * Deliberately a minimal, dependency-free protocol surface:
  *  - `initialize` → server capabilities + tool list hint
@@ -65,16 +68,26 @@ export async function handleMcp(request: Request, env: Env): Promise<Response> {
         503,
       );
     }
+    // RFC 9728 discovery pointer: MCP clients follow `resource_metadata`
+    // to this resource's authorization server and start the OAuth flow
+    // (register → authorize in browser → tokens) automatically.
+    const origin = new URL(request.url).origin;
     return Response.json(
       {
         jsonrpc: "2.0",
         id: null,
         error: {
           code: -32000,
-          message: "unauthorized: present a Bearer ADMIN_TOKEN or cgk_ temporary API key",
+          message:
+            "unauthorized: present a Bearer OAuth access token, ADMIN_TOKEN, or cgk_ temporary API key",
         },
       },
-      { status: 401, headers: { "www-authenticate": "Bearer" } },
+      {
+        status: 401,
+        headers: {
+          "www-authenticate": `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
+        },
+      },
     );
   }
 

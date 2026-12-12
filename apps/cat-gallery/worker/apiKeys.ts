@@ -19,9 +19,13 @@ export type ApiKeyScope = "upload" | "manage";
 
 export const API_KEY_SCOPES: readonly ApiKeyScope[] = ["upload", "manage"];
 
-/** Bounds for `expiresInHours` at mint time: 1 hour … 30 days. */
+/**
+ * Bounds for `expiresInHours` at mint time: 1 hour … 1 year. Long-lived
+ * keys are allowed for the owner's own machines/agents, but stay
+ * revocable per-key in /admin at any moment.
+ */
 export const API_KEY_MIN_EXPIRES_HOURS = 1;
-export const API_KEY_MAX_EXPIRES_HOURS = 24 * 30;
+export const API_KEY_MAX_EXPIRES_HOURS = 24 * 365;
 
 export interface ApiKeySummary {
   id: string;

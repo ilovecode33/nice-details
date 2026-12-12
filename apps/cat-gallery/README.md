@@ -72,16 +72,16 @@ agent through MCP; the web UI is not needed again until a key expires or is revo
 | `manage` | upload + list/patch/trash/restore/settings       | purge, mint/revoke keys, session changes |
 
 The primary `ADMIN_TOKEN` and a browser session remain full-strength (purge and key management
-included). Keys expire 1 hour–30 days after minting (the `/admin` card offers 24 h / 7 d / 30 d),
-can be revoked from the same card (rows are kept for audit, with `last_used_at`), and are shown
-exactly once at mint time. The same key also works with the bulk script
+included). Keys expire 1 hour–1 year after minting (the `/admin` card offers 24 h / 7 d / 30 d / 90
+d / 1 y), can be revoked from the same card (rows are kept for audit, with `last_used_at`), and are
+shown exactly once at mint time. The same key also works with the bulk script
 (`ADMIN_TOKEN=cgk_… bun scripts/upload-to-r2.mjs … --api …`; `upload` scope is enough there).
 
 **Remote MCP endpoint** — `POST https://cat.ilovecode33.fyi/mcp` (stateless Streamable HTTP
-JSON-RPC; `initialize` / `ping` / `tools/list` / `tools/call` only, no SSE stream). Auth is the same
-Bearer credential (`cgk_…` key or `ADMIN_TOKEN`). The MCP layer is a thin API + auth wrapper over
-the admin catalog — it performs **no image processing** and exposes no purge tool (permanent
-deletion stays in `/admin`, full-strength credentials only):
+JSON-RPC; `initialize` / `ping` / `tools/list` / `tools/call` only, no SSE stream). Auth is a Bearer
+credential: an OAuth access token (below), a `cgk_…` key, or `ADMIN_TOKEN`. The MCP layer is a thin
+API + auth wrapper over the admin catalog — it performs **no image processing** and exposes no purge
+tool (permanent deletion stays in `/admin`, full-strength credentials only):
 
 | Tool              | Scope  | Purpose                                                              |
 | ----------------- | ------ | -------------------------------------------------------------------- |
@@ -94,11 +94,37 @@ deletion stays in `/admin`, full-strength credentials only):
 | `update_settings` | manage | ditto (partial update)                                               |
 | `get_auth_info`   | any    | report auth `via`/scope (never secret material)                      |
 
-Client config (Claude Code shown; generic MCP clients take the same URL + header):
+**OAuth authorization (automatic — no key copying).** This Worker is also an OAuth 2.0 authorization
+server for its own MCP endpoint, so OAuth-capable MCP clients authorize in the browser and
+save/refresh tokens themselves:
+
+- Discovery: `GET /.well-known/oauth-authorization-server` (RFC 8414) and
+  `GET /.well-known/oauth-protected-resource` (RFC 9728). Unauthenticated `/mcp` calls answer 401
+  with `WWW-Authenticate: Bearer resource_metadata="…/.well-known/oauth-protected-resource"`, which
+  is how MCP clients find the authorization server.
+- Registration: `POST /oauth/register` (RFC 7591 dynamic client registration). Public clients
+  (`token_endpoint_auth_method: "none"`, the default) get a `client_id` and use PKCE S256;
+  confidential clients additionally get a secret. Clients without DCR can pre-register the same way
+  and use the issued `client_id` in their OAuth settings.
+- Authorization: `GET /oauth/authorize` — behind the existing passkey session. Browsers without a
+  session are sent through the auth-gatekeeper portal and return with the session cookie; signed in,
+  they see a consent page (client name, granted scope upload/manage selectable, approve/deny).
+  Approval redirects to the client's registered `redirect_uri` with a single-use code (10 min TTL).
+- Token: `POST /oauth/token` (`authorization_code` + PKCE verifier, or `refresh_token` rotation:
+  access tokens live **1 hour**, refresh tokens **1 year** and rotate on every use — presenting an
+  already-rotated refresh token revokes the whole grant). `POST /oauth/revoke` (RFC 7009) ends a
+  token pair. Only SHA-256 hashes are stored.
+- Management: `/admin` → **Authorized apps (OAuth)** lists every grant (client, scope, authorized
+  at, refresh expiry) and revokes it (all its tokens die immediately). OAuth tokens authenticate the
+  same `/mcp` + `/api/admin/*` surface with the same scope gate as API keys; they can never purge,
+  manage keys, or manage other grants.
+
+Client config — OAuth-capable clients need only the URL (discovery + registration + browser consent
+happen automatically); add the header only when using a manual `cgk_…` key instead:
 
 ```sh
 claude mcp add --transport http cat-gallery https://cat.ilovecode33.fyi/mcp \
-  --header "Authorization: Bearer cgk_…"
+  --header "Authorization: Bearer cgk_…"   # manual key; omit the header for the OAuth flow
 ```
 
 ```json
@@ -142,8 +168,9 @@ Deployment is split in two, mirroring the other apps:
 - **CI test** — the `cat-gallery-worker` job in `.github/workflows/ci.yml` runs on every PR and push
   to `main` (when cat-gallery is affected): typecheck/build/test, `cf deploy --dry-run`, and
   `scripts/smoke-test.sh`, which boots both workers via `cf dev` and verifies the whole closed loop
-  (401 without token, `--api` upload, D1 manifest, variant serving, trash/restore/purge) against
-  local D1/R2. Nothing is deployed.
+  (401 without token, `--api` upload, D1 manifest, variant serving, temporary-key scoping, MCP
+  `upload_photo` via the compressor CLI, the OAuth register→authorize→token→refresh flow, portal
+  logout, trash/restore/purge) against local D1/R2. Nothing is deployed.
 - **Production** — `.github/workflows/deploy-cat-gallery.yml` runs only on pushes to `main` (plus
   manual `workflow_dispatch`): builds with `VITE_GALLERY_MANIFEST_URL=/api/gallery.json`, ensures
   the two R2 buckets exist, deploys the Worker, applies D1 migrations `--remote`, and — when the

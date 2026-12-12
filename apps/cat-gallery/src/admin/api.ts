@@ -234,3 +234,25 @@ export async function createAdminApiKey(input: {
 export async function revokeAdminApiKey(id: string): Promise<void> {
   await adminRequest(`/api/admin/api-keys/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
+
+/** One OAuth grant ("authorized app") as returned by the Worker admin API. */
+export interface OAuthGrantSummary {
+  id: string;
+  clientId: string;
+  clientName: string;
+  scope: ApiKeyScope;
+  createdAt: string;
+  revokedAt: string | null;
+  accessExpiresAt: string | null;
+  refreshExpiresAt: string | null;
+}
+
+export async function listAdminOAuthGrants(): Promise<OAuthGrantSummary[]> {
+  const data = await adminRequest<{ grants: OAuthGrantSummary[] }>("/api/admin/oauth/grants");
+  return data.grants;
+}
+
+/** Revoke a grant: every access/refresh token minted under it dies immediately. */
+export async function revokeAdminOAuthGrant(id: string): Promise<void> {
+  await adminRequest(`/api/admin/oauth/grants/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
