@@ -44,6 +44,7 @@ const T0_COMPONENTS = new Set([
   "EmptyState",
   "Field",
   "FormField",
+  "Link",
   "NumberField",
   "PersonalizedAccentSheet",
   "ProgressBar",
