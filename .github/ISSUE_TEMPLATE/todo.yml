@@ -1,7 +1,7 @@
 name: Todo / chore
 description: Maintenance, cleanup, operations, or follow-up task
 title: "chore(scope): "
-labels: ["type:chore"]
+labels: ["type:chore", "status:todo"]
 body:
   - type: markdown
     attributes:
