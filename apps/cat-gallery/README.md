@@ -1,12 +1,13 @@
 # Cat Gallery
 
 Photo gallery for the cat photos, deployed as one Cloudflare Worker: the SPA, a D1-generated
-manifest (`/api/gallery.json`), and a token-protected admin API (`/api/admin/*`) live in `worker/`;
-photos are content-addressed WebP variants in R2 (`cat-gallery` bucket), originals in a private
-bucket (`cat-gallery-originals`). Image processing happens on the client — the web admin page at
-`/admin`, or the local bulk script — so no paid image-transformation plan is needed, and encoding
-through canvas/sharp strips EXIF/GPS by construction. D1 is the single source of truth: the manifest
-is generated from catalog rows, never from a hand-written `manifest.json`.
+manifest (`/api/gallery.json`), a token-protected admin API (`/api/admin/*`), and a remote MCP
+endpoint (`/mcp`) for agent-driven management live in `worker/`; photos are content-addressed WebP
+variants in R2 (`cat-gallery` bucket), originals in a private bucket (`cat-gallery-originals`).
+Image processing happens on the client — the web admin page at `/admin`, or the local bulk script —
+so no paid image-transformation plan is needed, and encoding through canvas/sharp strips EXIF/GPS by
+construction. D1 is the single source of truth: the manifest is generated from catalog rows, never
+from a hand-written `manifest.json`.
 
 ## Why D1, and does the free tier cover it?
 
@@ -56,6 +57,83 @@ makes no gallery requests.
 Cookie-authenticated mutations require a same-origin `Origin` (CSRF guard); Bearer requests are
 exempt. Until `AUTH_GATEKEEPER_CLIENT_SECRET` (and the portal's matching `APP_SECRET_CAT_GALLERY`)
 are set, the callback returns 503 and passkey sign-in cannot complete — token sign-in still works.
+
+## Temporary API keys + MCP endpoint (agent-driven management)
+
+Minting a key in `/admin` (under your passkey session) is the only step that needs a human.
+Everything after that — uploading and managing photos — can be driven fully automatically by an AI
+agent through MCP; the web UI is not needed again until a key expires or is revoked.
+
+**Temporary API keys** (`cgk_…`, D1 table `admin_api_keys`, only SHA-256 hashes stored):
+
+| Scope    | May                                              | May not                                  |
+| -------- | ------------------------------------------------ | ---------------------------------------- |
+| `upload` | `POST /api/admin/photos`, attach original, `/me` | everything else, incl. listing           |
+| `manage` | upload + list/patch/trash/restore/settings       | purge, mint/revoke keys, session changes |
+
+The primary `ADMIN_TOKEN` and a browser session remain full-strength (purge and key management
+included). Keys expire 1 hour–30 days after minting (the `/admin` card offers 24 h / 7 d / 30 d),
+can be revoked from the same card (rows are kept for audit, with `last_used_at`), and are shown
+exactly once at mint time. The same key also works with the bulk script
+(`ADMIN_TOKEN=cgk_… bun scripts/upload-to-r2.mjs … --api …`; `upload` scope is enough there).
+
+**Remote MCP endpoint** — `POST https://cat.ilovecode33.fyi/mcp` (stateless Streamable HTTP
+JSON-RPC; `initialize` / `ping` / `tools/list` / `tools/call` only, no SSE stream). Auth is the same
+Bearer credential (`cgk_…` key or `ADMIN_TOKEN`). The MCP layer is a thin API + auth wrapper over
+the admin catalog — it performs **no image processing** and exposes no purge tool (permanent
+deletion stays in `/admin`, full-strength credentials only):
+
+| Tool              | Scope  | Purpose                                                              |
+| ----------------- | ------ | -------------------------------------------------------------------- |
+| `upload_photo`    | upload | add one photo from a single compressed WebP artifact (base64 `data`) |
+| `list_photos`     | manage | list photos (or trash) with metadata                                 |
+| `update_photo`    | manage | patch title/description/tags                                         |
+| `trash_photo`     | manage | move to trash (recoverable)                                          |
+| `restore_photo`   | manage | restore from trash                                                   |
+| `get_settings`    | manage | gallery title/subtitle/speed                                         |
+| `update_settings` | manage | ditto (partial update)                                               |
+| `get_auth_info`   | any    | report auth `via`/scope (never secret material)                      |
+
+Client config (Claude Code shown; generic MCP clients take the same URL + header):
+
+```sh
+claude mcp add --transport http cat-gallery https://cat.ilovecode33.fyi/mcp \
+  --header "Authorization: Bearer cgk_…"
+```
+
+```json
+{
+  "mcpServers": {
+    "cat-gallery": {
+      "url": "https://cat.ilovecode33.fyi/mcp",
+      "headers": { "Authorization": "Bearer cgk_…" }
+    }
+  }
+}
+```
+
+**Admission rules** — the single source of truth is `worker/mcpAdmission.ts` (shared by the endpoint
+and the compressor below); both sides check before doing expensive work:
+
+- Artifact (`upload_photo`): one WebP, decoded ≤ **2 MiB** (base64 length checked _before_
+  decoding), width ≤ **2400px**, ≤ **8.64 MP** (2400×3600). No minimum size — small images upload
+  exactly like large ones and are stored as thumb (≤640px) / wall (≤1280px) / full by width. No
+  archived original travels this path (originals stay with the bulk script / web admin). The
+  manifest reader already falls back to whichever single variant exists.
+- Source (local, before compression): ≤ **32 MiB** (stat check, file not read yet), ≤ **64 MP**
+  (metadata check, pixels not decoded yet) — local compression of bigger inputs risks multi-GB
+  intermediate bitmaps on the client.
+
+**Compression is a separate, client-side concern.** Any local compressor works if its output passes
+admission. The reference compressor is `scripts/compress-upload.mjs` (sharp; orientation baked in,
+EXIF/GPS stripped, never enlarges, quality steps down until ≤ 2 MiB):
+
+```sh
+bun scripts/compress-upload.mjs ~/Pictures/cat/longans-santa-hat.jpg --tags cat,santa
+# → upload_photo arguments JSON on stdout; pass it to the MCP tool verbatim.
+bun scripts/compress-upload.mjs ~/Pictures/cat --out-dir /tmp/cat-payloads --tags cat
+# → one <name>.upload.json per photo (captions.json sidecar supported).
+```
 
 ## CI test vs production deploy (this repo)
 
@@ -117,10 +195,14 @@ counted and skipped, so the gallery shows the still key frame. The script reads 
 ordering and writes the same WebP variants, then posts each photo to the Worker:
 
 ```sh
-export ADMIN_TOKEN=...   # the same token as the server secret
+export ADMIN_TOKEN=...   # the server secret, or a temporary cgk_ upload-scoped key from /admin
 bun scripts/upload-to-r2.mjs ~/Pictures/cat --api https://<your-worker>
 bun scripts/upload-to-r2.mjs ~/Pictures/cat --dry-run --out /tmp/manifest.json
 ```
+
+For agent-driven uploads, prefer the MCP flow in the previous section (compressor CLI +
+`upload_photo` tool) — it leaves the master token with the owner and gives the agent a scoped,
+expiring, revocable credential.
 
 Captions are optional: `captions.json` in the photos folder, keyed by file name or source hash.
 Object keys derive from each variant's own SHA-256, so re-running replaces stale variants of changed

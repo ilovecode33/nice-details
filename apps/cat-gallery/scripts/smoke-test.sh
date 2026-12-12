@@ -204,16 +204,74 @@ ETAG="$(curl -s -D - -o /dev/null "${BASE}/api/gallery.json" | grep -i '^etag:' 
 code="$(curl -s -o /dev/null -w '%{http_code}' -H "If-None-Match: ${ETAG}" "${BASE}/api/gallery.json")"
 [ "${code}" = "304" ] || fail "conditional manifest returned ${code}, expected 304"
 
+echo "==> temporary API keys + MCP endpoint (mint, scoped upload, admission, revoke)"
+KEY_RESP="$(curl -s -X POST -H "Authorization: Bearer ${TOKEN}" -H 'content-type: application/json' \
+  -d '{"label":"smoke-mcp","scope":"manage","expiresInHours":24}' "${BASE}/api/admin/api-keys")"
+printf '%s' "$KEY_RESP" | grep -q '"token":"cgk_' \
+  || fail "POST /api/admin/api-keys did not mint a cgk_ key: ${KEY_RESP}"
+key_field() {
+  printf '%s' "$KEY_RESP" | bun -e "const d=JSON.parse(await new Response(Bun.stdin.stream()).text()); console.log($1);"
+}
+MCP_KEY="$(key_field "d.token")"
+KEY_ID="$(key_field "d.id")"
+code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer ${TOKEN}" \
+  -H 'content-type: application/json' -d '{"scope":"admin"}' "${BASE}/api/admin/api-keys")"
+[ "${code}" = "400" ] || fail "POST /api/admin/api-keys with scope=admin returned ${code}, expected 400"
+curl -s -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/api-keys" | grep -q 'smoke-mcp' \
+  || fail "GET /api/admin/api-keys does not list the minted key"
+UPLOAD_RESP="$(curl -s -X POST -H "Authorization: Bearer ${TOKEN}" -H 'content-type: application/json' \
+  -d '{"label":"smoke-upload","scope":"upload","expiresInHours":24}' "${BASE}/api/admin/api-keys")"
+UPLOAD_KEY="$(printf '%s' "$UPLOAD_RESP" | bun -e "const d=JSON.parse(await new Response(Bun.stdin.stream()).text()); console.log(d.token);")"
+code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "${BASE}/mcp")"
+[ "${code}" = "401" ] || fail "POST /mcp without auth returned ${code}, expected 401"
+curl -s -H "Authorization: Bearer ${MCP_KEY}" -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' "${BASE}/mcp" \
+  | grep -q 'cat-gallery' || fail "MCP initialize did not answer"
+
+echo "==> MCP upload_photo via the standalone compressor CLI"
+bun -e "import sharp from 'sharp'; await sharp({create:{width:1600,height:1200,channels:3,background:{r:90,g:160,b:90}}}).jpeg().toFile('${WORKDIR}/mcp-cat.jpg');" \
+  || fail "could not generate MCP test photo"
+bun scripts/compress-upload.mjs "${WORKDIR}/mcp-cat.jpg" --tags smoke --out "${WORKDIR}/mcp-payload.json" \
+  || fail "compress-upload.mjs failed on the MCP test photo"
+MCP_ID="$(bun -e "const p=JSON.parse(await Bun.file('${WORKDIR}/mcp-payload.json').text()); console.log(p.sourceHash.slice(0, 16));")"
+bun -e "const p=JSON.parse(await Bun.file('${WORKDIR}/mcp-payload.json').text()); await Bun.write('${WORKDIR}/mcp-call.json', JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'upload_photo',arguments:p}}));" \
+  || fail "could not build the MCP upload call"
+curl -s -H "Authorization: Bearer ${MCP_KEY}" -H 'content-type: application/json' \
+  --data-binary @"${WORKDIR}/mcp-call.json" "${BASE}/mcp" | grep -q "\"${MCP_ID}\"" \
+  || fail "MCP upload_photo did not return the created photo"
+[ "$(images_count)" = "2" ] || fail "manifest does not contain the MCP-uploaded photo"
+
+echo "==> MCP admission + scope denial, then revoke"
+bun -e "await Bun.write('${WORKDIR}/mcp-oversize.json', JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'upload_photo',arguments:{sourceHash:'b'.repeat(64),data:'A'.repeat(3000000)}}}));" \
+  || fail "could not build the oversize MCP call"
+curl -s -H "Authorization: Bearer ${MCP_KEY}" -H 'content-type: application/json' \
+  --data-binary @"${WORKDIR}/mcp-oversize.json" "${BASE}/mcp" | grep -q 'admission limit' \
+  || fail "oversized MCP artifact was not rejected at admission"
+[ "$(images_count)" = "2" ] || fail "oversized MCP artifact changed the manifest"
+curl -s -H "Authorization: Bearer ${UPLOAD_KEY}" -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_photos","arguments":{}}}' "${BASE}/mcp" \
+  | grep -q 'forbidden_scope' || fail "upload-scoped key was not denied list_photos"
+code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer ${MCP_KEY}" "${BASE}/api/admin/photos/${MCP_ID}/purge")"
+[ "${code}" = "403" ] || fail "manage-scoped key purge returned ${code}, expected 403"
+curl -s -X DELETE -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/api-keys/${KEY_ID}" | grep -q '"ok":true' \
+  || fail "DELETE /api/admin/api-keys/:id did not revoke"
+code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer ${MCP_KEY}" \
+  -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "${BASE}/mcp")"
+[ "${code}" = "401" ] || fail "revoked key still worked on /mcp (returned ${code})"
+
 echo "==> trash / restore / purge lifecycle"
 code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${ID}/purge")"
 [ "${code}" = "409" ] || fail "purge before trash returned ${code}, expected 409"
+# Two photos are live at this point (bulk-script + MCP uploads); the
+# lifecycle below operates on the bulk-script photo (${ID}).
 curl -s -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${ID}/trash" >/dev/null
-[ "$(images_count)" = "0" ] || fail "manifest still lists the trashed photo"
+[ "$(images_count)" = "1" ] || fail "manifest still lists the trashed photo"
 curl -s -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${ID}/restore" >/dev/null
-[ "$(images_count)" = "1" ] || fail "manifest does not list the restored photo"
+[ "$(images_count)" = "2" ] || fail "manifest does not list the restored photo"
 curl -s -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${ID}/trash" >/dev/null
 curl -s -X POST -H "Authorization: Bearer ${TOKEN}" "${BASE}/api/admin/photos/${ID}/purge" >/dev/null
-[ "$(images_count)" = "0" ] || fail "manifest still lists the purged photo"
+[ "$(images_count)" = "1" ] || fail "manifest still lists the purged photo"
 code="$(curl -s -o /dev/null -w '%{http_code}' "${BASE}/${KEY}")"
 [ "${code}" = "404" ] || fail "purged variant returned ${code}, expected 404"
 

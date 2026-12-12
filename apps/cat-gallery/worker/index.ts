@@ -5,6 +5,8 @@
  *  - GET  /v1/<id>/<hash>.webp  variant objects from R2, immutable caching
  *                               (skipped when PUBLIC_BASE_URL points straight at the bucket)
  *  - /api/admin/*               token-authenticated upload/manage API
+ *  - POST /mcp                  remote MCP endpoint over the same admin
+ *                               API (temporary cgk_ keys / ADMIN_TOKEN)
  *  - everything else            the built SPA (assets binding)
  *
  * Image processing (resize, WebP encode, EXIF strip) happens on the
@@ -16,7 +18,15 @@
 // (tsyringe requires the reflect polyfill at module init).
 import "reflect-metadata";
 import { createServerLogger } from "@ilovecode33/telemetry";
-import { authorize, isAdminConfigured, presentedBearerToken, timingSafeEqual } from "./auth";
+import { apiKeySatisfies, type ApiKeyScope } from "./apiKeys";
+import { handleCreateApiKey, handleListApiKeys, handleRevokeApiKey } from "./apiKeyRoutes";
+import {
+  authorize,
+  authorizeDetailed,
+  isAdminConfigured,
+  presentedBearerToken,
+  timingSafeEqual,
+} from "./auth";
 
 const workerLogger = (env: Env) =>
   createServerLogger({
@@ -26,6 +36,7 @@ const workerLogger = (env: Env) =>
     environment: env.APP_ENV,
   });
 import { handleAuthCallback } from "./callback";
+import { handleMcp } from "./mcp";
 import { clampGallerySpeed, getSettings, listPhotos, setSettings } from "./catalog";
 import { buildManifest, etagMatches, manifestETag, type GallerySettings } from "./manifest";
 import { attachOriginal, createPhoto, patchPhoto, purgePhoto, trashPhoto } from "./photos";
@@ -127,8 +138,14 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
   }
 
   if (pathname === "/api/admin/session" && request.method === "DELETE") {
-    if (!(await authorize(request, env))) {
+    const sessionAuth = await authorize(request, env);
+    if (!sessionAuth) {
       return Response.json({ error: "unauthorized" }, { status: 401 });
+    }
+    // An ephemeral api key is not a browser session: it must not mutate
+    // session state (key mint/revoke and purge are likewise full-only).
+    if (sessionAuth === "api-key") {
+      return Response.json({ error: "forbidden_scope" }, { status: 403 });
     }
     const token = sessionTokenFromRequest(request);
     if (token) await revokeSession(env, token).catch(() => undefined);
@@ -138,10 +155,30 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
     );
   }
 
-  const via = await authorize(request, env);
+  const authz = await authorizeDetailed(request, env);
+  const via = authz.via;
+  /** Full-strength auth (primary token / browser session): every admin route. */
+  const isFull = via === "bearer" || via === "session";
+  /** Ephemeral-key scope check; full auth satisfies every requirement. */
+  const satisfies = (required: ApiKeyScope): boolean =>
+    isFull || (authz.apiKeyScope !== null && apiKeySatisfies(authz.apiKeyScope, required));
+  const forbiddenScope = (): Response =>
+    Response.json(
+      {
+        error: "forbidden_scope",
+        hint: "this credential's scope does not allow this operation; mint a wider-scoped key in /admin or use the primary ADMIN_TOKEN",
+      },
+      { status: 403 },
+    );
 
   if (pathname === "/api/admin/me") {
-    if (via) return Response.json({ ok: true });
+    if (via) {
+      return Response.json({
+        ok: true,
+        via,
+        ...(authz.apiKeyScope ? { scope: authz.apiKeyScope } : {}),
+      });
+    }
     if (!isAdminConfigured(env)) return notConfigured();
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
@@ -161,17 +198,37 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
   }
 
   try {
+    // Temporary API keys: mint/list/revoke are full-auth-only, so a leaked
+    // ephemeral key can never beget another key.
+    if (pathname === "/api/admin/api-keys" && request.method === "GET") {
+      if (!isFull) return forbiddenScope();
+      return handleListApiKeys(env);
+    }
+    if (pathname === "/api/admin/api-keys" && request.method === "POST") {
+      if (!isFull) return forbiddenScope();
+      return handleCreateApiKey(request, env);
+    }
+    const apiKeyMatch = pathname.match(/^\/api\/admin\/api-keys\/([^/]+)$/);
+    if (apiKeyMatch && request.method === "DELETE") {
+      if (!isFull) return forbiddenScope();
+      return handleRevokeApiKey(env, decodeURIComponent(apiKeyMatch[1]));
+    }
+
     if (pathname === "/api/admin/photos" && request.method === "GET") {
+      if (!satisfies("manage")) return forbiddenScope();
       const trashed = new URL(request.url).searchParams.get("trashed") === "1";
       return Response.json({ photos: await listPhotos(env, trashed) });
     }
     if (pathname === "/api/admin/photos" && request.method === "POST") {
+      if (!satisfies("upload")) return forbiddenScope();
       return createPhoto(request, env);
     }
     if (pathname === "/api/admin/settings" && request.method === "GET") {
+      if (!satisfies("manage")) return forbiddenScope();
       return Response.json({ settings: await getSettings(env) });
     }
     if (pathname === "/api/admin/settings" && request.method === "PUT") {
+      if (!satisfies("manage")) return forbiddenScope();
       const body = (await request.json().catch(() => null)) as Partial<GallerySettings> | null;
       const current = await getSettings(env);
       const settings: GallerySettings = {
@@ -189,13 +246,31 @@ async function adminRoute(request: Request, env: Env, pathname: string): Promise
     if (photoMatch) {
       const id = decodeURIComponent(photoMatch[1]);
       const action = photoMatch[3];
-      if (action === "original" && request.method === "POST")
+      if (action === "original" && request.method === "POST") {
+        if (!satisfies("upload")) return forbiddenScope();
         return attachOriginal(request, env, id);
-      if (action === "trash" && request.method === "POST") return trashPhoto(env, id, true);
-      if (action === "restore" && request.method === "POST") return trashPhoto(env, id, false);
-      if (action === "purge" && request.method === "POST") return purgePhoto(env, id);
-      if (!action && request.method === "PATCH") return patchPhoto(request, env, id);
-      if (!action && request.method === "DELETE") return trashPhoto(env, id, true);
+      }
+      if (action === "trash" && request.method === "POST") {
+        if (!satisfies("manage")) return forbiddenScope();
+        return trashPhoto(env, id, true);
+      }
+      if (action === "restore" && request.method === "POST") {
+        if (!satisfies("manage")) return forbiddenScope();
+        return trashPhoto(env, id, false);
+      }
+      // Permanent delete is deliberately beyond every ephemeral scope.
+      if (action === "purge" && request.method === "POST") {
+        if (!isFull) return forbiddenScope();
+        return purgePhoto(env, id);
+      }
+      if (!action && request.method === "PATCH") {
+        if (!satisfies("manage")) return forbiddenScope();
+        return patchPhoto(request, env, id);
+      }
+      if (!action && request.method === "DELETE") {
+        if (!satisfies("manage")) return forbiddenScope();
+        return trashPhoto(env, id, true);
+      }
     }
   } catch (error) {
     workerLogger(env).error("admin route failed", error, { pathname });
@@ -216,6 +291,7 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api/gallery.json") return galleryManifest(request, env);
+    if (pathname === "/mcp") return handleMcp(request, env);
     if (pathname === "/auth/callback") return handleAuthCallback(request, env);
     if (pathname.startsWith("/api/admin/")) return adminRoute(request, env, pathname);
     if (pathname.startsWith("/api/")) {
