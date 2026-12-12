@@ -317,6 +317,31 @@ for (const wf of readdirSync(workflowsDir).filter((f) => f.endsWith(".yml"))) {
   }
 }
 
+// Every browser-facing frontend app runs the shared Lighthouse action on both
+// its preview and production deploy workflows; the summary lands in the PR
+// preview comment. Dropping the step silently loses performance signal.
+const LIGHTHOUSE_WORKFLOWS = [
+  "deploy-blog.yml",
+  "deploy-cat-gallery.yml",
+  "deploy-okr-web.yml",
+  "deploy-ui-landing.yml",
+  "preview-blog.yml",
+  "preview-cat-auth.yml",
+  "preview-okr-web.yml",
+  "preview-ui-landing.yml",
+];
+for (const wf of LIGHTHOUSE_WORKFLOWS) {
+  const wfPath = join(workflowsDir, wf);
+  if (!existsSync(wfPath)) {
+    fail(
+      "lighthouse-coverage",
+      `.github/workflows/${wf} is missing (expected Lighthouse coverage for a frontend app)`,
+    );
+  } else if (!readFileSync(wfPath, "utf8").includes("./.github/actions/lighthouse")) {
+    fail("lighthouse-coverage", `.github/workflows/${wf} must run ./.github/actions/lighthouse`);
+  }
+}
+
 if (errors.length > 0) {
   console.error(
     `Repository rule check failed (${errors.length} violation${errors.length === 1 ? "" : "s"}):\n`,

@@ -209,6 +209,19 @@ jobs:
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
 
+      - name: Run Lighthouse on preview
+        id: lighthouse
+        if: >-
+          steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != '' &&
+          steps.portal.outputs.cat_origin != ''
+        continue-on-error: true
+        uses: ./.github/actions/lighthouse
+        with:
+          url: ${{ steps.portal.outputs.cat_origin }}/show
+          project: "@ilovecode33/cat-gallery"
+          artifact-name:
+            lighthouse-preview-cat-gallery-pr-${{ github.event.pull_request.number || 'preview' }}
+
       - name: Comment preview URLs
         if: >-
           github.event_name == 'pull_request' && steps.affected.outputs.affected == 'true' &&
@@ -217,10 +230,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
           CAT_ORIGIN: ${{ steps.portal.outputs.cat_origin }}
+          LIGHTHOUSE_SUMMARY: ${{ steps.lighthouse.outputs.summary }}
         run: |
-          gh pr comment "${{ github.event.pull_request.number }}" --body "Preview environment (isolated preview D1/R2 — uploads here do not affect production):
+          BODY="Preview environment (isolated preview D1/R2 — uploads here do not affect production):
 
           - Gallery: $CAT_ORIGIN/admin
           - Auth portal: $PORTAL_URL/login?app=cat-gallery&return_to=/admin
 
           Sign in at the portal with the recovery token to enroll a passkey for this preview RP ID, then use the gallery's passkey button. Preview passkeys do not carry over to production."
+          if [ -n "$LIGHTHOUSE_SUMMARY" ]; then
+            BODY="$BODY
+
+          $LIGHTHOUSE_SUMMARY"
+          fi
+          gh pr comment "${{ github.event.pull_request.number }}" --body "$BODY"
