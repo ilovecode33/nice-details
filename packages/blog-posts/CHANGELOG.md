@@ -1,5 +1,14 @@
 # @ilovecode33/blog-posts
 
+## 0.2.2
+
+### Patch Changes
+
+- 4246e0d: Add the blog post "How I cycle work: issues in, preview out, production closes the loop"
+  — a walkthrough of the issue→PR→preview→promotion→production→dashboard cycle (including the shared
+  type/area label flow and bidirectional issue↔PR linking) with two Mermaid flowcharts rendered by
+  `@ilovecode33/md-render`.
+
 ## 0.2.1
 
 ### Patch Changes

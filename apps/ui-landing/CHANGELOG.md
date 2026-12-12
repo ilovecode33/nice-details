@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.11
+
+### Patch Changes
+
+- Updated dependencies [1935b43]
+  - @ilovecode33/md-render@0.4.1
+
 ## 0.3.10
 
 ### Patch Changes
