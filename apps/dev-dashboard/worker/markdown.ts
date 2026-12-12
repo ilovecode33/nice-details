@@ -30,11 +30,13 @@ export function renderSummaryMarkdown(summary: Summary): string {
     "",
     `- Production apps: ${summary.production.length}`,
     `- Open pull requests: ${summary.pullRequests.length} (${failing.length} with failing checks)`,
+    `- Open issues: ${summary.issues.length}`,
     `- Branch groups: ${summary.branchGroups.length} (${permanentGroups.length} permanent)`,
     `- Cloudflare totals: Workers ${summary.cloudflare.workersTotal ?? "unknown"}, D1 ${summary.cloudflare.d1Count}, R2 ${summary.cloudflare.r2Count}, Pages projects ${summary.cloudflare.pagesCount}`,
     `- Insights: ${summary.insights.length}`,
   ];
   if (summary.githubError) lines.push(`- GitHub error: ${cell(summary.githubError)}`);
+  if (summary.issuesError) lines.push(`- GitHub issues error: ${cell(summary.issuesError)}`);
   if (summary.cloudflare.error) lines.push(`- Cloudflare error: ${cell(summary.cloudflare.error)}`);
   for (const err of summary.cloudflare.errors) lines.push(`- Cloudflare error: ${cell(err)}`);
 
@@ -80,6 +82,23 @@ export function renderSummaryMarkdown(summary: Summary): string {
     for (const pr of summary.pullRequests) {
       lines.push(
         `| ${mdLink(`#${pr.number}`, pr.url)} | ${cell(pr.title)} | \`${cell(pr.headRef)}\` → \`${cell(pr.baseRef)}\` | ${cell(pr.author)} | ${pr.checks} | ${pr.updatedAt} |`,
+      );
+    }
+  }
+  lines.push("", "## Open issues", "");
+  if (summary.issues.length === 0) {
+    lines.push("No open issues.");
+  } else {
+    lines.push(
+      "| Issue | Title | Labels | Author | Assignees | Comments | Updated |",
+      "| --- | --- | --- | --- | --- | --- | --- |",
+    );
+    for (const issue of summary.issues) {
+      const labels =
+        issue.labels.length > 0 ? issue.labels.map((l) => `\`${cell(l)}\``).join(", ") : "—";
+      const assignees = issue.assignees.length > 0 ? issue.assignees.map(cell).join(", ") : "—";
+      lines.push(
+        `| ${mdLink(`#${issue.number}`, issue.url)} | ${cell(issue.title)} | ${labels} | ${cell(issue.author)} | ${assignees} | ${issue.comments} | ${issue.updatedAt.slice(0, 10)} |`,
       );
     }
   }

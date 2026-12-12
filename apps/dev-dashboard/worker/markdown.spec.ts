@@ -62,6 +62,30 @@ const summary: Summary = {
       checks: "failing",
     },
   ],
+  issues: [
+    {
+      number: 199,
+      title: "feat: boards | todo",
+      url: "https://github.com/ilovecode33/nice-details/issues/199",
+      author: "dev",
+      labels: ["type:feature"],
+      assignees: ["dev"],
+      comments: 2,
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-02T00:00:00Z",
+    },
+    {
+      number: 200,
+      title: "Untriaged chore",
+      url: "https://github.com/ilovecode33/nice-details/issues/200",
+      author: "ops",
+      labels: [],
+      assignees: [],
+      comments: 0,
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-03T00:00:00Z",
+    },
+  ],
   insights: [{ id: "failing-checks", tone: "warn", title: "1 PR failing", detail: "#42" }],
   cloudflare: {
     configured: true,
@@ -83,6 +107,11 @@ describe("renderSummaryMarkdown", () => {
     expect(md).toContain("[https://cat.ilovecode33.fyi/show](https://cat.ilovecode33.fyi/show)");
     expect(md).toContain("## Open pull requests");
     expect(md).toContain("| failing |");
+    expect(md).toContain("- Open issues: 2");
+    expect(md).toContain("## Open issues");
+    expect(md).toContain("[#199](https://github.com/ilovecode33/nice-details/issues/199)");
+    expect(md).toContain("feat: boards \\| todo");
+    expect(md).toContain("`type:feature`");
   });
 
   it("tags permanent groups and marks branch groups ephemeral", () => {
@@ -104,9 +133,11 @@ describe("renderSummaryMarkdown", () => {
     const md = renderSummaryMarkdown({
       ...summary,
       githubError: "GitHub /pulls? failed with 403",
+      issuesError: "GitHub /issues? failed with 403",
       cloudflare: { ...summary.cloudflare, errors: ["d1 list: boom"] },
     });
     expect(md).toContain("- GitHub error: GitHub /pulls? failed with 403");
+    expect(md).toContain("- GitHub issues error: GitHub /issues? failed with 403");
     expect(md).toContain("- Cloudflare error: d1 list: boom");
   });
 });

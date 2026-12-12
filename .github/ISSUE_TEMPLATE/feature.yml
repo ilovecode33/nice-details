@@ -1,0 +1,34 @@
+name: Feature / requirement
+description: New capability or enhancement request
+title: "feat(scope): "
+labels: ["type:feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New requirements are the work queue — see `packages/ai-rules/04-workflow/09-issues-workflow.md`.
+        Fill in the acceptance criteria; vague issues stall in the untriaged/stale dashboard insights.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or painful today, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome / acceptance criteria
+      description: Checklist of observable outcomes that mean "done".
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-goals
+      description: Where this applies; explicitly out of scope.
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
+      description: How we will prove it works (tests, preview URL, dashboard endpoint, manual flow).
