@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.1.21
+
+### Patch Changes
+
+- 7d3690d: Seed a mock gallery (3 photos) into the cat preview environment before the Lighthouse
+  audit runs, so preview scores measure the real `/show` rendering path instead of an empty gallery
+  shell (which inflated Performance to 99). The seed writes the same WebP variant objects and
+  catalog rows the admin upload path produces (`apps/cat-gallery/scripts/seed-lighthouse-mock.mjs`,
+  idempotent per preview slug, non-blocking on failure), and the preview comment labels the scores
+  as a mock-gallery synthetic baseline only when seeding succeeded. The toolchain rule now requires
+  representative content for preview audits, enforced by a `lighthouse-mock-seed` check in
+  `check:rules`.
+- 7927d8a: Run Lighthouse for cat-gallery: the shared lighthouse action now audits the preview
+  deployment (`/show`) on every affected PR and the production deployment on deploy, with the score
+  summary posted to the PR preview comment — matching blog, ui-landing, and okr-web. The toolchain
+  rule now requires Lighthouse coverage for every browser-facing frontend app, enforced by a
+  `lighthouse-coverage` check in `check:rules`.
+- 82a53da: Add the Dev Dashboard (`apps/dev-dashboard`, served at `dev-dashboard.ilovecode33.fyi`):
+  a single-page internal index of what is running where — production environments from the app
+  registry, live per-branch previews discovered from Cloudflare Workers/Pages, open PRs with check
+  status from the GitHub API, a D1/R2/Workers resource inventory, and links into the repo knowledge
+  base. Data is aggregated server-side (the Cloudflare token stays in Worker secrets; every source
+  degrades independently). Includes preview/deploy workflows mirroring the existing Worker patterns
+  (per-branch preview workers, Lighthouse on preview and production), covered by the
+  `lighthouse-coverage` check.
+- 52367a4: Add task-graph scheduling rules: classify every serial edge (data, control, shared-state,
+  fail-fast), run read-only verification as parallel waves, and enforce the machine-checkable graph
+  invariants (Turbo `^build` edges, justified root script chains, independent CI jobs, rule index
+  completeness) in `check:rules`. Also records the self-driving measurement rule (decidable
+  questions are measured with `gh`/`cf`, not deferred), documents the local `gh` and `cf` CLIs in
+  the toolchain rule, and lands the measured CI verdict: `verify` job steps are not split into
+  parallel jobs because per-job setup (~10s median) dwarfs the movable steps (~1s median) and
+  `verify` is off the CI critical path.
+
 ## 0.1.20
 
 ### Patch Changes
