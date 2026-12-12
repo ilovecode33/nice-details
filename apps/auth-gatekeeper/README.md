@@ -83,8 +83,10 @@ opaque strings this server merely records — each resource defines its own cata
 - **Management:** `/manage` → **Authorized apps** lists the owner's grants (client, scope, dates)
   and revokes them (portal-session-only APIs under `/api/oauth/grants`, backed by the library's
   `listUserGrants`/`revokeGrant`).
-- **Remembered consent (optional):** set the `CONSENT_SECRET` Worker secret (≥32 chars) to let
-  approvals be remembered in a signed browser cookie (1 year); unset = ask every time.
+- **Remembered consent (optional):** set the `AUTH_PORTAL_CONSENT_SECRET` repository secret (≥32
+  chars; deployed as the `CONSENT_SECRET` Worker secret) to let approvals be remembered in a signed
+  browser cookie (1 year). The deploy workflows fall back to an ephemeral per-deploy value when
+  unset (deploys never block; remembered approvals then reset each deploy).
 
 ## Deploy
 
