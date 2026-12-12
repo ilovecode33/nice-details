@@ -140,3 +140,12 @@ jobs:
           done
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
+
+      - name: Run Lighthouse on production deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        uses: ./.github/actions/lighthouse
+        with:
+          url: https://cat.ilovecode33.fyi/show
+          project: "@ilovecode33/cat-gallery"
+          artifact-name: lighthouse-prod-cat-gallery
