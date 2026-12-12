@@ -11,6 +11,9 @@ export interface GallerySettings {
  * Build manifest v2 (the shape @ilovecode33/image-gallery-r2 consumes)
  * from catalog rows. Object keys and the public base URL stay separate so
  * moving to a custom images domain never requires rewriting entries.
+ * Wire evolution is additive-only: readers tolerate newer versions
+ * best-effort (see parseManifest in @ilovecode33/image-gallery-r2); never
+ * edit the v1/v2 shapes in place.
  */
 export function buildManifest(
   photos: PhotoEntry[],

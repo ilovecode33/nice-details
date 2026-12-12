@@ -24,6 +24,13 @@ export interface GalleryImage {
   height: number;
   /** Small WebP for grids. Empty when the manifest has no thumb variant. */
   thumbSrc: string;
+  /**
+   * Responsive `srcset` candidates (`<url> <width>w`, ascending) across the
+   * thumb/wall/full variants present. Lets display surfaces offer the
+   * browser right-sized images instead of always downloading the wall
+   * variant. Absent when the manifest carries no variants.
+   */
+  srcSet?: string;
   /** Full SHA-256 of the original uploaded file bytes (dedupe identity). */
   sourceHash: string;
 }
@@ -34,6 +41,12 @@ export interface GalleryConfig {
   images: GalleryImage[];
   /** Display-wall playback speed multiplier; absent in older manifests. */
   speed?: number;
+  /**
+   * True when the manifest declared a version this reader does not fully
+   * understand (or none): rendering proceeds best-effort from the known
+   * core shape instead of refusing the whole gallery.
+   */
+  degraded?: boolean;
 }
 
 export interface ManifestVariant {
@@ -80,6 +93,48 @@ export interface GalleryManifest {
   images: ManifestImage[];
 }
 
+/**
+ * Highest manifest version this reader fully understands. Keep in sync with
+ * the `version` literal emitted by the cat-gallery Worker's `buildManifest`.
+ *
+ * Compatibility contract (additive-only evolution): writers may add fields
+ * or variants in newer versions; readers ignore unknown fields, fall back
+ * between variants when one is absent, and render a degraded best-effort
+ * gallery for newer versions instead of refusing it outright. A breaking
+ * shape change ships as a new version with a migration step in
+ * {@link parseManifest} plus a writer that keeps emitting the previous
+ * version during transition — never by editing v1/v2 shapes in place.
+ */
+export const CURRENT_MANIFEST_VERSION = 2;
+
+export type ManifestParseResult =
+  | { status: "ok"; manifest: GalleryManifest; degraded?: boolean }
+  | { status: "invalid"; reason: string };
+
+/**
+ * Gate a fetched manifest before mapping. Only a missing core shape (no
+ * `images` array) is invalid; an unknown/missing/newer version still
+ * renders via per-image fallbacks and is reported as `degraded`.
+ */
+export function parseManifest(input: unknown): ManifestParseResult {
+  if (!input || typeof input !== "object") {
+    return { status: "invalid", reason: "manifest is not an object" };
+  }
+  const record = input as { version?: unknown; images?: unknown };
+  if (!Array.isArray(record.images)) {
+    return { status: "invalid", reason: "manifest has no images array" };
+  }
+  const version = record.version;
+  const understood =
+    typeof version === "number" &&
+    Number.isInteger(version) &&
+    version >= 1 &&
+    version <= CURRENT_MANIFEST_VERSION;
+  return understood
+    ? { status: "ok", manifest: input as GalleryManifest }
+    : { status: "ok", manifest: input as GalleryManifest, degraded: true };
+}
+
 /** Resolve a variant to a URL; tolerates legacy absolute URLs as keys. */
 export function variantUrl(baseUrl: string, variant: ManifestVariant): string {
   if (variant.key.startsWith("http")) return variant.key;
@@ -87,16 +142,34 @@ export function variantUrl(baseUrl: string, variant: ManifestVariant): string {
 }
 
 export function manifestToGalleryImage(image: ManifestImage, baseUrl: string): GalleryImage {
+  // Tolerant mapping for degraded/newer manifests: variants are optional at
+  // runtime even though the current writer always emits thumb+wall, so each
+  // surface falls back to whichever variant exists.
+  const variants = image.variants ?? ({} as ManifestImage["variants"]);
+  const present = [variants.thumb, variants.wall, variants.full].filter(
+    (variant): variant is ManifestVariant => Boolean(variant),
+  );
+  const srcSet = present
+    .sort((a, b) => a.width - b.width)
+    .map((variant) => `${variantUrl(baseUrl, variant)} ${variant.width}w`)
+    .join(", ");
+  const fallback = variants.wall ?? variants.thumb ?? present[0];
+  const largest = present[present.length - 1];
   return {
     id: image.id,
-    src: variantUrl(baseUrl, image.variants.wall),
-    thumbSrc: variantUrl(baseUrl, image.variants.thumb),
-    title: image.title,
-    description: image.description,
-    tags: image.tags,
+    src: fallback ? variantUrl(baseUrl, fallback) : "",
+    thumbSrc: variants.thumb
+      ? variantUrl(baseUrl, variants.thumb)
+      : fallback
+        ? variantUrl(baseUrl, fallback)
+        : "",
+    srcSet: srcSet || undefined,
+    title: image.title ?? "",
+    description: image.description ?? "",
+    tags: Array.isArray(image.tags) ? image.tags : [],
     createdAt: image.takenAt ?? "",
-    width: image.width,
-    height: image.height,
-    sourceHash: image.sourceHash,
+    width: image.width || largest?.width || 0,
+    height: image.height || largest?.height || 0,
+    sourceHash: image.sourceHash ?? "",
   };
 }

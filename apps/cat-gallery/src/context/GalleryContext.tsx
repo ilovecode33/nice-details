@@ -65,6 +65,11 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
       ]);
       if (signatureRef.current !== signature) {
         signatureRef.current = signature;
+        if (config.degraded) {
+          appLogger.info(
+            "Gallery manifest is newer than this app understands; rendering best-effort",
+          );
+        }
         setImages(config.images);
         setSpeed(config.speed !== undefined ? clampSpeed(config.speed) : SPEED_DEFAULT);
       }
