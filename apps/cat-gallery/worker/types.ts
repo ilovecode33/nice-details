@@ -1,3 +1,5 @@
+import type { AuthorizationServerBinding } from "@cloudflare/workers-oauth-provider";
+
 export interface Env {
   /** Public variant objects (content-addressed WebP), served via /v1/*. */
   GALLERY_BUCKET: R2Bucket;
@@ -23,8 +25,18 @@ export interface Env {
   APP_ENV?: string;
 }
 
-/** RPC surface of the auth-gatekeeper Worker (see apps/auth-gatekeeper). */
-export interface GatekeeperBinding {
+/** Props the gatekeeper AS stores in issued tokens (see apps/auth-gatekeeper/src/worker/oauth.ts). */
+export interface OAuthAuthProps {
+  userId: string;
+}
+
+/**
+ * RPC surface of the auth-gatekeeper Worker (see apps/auth-gatekeeper):
+ * one-time login-code exchange for browser sessions, and OAuth access
+ * token validation for the `/mcp` resource (`AuthorizationServerBinding`
+ * from `@cloudflare/workers-oauth-provider`).
+ */
+export interface GatekeeperBinding extends AuthorizationServerBinding<OAuthAuthProps> {
   exchangeCode(args: {
     appId: string;
     code: string;

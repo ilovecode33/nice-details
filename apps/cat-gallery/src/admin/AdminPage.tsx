@@ -7,8 +7,10 @@ import {
   attachAdminOriginal,
   AUTH_PORTAL_URL,
   checkAdminSession,
+  createAdminApiKey,
   createAdminPhoto,
   getAdminSettings,
+  listAdminApiKeys,
   listAdminPhotos,
   loginWithToken,
   logoutAdmin,
@@ -16,9 +18,12 @@ import {
   portalLoginUrl,
   purgeAdminPhoto,
   restoreAdminPhoto,
+  revokeAdminApiKey,
   trashAdminPhoto,
   updateAdminSettings,
   type AdminPhoto,
+  type ApiKeyScope,
+  type ApiKeySummary,
 } from "./api";
 import { AdminImageError, processImageFile } from "./processImage";
 import { clampSpeed, SPEED_MAX, SPEED_MIN, SPEED_STEP } from "../utils/speed";
@@ -103,6 +108,16 @@ export default function AdminPage() {
   const [gallerySubtitle, setGallerySubtitle] = useState("");
   const [settingsSaved, setSettingsSaved] = useState(false);
 
+  // Temporary API keys for the MCP endpoint (minted under this passkey
+  // session; raw key shown once). List state never holds raw secrets.
+  const [apiKeys, setApiKeys] = useState<ApiKeySummary[]>([]);
+  const [apiKeysError, setApiKeysError] = useState("");
+  const [newKeyLabel, setNewKeyLabel] = useState("");
+  const [newKeyScope, setNewKeyScope] = useState<ApiKeyScope>("upload");
+  const [newKeyExpiryHours, setNewKeyExpiryHours] = useState("168");
+  const [createdKeyToken, setCreatedKeyToken] = useState("");
+  const [createdKeyCopied, setCreatedKeyCopied] = useState(false);
+
   const loadList = useCallback(
     async (which: ListTab) => {
       try {
@@ -114,6 +129,15 @@ export default function AdminPage() {
     },
     [t],
   );
+
+  const loadApiKeys = useCallback(async () => {
+    try {
+      setApiKeys(await listAdminApiKeys());
+      setApiKeysError("");
+    } catch {
+      setApiKeysError(t("admin.apiKeysLoadFailed"));
+    }
+  }, [t]);
 
   const loadSettings = useCallback(async () => {
     try {
@@ -128,8 +152,8 @@ export default function AdminPage() {
 
   const enterAdmin = useCallback(async () => {
     setAuth("ready");
-    await Promise.all([loadList("photos"), loadSettings()]);
-  }, [loadList, loadSettings]);
+    await Promise.all([loadList("photos"), loadSettings(), loadApiKeys()]);
+  }, [loadList, loadSettings, loadApiKeys]);
 
   // On mount: an existing session cookie skips the gate.
   useEffect(() => {
@@ -320,6 +344,36 @@ export default function AdminPage() {
       setSettingsSaved(true);
     });
   };
+
+  const createKey = (event: FormEvent) => {
+    event.preventDefault();
+    void withBusy(async () => {
+      const created = await createAdminApiKey({
+        label: newKeyLabel.trim(),
+        scope: newKeyScope,
+        expiresInHours: Number(newKeyExpiryHours),
+      });
+      setCreatedKeyToken(created.token);
+      setCreatedKeyCopied(false);
+      await loadApiKeys();
+    });
+  };
+
+  const revokeKey = (id: string) =>
+    withBusy(async () => {
+      await revokeAdminApiKey(id);
+      await loadApiKeys();
+    });
+
+  const copyCreatedKey = () => {
+    void navigator.clipboard
+      ?.writeText(createdKeyToken)
+      .then(() => setCreatedKeyCopied(true))
+      .catch(() => undefined);
+  };
+
+  const formatKeyTime = (iso: string | null): string =>
+    iso ? iso.replace("T", " ").slice(0, 16) : t("admin.apiKeyNever");
 
   const statusLabel = (status: QueueStatus): string => t(`admin.status.${status}`);
 
@@ -532,6 +586,98 @@ export default function AdminPage() {
                   )}
                 </div>
               </form>
+            </Card>
+
+            <Card title={t("admin.apiKeysTitle")}>
+              <p className={styles.hint}>{t("admin.apiKeysHint")}</p>
+              <form onSubmit={createKey} className={styles["api-key-form"]}>
+                <Field label={t("admin.apiKeyLabel")}>
+                  <TextInput
+                    value={newKeyLabel}
+                    onChange={(e) => setNewKeyLabel(e.target.value)}
+                    placeholder={t("admin.apiKeyLabelPlaceholder")}
+                  />
+                </Field>
+                <Field label={t("admin.apiKeyScope")}>
+                  <Segmented
+                    label={t("admin.apiKeyScope")}
+                    value={newKeyScope}
+                    onChange={(next) => setNewKeyScope(next === "manage" ? "manage" : "upload")}
+                    options={[
+                      { value: "upload", label: t("admin.apiKeyScopeUpload") },
+                      { value: "manage", label: t("admin.apiKeyScopeManage") },
+                    ]}
+                  />
+                </Field>
+                <Field label={t("admin.apiKeyExpiry")}>
+                  <Segmented
+                    label={t("admin.apiKeyExpiry")}
+                    value={newKeyExpiryHours}
+                    onChange={setNewKeyExpiryHours}
+                    options={[
+                      { value: "24", label: t("admin.apiKeyExpiry24h") },
+                      { value: "168", label: t("admin.apiKeyExpiry7d") },
+                      { value: "720", label: t("admin.apiKeyExpiry30d") },
+                      { value: "2160", label: t("admin.apiKeyExpiry90d") },
+                      { value: "8760", label: t("admin.apiKeyExpiry1y") },
+                    ]}
+                  />
+                </Field>
+                <div className={styles["settings-actions"]}>
+                  <Button variant="primary" type="submit" disabled={busy}>
+                    {t("admin.apiKeyCreate")}
+                  </Button>
+                </div>
+              </form>
+              {createdKeyToken && (
+                <div className={styles["api-key-created"]}>
+                  <p className={styles.hint}>{t("admin.apiKeyOnce")}</p>
+                  <code className={styles["api-key-value"]}>{createdKeyToken}</code>
+                  <Button variant="plain" size="compact" onClick={copyCreatedKey}>
+                    {t("admin.apiKeyCopy")}
+                  </Button>
+                  {createdKeyCopied && (
+                    <span className={styles["saved-note"]} aria-live="polite">
+                      {t("admin.apiKeyCopied")}
+                    </span>
+                  )}
+                </div>
+              )}
+              {apiKeysError && <p data-ui="error">{apiKeysError}</p>}
+              {apiKeys.length === 0 ? (
+                <p className={styles.hint}>{t("admin.apiKeysEmpty")}</p>
+              ) : (
+                <ul className={styles["api-key-list"]}>
+                  {apiKeys.map((key) => (
+                    <li className={styles["api-key-item"]} key={key.id}>
+                      <span className={styles["api-key-label"]}>{key.label || key.id}</span>
+                      <span className={styles["queue-status"]}>
+                        {key.scope === "manage"
+                          ? t("admin.apiKeyScopeManage")
+                          : t("admin.apiKeyScopeUpload")}
+                      </span>
+                      <span className={styles["queue-status"]}>
+                        {key.revokedAt
+                          ? t("admin.apiKeyRevoked")
+                          : `${t("admin.apiKeyExpires")} ${formatKeyTime(key.expiresAt)}`}
+                      </span>
+                      <span className={styles["queue-status"]}>
+                        {t("admin.apiKeyLastUsed")} {formatKeyTime(key.lastUsedAt)}
+                      </span>
+                      {!key.revokedAt && (
+                        <Button
+                          variant="destructive"
+                          size="compact"
+                          disabled={busy}
+                          onClick={() => void revokeKey(key.id)}
+                        >
+                          {t("admin.apiKeyRevoke")}
+                        </Button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Card>
           </>
         )}

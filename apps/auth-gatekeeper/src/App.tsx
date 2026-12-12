@@ -3,15 +3,26 @@ import { Button, Card, Field, Link, Stack, TextInput } from "@ilovecode33/ui";
 import {
   continueToApp,
   fetchMe,
+  listOAuthGrants,
   listPasskeys,
+  logoutPortal,
+  revokeOAuthGrant,
   revokePasskey,
   tokenLogin,
   type CredentialInfo,
+  type OAuthGrantInfo,
 } from "./api";
 import { isPasskeySupported, loginWithPasskey, registerPasskey } from "./passkeyClient";
 import styles from "./App.module.css";
 
 type Mode = "checking" | "login" | "manage" | "continue";
+
+/** Same-origin relative path check for post-login returns (mirrors the Worker's validateReturnTo). */
+function isSafeRelativePath(value: string): boolean {
+  return (
+    value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") && value.length <= 512
+  );
+}
 
 /**
  * The unified sign-in portal (built with @ilovecode33/ui), split by purpose:
@@ -23,11 +34,18 @@ type Mode = "checking" | "login" | "manage" | "continue";
  * - **Management flow** (`/manage`, or bare `/login` without an app): sign
  *   in (passkey or recovery token) to establish a portal session, then
  *   enroll/revoke passkeys. It never redirects to an app.
+ *
+ * Both signed-in states (manage, and handoff "continue") offer an active
+ * Sign out that revokes the portal session server-side via
+ * `POST /api/auth/logout`. That ends only the portal session; sessions
+ * already handed to apps are separate cookies and stay valid until the
+ * app's own sign-out/expiry.
  */
 export function App() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const app = params.get("app");
-  const returnTo = params.get("return_to") ?? "/admin";
+  const returnToParam = params.get("return_to");
+  const returnTo = returnToParam ?? "/admin";
   const supported = isPasskeySupported();
   const pageKind: "handoff" | "manage" =
     !app || window.location.pathname.startsWith("/manage") ? "manage" : "handoff";
@@ -38,6 +56,7 @@ export function App() {
   const [token, setToken] = useState("");
   const [label, setLabel] = useState("");
   const [credentials, setCredentials] = useState<CredentialInfo[]>([]);
+  const [grants, setGrants] = useState<OAuthGrantInfo[]>([]);
 
   const loadCredentials = useCallback(async () => {
     try {
@@ -47,10 +66,18 @@ export function App() {
     }
   }, []);
 
+  const loadGrants = useCallback(async () => {
+    try {
+      setGrants(await listOAuthGrants());
+    } catch {
+      setGrants([]);
+    }
+  }, []);
+
   const enterManage = useCallback(async () => {
     setMode("manage");
-    await loadCredentials();
-  }, [loadCredentials]);
+    await Promise.all([loadCredentials(), loadGrants()]);
+  }, [loadCredentials, loadGrants]);
 
   const afterLogin = useCallback(
     async (result: { redirect?: string; authenticated?: boolean }) => {
@@ -58,9 +85,16 @@ export function App() {
         window.location.href = result.redirect;
         return;
       }
+      // No-app (management/OAuth-authorize) sign-in with an explicit
+      // return_to (e.g. back to /authorize once the portal session
+      // cookie exists): go there instead of the management home.
+      if (!app && returnToParam && isSafeRelativePath(returnToParam)) {
+        window.location.href = returnToParam;
+        return;
+      }
       await enterManage();
     },
-    [enterManage],
+    [app, enterManage, returnToParam],
   );
 
   const loginInFlight = useRef(false);
@@ -157,6 +191,34 @@ export function App() {
     }
   };
 
+  const signOut = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await logoutPortal();
+      setCredentials([]);
+      setGrants([]);
+      setMode("login");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revokeGrant = async (id: string) => {
+    setBusy(true);
+    setError("");
+    try {
+      await revokeOAuthGrant(id);
+      await loadGrants();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const continueToSelectedApp = async () => {
     if (!app) return;
     setBusy(true);
@@ -230,46 +292,88 @@ export function App() {
         )}
 
         {mode === "manage" && (
-          <Card title="Your passkeys">
-            <div className={styles.section}>
-              <form onSubmit={submitRegister} className={styles.form}>
-                <Field label="Passkey label">
-                  <TextInput
-                    value={label}
-                    onChange={(e) => setLabel(e.target.value)}
-                    placeholder="e.g. MacBook"
-                  />
-                </Field>
-                <Button variant="primary" type="submit" disabled={busy}>
-                  Add a passkey
+          <>
+            <Card title="Your passkeys">
+              <div className={styles.section}>
+                <form onSubmit={submitRegister} className={styles.form}>
+                  <Field label="Passkey label">
+                    <TextInput
+                      value={label}
+                      onChange={(e) => setLabel(e.target.value)}
+                      placeholder="e.g. MacBook"
+                    />
+                  </Field>
+                  <Button variant="primary" type="submit" disabled={busy}>
+                    Add a passkey
+                  </Button>
+                </form>
+                {credentials.length === 0 ? (
+                  <p data-ui="muted">No passkeys enrolled yet.</p>
+                ) : (
+                  <ul className={styles.list}>
+                    {credentials.map((credential) => (
+                      <li key={credential.id} className={styles.item}>
+                        <span>
+                          {credential.label}{" "}
+                          <small data-ui="muted">
+                            {new Date(credential.createdAt).toLocaleDateString()}
+                          </small>
+                        </span>
+                        <Button
+                          variant="destructive"
+                          size="compact"
+                          disabled={busy}
+                          onClick={() => void revoke(credential.id)}
+                        >
+                          Revoke
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Button variant="plain" disabled={busy} onClick={() => void signOut()}>
+                  Sign out
                 </Button>
-              </form>
-              {credentials.length === 0 ? (
-                <p data-ui="muted">No passkeys enrolled yet.</p>
-              ) : (
-                <ul className={styles.list}>
-                  {credentials.map((credential) => (
-                    <li key={credential.id} className={styles.item}>
-                      <span>
-                        {credential.label}{" "}
-                        <small data-ui="muted">
-                          {new Date(credential.createdAt).toLocaleDateString()}
-                        </small>
-                      </span>
-                      <Button
-                        variant="destructive"
-                        size="compact"
-                        disabled={busy}
-                        onClick={() => void revoke(credential.id)}
-                      >
-                        Revoke
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </Card>
+              </div>
+            </Card>
+
+            <Card title="Authorized apps">
+              <div className={styles.section}>
+                <p data-ui="muted">
+                  Apps you authorized through OAuth (for example an MCP client). Revoking an app
+                  immediately invalidates all its access and refresh tokens.
+                </p>
+                {grants.length === 0 ? (
+                  <p data-ui="muted">No apps are currently authorized.</p>
+                ) : (
+                  <ul className={styles.list}>
+                    {grants.map((grant) => (
+                      <li key={grant.id} className={styles.item}>
+                        <span>
+                          {grant.clientName}{" "}
+                          <small data-ui="muted">
+                            {grant.scope.join(" ")} ·{" "}
+                            {new Date(grant.createdAt * 1000).toLocaleDateString()}
+                            {grant.expiresAt
+                              ? ` · until ${new Date(grant.expiresAt * 1000).toLocaleDateString()}`
+                              : ""}
+                          </small>
+                        </span>
+                        <Button
+                          variant="destructive"
+                          size="compact"
+                          disabled={busy}
+                          onClick={() => void revokeGrant(grant.id)}
+                        >
+                          Revoke
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </Card>
+          </>
         )}
 
         {mode === "continue" && app && (
@@ -283,6 +387,9 @@ export function App() {
                 onClick={() => void continueToSelectedApp()}
               >
                 Continue to {app}
+              </Button>
+              <Button variant="plain" block disabled={busy} onClick={() => void signOut()}>
+                Sign out
               </Button>
             </div>
           </Card>
