@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { solveFrameGeometry } from "../geometry";
+import { solveFrameGeometry, TILE_VW } from "../geometry";
 import { frameVars } from "../frame-vars";
 import {
   computeFrameLightingMulti,
@@ -31,6 +31,8 @@ const FRAME_CLASS: Record<FrameKind, string> = {
 export interface WallImage {
   id?: string;
   src: string;
+  /** Responsive candidates for `src`; the wall picks per-frame sizes. */
+  srcSet?: string;
   width?: number;
   height?: number;
 }
@@ -182,7 +184,12 @@ export function PhotoWall({
                       <span className={`${styles.rail} ${styles.railBottom}`} aria-hidden="true" />
                       <span className={`${styles.rail} ${styles.railLeft}`} aria-hidden="true" />
                       <div className={styles.mat}>
-                        <WallImageSlot src={image?.src ?? ""} className={styles.photo} />
+                        <WallImageSlot
+                          src={image?.src ?? ""}
+                          srcSet={image?.srcSet}
+                          sizes={`${Math.round(geo.widthPct * TILE_VW)}vw`}
+                          className={styles.photo}
+                        />
                       </div>
                     </div>
                   );

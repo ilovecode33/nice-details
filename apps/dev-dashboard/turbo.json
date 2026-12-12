@@ -1,0 +1,17 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "outputs": [".cloudflare/output/**", "dist/**"],
+      "env": [
+        "CF_BUILD_MODE",
+        "PREVIEW_SLUG",
+        "PUBLIC_APP_ENV",
+        "PUBLIC_PR_NUMBER",
+        "PUBLIC_POSTHOG_KEY",
+        "PUBLIC_POSTHOG_HOST"
+      ]
+    }
+  }
+}

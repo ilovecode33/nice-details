@@ -52,6 +52,13 @@ workspace under `apps/` or `packages/`.
    during a commit-by-commit workflow on a local branch, also verify that the `.changeset/*.md`
    files included in your commit match the workspaces you actually changed.
 
+## Whole-project release
+
+Releases are batched, not per-PR: feature PRs target `preview`, and one `preview` → `main` merge
+plus the automated version PR consumes all pending changesets (per package the highest bump wins — N
+patches are one patch bump; the `ui*` fixed group moves together). Follow the SOP in
+[`RELEASING.md`](../../../RELEASING.md); do not bump versions by hand outside that flow.
+
 ## Links
 
 - [`RELEASING.md`](../../../RELEASING.md) — Changesets configuration, dependent bumps, and release

@@ -1,5 +1,6 @@
 import {
   manifestToGalleryImage,
+  parseManifest,
   type GalleryConfig,
   type GalleryImage,
   type GalleryManifest,
@@ -33,13 +34,19 @@ export function createR2ManifestSource(
   manifestUrl: string,
   fetchImpl: typeof fetch = fetch,
 ): GallerySource {
-  let manifestCache: Promise<GalleryManifest> | null = null;
+  let manifestCache: Promise<{ manifest: GalleryManifest; degraded?: boolean }> | null = null;
 
-  function loadManifest(forceRefresh = false): Promise<GalleryManifest> {
+  function loadManifest(
+    forceRefresh = false,
+  ): Promise<{ manifest: GalleryManifest; degraded?: boolean }> {
     if (forceRefresh) manifestCache = null;
     manifestCache ??= fetchImpl(manifestUrl).then(async (response) => {
       if (!response.ok) throw new Error(`Manifest request failed with status ${response.status}.`);
-      return (await response.json()) as GalleryManifest;
+      const parsed = parseManifest(await response.json());
+      if (parsed.status === "invalid") {
+        throw new Error(`Invalid gallery manifest: ${parsed.reason}.`);
+      }
+      return { manifest: parsed.manifest, degraded: parsed.degraded };
     });
     return manifestCache;
   }
@@ -48,12 +55,13 @@ export function createR2ManifestSource(
     readOnly: true,
 
     async fetchConfig(options?: { forceRefresh?: boolean }): Promise<GalleryConfig> {
-      const manifest = await loadManifest(options?.forceRefresh ?? false);
+      const { manifest, degraded } = await loadManifest(options?.forceRefresh ?? false);
       return {
         title: manifest.title,
         subtitle: manifest.subtitle,
         images: manifest.images.map((image) => manifestToGalleryImage(image, manifest.baseUrl)),
         speed: manifest.speed,
+        degraded,
       };
     },
 
@@ -62,7 +70,7 @@ export function createR2ManifestSource(
       count: number,
       options?: { forceRefresh?: boolean },
     ): Promise<GalleryImage[]> {
-      const manifest = await loadManifest(options?.forceRefresh ?? false);
+      const { manifest } = await loadManifest(options?.forceRefresh ?? false);
       const images = [...manifest.images];
       for (let i = images.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));

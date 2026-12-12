@@ -46,6 +46,16 @@ function fakeFetch() {
 }
 
 describe("createR2ManifestSource", () => {
+  it("rejects a manifest without an images array", async () => {
+    const badFetch = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ version: 2 }),
+    })) as unknown as typeof fetch;
+    const source = createR2ManifestSource("https://cdn.example.com/manifest.json", badFetch);
+    await expect(source.fetchConfig()).rejects.toThrow(/Invalid gallery manifest/);
+  });
+
   it("is read-only and maps the manifest to a gallery config", async () => {
     const source = createR2ManifestSource("https://cdn.example.com/manifest.json", fakeFetch());
     expect(source.readOnly).toBe(true);

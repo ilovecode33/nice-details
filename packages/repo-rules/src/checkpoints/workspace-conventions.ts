@@ -1,0 +1,106 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { basename, join, relative } from "node:path";
+import type { Checkpoint } from "../types";
+
+const HISTORICAL_TOOL_RE = /\b(rsbuild|rspack|rslib|rstest|bun test|bun fmt)\b/i;
+
+/**
+ * Workspace naming, historical tools, Vite & tsdown & tsconfig conventions.
+ * Includes `vite-public-env-define`: every PUBLIC_* var read via
+ * import.meta.env in app src must be mapped in vite.config define.
+ */
+export const workspaceConventions: Checkpoint = ({ root, appFiles, allSrcFiles, fail }) => {
+  for (const pkgJson of [
+    join(root, "package.json"),
+    ...allSrcFiles.filter((f) => basename(f) === "package.json"),
+  ]) {
+    const rel = relative(root, pkgJson);
+    const raw = readFileSync(pkgJson, "utf8");
+    const pkg = JSON.parse(raw) as { name?: string };
+    if (rel !== "package.json" && !pkg.name?.startsWith("@ilovecode33/")) {
+      fail("workspace-scope", `${rel} name "${pkg.name}" must start with @ilovecode33/`);
+    }
+    const match = raw.match(HISTORICAL_TOOL_RE);
+    if (match) {
+      fail("no-historical-tools", `${rel} references retired tool "${match[0]}"`);
+    }
+  }
+
+  for (const appName of readdirSync(join(root, "apps"))) {
+    const appDir = join(root, "apps", appName);
+    const viteConfig = join(appDir, "vite.config.ts");
+    if (!existsSync(viteConfig)) continue;
+    const content = readFileSync(viteConfig, "utf8");
+    if (!content.includes('assetsDir: "static"')) {
+      fail("vite-assets-dir", `apps/${appName}/vite.config.ts must set assetsDir: "static"`);
+    }
+    const envDts = join(appDir, "src/env.d.ts");
+    if (!existsSync(envDts) || !readFileSync(envDts, "utf8").includes("vite/client")) {
+      fail(
+        "vite-env-dts",
+        `apps/${appName}/src/env.d.ts must include /// <reference types="vite/client" />`,
+      );
+    }
+    const appPkg = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8")) as {
+      dependencies?: Record<string, string>;
+    };
+    if (appPkg.dependencies?.["@ilovecode33/ui"] && !content.includes("themeBootstrapScript")) {
+      fail(
+        "theme-before-paint",
+        `apps/${appName}/vite.config.ts uses @ilovecode33/ui without themeBootstrapScript()`,
+      );
+    }
+    // Vite only exposes VITE_* vars via import.meta.env by default; every
+    // PUBLIC_* var read in app src must be mapped in vite.config define, or it
+    // silently bakes as undefined (e.g. a dead PostHog transport in production).
+    const usedPublicEnv = new Set<string>();
+    for (const file of appFiles) {
+      const rel = relative(root, file);
+      if (!rel.startsWith(`apps/${appName}/src/`) || /\.spec\.tsx?$/.test(rel)) continue;
+      for (const match of readFileSync(file, "utf8").matchAll(
+        /import\.meta\.env\.(PUBLIC_[A-Z_]+)/g,
+      )) {
+        usedPublicEnv.add(match[1]);
+      }
+    }
+    for (const name of usedPublicEnv) {
+      if (!content.includes(`"import.meta.env.${name}"`)) {
+        fail(
+          "vite-public-env-define",
+          `apps/${appName}/src reads import.meta.env.${name} but apps/${appName}/vite.config.ts does not map it in define`,
+        );
+      }
+    }
+  }
+
+  for (const pkgName of readdirSync(join(root, "packages"))) {
+    const tsdownConfig = join(root, "packages", pkgName, "tsdown.config.ts");
+    if (!existsSync(tsdownConfig)) continue;
+    const content = readFileSync(tsdownConfig, "utf8");
+    if (!content.includes("defineLibConfig")) {
+      fail(
+        "tsdown-shared-config",
+        `packages/${pkgName}/tsdown.config.ts must use defineLibConfig from scripts/tsdown-lib.mjs`,
+      );
+    }
+  }
+
+  const tsconfigFiles = [
+    join(root, "tsconfig.base.json"),
+    ...allSrcFiles.filter((f) => basename(f) === "tsconfig.json"),
+  ];
+  for (const file of tsconfigFiles) {
+    const rel = relative(root, file);
+    const content = readFileSync(file, "utf8");
+    if (content.includes('"baseUrl"')) {
+      fail("tsconfig-no-baseurl", `${rel} contains "baseUrl" (removed in TypeScript 7)`);
+    }
+    if (
+      rel.startsWith("apps/") &&
+      rel !== "apps/ui-landing/tsconfig.json" &&
+      content.includes('"paths"')
+    ) {
+      fail("tsconfig-no-app-paths", `${rel} must not map workspace paths; resolve from dist/`);
+    }
+  }
+};

@@ -114,12 +114,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         working-directory: apps/auth-gatekeeper
         run: |
           set -o pipefail
           : > /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_ADMIN_TOKEN" ] && printf 'AUTH_ADMIN_TOKEN=%s\n' "$AUTH_PORTAL_ADMIN_TOKEN" >> /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'APP_SECRET_CAT_GALLERY=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/portal-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/portal-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/portal-secrets.env
+          printf 'APP_ENV=staging\n' >> /tmp/portal-secrets.env
           if [ -s /tmp/portal-secrets.env ]; then
             bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/portal-secrets.env 2>&1 | tee /tmp/portal-deploy.log
           else
@@ -181,11 +186,16 @@ jobs:
           # the same values.
           VITE_GALLERY_MANIFEST_URL: /api/gallery.json
           VITE_AUTH_PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         working-directory: apps/cat-gallery
         run: |
           : > /tmp/cat-secrets.env
           [ -n "$CAT_GALLERY_ADMIN_TOKEN" ] && printf 'ADMIN_TOKEN=%s\n' "$CAT_GALLERY_ADMIN_TOKEN" >> /tmp/cat-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'AUTH_GATEKEEPER_CLIENT_SECRET=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/cat-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/cat-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/cat-secrets.env
+          printf 'APP_ENV=staging\n' >> /tmp/cat-secrets.env
           if [ -s /tmp/cat-secrets.env ]; then
             bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/cat-secrets.env
           else
@@ -209,6 +219,36 @@ jobs:
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
 
+      # Seed 3 mock photos so the Lighthouse audit below measures the real
+      # /show rendering path instead of an empty gallery (inflated scores).
+      # Idempotent per preview slug; failures are non-blocking, and the
+      # comment only labels scores as mock when this step succeeded.
+      - name: Seed mock gallery for Lighthouse
+        id: seed-mock
+        if: steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        working-directory: apps/cat-gallery
+        run: bun scripts/seed-lighthouse-mock.mjs
+
+      - name: Run Lighthouse on preview
+        id: lighthouse
+        if: >-
+          steps.affected.outputs.affected == 'true' && env.CLOUDFLARE_API_TOKEN != '' &&
+          steps.portal.outputs.cat_origin != ''
+        continue-on-error: true
+        uses: ./.github/actions/lighthouse
+        with:
+          url: ${{ steps.portal.outputs.cat_origin }}/show
+          project:
+            ${{ steps.seed-mock.outcome == 'success' && '@ilovecode33/cat-gallery (mock gallery)' ||
+            '@ilovecode33/cat-gallery' }}
+          artifact-name:
+            lighthouse-preview-cat-gallery-pr-${{ github.event.pull_request.number || 'preview' }}
+
       - name: Comment preview URLs
         if: >-
           github.event_name == 'pull_request' && steps.affected.outputs.affected == 'true' &&
@@ -217,10 +257,23 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PORTAL_URL: ${{ steps.portal.outputs.portal_url }}
           CAT_ORIGIN: ${{ steps.portal.outputs.cat_origin }}
+          LIGHTHOUSE_SUMMARY: ${{ steps.lighthouse.outputs.summary }}
+          MOCK_SEEDED: ${{ steps.seed-mock.outcome }}
         run: |
-          gh pr comment "${{ github.event.pull_request.number }}" --body "Preview environment (isolated preview D1/R2 — uploads here do not affect production):
+          BODY="Preview environment (isolated preview D1/R2 — uploads here do not affect production):
 
           - Gallery: $CAT_ORIGIN/admin
           - Auth portal: $PORTAL_URL/login?app=cat-gallery&return_to=/admin
 
           Sign in at the portal with the recovery token to enroll a passkey for this preview RP ID, then use the gallery's passkey button. Preview passkeys do not carry over to production."
+          if [ "$MOCK_SEEDED" = "success" ]; then
+            BODY="$BODY
+
+          Mock gallery seeded (3 photos) for the Lighthouse audit below — scores are a synthetic baseline, not production content."
+          fi
+          if [ -n "$LIGHTHOUSE_SUMMARY" ]; then
+            BODY="$BODY
+
+          $LIGHTHOUSE_SUMMARY"
+          fi
+          gh pr comment "${{ github.event.pull_request.number }}" --body "$BODY"

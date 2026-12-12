@@ -11,7 +11,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ilovecode33/okr-shared": "workspace:*"
+    "@ilovecode33/okr-shared": "workspace:*",
+    "@ilovecode33/telemetry": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261127.1",

@@ -73,11 +73,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         working-directory: apps/auth-gatekeeper
         run: |
           : > /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_ADMIN_TOKEN" ] && printf 'AUTH_ADMIN_TOKEN=%s\n' "$AUTH_PORTAL_ADMIN_TOKEN" >> /tmp/portal-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'APP_SECRET_CAT_GALLERY=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/portal-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/portal-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/portal-secrets.env
+          printf 'APP_ENV=production\n' >> /tmp/portal-secrets.env
           if [ -s /tmp/portal-secrets.env ]; then
             bunx cf deploy --prebuilt --secrets-file /tmp/portal-secrets.env
           else

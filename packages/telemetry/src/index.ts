@@ -13,6 +13,8 @@ export type { GlobalErrorTarget } from "./globalErrors";
 export { attachPageViewTracker } from "./pageTracker";
 export type { PageViewTrackerOptions, PageViewTrackerTarget } from "./pageTracker";
 export { createPostHogTransport } from "./posthogTransport";
+export { createServerLogger } from "./serverLogger";
+export type { ServerLoggerOptions } from "./serverLogger";
 export { createReactErrorHandlers } from "./reactErrors";
 export type { ReactRootErrorHandlers, ReactRootErrorInfo } from "./reactErrors";
 export { sanitizeContext } from "./sanitize";

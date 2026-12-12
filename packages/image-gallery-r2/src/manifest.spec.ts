@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   manifestToGalleryImage,
+  parseManifest,
   variantUrl,
   type ManifestImage,
   type ManifestVariant,
@@ -37,6 +38,10 @@ describe("manifestToGalleryImage", () => {
     expect(galleryImage.thumbSrc).toBe(
       `https://img.example.com/cat/0123456789abcdef/bbbbbbbbbbbbbbbb.webp`,
     );
+    expect(galleryImage.srcSet).toBe(
+      `https://img.example.com/cat/0123456789abcdef/bbbbbbbbbbbbbbbb.webp 640w, ` +
+        `https://img.example.com/${wall.key} ${wall.width}w`,
+    );
     expect(galleryImage.createdAt).toBe(image.takenAt);
     expect(galleryImage.sourceHash).toBe("0123456789abcdef".repeat(4));
     expect(galleryImage.sourceHash).toHaveLength(64);
@@ -59,5 +64,49 @@ describe("variantUrl", () => {
     expect(variantUrl("https://img.example.com/", wall)).toBe(
       `https://img.example.com/${wall.key}`,
     );
+  });
+});
+
+describe("parseManifest", () => {
+  it("accepts current and previous wire versions without degradation", () => {
+    expect(parseManifest({ version: 2, images: [] })).toMatchObject({ status: "ok" });
+    expect(parseManifest({ version: 2, images: [] })).not.toMatchObject({ degraded: true });
+    expect(parseManifest({ version: 1, images: [] })).toMatchObject({ status: "ok" });
+  });
+
+  it("renders newer versions best-effort instead of refusing them", () => {
+    expect(parseManifest({ version: 3, images: [] })).toMatchObject({
+      status: "ok",
+      degraded: true,
+    });
+    expect(parseManifest({ images: [] })).toMatchObject({ status: "ok", degraded: true });
+  });
+
+  it("rejects only a missing core shape", () => {
+    expect(parseManifest(null).status).toBe("invalid");
+    expect(parseManifest({ version: 2 }).status).toBe("invalid");
+    expect(parseManifest({ version: 2, images: "nope" }).status).toBe("invalid");
+  });
+
+  it("drops non-object image entries instead of failing the whole manifest", () => {
+    const parsed = parseManifest({ version: 2, images: [null, "junk", { id: "real" }] });
+    if (parsed.status !== "ok") throw new Error(`expected ok, got ${parsed.status}`);
+    expect(parsed.manifest.images).toHaveLength(1);
+    expect(parsed.manifest.images[0].id).toBe("real");
+  });
+
+  it("manifestToGalleryImage falls back between variants when one is absent", () => {
+    const base = "https://img.example.com";
+    const noThumb = manifestToGalleryImage(
+      { ...image, variants: { wall: image.variants.wall } } as unknown as ManifestImage,
+      base,
+    );
+    expect(noThumb.thumbSrc).toBe(noThumb.src);
+    const noWall = manifestToGalleryImage(
+      { ...image, variants: { thumb: image.variants.thumb } } as unknown as ManifestImage,
+      base,
+    );
+    expect(noWall.src).toBe(noWall.thumbSrc);
+    expect(noWall.src).toContain("bbbbbbbbbbbbbbbb");
   });
 });

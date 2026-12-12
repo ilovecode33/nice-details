@@ -1,0 +1,85 @@
+name: Deploy Dev Dashboard Worker
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploys never overlap, so an older run cannot finish after a newer one and
+# leave a stale Worker live. A queued run is replaced by the newest one.
+concurrency:
+  group: deploy-dev-dashboard
+  cancel-in-progress: false
+
+env:
+  # Remote cache. Set `TURBO_TOKEN` + `TURBO_TEAM` (Vercel) or `TURBO_API` (self-hosted) in the
+  # repository settings; empty values leave remote caching disabled and the job falls back to the
+  # GitHub Actions cache restored by `./.github/actions/turbo-cache`.
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+  TURBO_API: ${{ vars.TURBO_API }}
+  TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Restore toolchain caches
+        uses: ./.github/actions/turbo-cache
+        with:
+          scope: dev-dashboard
+          remote: ${{ env.TURBO_TOKEN != '' }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # cf build resolves workspace deps through their built dist/, so build
+      # the dependency graph first — a fresh checkout has no dist.
+      - name: Build Dev Dashboard Worker and dependencies
+        env:
+          PUBLIC_APP_ENV: production
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
+        run: bunx turbo run build --filter=@ilovecode33/dev-dashboard...
+
+      - name: Deploy Dev Dashboard Worker
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
+          GH_DASHBOARD_TOKEN: ${{ secrets.GH_DASHBOARD_TOKEN }}
+        working-directory: apps/dev-dashboard
+        run: |
+          : > /tmp/dev-dashboard-secrets.env
+          printf 'CF_API_TOKEN=%s\n' "$CLOUDFLARE_API_TOKEN" >> /tmp/dev-dashboard-secrets.env
+          printf 'CF_ACCOUNT_ID=%s\n' "$CLOUDFLARE_ACCOUNT_ID" >> /tmp/dev-dashboard-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/dev-dashboard-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/dev-dashboard-secrets.env
+          printf 'APP_ENV=production\n' >> /tmp/dev-dashboard-secrets.env
+          [ -n "$GH_DASHBOARD_TOKEN" ] && printf 'GH_TOKEN=%s\n' "$GH_DASHBOARD_TOKEN" >> /tmp/dev-dashboard-secrets.env
+          bunx cf deploy --prebuilt --secrets-file /tmp/dev-dashboard-secrets.env
+
+      - name: Run Lighthouse on production deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        uses: ./.github/actions/lighthouse
+        with:
+          url: https://dev-dashboard.ilovecode33.fyi/
+          project: "@ilovecode33/dev-dashboard"
+          artifact-name: lighthouse-prod-dev-dashboard

@@ -22,6 +22,26 @@ Scope: every developer and AI agent in this repository, for every change.
 - An emergency direct push is only acceptable with repository-admin approval and must be followed by
   a retroactive PR describing the change.
 
+## Agent completion: open the PR, then watch in the background
+
+When an agent finishes a task and local verification is green, it completes the finalize wave itself
+instead of handing the mechanics back to the user:
+
+1. Cut a topic branch from the work's corresponding target branch (the integration branch the work
+   was based on — currently `preview` for feature work, following the recent PR flow; `main` only
+   for release-flow branches), commit including the changeset, push, and open the PR against that
+   target. Do not ask the user to perform these steps.
+2. **Return early; do not serially wait for CI.** Report the PR link, head SHA, and the checks state
+   at open time (pending is fine), register a background watch on the PR (checks, comments,
+   conflicts, merge/close), and end the turn. Blocking on sleep/poll loops or `gh --watch` to await
+   check results is a scheduling bug: CI minutes are a parallel wave owned by GitHub Actions, not a
+   serial stage of the agent's turn (see [`08-task-graph.md`](08-task-graph.md), invariants 2 and
+   6).
+3. Wake events drive the next action: on failed checks, read the logs (`gh` / CI log tools), fix,
+   push an update to the same branch, and re-watch; on passed required checks, report readiness. A
+   wake is not a merge decision — merge only when the user has asked for it or the workflow already
+   agreed it.
+
 ## Local guard
 
 Run once per clone:

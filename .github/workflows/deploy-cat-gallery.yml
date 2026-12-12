@@ -114,11 +114,16 @@ jobs:
           # repeated so even a fallback rebuild inlines the same values.
           VITE_GALLERY_MANIFEST_URL: /api/gallery.json
           VITE_AUTH_PORTAL_URL: ${{ env.AUTH_GATEKEEPER_URL }}
+          POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
         working-directory: apps/cat-gallery
         run: |
           : > /tmp/cat-secrets.env
           [ -n "$CAT_GALLERY_ADMIN_TOKEN" ] && printf 'ADMIN_TOKEN=%s\n' "$CAT_GALLERY_ADMIN_TOKEN" >> /tmp/cat-secrets.env
           [ -n "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" ] && printf 'AUTH_GATEKEEPER_CLIENT_SECRET=%s\n' "$AUTH_PORTAL_CLIENT_SECRET_CAT_GALLERY" >> /tmp/cat-secrets.env
+          [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/cat-secrets.env
+          [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/cat-secrets.env
+          printf 'APP_ENV=production\n' >> /tmp/cat-secrets.env
           if [ -s /tmp/cat-secrets.env ]; then
             bunx cf deploy --prebuilt --secrets-file /tmp/cat-secrets.env
           else
@@ -140,3 +145,12 @@ jobs:
           done
           test -n "$DB_ID"
           bunx cf d1 migrations apply "$DB_ID" --dir migrations
+
+      - name: Run Lighthouse on production deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        uses: ./.github/actions/lighthouse
+        with:
+          url: https://cat.ilovecode33.fyi/show
+          project: "@ilovecode33/cat-gallery"
+          artifact-name: lighthouse-prod-cat-gallery
