@@ -139,3 +139,25 @@ jobs:
             if [ -z "$deleted" ]; then FAILED="$FAILED bucket:$bucket"; fi
           done
           if [ -n "$FAILED" ]; then echo "::error::r2 cleanup incomplete:$FAILED"; exit 1; fi
+
+      # Pages preview deployments (pr-<number> aliases) are immutable history
+      # that the Worker/D1/R2 cleanup above never touched, so every PR's
+      # previews accumulated forever (and keep answering on their alias URLs
+      # after merge). Delete this PR's deployments across the Pages projects;
+      # --allow-aliased is required for deployments serving a pr-<number>
+      # alias. Shared preview-branch deployments (branch = "preview") are
+      # untouched by construction.
+      - name: Delete Pages preview deployments for this PR
+        if: env.CLOUDFLARE_API_TOKEN != '' && github.event_name == 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          for project in ilovecode33-ui ilovecode33-okr-web ilovecode33-blog; do
+            IDS=$(bunx -y cf@latest pages deployments list --project-name="$project" --env=preview --per-page=100 2>/dev/null | PR_NUMBER="$PR_NUMBER" bun -e "const t=await new Response(Bun.stdin.stream()).text(); try { const i=t.indexOf('['); const v=JSON.parse(t.slice(i)); const arr=Array.isArray(v) ? v : (v.result ?? []); console.log(arr.filter((d) => d.deployment_trigger?.metadata?.branch === 'pr-' + process.env.PR_NUMBER).map((d) => d.id).join('\n')); } catch {}")
+            for id in $IDS; do
+              echo "deleting pages deployment $project/$id"
+              bunx -y cf@latest pages deployments delete "$id" --project-name="$project" --allow-aliased -f || true
+            done
+          done
