@@ -261,7 +261,10 @@ for (const file of tsconfigFiles) {
 
 // 6. Caching (turbo.json, _headers) and CI / Deploy workflow invariants
 const rootTurbo = JSON.parse(readFileSync(join(ROOT, "turbo.json"), "utf8")) as {
-  tasks?: Record<string, { env?: string[]; outputs?: string[]; cache?: boolean }>;
+  tasks?: Record<
+    string,
+    { dependsOn?: string[]; env?: string[]; outputs?: string[]; cache?: boolean }
+  >;
 };
 if ((rootTurbo.tasks?.build?.env?.length ?? 0) > 0) {
   fail(
@@ -354,6 +357,214 @@ for (const wf of LIGHTHOUSE_WORKFLOWS) {
       "lighthouse-mock-seed",
       ".github/workflows/preview-cat-auth.yml must seed the mock gallery (seed-lighthouse-mock) before running Lighthouse",
     );
+  }
+}
+
+// 7. Task-graph invariants (04-workflow/08-task-graph.md)
+// A serial edge must cite its justification: data, control, shared-state, or
+// fail-fast economics. Only mechanically decidable invariants live here; the
+// rest of the rule is reviewed, not linted.
+
+type TurboTask = { dependsOn?: string[] };
+const rootTasks = (rootTurbo.tasks ?? {}) as Record<string, TurboTask>;
+
+// Effective task graph for one workspace: package tasks merge over the root
+// template per task (Turbo `extends: ["//"]` semantics), so an override that
+// redeclares `dependsOn` without `^build` silently drops the inherited edge.
+function mergedTasks(override: Record<string, TurboTask>): Record<string, TurboTask> {
+  const merged: Record<string, TurboTask> = {};
+  for (const name of new Set([...Object.keys(rootTasks), ...Object.keys(override)])) {
+    merged[name] = { ...rootTasks[name], ...override[name] };
+  }
+  return merged;
+}
+
+function checkTaskGraph(label: string, merged: Record<string, TurboTask>) {
+  for (const [task, def] of Object.entries(merged)) {
+    for (const dep of def.dependsOn ?? []) {
+      const target = dep.startsWith("^") ? dep.slice(1) : dep;
+      if (!(target in merged)) {
+        fail(
+          "task-graph-dangling-edge",
+          `${label} task "${task}" dependsOn "${dep}", but no such task exists in the merged graph`,
+        );
+      }
+    }
+  }
+  // Cycle check over same-package edges. `^name` edges point at dependency
+  // packages' tasks (external nodes), so they can never close a local cycle.
+  const state = new Map<string, "visiting" | "done">();
+  const visit = (task: string, trail: string[]): void => {
+    if (state.get(task) === "done") return;
+    if (state.get(task) === "visiting") {
+      fail("task-graph-cycle", `${label} task graph has a cycle: ${[...trail, task].join(" -> ")}`);
+      return;
+    }
+    state.set(task, "visiting");
+    for (const dep of merged[task]?.dependsOn ?? []) {
+      if (!dep.startsWith("^") && dep in merged) visit(dep, [...trail, task]);
+    }
+    state.set(task, "done");
+  };
+  for (const task of Object.keys(merged)) visit(task, []);
+  // Tasks that consume workspace dependencies' built output must keep the
+  // `^build` edge in the merged graph; without it they typecheck/test/dev
+  // against stale dist/ and fail (or pass) nondeterministically.
+  for (const task of ["build", "typecheck", "test", "dev"]) {
+    if (task in merged && !(merged[task].dependsOn ?? []).includes("^build")) {
+      fail(
+        "task-graph-missing-build-edge",
+        `${label} task "${task}" must keep dependsOn "^build" in the merged graph`,
+      );
+    }
+  }
+}
+
+checkTaskGraph("turbo.json", rootTasks);
+const turboOverrideFiles = [
+  ...appFiles.filter((f) => basename(f) === "turbo.json"),
+  ...pkgFiles.filter((f) => basename(f) === "turbo.json"),
+];
+for (const file of turboOverrideFiles) {
+  const rel = relative(ROOT, file);
+  const pkg = JSON.parse(readFileSync(file, "utf8")) as {
+    tasks?: Record<string, TurboTask>;
+  };
+  checkTaskGraph(rel, mergedTasks(pkg.tasks ?? {}));
+}
+
+// Root scripts are the verification entrypoints. A `&&` chain asserts a total
+// order; independent checks belong in one parallel wave
+// (scripts/run-parallel.ts). Surviving chains must be allowlisted here with
+// the edge justification from the task-graph rule.
+const SERIAL_SCRIPT_ALLOWLIST: Record<string, string> = {
+  "test:coverage":
+    "data: coverage:check reads the coverage output that test:coverage:collect writes",
+  "version:packages":
+    "shared-state: format must run after changeset version rewrites versioned files",
+};
+const rootPkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
+  scripts?: Record<string, string>;
+};
+const rootScripts = rootPkg.scripts ?? {};
+for (const [name, def] of Object.entries(rootScripts)) {
+  if (def.includes("&&") && !(name in SERIAL_SCRIPT_ALLOWLIST)) {
+    fail(
+      "serial-script-chain",
+      `package.json script "${name}" chains commands with && without a task-graph justification; ` +
+        "run independent checks via scripts/run-parallel.ts or allowlist the edge in check-repo-rules.ts",
+    );
+  }
+}
+for (const name of Object.keys(SERIAL_SCRIPT_ALLOWLIST)) {
+  if (!(rootScripts[name] ?? "").includes("&&")) {
+    fail(
+      "serial-script-allowlist",
+      `SERIAL_SCRIPT_ALLOWLIST entry "${name}" no longer matches a && chain in package.json; remove the stale justification`,
+    );
+  }
+}
+
+// CI jobs are the parallel-wave layer of the workflow graph. Primary
+// verification jobs must stay independent; only the stable aggregator may
+// `needs` another job, and only to report its result as the required check.
+// Steps inside one job are a setup pipeline and are intentionally not policed
+// here — splitting them into jobs duplicates setup cost and is a measured
+// trade-off (see 08-task-graph.md), not an invariant.
+const CI_AGGREGATOR_JOBS: Record<string, string> = {
+  e2e: "stable required-check name aggregating the e2e-suite matrix result",
+};
+const ciWorkflow = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
+const jobNeeds = new Map<string, string[]>();
+{
+  let inJobs = false;
+  let currentJob: string | null = null;
+  let collectingNeeds = false;
+  for (const line of ciWorkflow.split("\n")) {
+    if (/^jobs:$/.test(line)) {
+      inJobs = true;
+      continue;
+    }
+    if (!inJobs) continue;
+    const jobMatch = line.match(/^ {2}([\w-]+):$/);
+    if (jobMatch) {
+      currentJob = jobMatch[1];
+      jobNeeds.set(currentJob, []);
+      collectingNeeds = false;
+      continue;
+    }
+    if (!currentJob) continue;
+    const needsMatch = line.match(/^ {4}needs:\s*(.*)$/);
+    if (needsMatch) {
+      const value = needsMatch[1].trim();
+      const needs = jobNeeds.get(currentJob)!;
+      if (value.startsWith("[")) {
+        needs.push(
+          ...value
+            .replace(/[[\]]/g, "")
+            .split(",")
+            .map((s) => s.trim().replace(/^["']|["']$/g, ""))
+            .filter(Boolean),
+        );
+        collectingNeeds = false;
+      } else if (value) {
+        needs.push(value.replace(/^["']|["']$/g, ""));
+        collectingNeeds = false;
+      } else {
+        collectingNeeds = true;
+      }
+      continue;
+    }
+    if (collectingNeeds) {
+      const itemMatch = line.match(/^ {6}-\s*(.+)$/);
+      if (itemMatch) {
+        jobNeeds.get(currentJob)!.push(itemMatch[1].trim().replace(/^["']|["']$/g, ""));
+      } else if (line.trim()) {
+        collectingNeeds = false;
+      }
+    }
+  }
+}
+if (jobNeeds.size === 0) {
+  fail("ci-job-serialization", "could not parse any jobs from .github/workflows/ci.yml");
+}
+for (const [job, needs] of jobNeeds) {
+  for (const target of needs) {
+    if (!jobNeeds.has(target)) {
+      fail(
+        "ci-job-serialization",
+        `.github/workflows/ci.yml job "${job}" needs unknown job "${target}"`,
+      );
+    }
+  }
+  if (needs.length > 0 && !(job in CI_AGGREGATOR_JOBS)) {
+    fail(
+      "ci-job-serialization",
+      `.github/workflows/ci.yml job "${job}" declares needs (${needs.join(", ")}); ` +
+        "verification jobs must stay parallel — only an aggregator job may needs another (see CI_AGGREGATOR_JOBS)",
+    );
+  }
+}
+
+// Every ai-rules document must be reachable from the index; an unindexed rule
+// is undiscoverable by agents and therefore unenforced.
+const aiRulesDir = join(ROOT, "packages/ai-rules");
+const aiRulesIndex = readFileSync(join(aiRulesDir, "README.md"), "utf8");
+for (const file of walk(aiRulesDir)) {
+  if (!file.endsWith(".md")) continue;
+  if (["README.md", "CHANGELOG.md"].includes(basename(file))) continue;
+  const rel = relative(aiRulesDir, file);
+  if (!aiRulesIndex.includes(`(${rel})`)) {
+    fail(
+      "ai-rules-index",
+      `packages/ai-rules/${rel} is not linked from packages/ai-rules/README.md`,
+    );
+  }
+}
+for (const link of aiRulesIndex.matchAll(/\]\(([^)]+\.md)\)/g)) {
+  const target = join(aiRulesDir, link[1]);
+  if (!existsSync(target)) {
+    fail("ai-rules-index", `packages/ai-rules/README.md links missing file "${link[1]}"`);
   }
 }
 
