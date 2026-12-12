@@ -24,7 +24,7 @@ export function rowToPhoto(row: PhotoRow): PhotoEntry {
 }
 
 const COLUMNS =
-  "id, source_hash, title, description, tags, taken_at, width, height, variants, original_key, created_at, deleted_at";
+  "id, source_hash, title, description, tags, taken_at, width, height, variants, created_at, deleted_at";
 
 export async function listPhotos(env: Env, trashed: boolean): Promise<PhotoEntry[]> {
   const { results } = await env.DB.prepare(
@@ -44,17 +44,11 @@ export async function getPhotoBySourceHash(env: Env, sourceHash: string): Promis
     .first<PhotoRow>();
 }
 
-export interface NewPhoto {
-  entry: PhotoEntry;
-  originalKey: string | null;
-}
-
-export async function insertPhoto(env: Env, photo: NewPhoto): Promise<void> {
-  const { entry } = photo;
+export async function insertPhoto(env: Env, entry: PhotoEntry): Promise<void> {
   await env.DB.prepare(
     `INSERT INTO photos
-       (id, source_hash, title, description, tags, taken_at, width, height, variants, original_key, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, source_hash, title, description, tags, taken_at, width, height, variants, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       entry.id,
@@ -66,7 +60,6 @@ export async function insertPhoto(env: Env, photo: NewPhoto): Promise<void> {
       entry.width,
       entry.height,
       JSON.stringify(entry.variants),
-      photo.originalKey,
       new Date().toISOString(),
     )
     .run();
@@ -97,13 +90,6 @@ export async function updatePhoto(env: Env, id: string, patch: PhotoPatch): Prom
   values.push(id);
   await env.DB.prepare(`UPDATE photos SET ${sets.join(", ")} WHERE id = ?`)
     .bind(...values)
-    .run();
-}
-
-/** Point `original_key` at the archived original (attached after create). */
-export async function setOriginalKey(env: Env, id: string, originalKey: string): Promise<void> {
-  await env.DB.prepare("UPDATE photos SET original_key = ? WHERE id = ?")
-    .bind(originalKey, id)
     .run();
 }
 

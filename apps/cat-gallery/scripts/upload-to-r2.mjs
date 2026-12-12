@@ -15,7 +15,7 @@
  * For each image: read EXIF capture time (kept for sorting), strip all
  * metadata (sharp does not copy EXIF unless .withMetadata() is called),
  * apply orientation, then emit WebP variants (640 / 1280 / 2400) and POST
- * them with the original to the Worker, which catalogs the entry in D1 —
+ * them (variants + metadata) to the Worker, which catalogs the entry in D1 —
  * the manifest at /api/gallery.json is generated from D1 rows, never from
  * a file this script writes.
  *
@@ -24,7 +24,7 @@
  *   bun scripts/upload-to-r2.mjs <photos-dir> --dry-run [--out manifest.json] [--title 桂圓]
  *
  * Modes:
- *  - --api <worker-url>: POSTs each photo (variants + original + metadata)
+ *  - --api <worker-url>: POSTs each photo (variants + metadata)
  *    to the Worker's /api/admin/photos. D1 is the catalog and the manifest
  *    is generated from it — no manifest.json is written. (The former
  *    direct-to-R2 mode was retired once the Worker closed loop landed.)
@@ -172,7 +172,6 @@ async function processImage(path, relPath, captions) {
   }
 
   return {
-    originalBuffer: buffer,
     entry: {
       id,
       sourceHash,
@@ -200,7 +199,7 @@ async function main() {
   if (useApi) requireEnv("ADMIN_TOKEN");
 
   /** POST one processed photo to the Worker admin API (D1 catalogs it). */
-  async function uploadViaApi(entry, uploads, originalBuffer, filename) {
+  async function uploadViaApi(entry, uploads) {
     const form = new FormData();
     form.set("sourceHash", entry.sourceHash);
     form.set("title", entry.title);
@@ -212,7 +211,6 @@ async function main() {
     for (const { name, body } of uploads) {
       form.set(`variant_${name}`, new Blob([body], { type: "image/webp" }), `${name}.webp`);
     }
-    form.set("original", new Blob([originalBuffer]), basename(filename));
     const response = await fetch(`${apiBase}/api/admin/photos`, {
       method: "POST",
       headers: { Authorization: `Bearer ${requireEnv("ADMIN_TOKEN")}` },
@@ -265,13 +263,9 @@ async function main() {
   const failures = [];
   for (const filename of imageFiles) {
     try {
-      const { entry, uploads, originalBuffer } = await processImage(
-        join(args.dir, filename),
-        filename,
-        captions,
-      );
+      const { entry, uploads } = await processImage(join(args.dir, filename), filename, captions);
       if (useApi) {
-        const result = await uploadViaApi(entry, uploads, originalBuffer, filename);
+        const result = await uploadViaApi(entry, uploads);
         console.log(`${filename} -> ${entry.id}: ${result}`);
       }
       images.push(entry);

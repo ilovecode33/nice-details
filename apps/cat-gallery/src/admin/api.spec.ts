@@ -1,10 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  attachAdminOriginal,
-  createAdminPhoto,
-  derivePortalUrlFromHostname,
-  type AdminPhoto,
-} from "./api";
+import { createAdminPhoto, derivePortalUrlFromHostname, type AdminPhoto } from "./api";
 import type { ProcessedImage } from "./processImage";
 
 const FAKE_PHOTO: AdminPhoto = {
@@ -34,7 +29,7 @@ describe("photo upload requests", () => {
     vi.unstubAllGlobals();
   });
 
-  it("createAdminPhoto posts variants + metadata without the original", async () => {
+  it("createAdminPhoto posts variants + metadata", async () => {
     const fetchMock = stubFetchOk({ photo: FAKE_PHOTO });
     const processed = {
       sourceHash: FAKE_PHOTO.sourceHash,
@@ -45,7 +40,6 @@ describe("photo upload requests", () => {
       width: 640,
       height: 480,
       variants: [{ name: "thumb", blob: new Blob(["webp"], { type: "image/webp" }) }],
-      original: new File(["raw"], "cat.jpg", { type: "image/jpeg" }),
     } as ProcessedImage;
 
     const photo = await createAdminPhoto(processed);
@@ -57,19 +51,6 @@ describe("photo upload requests", () => {
     expect(form.has("variant_thumb")).toBe(true);
     expect(form.has("original")).toBe(false);
     expect(form.get("sourceHash")).toBe(FAKE_PHOTO.sourceHash);
-  });
-
-  it("attachAdminOriginal posts only the original to the photo endpoint", async () => {
-    const fetchMock = stubFetchOk({ ok: true });
-
-    await attachAdminOriginal("abc123", new File(["raw"], "cat.jpg", { type: "image/jpeg" }));
-
-    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(path).toBe("/api/admin/photos/abc123/original");
-    expect(init.method).toBe("POST");
-    const form = init.body as FormData;
-    expect(form.has("original")).toBe(true);
-    expect(form.has("variant_thumb")).toBe(false);
   });
 });
 

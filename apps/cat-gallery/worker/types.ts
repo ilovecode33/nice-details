@@ -3,8 +3,6 @@ import type { AuthorizationServerBinding } from "@cloudflare/workers-oauth-provi
 export interface Env {
   /** Public variant objects (content-addressed WebP), served via /v1/*. */
   GALLERY_BUCKET: R2Bucket;
-  /** Private originals archive (`blobs/<sourceHash>`). Optional: uploads still work without it. */
-  ORIGINALS_BUCKET?: R2Bucket;
   /** Photo catalog — the single source of truth for the manifest. */
   DB: D1Database;
   ASSETS: Fetcher;
@@ -77,7 +75,6 @@ export interface PhotoRow {
   width: number;
   height: number;
   variants: string;
-  original_key: string | null;
   created_at: string;
   deleted_at: string | null;
 }
