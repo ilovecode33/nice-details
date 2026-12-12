@@ -66,4 +66,4 @@ jobs:
           [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/okr-realtime-secrets.env
           [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/okr-realtime-secrets.env
           printf 'APP_ENV=production\n' >> /tmp/okr-realtime-secrets.env
-          bunx cf deploy --prebuilt --secrets-file /tmp/okr-realtime-secrets.env
+          bunx cf deploy --secrets-file /tmp/okr-realtime-secrets.env

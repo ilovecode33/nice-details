@@ -97,7 +97,7 @@ jobs:
           [ -n "$POSTHOG_KEY" ] && printf 'POSTHOG_KEY=%s\n' "$POSTHOG_KEY" >> /tmp/okr-realtime-secrets.env
           [ -n "$POSTHOG_HOST" ] && printf 'POSTHOG_HOST=%s\n' "$POSTHOG_HOST" >> /tmp/okr-realtime-secrets.env
           printf 'APP_ENV=staging\n' >> /tmp/okr-realtime-secrets.env
-          bunx cf deploy --prebuilt --mode preview --secrets-file /tmp/okr-realtime-secrets.env 2>&1 | tee /tmp/okr-realtime-preview-deploy.log
+          bunx cf deploy --mode preview --secrets-file /tmp/okr-realtime-secrets.env 2>&1 | tee /tmp/okr-realtime-preview-deploy.log
           PREVIEW_URL=$(grep -oE "https://ilovecode33-okr-realtime-${PREVIEW_SLUG}[[:alnum:].-]*\.workers\.dev" /tmp/okr-realtime-preview-deploy.log | head -1)
           test -n "$PREVIEW_URL"
           echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
