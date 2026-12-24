@@ -1,0 +1,433 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "About" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "關於" }
+        }
+      }
+    },
+    "Add Custom Amount" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "新增自訂水量" }
+        }
+      }
+    },
+    "Amount" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "容量" }
+        }
+      }
+    },
+    "Apple Health" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "Apple 健康" }
+        }
+      }
+    },
+    "Apple Health is not available on this device." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "此裝置不支援 Apple 健康。" }
+        }
+      }
+    },
+    "Bottle" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "水瓶" }
+        }
+      }
+    },
+    "Caffeine (optional)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "咖啡因（選填）" }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "取消" }
+        }
+      }
+    },
+    "Coffee" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "咖啡" }
+        }
+      }
+    },
+    "Connect Apple Health" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "連結 Apple 健康" }
+        }
+      }
+    },
+    "Connected" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "已連結" }
+        }
+      }
+    },
+    "Daily Goal" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "每日目標" }
+        }
+      }
+    },
+    "Daily Water Goal" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "每日飲水目標" }
+        }
+      }
+    },
+    "Daily Average" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "每日平均" }
+        }
+      }
+    },
+    "Dashboard" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "儀表板" }
+        }
+      }
+    },
+    "30 Days" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "30 天" }
+        }
+      }
+    },
+    "7 Days" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "7 天" }
+        }
+      }
+    },
+    "Caffeine" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "咖啡因" }
+        }
+      }
+    },
+    "Goal Met" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "達標天數" }
+        }
+      }
+    },
+    "Hydration" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "飲水量" }
+        }
+      }
+    },
+    "No caffeine logged in this period" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "此期間尚無咖啡因紀錄" }
+        }
+      }
+    },
+    "Range" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "區間" }
+        }
+      }
+    },
+    "%lld / %lld days" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "%1$lld / %2$lld 天" }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "刪除" }
+        }
+      }
+    },
+    "Drink Tracker" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "喝水紀錄" }
+        }
+      }
+    },
+    "Drink Type" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "飲品類型" }
+        }
+      }
+    },
+    "Goal" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "目標" }
+        }
+      }
+    },
+    "Goal reached (%@)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "已達標（%@）" }
+        }
+      }
+    },
+    "Loading from Apple Health..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "正在從 Apple 健康載入…" }
+        }
+      }
+    },
+    "Log" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "記錄" }
+        }
+      }
+    },
+    "Log Custom Amount" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "自訂容量記錄" }
+        }
+      }
+    },
+    "Log Drink" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "記錄飲品" }
+        }
+      }
+    },
+    "Logged at" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "記錄時間" }
+        }
+      }
+    },
+    "mg caffeine" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "mg 咖啡因" }
+        }
+      }
+    },
+    "Milk" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "牛奶" }
+        }
+      }
+    },
+    "Milliliters" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "毫升" }
+        }
+      }
+    },
+    "Next Day" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "後一天" }
+        }
+      }
+    },
+    "No drinks logged" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "尚無飲品紀錄" }
+        }
+      }
+    },
+    "Not connected" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "未連結" }
+        }
+      }
+    },
+    "Open iOS Settings" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "開啟 iOS 設定" }
+        }
+      }
+    },
+    "Permissions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "權限" }
+        }
+      }
+    },
+    "Previous Day" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "前一天" }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "隱私" }
+        }
+      }
+    },
+    "Quick Log" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "快速記錄" }
+        }
+      }
+    },
+    "Read your daily water intake and save new drinks directly to Apple Health." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "讀取每日飲水量，並將新紀錄直接存入 Apple 健康。" }
+        }
+      }
+    },
+    "Refresh Widget" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "重新整理小工具" }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "設定" }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "狀態" }
+        }
+      }
+    },
+    "Tap a preset above to save your first entry to Apple Health." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "點選上方預設按鈕，將第一筆紀錄存入 Apple 健康。" }
+        }
+      }
+    },
+    "Time" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "時間" }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "今天" }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "版本 %@" }
+        }
+      }
+    },
+    "Water" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "飲水" }
+        }
+      }
+    },
+    "Widget" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "小工具" }
+        }
+      }
+    },
+    "Yesterday" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "昨天" }
+        }
+      }
+    },
+    "Your water entries are stored directly in Apple Health. The Home Screen widget reads only today's summary from your device's shared App Group container." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "你的飲品紀錄直接儲存在 Apple 健康中；主畫面小工具僅會讀取裝置內共用 App Group 的今日摘要。" }
+        }
+      }
+    },
+    "%@ left to %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "距離 %2$@ 還差 %1$@" }
+        }
+      }
+    },
+    "%@'s Log" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "%@ 的紀錄" }
+        }
+      }
+    },
+    "%.0f mg caffeine" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "%.0f mg 咖啡因" }
+        }
+      }
+    },
+    "%lld entries" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld 筆紀錄" }
+        }
+      }
+    },
+    "1 entry" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "1 筆紀錄" }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

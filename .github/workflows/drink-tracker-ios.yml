@@ -1,0 +1,73 @@
+name: Drink Tracker iOS CI
+
+on:
+  push:
+    branches:
+      - main
+      - preview
+    paths:
+      - "apps/drink-tracker/**"
+      - ".github/workflows/drink-tracker-ios.yml"
+  pull_request:
+    branches:
+      - main
+      - preview
+    paths:
+      - "apps/drink-tracker/**"
+      - ".github/workflows/drink-tracker-ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drink-tracker-ios-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  test-ios:
+    name: Build and test iOS (UT + E2E)
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Select available iOS simulator
+        id: simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          for runtime in sorted(data.keys(), reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for device in data[runtime]:
+                  if device.get("isAvailable") and "iPhone" in device.get("name", ""):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          ')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Selected simulator UDID: $UDID"
+
+      - name: Build and run unit + UI E2E tests
+        run: |
+          xcodebuild test \
+            -project apps/drink-tracker/DrinkTracker.xcodeproj \
+            -scheme DrinkTracker \
+            -destination "id=${{ steps.simulator.outputs.udid }}" \
+            -resultBundlePath /tmp/DrinkTracker.xcresult \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER=""
+
+      - name: Upload test result bundle (.xcresult)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drink-tracker-ios-xcresult
+          path: /tmp/DrinkTracker.xcresult
+          retention-days: 7
