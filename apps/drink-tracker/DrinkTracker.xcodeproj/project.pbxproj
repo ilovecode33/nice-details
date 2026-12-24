@@ -60,7 +60,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				Resources/DrinkTracker.entitlements,
 			);
 			target = AA0000000000000000000010 /* DrinkTracker */;
 		};
@@ -68,7 +67,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				DrinkTrackerWidget.entitlements,
 			);
 			target = AA0000000000000000000031 /* DrinkTrackerWidget */;
 		};

@@ -3,8 +3,34 @@ import WidgetKit
 
 struct DrinkTrackerWidgetView: View {
     let snapshot: DrinkSummarySnapshot
+    let theme: AppTheme
+    var twinklePhase: Int = 0
 
     @Environment(\.widgetFamily) private var family
+
+    private var primaryColor: Color {
+        switch theme {
+        case .pixel: return Color(red: 0.11, green: 0.22, blue: 0.17)
+        case .christmas, .nixie: return .white
+        case .system: return .primary
+        }
+    }
+
+    private var secondaryColor: Color {
+        switch theme {
+        case .pixel: return Color(red: 0.11, green: 0.22, blue: 0.17).opacity(0.75)
+        case .christmas: return Color.white.opacity(0.8)
+        case .nixie: return Color.white.opacity(0.65)
+        case .system: return .secondary
+        }
+    }
+
+    private var accent: Color {
+        switch theme {
+        case .christmas: return Color(red: 0.99, green: 0.80, blue: 0.30)
+        default: return theme.accentColor
+        }
+    }
 
     var body: some View {
         switch family {
@@ -18,68 +44,25 @@ struct DrinkTrackerWidgetView: View {
     }
 
     private var smallView: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top) {
-                progressRing(size: 40, lineWidth: 5)
-                Spacer()
-                Text("\(Int((snapshot.progress * 100).rounded()))%")
-                    .font(.caption.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer(minLength: 0)
-
-            Text(snapshot.formattedTotal)
-                .font(.system(.title2, design: .rounded).bold())
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-
-            Text("of \(snapshot.formattedGoal)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(
-            "Water today: \(snapshot.formattedTotal) of \(snapshot.formattedGoal)"
+        DrinkWidgetFace(
+            snapshot: snapshot,
+            theme: theme,
+            size: .small,
+            showsChrome: false,
+            twinklePhase: twinklePhase
         )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Water today: \(snapshot.formattedTotal) of \(snapshot.formattedGoal)")
     }
 
     private var mediumView: some View {
-        HStack(spacing: 16) {
-            progressRing(size: 76, lineWidth: 8)
-
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Label("Water Today", systemImage: "drop.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tint)
-                    Spacer()
-                    Text(snapshot.entryCount == 1 ? "1 entry" : "\(snapshot.entryCount) entries")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-
-                Text(snapshot.formattedTotal)
-                    .font(.system(.title, design: .rounded).bold())
-                    .minimumScaleFactor(0.75)
-                    .lineLimit(1)
-
-                ProgressView(value: snapshot.progress)
-                    .tint(.accentColor)
-
-                Text(
-                    snapshot.remainingML > 0
-                        ? "\(snapshot.formattedRemaining) left to \(snapshot.formattedGoal)"
-                        : "Goal reached (\(snapshot.formattedGoal))"
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        DrinkWidgetFace(
+            snapshot: snapshot,
+            theme: theme,
+            size: .medium,
+            showsChrome: false,
+            twinklePhase: twinklePhase
+        )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             "Water today: \(snapshot.formattedTotal) of \(snapshot.formattedGoal), \(snapshot.entryCount) entries"
@@ -88,13 +71,28 @@ struct DrinkTrackerWidgetView: View {
 
     private var circularAccessoryView: some View {
         Gauge(value: snapshot.progress) {
-            Image(systemName: "drop.fill")
+            Image(systemName: theme.previewSymbol)
         } currentValueLabel: {
             Text(shortVolume)
-                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .font(.system(size: 10, weight: .semibold, design: theme.fontDesign))
         }
         .gaugeStyle(.accessoryCircular)
         .accessibilityLabel("Water today: \(snapshot.formattedTotal)")
+    }
+
+    private func pixelBar(blocks: Int) -> some View {
+        let filled = Int((snapshot.progress * Double(blocks)).rounded(.toNearestOrAwayFromZero))
+        let ink = Color(red: 0.11, green: 0.22, blue: 0.17)
+        let empty = Color(red: 0.72, green: 0.82, blue: 0.69)
+        return HStack(spacing: 2.5) {
+            ForEach(0..<blocks, id: \.self) { idx in
+                Rectangle()
+                    .fill(idx < filled ? theme.accentColor : empty)
+                    .frame(height: 10)
+                    .overlay(Rectangle().stroke(ink, lineWidth: 1))
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private var shortVolume: String {
@@ -107,17 +105,17 @@ struct DrinkTrackerWidgetView: View {
     private func progressRing(size: CGFloat, lineWidth: CGFloat) -> some View {
         ZStack {
             Circle()
-                .stroke(Color.accentColor.opacity(0.2), lineWidth: lineWidth)
+                .stroke(accent.opacity(0.22), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: snapshot.progress)
                 .stroke(
-                    Color.accentColor,
+                    accent,
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-            Image(systemName: "drop.fill")
+            Image(systemName: theme.previewSymbol)
                 .font(.system(size: size * 0.34, weight: .semibold))
-                .foregroundStyle(.tint)
+                .foregroundStyle(accent)
                 .widgetAccentable()
         }
         .frame(width: size, height: size)

@@ -351,6 +351,69 @@
         }
       }
     },
+    "Theme" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "主題風格" }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "預設" }
+        }
+      }
+    },
+    "Pixel" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "像素風" }
+        }
+      }
+    },
+    "Christmas Tree" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "聖誕樹" }
+        }
+      }
+    },
+    "Nixie Tube" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "輝光管" }
+        }
+      }
+    },
+    "Clean native iOS style" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "簡潔原生 iOS 風格" }
+        }
+      }
+    },
+    "8-bit arcade blocks & crisp mono type" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "8-bit 復古方塊進度與等寬字體" }
+        }
+      }
+    },
+    "Festive pine tree lit by your progress" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "依飲水進度點亮聖誕樹彩燈與星星" }
+        }
+      }
+    },
+    "Warm glowing amber vacuum tubes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "復古暖橘色發光真空數字管" }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "zh-Hant" : {
@@ -376,6 +439,13 @@
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : { "state" : "translated", "value" : "小工具" }
+        }
+      }
+    },
+    "Widget Preview" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "小工具預覽" }
         }
       }
     },

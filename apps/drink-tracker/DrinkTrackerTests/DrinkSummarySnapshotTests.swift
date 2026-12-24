@@ -65,4 +65,16 @@ final class DrinkSummarySnapshotTests: XCTestCase {
         XCTAssertEqual(store.loadGoalML(), 2500)
         XCTAssertEqual(store.load(now: Date()).goalML, 2500)
     }
+
+    func testThemePersistenceDefaultsAndRoundTrips() {
+        let defaults = UserDefaults(suiteName: suiteName)!
+        let store = DrinkSummaryStore(defaults: defaults)
+
+        XCTAssertEqual(store.loadTheme(), .system)
+
+        for theme in AppTheme.allCases {
+            store.saveTheme(theme)
+            XCTAssertEqual(store.loadTheme(), theme)
+        }
+    }
 }

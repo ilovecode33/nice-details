@@ -54,6 +54,7 @@ struct DrinkSummaryStore: @unchecked Sendable {
     static let appGroupIdentifier = "group.com.ilovecode33.drinktracker"
     static let storageKey = "drink_tracker.today_summary"
     static let goalKey = "drink_tracker.daily_goal_ml"
+    static let themeKey = "drink_tracker.app_theme"
 
     private let defaults: UserDefaults?
 
@@ -70,6 +71,19 @@ struct DrinkSummaryStore: @unchecked Sendable {
         guard let defaults else { return DrinkSummarySnapshot.defaultGoalML }
         let value = defaults.double(forKey: Self.goalKey)
         return value > 0 ? value : DrinkSummarySnapshot.defaultGoalML
+    }
+
+    func saveTheme(_ theme: AppTheme) {
+        defaults?.set(theme.rawValue, forKey: Self.themeKey)
+    }
+
+    func loadTheme() -> AppTheme {
+        guard let defaults,
+              let raw = defaults.string(forKey: Self.themeKey),
+              let theme = AppTheme(rawValue: raw) else {
+            return .system
+        }
+        return theme
     }
 
     func save(_ snapshot: DrinkSummarySnapshot) {
