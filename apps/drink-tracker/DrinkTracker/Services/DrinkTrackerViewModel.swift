@@ -12,6 +12,7 @@ final class DrinkTrackerViewModel: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var isSaving = false
     @Published private(set) var dailyGoalML: Double
+    @Published private(set) var selectedTheme: AppTheme
     @Published private(set) var selectedDate: Date
     @Published var errorMessage: String?
 
@@ -32,6 +33,7 @@ final class DrinkTrackerViewModel: ObservableObject {
         self.now = now
         self.selectedDate = calendar.startOfDay(for: now())
         self.dailyGoalML = summaryStore.loadGoalML()
+        self.selectedTheme = summaryStore.loadTheme()
     }
 
     var isHealthDataAvailable: Bool {
@@ -114,6 +116,13 @@ final class DrinkTrackerViewModel: ObservableObject {
         } else {
             WidgetCenter.shared.reloadAllTimelines()
         }
+    }
+
+    func updateTheme(_ theme: AppTheme) {
+        selectedTheme = theme
+        summaryStore.saveTheme(theme)
+        Haptics.selectionChanged()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     func refreshWidget() {

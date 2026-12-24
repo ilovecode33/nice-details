@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TodaySummaryCard: View {
+    let theme: AppTheme
     let dateTitle: String
     let formattedTotal: String
     let formattedGoal: String
@@ -15,6 +16,52 @@ struct TodaySummaryCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        switch theme {
+        case .pixel:
+            PixelSummaryCard(
+                dateTitle: dateTitle,
+                formattedTotal: formattedTotal,
+                formattedGoal: formattedGoal,
+                formattedRemaining: formattedRemaining,
+                progress: progress,
+                entryCount: entryCount,
+                caffeineMG: caffeineMG,
+                isViewingToday: isViewingToday,
+                onPreviousDay: onPreviousDay,
+                onNextDay: onNextDay
+            )
+        case .christmas:
+            ChristmasSummaryCard(
+                dateTitle: dateTitle,
+                formattedTotal: formattedTotal,
+                formattedGoal: formattedGoal,
+                formattedRemaining: formattedRemaining,
+                progress: progress,
+                entryCount: entryCount,
+                caffeineMG: caffeineMG,
+                isViewingToday: isViewingToday,
+                onPreviousDay: onPreviousDay,
+                onNextDay: onNextDay
+            )
+        case .nixie:
+            NixieSummaryCard(
+                dateTitle: dateTitle,
+                formattedTotal: formattedTotal,
+                formattedGoal: formattedGoal,
+                formattedRemaining: formattedRemaining,
+                progress: progress,
+                entryCount: entryCount,
+                caffeineMG: caffeineMG,
+                isViewingToday: isViewingToday,
+                onPreviousDay: onPreviousDay,
+                onNextDay: onNextDay
+            )
+        case .system:
+            defaultCard
+        }
+    }
+
+    private var defaultCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 4) {
                 Button(action: onPreviousDay) {
@@ -36,8 +83,8 @@ struct TodaySummaryCard: View {
                             ? String(localized: "1 entry")
                             : String(localized: "\(entryCount) entries")
                     )
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
 
                 Spacer()

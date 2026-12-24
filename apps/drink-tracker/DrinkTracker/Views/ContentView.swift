@@ -67,7 +67,10 @@ struct ContentView: View {
             }
 
             Section {
+                EmptyView()
+            } header: {
                 TodaySummaryCard(
+                    theme: viewModel.selectedTheme,
                     dateTitle: viewModel.selectedDateTitle,
                     formattedTotal: viewModel.formattedTodayTotal,
                     formattedGoal: viewModel.formattedDailyGoal,
@@ -83,8 +86,8 @@ struct ContentView: View {
                         Task { await viewModel.goToNextDay() }
                     }
                 )
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                .textCase(nil)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
             }
 
             QuickLogSection(

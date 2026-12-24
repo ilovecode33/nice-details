@@ -20,6 +20,7 @@ struct MainTabView: View {
                     Label("About", systemImage: "info.circle.fill")
                 }
         }
+        .tint(viewModel.selectedTheme.accentColor)
         .task {
             await viewModel.restoreSessionIfNeeded()
         }

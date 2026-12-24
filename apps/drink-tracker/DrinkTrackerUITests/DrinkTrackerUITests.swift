@@ -83,6 +83,27 @@ final class DrinkTrackerUITests: XCTestCase {
         XCTAssertEqual(goalStepper.value as? String, "2.50 L")
         XCTAssertTrue(presetButton.isSelected)
         attachScreenshot(named: "08-settings-page")
+
+        // 8. Verify switching to Pixel, Christmas Tree, and Nixie Tube themes (UI + Widget Preview).
+        let waterTab = app.tabBars.buttons["Water"]
+        for themeID in ["pixel", "christmas", "nixie"] {
+            let option = app.buttons["theme-option-\(themeID)"]
+            XCTAssertTrue(option.waitForExistence(timeout: 5))
+            option.tap()
+            app.swipeUp()
+            attachScreenshot(named: "widget-\(themeID)")
+            app.swipeDown()
+            waterTab.tap()
+            XCTAssertTrue(app.buttons["Log Milk, 250 ml"].waitForExistence(timeout: 5))
+            attachScreenshot(named: "theme-\(themeID)")
+            aboutTab.tap()
+            if !option.waitForExistence(timeout: 3) {
+                let settingsBtn = app.buttons["Settings"]
+                if settingsBtn.waitForExistence(timeout: 3) {
+                    settingsBtn.tap()
+                }
+            }
+        }
     }
 
     private func attachScreenshot(named name: String) {

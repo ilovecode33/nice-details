@@ -9,6 +9,11 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            ThemePickerSection(
+                selectedTheme: viewModel.selectedTheme,
+                onSelect: { viewModel.updateTheme($0) }
+            )
+
             Section("Daily Water Goal") {
                 Stepper(
                     value: Binding(
@@ -41,6 +46,26 @@ struct SettingsView: View {
                     }
                 }
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            }
+
+            Section("Widget Preview") {
+                let previewSnapshot = DrinkSummarySnapshot(
+                    totalML: max(viewModel.todayTotalML, 700),
+                    goalML: viewModel.dailyGoalML,
+                    entryCount: max(viewModel.entries.count, 2),
+                    updatedAt: Date()
+                )
+                VStack(spacing: 12) {
+                    DrinkWidgetFace(snapshot: previewSnapshot, theme: viewModel.selectedTheme, size: .medium)
+                        .frame(height: 136)
+                    HStack {
+                        DrinkWidgetFace(snapshot: previewSnapshot, theme: viewModel.selectedTheme, size: .small)
+                            .frame(width: 146, height: 146)
+                        Spacer()
+                    }
+                }
+                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                .listRowBackground(Color.clear)
             }
 
             Section("Widget") {
