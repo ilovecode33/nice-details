@@ -1,0 +1,7 @@
+# Xcode user state and build artifacts
+xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.DS_Store

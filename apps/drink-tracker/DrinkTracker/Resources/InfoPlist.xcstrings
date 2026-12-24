@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Drink Tracker" }
+        },
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "喝水紀錄" }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Drink Tracker reads your water and caffeine intake from Apple Health to display your daily totals and history." }
+        },
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "喝水紀錄會從 Apple 健康讀取你的飲水量與咖啡因攝取，以顯示每日統計與歷史紀錄。" }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Drink Tracker saves the drinks you log directly to Apple Health." }
+        },
+        "zh-Hant" : {
+          "stringUnit" : { "state" : "translated", "value" : "喝水紀錄會將你記錄的飲品直接儲存至 Apple 健康。" }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
